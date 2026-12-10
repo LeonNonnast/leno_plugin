@@ -106,7 +106,7 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 				return "", errors.New("--dir darf nicht in einen versteckten Ordner wie .git zeigen.")
 			}
 		}
-		if !insideRoot(ctx.Root, d) {
+		if !InsideRoot(ctx.Root, d) {
 			return "", errors.New("--dir zeigt über einen Link aus dem Repo hinaus.")
 		}
 		dir = d
@@ -316,30 +316,39 @@ func idTaken(root, dir, prefix, id string) string {
 	return ""
 }
 
-// yamlQuote setzt den Titel für den YAML-Kopf in Anführungszeichen, und zwar
-// so, dass er gültiges YAML ist und yamlsubset (wie leno_common.py) ihn
-// unverändert zurückliest. Die Teilmenge kennt keine Escapes; deshalb wird
-// die passende Art der Anführungszeichen gewählt statt maskiert.
+// yamlQuote setzt den Titel für den YAML-Kopf in Anführungszeichen (QuoteYAML).
 func yamlQuote(title string) (string, error) {
-	for _, q := range []string{`'`, `"`} {
-		if strings.Contains(title, q) || (q == `"` && strings.Contains(title, `\`)) {
-			continue
-		}
-		c := q + title + q
-		data, err := yamlsubset.Parse("title: " + c + "\n")
-		if err != nil {
-			continue
-		}
-		if m, ok := data.(*yamlsubset.Map); ok && m.Get("title") == title {
-			return c, nil
-		}
+	if c, ok := QuoteYAML(title); ok {
+		return c, nil
 	}
 	return "", errors.New(`--title lässt sich so nicht im Kopf speichern: ' zusammen mit " oder \ geht nicht; eines davon weglassen.`)
 }
 
-// insideRoot meldet, ob der Ordner dir (relativ) auch nach dem Auflösen von
+// QuoteYAML setzt einen einzeiligen Wert für einen YAML-Kopf in
+// Anführungszeichen, und zwar so, dass er gültiges YAML ist und yamlsubset
+// (wie leno_common.py) ihn unverändert zurückliest. Die Teilmenge kennt keine
+// Escapes; deshalb wird die passende Art der Anführungszeichen gewählt statt
+// maskiert. ok ist false, wenn das nicht geht (' zusammen mit " oder \).
+func QuoteYAML(v string) (string, bool) {
+	for _, q := range []string{`'`, `"`} {
+		if strings.Contains(v, q) || (q == `"` && strings.Contains(v, `\`)) {
+			continue
+		}
+		c := q + v + q
+		data, err := yamlsubset.Parse("v: " + c + "\n")
+		if err != nil {
+			continue
+		}
+		if m, ok := data.(*yamlsubset.Map); ok && m.Get("v") == v {
+			return c, true
+		}
+	}
+	return "", false
+}
+
+// InsideRoot meldet, ob der Ordner dir (relativ) auch nach dem Auflösen von
 // Links unter root liegt. Geprüft wird der tiefste vorhandene Teil.
-func insideRoot(root, dir string) bool {
+func InsideRoot(root, dir string) bool {
 	realRoot, err := filepath.EvalSymlinks(root)
 	if err != nil {
 		return false

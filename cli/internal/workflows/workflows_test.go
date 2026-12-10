@@ -55,7 +55,7 @@ func TestStdWorkflows(t *testing.T) {
 	if !reflect.DeepEqual(l.Names(), startNames) {
 		t.Fatalf("Reihenfolge %v, erwartet %v", l.Names(), startNames)
 	}
-	implements := map[string]bool{"open-work": true, "ship": true, "setup": true, "release": true}
+	implements := map[string]bool{"open-work": true, "inbox": true, "ship": true, "setup": true, "release": true}
 	for _, w := range l.Workflows {
 		if w.Implements != implements[w.Name] || w.Origin != OriginGuide || !strings.HasPrefix(w.Path, StdDir+"/") {
 			t.Errorf("%s: implements=%v origin=%s path=%s", w.Name, w.Implements, w.Origin, w.Path)
@@ -239,6 +239,61 @@ func TestOptions(t *testing.T) {
 	empty := Load(&objects.Context{Root: t.TempDir()})
 	Options(empty, objects.Scan(t.TempDir()))
 	if f := empty.Get("open-work").Field("task"); len(f.Options) != 0 || f.Hint != "Es gibt keine offenen Tasks." {
+		t.Errorf("leer: %+v", f)
+	}
+}
+
+const noteFile = `---
+id: N-0001
+kind: feedback
+from: agent
+about: 'leno validate'
+status: neu
+date: 2026-12-10
+result:
+---
+Meldung ohne Zeile.
+`
+
+// Feature inbox, AC-08, AC-09: Ablauf „Eingang abarbeiten“ wählt neue Einträge aus leno; der
+// Prompt nennt die drei Wege, den Status im selben Commit und Push nur mit Remote und Zustimmung.
+func TestInboxWorkflow(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, map[string]string{
+		"docs/inbox/N-0001-meldung.md": noteFile,
+		"docs/inbox/N-0002-alt.md":     strings.NewReplacer("N-0001", "N-0002", "status: neu", "status: verworfen", "result:", "result: doppelt").Replace(noteFile),
+	})
+	_, l := open(t, root)
+	ix := objects.Scan(root)
+	w := l.Get("inbox")
+	if w == nil || w.Title != "Eingang abarbeiten" || !w.Implements {
+		t.Fatalf("Ablauf: %+v", w)
+	}
+	if got := w.Field("notes").Options; !reflect.DeepEqual(got, []Option{{"N-0001", "N-0001 Meldung ohne Zeile."}}) {
+		t.Errorf("Möglichkeiten: %+v", got)
+	}
+	p := mustRender(t, l, env(ix), "inbox", Input{Set: map[string]string{"notes": "N-0001"}}).Prompt
+	for _, want := range []string{
+		"N-0001 „Meldung ohne Zeile.“ (@docs/inbox/N-0001-meldung.md)",
+		"**Feature oder Intent anlegen:**", "`status: übernommen`",
+		"**Direkt korrigieren:**", "`status: erledigt`", "im selben Commit wie die Korrektur",
+		"**Verwerfen:**", "`status: verworfen`",
+		"Gepusht wird nur, wenn es einen Remote gibt und ich ausdrücklich zustimme",
+		"deine Abschlussmeldung sagt, was noch nicht gepusht ist",
+		"Abschluss:",
+	} {
+		if !strings.Contains(p, want) {
+			t.Errorf("fehlt %q in\n%s", want, p)
+		}
+	}
+	for set, msg := range map[string]string{"N-0002": "N-0002 ist schon verworfen; zur Wahl stehen nur neue Einträge", "N-0009": "„N-0009“ gibt es nicht"} {
+		if _, err := Render(l, env(ix), "inbox", Input{Set: map[string]string{"notes": set}}); err == nil || !strings.Contains(err.Error(), msg) {
+			t.Errorf("%s: %v", set, err)
+		}
+	}
+	empty := Load(&objects.Context{Root: t.TempDir()})
+	Options(empty, objects.Scan(t.TempDir()))
+	if f := empty.Get("inbox").Field("notes"); len(f.Options) != 0 || f.Hint != "Im Eingang gibt es keine neuen Einträge." {
 		t.Errorf("leer: %+v", f)
 	}
 }

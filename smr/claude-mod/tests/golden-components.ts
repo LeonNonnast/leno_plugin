@@ -7,7 +7,8 @@ export const COMPONENTS_GOLDEN = {
     "component",
     "concept",
     "feature",
-    "intent"
+    "intent",
+    "note"
   ],
   "counts": {
     "adr": 0,
@@ -16,6 +17,7 @@ export const COMPONENTS_GOLDEN = {
     "concept": 6,
     "feature": 0,
     "intent": 0,
+    "note": 0,
     "findings": 48
   },
   "objects": [

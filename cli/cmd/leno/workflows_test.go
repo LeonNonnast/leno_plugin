@@ -166,7 +166,7 @@ type modRender struct {
 // TestModWorkflows schreibt mit -self die echte Ausgabe für dieses Repo als
 // Testdaten des Mods (smr/claude-mod/tests/workflows.golden.ts). Das Repo
 // ändert sich mit jeder Arbeit; ohne -self prüft der Test nur, dass die Datei
-// da ist und die Fassungen stimmen.
+// da ist, die Fassungen stimmen und die Prompts zur Vorlage passen.
 func TestModWorkflows(t *testing.T) {
 	root := filepath.Join("..", "..", "..")
 	cp := filepath.Join(root, "smr", "claude-mod", "tests", "workflows.golden.ts")
@@ -195,7 +195,7 @@ func TestModWorkflows(t *testing.T) {
 			}
 		}
 		json.Unmarshal([]byte(wf), &d)
-		intent, second := "", ""
+		intent, second, note := "", "", ""
 		for _, w := range d.Workflows {
 			for _, f := range w.Fields {
 				if w.Name == "review" && f.Name == "intent" && len(f.Options) > 0 {
@@ -204,10 +204,16 @@ func TestModWorkflows(t *testing.T) {
 				if w.Name == "open-work" && f.Name == "intent" && len(f.Options) > 1 {
 					second = f.Options[1].Value
 				}
+				if w.Name == "inbox" && f.Name == "notes" && len(f.Options) > 0 {
+					note = f.Options[0].Value
+				}
 			}
 		}
 		if intent == "" || second == "" {
 			t.Fatal("zu wenige offene Intents für die Testdaten (zwei nötig)")
+		}
+		if note == "" {
+			t.Fatal("kein neuer Eintrag im Eingang für die Testdaten")
 		}
 		var renders []modRender
 		for _, argv := range [][]string{
@@ -217,6 +223,8 @@ func TestModWorkflows(t *testing.T) {
 			{"workflow", "render", "review", "--set", "intent=" + intent, "--set", "execution=self", "--skills", "leno-intent,leno-cli", "--objects", "AGENTS.md", "--json"},
 			{"workflow", "render", "open-work", "--set", "intent=" + intent + "," + second, "--set", "kind=umsetzen", "--set", "execution=subagents", "--set", "branch=feature/sammel", "--skills", "leno-intent,leno-cli", "--objects", "AGENTS.md", "--json"},
 			{"workflow", "render", "open-work", "--set", "intent=" + intent, "--set", "kind=planen", "--set", "execution=subagents", "--skills", "leno-intent,leno-cli", "--objects", "AGENTS.md", "--json"},
+			// Ablauf „Eingang abarbeiten“ mit dem ersten neuen Eintrag (Feature inbox, AC-08).
+			{"workflow", "render", "inbox", "--set", "notes=" + note, "--skills", "leno-guide,leno-core-function,leno-intent,leno-cli", "--objects", "CONCEPT.md", "--json"},
 		} {
 			code, out, errOut := call(append([]string{"--root", root}, argv...)...)
 			renders = append(renders, modRender{Argv: append([]string{"leno"}, argv...), ExitCode: code, Stdout: out, Stderr: errOut})
@@ -234,6 +242,52 @@ func TestModWorkflows(t *testing.T) {
 	for _, want := range []string{modWorkflowsHead, `"format": "leno.workflows/1"`, `"format": "leno.skills/1"`, `leno.workflow-render/1`} {
 		if !strings.Contains(string(text), want) {
 			t.Errorf("%s hat eine andere Fassung (fehlt %q); mit -self neu erzeugen", cp, want)
+		}
+	}
+	checkModRenders(t, root, cp, string(text))
+}
+
+// checkModRenders prüft ohne -self, dass jeder gespeicherte Prompt zur
+// aktuellen Fassung seines Ablaufs passt: Jede Zeile ohne Platzhalter aus
+// leno-guide/workflows/<name>.md steht darin. So fällt eine geänderte
+// Vorlage auf, ohne dass der wechselnde Stand des Repos stört.
+func checkModRenders(t *testing.T, root, cp, text string) {
+	t.Helper()
+	const mark = "export const RENDERS = "
+	i := strings.Index(text, mark)
+	if i < 0 {
+		t.Fatalf("%s: RENDERS fehlt; mit -self neu erzeugen", cp)
+	}
+	var renders []modRender
+	if err := json.Unmarshal([]byte(text[i+len(mark):]), &renders); err != nil {
+		t.Fatalf("%s: RENDERS unlesbar: %v", cp, err)
+	}
+	for _, r := range renders {
+		if r.ExitCode != 0 {
+			continue // absichtlich abgelehnte Aufrufe haben keinen Prompt
+		}
+		var out struct{ Name, Prompt string }
+		if json.Unmarshal([]byte(r.Stdout), &out) != nil || out.Name == "" {
+			t.Errorf("%v: keine gültige Ausgabe gespeichert", r.Argv)
+			continue
+		}
+		src, err := os.ReadFile(filepath.Join(root, "leno-guide", "workflows", out.Name+".md"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		body := string(src)
+		if parts := strings.SplitN(body, "\n---\n", 2); strings.HasPrefix(body, "---\n") && len(parts) == 2 {
+			body = parts[1]
+		}
+		for _, line := range strings.Split(body, "\n") {
+			line = strings.TrimSpace(line)
+			if line == "" || strings.Contains(line, "{{") {
+				continue
+			}
+			if !strings.Contains(out.Prompt, line) {
+				t.Errorf("%s: gespeicherter Prompt zu %q passt nicht mehr zur Vorlage (fehlt %q); mit -self neu erzeugen", cp, out.Name, line)
+				break
+			}
 		}
 	}
 }

@@ -5,6 +5,7 @@
 
 import type { ConceptCard, Row } from '../../types'
 import { withFilesKpi } from '../files'
+import { INBOX_KPI, inboxKpiText } from '../inbox'
 import { NO_CONCEPT, kpiLabel } from '../model'
 import type { Tab, TabContext } from './tab'
 
@@ -73,11 +74,18 @@ export const start: Tab = {
     return (
       <Box flexDirection="column">
         <Box flexDirection="row" gap={2} flexWrap="wrap" marginBottom={1}>
-          {withFilesKpi(v.kpis, c.files).map(k => (
-            <Text key={`kpi-${k.key}`}>
-              <Text bold>{String(k.value)}</Text> {kpiLabel(k)}
-            </Text>
-          ))}
+          {withFilesKpi(v.kpis, c.files).map(k =>
+            // Eingang: „Eingang: n neu“, ein Klick öffnet den Reiter „Eingang“ (Feature inbox, AC-06).
+            k.key === INBOX_KPI ? (
+              <Button key={`kpi-${k.key}`} plain onPress={() => c.openTab?.('inbox')}>
+                <Text color={k.value > 0 ? 'warning' : undefined}>{inboxKpiText(k.value)}</Text>
+              </Button>
+            ) : (
+              <Text key={`kpi-${k.key}`}>
+                <Text bold>{String(k.value)}</Text> {kpiLabel(k)}
+              </Text>
+            ),
+          )}
         </Box>
         <Box key="concepts" flexDirection="column" marginBottom={1}>
           <Text bold>Vorhaben</Text>

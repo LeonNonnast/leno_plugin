@@ -1,12 +1,12 @@
 // Mod „Projektübersicht“: zeigt neben dem Chat, was im Repo ansteht, in Reitern (Start, Architektur,
-// Arbeit, Changelog, Dateien, Worktrees, Abläufe). Die Daten kommen aus `leno overview --json` (Kennzahlen,
+// Arbeit, Changelog, Dateien, Worktrees, Abläufe, Eingang). Die Daten kommen aus `leno overview --json` (Kennzahlen,
 // Konzepte und alle Objekte in einem Aufruf), `leno worktrees --json`, für den Changelog aus
 // `leno changelog --json` (nur solange dieser Reiter offen ist) und für die geänderten Dateien aus
 // `leno files --json`; fehlt leno oder ist es zu alt, steht ein Hinweis da. Der Mod liest keine
 // Markdown-Dateien.
 //
 // Jeder Reiter steht in hooks/tabs/<name>.tsx; hier liegen Laden, Reiterleiste und Tasten
-// (← und → blättern, 1 bis 7 wählen, r lädt neu; im Reiter Architektur Backspace zurück). Neu
+// (← und → blättern, 1 bis 8 wählen, r lädt neu; im Reiter Architektur Backspace zurück). Neu
 // gelesen wird nach jeder Antwort, die geänderten Dateien zusätzlich kurz nach jedem Schreiben
 // einer Datei (Edit, Write).
 //
@@ -24,9 +24,10 @@ import type { EngineInterface, Register, Timer } from 'claude-code'
 import type { FilesState, Loaded, Place, Target } from '../types'
 import { judgeChangelog, nextChangelog } from './changelog'
 import { FILES_LIMIT, FILES_TIMEOUT_MS, FLASH_MS, SETTLE_MS, judgeFiles, nextFiles, relativeTo } from './files'
+import { inboxOf } from './inbox'
 import type { FilesRun } from './files'
 import { LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded, judgeOverview, lenoMissing, lenoNotInPath, lenoOldFor, lenoOldWithOther, plainText, refOf, str, viewOf } from './model'
-import { TABS, stepTab } from './tabs'
+import { TABS, stepTab, tabIndex } from './tabs'
 import { allRepos, repoPicker } from './tabs/all'
 import { ADR_ID, workOf } from './work'
 import { EMPTY_BUILDER, RENDER_TIMEOUT_MS, addPick, stepHasInput, chooseWorkflow, judgeRender, judgeWorkflows, objectPicks, promptText, renderArgs, skillPicks, stepsOf, toggleMulti, togglePick, withValue } from './workflows'
@@ -37,7 +38,7 @@ import { ALL, allStatus, chosenRepo, hasChoice, judgeWorkspace, nextWorkspace, p
 const PANE = 'project-overview'
 const TITLE = 'Projektübersicht'
 
-const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-8' })
+const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-9' })
 /** Wurzel des Repos (ohne Git der Arbeitsordner), einmal je Sitzung ermittelt. */
 const placeAtom = atom({ plugin: 'project-overview', key: 'place' } as const, null, { shape: 'place-1' })
 /** Repos des Arbeitsordners; null, solange nicht gelesen oder der Ordner selbst ein Repo ist. */
@@ -179,7 +180,7 @@ function compose(objects: Ran | undefined, worktrees: Loaded['worktrees'], other
   if ('start' in verdict) {
     const view = { ...viewOf(verdict.objects), kpis: [...verdict.start.kpis] }
     if (worktrees?.list) view.kpis.push(activeKpi(worktrees.list))
-    return { view, start: verdict.start, work: workOf(verdict.objects), worktrees, ...note }
+    return { view, start: verdict.start, work: workOf(verdict.objects), inbox: inboxOf(verdict.objects), worktrees, ...note }
   }
   if ('problem' in verdict) return { problem: verdict.problem, worktrees, ...note }
   // Fehlt leno oder ist es zu alt – nie beides in einem Hinweis (AC-07).
@@ -747,6 +748,11 @@ export const register: Register = on => {
         prefix,
         notice: await read($, noticeAtom),
         ...(flows ? { flows } : {}),
+        openTab: key => {
+          // Unbekannter Schlüssel: nichts tun, statt über wrap(-1) den letzten Reiter zu öffnen.
+          const n = tabIndex(key)
+          if (n >= 0) void selectTab($, n).catch(() => undefined)
+        },
         arch: {
           path: await read($, archAtom),
           open: key => void update($, archAtom, p => archOpen(v?.architecture, p, key)),

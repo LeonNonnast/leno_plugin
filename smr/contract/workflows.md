@@ -21,7 +21,7 @@ Jeder Ablauf hat:
 | `fields[]` | `name`, `label`, `kind`, `step`, `required`, `multiple`, `default`, `options[]` (`value`, `label`), `hint` |
 | `skills[]`, `objects[]` | Vorauswahl: Namen von Skills und Dateien relativ zum Repo |
 
-Bei `feature`, `intent` und `task` füllt `leno` `options` aus den Objekten des Repos: alle Features, offene Intents (nicht `done`, nicht `cancelled`), offene Tasks offener Intents (`I-0013/T2`). Ohne Möglichkeiten sagt `hint` warum. Bei `execution` sind es `self` und `subagents`.
+Bei `feature`, `intent`, `task` und `note` füllt `leno` `options` aus den Objekten des Repos: alle Features, offene Intents (nicht `done`, nicht `cancelled`), offene Tasks offener Intents (`I-0013/T2`), neue Einträge im Eingang (Status `neu`, [inbox](../../docs/features/F-0013-inbox.md)). Ohne Möglichkeiten sagt `hint` warum. Bei `execution` sind es `self` und `subagents`.
 
 ## leno.workflow-render/1
 

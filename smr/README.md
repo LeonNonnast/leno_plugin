@@ -16,13 +16,13 @@ Beide Oberflächen brauchen `leno` ([Bauen](../cli/README.md)), z. B. aus dem Or
 claude --plugin-dir smr/claude-mod
 ```
 
-Im Chat `/project-overview` eingeben. Der Bereich hat sieben Reiter: Start, Architektur, Arbeit, Changelog, Dateien, Worktrees, Abläufe; ← und → blättern, 1 bis 7 wählen direkt, r lädt neu.
+Im Chat `/project-overview` eingeben. Der Bereich hat acht Reiter: Start, Architektur, Arbeit, Changelog, Dateien, Worktrees, Abläufe, Eingang; ← und → blättern, 1 bis 8 wählen direkt, r lädt neu.
 
 ### Startseite
 
 Der Reiter Start ist die Startseite ([overview-start](../docs/features/F-0008-overview-start.md)) und beantwortet beim Wiedereinstieg: Wie steht es um das Projekt, und worum geht es in seinen Vorhaben?
 
-- **Kennzahlen** oben: Vorhaben, Features, Akzeptanzkriterien, offene Entscheidungen, Intents in Arbeit, offene Tasks, erledigte Akzeptanzkriterien, Prüfmeldungen, geänderte Dateien und aktive Worktrees. Eine Kennzahl ohne gültigen Wert fehlt, statt 0 zu zeigen.
+- **Kennzahlen** oben: Vorhaben, Features, Akzeptanzkriterien, offene Entscheidungen, Intents in Arbeit, offene Tasks, erledigte Akzeptanzkriterien, Prüfmeldungen, geänderte Dateien, aktive Worktrees und „Eingang: n neu“; ein Klick auf diese öffnet den Reiter [Eingang](#eingang). Eine Kennzahl ohne gültigen Wert fehlt, statt 0 zu zeigen.
 - **Vorhaben** darunter: jedes Konzept des Repos mit seinem Titel, das oberste zuerst, dann nach Ordner. Ein Klick klappt ein Vorhaben auf oder zu; beim Öffnen ist nur das oberste aufgeklappt. Aufgeklappt stehen da: **Idee** (das Problem und das Ziel in einem Satz), **Vision**, **Mission** und **Strategie**. Fehlt etwas davon, steht dort ein kurzer Hinweis, und `leno` zählt es als Prüfmeldung.
 - Darunter vorerst Features, Entscheidungen, offene Arbeit und Prüfmeldungen.
 
@@ -65,7 +65,11 @@ Abläufe baut einen Auftrag an den Agenten per Klick zusammen, damit er jedes Ma
 4. **Kontext:** vorausgewählte Skills und Dateien, abwählbar per Klick; weitere Skills aus „Skill ergänzen“, weitere Dateien per Pfad. Genannt werden nur Namen und `@Datei`, nicht der Inhalt. Ein Skill, den `leno skills` nicht findet, ist als „nicht installiert“ markiert.
 5. **Vorschau:** der ganze Prompt, wie `leno workflow render` ihn zusammensetzt, darüber Hinweise (z. B. ein nicht installierter Skill oder ein Entwicklungs-Branch aus `leno.yaml`, den es nicht gibt). Fehlt ein Pflichtfeld, steht die Meldung von `leno` da. **ins Eingabefeld** legt den Prompt ins Eingabefeld; abgeschickt wird erst, wenn du Enter drückst.
 
-Am Ende jedes Prompts hängt `leno` die Leitplanken an, die kein Ablauf ersetzen kann; bei Abläufen, die etwas umsetzen, davor den Abschluss mit eigenem Branch, Tests, Review und Pull Request bzw. `merge --no-ff` in den Entwicklungs-Branch. In einem Schritt mit Textfeld bewegen ← und → den Cursor statt den Reiter zu wechseln; 1 bis 7 wechseln weiter. Dasselbe ohne Mod: `leno workflows` und `leno workflow render` ([Befehle](../leno-guide/skills/leno-cli/SKILL.md)).
+Am Ende jedes Prompts hängt `leno` die Leitplanken an, die kein Ablauf ersetzen kann; bei Abläufen, die etwas umsetzen, davor den Abschluss mit eigenem Branch, Tests, Review und Pull Request bzw. `merge --no-ff` in den Entwicklungs-Branch. In einem Schritt mit Textfeld bewegen ← und → den Cursor statt den Reiter zu wechseln; 1 bis 8 wechseln weiter. Dasselbe ohne Mod: `leno workflows` und `leno workflow render` ([Befehle](../leno-guide/skills/leno-cli/SKILL.md)).
+
+### Eingang
+
+Eingang zeigt Ideen, Feedback und Fehler, die beim Arbeiten festgehalten wurden ([inbox](../docs/features/F-0013-inbox.md)): nach Status in der Reihenfolge neu, übernommen, erledigt, verworfen, je Zeile Kennung, Art, Herkunft (Mensch oder Agent), Bezug und Text, bei abgearbeiteten Einträgen das Ergebnis. Ein Klick legt einen Verweis auf den Eintrag ins Eingabefeld. Festgehalten wird mit `leno note add` ([Befehle](../leno-guide/skills/leno-cli/SKILL.md)), auch vom Agenten selbst, wenn ihn ein Leno-Skill, `leno` oder der Mod behindert; abgearbeitet mit dem Ablauf „Eingang abarbeiten“ im Reiter Abläufe. Kennt `leno` den Eingang noch nicht, sagt der Reiter, dass es zu alt ist.
 
 ### Mehrere Repos
 

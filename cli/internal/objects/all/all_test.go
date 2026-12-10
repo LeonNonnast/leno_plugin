@@ -39,7 +39,7 @@ func scan(t *testing.T) doc {
 func TestNewTypeLeavesExistingOutput(t *testing.T) {
 	before := scan(t)
 	objects.Register(&objects.Adapter{
-		Type:       "note",
+		Type:       "memo",
 		Label:      "Notizen",
 		Convention: func(p string) bool { return objects.InDir(p, "notes", nil) },
 		Configured: func(*intent.Config, string) bool { return false },
@@ -51,7 +51,7 @@ func TestNewTypeLeavesExistingOutput(t *testing.T) {
 	})
 	after := scan(t)
 
-	if strings.Join(after.Types, ",") != "adr,changelog,component,concept,feature,intent,note" {
+	if strings.Join(after.Types, ",") != "adr,changelog,component,concept,feature,intent,memo,note" {
 		t.Errorf("types: %v", after.Types)
 	}
 	old := map[string]bool{}
@@ -61,7 +61,7 @@ func TestNewTypeLeavesExistingOutput(t *testing.T) {
 	added := 0
 	for _, o := range after.Objects {
 		if !old[string(o)] {
-			if !strings.Contains(string(o), `"type": "note"`) {
+			if !strings.Contains(string(o), `"type": "memo"`) {
 				t.Errorf("bestehendes Objekt verändert: %s", o)
 			}
 			added++
@@ -76,10 +76,10 @@ func TestNewTypeLeavesExistingOutput(t *testing.T) {
 	}
 	found := false
 	for _, typ := range objects.Creatable() {
-		found = found || typ == "note"
+		found = found || typ == "memo"
 	}
 	if !found {
-		t.Error("leno new note fehlt")
+		t.Error("leno new memo fehlt")
 	}
 }
 

@@ -6,7 +6,8 @@
     "component",
     "concept",
     "feature",
-    "intent"
+    "intent",
+    "note"
   ],
   "counts": {
     "adr": 0,
@@ -15,6 +16,7 @@
     "concept": 0,
     "feature": 0,
     "intent": 0,
+    "note": 0,
     "findings": 0
   },
   "objects": [],

@@ -399,3 +399,41 @@ test('Modell: ← und → gehören einem Textfeld, wenn der Schritt eins hat', (
   expect(stepHasInput(byName('idea'), b('idea', 1))).toBe(true) // Idee als Text
   expect(stepHasInput(byName('review'), b('review', 4))).toBe(false) // Vorschau
 })
+
+// ── Ablauf „Eingang abarbeiten“ (Feature inbox, AC-08, AC-09) ────────────────
+
+test('Modell: Ablauf „Eingang abarbeiten“ wählt neue Einträge aus leno, setzt etwas um', () => {
+  const w = byName('inbox')
+  expect(w.title).toBe('Eingang abarbeiten')
+  expect(w.isImplementing).toBe(true)
+  const notes = w.fields.find(f => f.name === 'notes')!
+  expect([notes.kind, notes.step, notes.isMultiple]).toEqual(['note', 'select', true])
+  expect(notes.options.length).toBeGreaterThan(0)
+  expect(notes.options.every(o => /^N-\d{4}$/.test(o.value))).toBe(true)
+  expect(stepsOf(w)).toEqual(['workflow', 'select', 'context', 'preview'])
+})
+
+test('Reiter Abläufe: „Eingang abarbeiten“ – Eintrag wählen, Prompt mit Status im selben Commit und Push nur mit Zustimmung', async ($, on) => {
+  const { runs, fills } = engine(on)
+  const note = byName('inbox').fields.find(f => f.name === 'notes')!.options[0]!.value
+  const n = RENDERS.findIndex(r => r.argv.includes('inbox'))
+  expect(n).toBeGreaterThanOrEqual(0)
+  let ui = await openFlows($)
+  await ui.press({ key: 'wf-inbox' })
+  await ui.press({ key: 'wf-next' })
+  await ui.press({ key: `multi-notes-${note}` })
+  await ui.press({ key: 'wf-next' })
+  expect(await ui.find({ type: 'Text', text: /\[x\] leno-guide/ })).toBeDefined()
+  await ui.press({ key: 'wf-next' })
+  await ui.unmount()
+  ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(runs.filter(r => r[1] === 'workflow')).toEqual([RENDERS[n]!.argv])
+  const prompt = rendered(n).prompt
+  for (const part of ['`status: übernommen`', '`status: erledigt`', 'im selben Commit wie die Korrektur', '`status: verworfen`', 'Gepusht wird nur, wenn es einen Remote gibt und ich ausdrücklich zustimme']) {
+    expect(prompt).toContain(part)
+  }
+  expect(prompt).toContain(`${note} „`)
+  await ui.press({ key: 'wf-fill' })
+  expect(fills).toEqual([`${prompt.trimEnd()} `])
+  await ui.unmount()
+})
