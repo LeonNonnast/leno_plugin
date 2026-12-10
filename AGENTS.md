@@ -38,9 +38,12 @@ Wie Objekttypen erkannt, ausgelesen, geprüft, erzeugt und dargestellt werden, b
 ```bash
 (cd leno-guide && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover tests)
 (cd cli && test -z "$(gofmt -l .)" && go vet ./... && go test ./...)
+leno validate
 claude plugin validate smr/claude-mod && claude plugin test smr/claude-mod
 (cd smr/vscode && npm test)
 ```
+
+Diese Befehle und bei Pull Requests `leno check range` führt der CI-Workflow [ci.yml](.github/workflows/ci.yml) aus; wie er die Werkzeuge installiert, steht dort.
 
 ## Arbeitsweise
 
