@@ -24,6 +24,8 @@ Nicht dazu gehören: das Einrichten in einzelnen Projekten (z. B. Leno-Prüfung 
 - AC-05: Fehlt ein Client, meldet die Installation das verständlich und richtet die übrigen trotzdem ein.
 - AC-06: Ein Befehl entfernt Marketplace und Plugins wieder aus allen Clients.
 - AC-07: Jeder Befehl meldet am Ende in Alltagssprache, was er getan hat; auf Wunsch auch maschinenlesbar.
+- AC-08: Wer das Repo zum ersten Mal sieht, findet im README im Stamm, was er braucht und welche Schritte `leno` und die Plugins einrichten, prüfen, aktualisieren und entfernen, ohne weitere Dateien lesen zu müssen.
+- AC-09: Antwortet ein Client nicht innerhalb einer kurzen Zeitgrenze, bricht `leno` den Aufruf ab, nennt den Aufruf, der hängt, und die Befehle zum Einrichten bzw. Entfernen von Hand; die übrigen Clients werden trotzdem bearbeitet.
 
 ## Grenzfälle und Fehlerfälle
 
@@ -37,6 +39,7 @@ Nicht dazu gehören: das Einrichten in einzelnen Projekten (z. B. Leno-Prüfung 
 | Ordner des Marketplace gibt es nicht mehr | Entfernen geht über den Namen des Marketplace; fehlt er, nennt die Meldung die eingetragenen Namen |
 | Plugin ohne Versionsangabe | Wird installiert; ob es eine neuere Fassung gibt, ist nicht erkennbar, das wird gemeldet. Aktualisiert wird nur, wenn sich die Version ändert (Vorschlag, offen) |
 | Name eines Plugins oder des Marketplace mit unzulässigen Zeichen | Wird übersprungen bzw. abgelehnt und so gemeldet; zulässig sind Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich, vorne Buchstabe oder Ziffer (Vorschlag, offen) |
+| Client antwortet nicht (z. B. hängt `codex plugin list`) | Nach 20 s abgebrochen, Client gilt als gescheitert; Meldung mit dem hängenden Aufruf und den Befehlen von Hand, die übrigen Clients laufen weiter. Die Zeitgrenze ändert `LENO_CLIENT_TIMEOUT` (Vorschlag, offen) |
 | Stand nach dem Ändern nicht lesbar | Gilt nicht als erledigt; Meldung, dass der Stand nicht prüfbar ist |
 | Aufruf ohne Bestätigung | Zeigt nur, was geschehen würde; nichts wird verändert |
 | Keine Schreibrechte im Konfigurationsordner eines Clients | Meldung mit betroffenem Ordner, übrige Clients werden eingerichtet |
@@ -44,7 +47,7 @@ Nicht dazu gehören: das Einrichten in einzelnen Projekten (z. B. Leno-Prüfung 
 ## Verweise und offene Fachfragen
 
 - Entscheidungen: [ADR-0001](../adr/ADR-0001-marketplace-cli.md), [ADR-0002](../adr/ADR-0002-go-language.md).
-- Offen: Wie kommt `leno` selbst auf den Rechner (Download, Paketverwaltung, Skript)?
+- Offen: Wie kommt `leno` selbst auf den Rechner (Download, Paketverwaltung, Skript)? Bis dahin baut man es aus dem Klon ([README](../../README.md)).
 - Claude Code und Codex bringen eigene Befehle mit (`claude plugin …`, `codex plugin …`); `leno` ruft sie auf, statt deren Einstellungen selbst zu schreiben. Codex liest dabei auch `.claude-plugin/marketplace.json`. Erprobt am 2026-12-10 mit Claude Code 2.1.341 und codex-cli 0.168.0 in einem leeren Home-Ordner: Eintragen, Installieren, Aktualisieren (Claude Code `plugin update`, Codex erneutes `plugin add`) und Entfernen.
 - Offen: Ob Codex Hooks aus Plugins lädt, ist ungeprüft.
 - Woher kommt der Marketplace: zunächst nur ein lokaler Ordner – `--from <ordner>`, sonst `marketplace:` aus der Nutzereinstellung `~/.leno/config.yaml`, sonst das Repo, in dem `leno` aufgerufen wird, wenn es ein Marketplace ist (Vorschlag, offen). Git-Repo oder Release bleiben offen.
