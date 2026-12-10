@@ -1,6 +1,6 @@
 // Mod „Projektübersicht“: zeigt neben dem Chat, was im Repo ansteht, in Reitern (Start, Architektur,
-// Arbeit, Dateien, Worktrees). Die Daten kommen aus `leno objects --json`; fehlt leno oder ist es
-// zu alt, steht ein Hinweis da. Der Mod liest keine Markdown-Dateien.
+// Arbeit, Dateien, Worktrees). Die Daten kommen aus `leno objects --json` und `leno worktrees --json`;
+// fehlt leno oder ist es zu alt, steht ein Hinweis da. Der Mod liest keine Markdown-Dateien.
 //
 // Jeder Reiter steht in hooks/tabs/<name>.tsx; hier liegen Laden, Reiterleiste und Tasten
 // (← und → blättern, 1 bis 5 wählen, r lädt neu).
@@ -12,11 +12,12 @@ import type { Loaded, Target } from '../types'
 import { LENO_MISSING, LENO_TIMEOUT_MS, NO_DATA, judgeLeno, plainText, refOf, viewOf } from './model'
 import type { LenoRun } from './model'
 import { TABS, stepTab } from './tabs'
+import { activeKpi, judgeWorktrees, worktreeRef, worktreesOf } from './worktrees'
 
 const PANE = 'project-overview'
 const TITLE = 'Projektübersicht'
 
-const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-3' })
+const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-4' })
 /** Wurzel des Repos, einmal je Sitzung ermittelt. */
 const rootAtom = atom({ plugin: 'project-overview', key: 'root' } as const, '')
 /** Gewählter Reiter (Index in TABS). */
@@ -33,10 +34,10 @@ async function rootOf($: EngineInterface): Promise<string> {
   return root
 }
 
-async function runLeno($: EngineInterface, root: string): Promise<LenoRun> {
+async function runLeno($: EngineInterface, root: string, command: 'objects' | 'worktrees'): Promise<LenoRun> {
   const started = Date.now()
   try {
-    const r = await $.process.run(['leno', 'objects', '--json'], { cwd: root, timeoutMs: LENO_TIMEOUT_MS })
+    const r = await $.process.run(['leno', command, '--json'], { cwd: root, timeoutMs: LENO_TIMEOUT_MS })
     return { kind: 'done', exitCode: r.exitCode, stdout: r.stdout, isTruncated: r.isStdoutTruncated }
   } catch (err) {
     // Abgelehnt heißt: startet nicht (leno fehlt) oder läuft noch nach der Frist.
@@ -46,12 +47,23 @@ async function runLeno($: EngineInterface, root: string): Promise<LenoRun> {
   }
 }
 
-/** Liest die Objekte aus leno und liefert die fertige Ansicht oder den Grund, warum es keine gibt. */
+/**
+ * Liest Objekte und Worktrees aus leno und liefert die fertige Ansicht oder den Grund, warum es
+ * keine gibt. Die Worktrees haben ihren eigenen Hinweis; die Kennzahl „aktive Worktrees“ kommt nur
+ * dazu, wenn leno sie geliefert hat.
+ */
 async function load($: EngineInterface): Promise<Loaded> {
-  const verdict = judgeLeno(await runLeno($, await rootOf($)))
-  if ('objects' in verdict) return { view: viewOf(verdict.objects) }
-  if ('problem' in verdict) return { problem: verdict.problem }
-  return { problem: LENO_MISSING }
+  const root = await rootOf($)
+  const [objects, trees] = await Promise.all([runLeno($, root, 'objects'), runLeno($, root, 'worktrees')])
+  const verdict = judgeLeno(objects)
+  const worktrees = worktreesOf(judgeWorktrees(trees))
+  if ('objects' in verdict) {
+    const view = viewOf(verdict.objects)
+    if (worktrees.list) view.kpis.push(activeKpi(worktrees.list))
+    return { view, worktrees }
+  }
+  if ('problem' in verdict) return { problem: verdict.problem, worktrees }
+  return { problem: LENO_MISSING, worktrees }
 }
 
 // Neu laden nur einmal gleichzeitig: Wer während eines Laufs fragt, bekommt einen weiteren Lauf
@@ -84,12 +96,12 @@ function refresh($: EngineInterface): Promise<Loaded> {
   return inFlight
 }
 
-/** Legt eine Referenz auf Datei und Zeile ins Eingabefeld des Chats. */
-async function toChat($: EngineInterface, t: Target): Promise<void> {
+/** Legt einen Verweis (auf Datei und Zeile oder einen Worktree) ins Eingabefeld des Chats. */
+async function toChat($: EngineInterface, ref: string): Promise<void> {
   const box = await $.prompt.read().catch(() => ({ text: '' }))
   const sep = box.text && !/\s$/.test(box.text) ? ' ' : ''
-  const filled = await $.prompt.fill({ text: `${sep}${refOf(t)} `, mode: 'append' }).catch(() => ({ isFilled: false }))
-  if (!filled.isFilled) $.ui.toast(`Konnte nichts ins Eingabefeld legen: ${refOf(t)}`)
+  const filled = await $.prompt.fill({ text: `${sep}${ref} `, mode: 'append' }).catch(() => ({ isFilled: false }))
+  if (!filled.isFilled) $.ui.toast(`Konnte nichts ins Eingabefeld legen: ${ref}`)
 }
 
 const wrap = (n: number) => ((n % TABS.length) + TABS.length) % TABS.length
@@ -151,7 +163,12 @@ export const register: Register = on => {
             <Button key={`tab-${t.key}`} label={t.label} hotkey={String(n + 1)} plain dimColor={n !== at} onPress={() => selectTab($, n)} />
           ))}
         </Box>
-        {tab.render({ ui, loaded: now, toChat: t => void toChat($, t) })}
+        {tab.render({
+          ui,
+          loaded: now,
+          toChat: (t: Target) => void toChat($, refOf(t)),
+          toChatWorktree: (dir: string) => void toChat($, worktreeRef(dir)),
+        })}
         <Box flexDirection="row" gap={2} marginTop={1}>
           <Text dimColor>← → oder 1–5 wechseln den Reiter.</Text>
           <Button key="reload" label="Neu laden" hotkey="r" plain dimColor onPress={() => refresh($)} />

@@ -15,7 +15,7 @@ tasks:
     title: Reiter „Worktrees“ im Mod und Kennzahl aktiver Worktrees
     duties: [test]
     covers: [AC-01, AC-06]
-    status: open
+    status: done
   - id: T3
     title: Reiter „Worktrees“ in der Beschreibung von smr erklärt
     duties: ["docs:smr/README.md"]

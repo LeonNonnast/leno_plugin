@@ -12,6 +12,8 @@ export interface TabContext {
   loaded: Loaded
   /** Legt einen Verweis auf Datei und Zeile ins Eingabefeld des Chats. */
   toChat: (t: Target) => void
+  /** Legt einen Verweis auf den Ordner eines Worktrees ins Eingabefeld des Chats. */
+  toChatWorktree: (dir: string) => void
 }
 
 export interface Tab {
