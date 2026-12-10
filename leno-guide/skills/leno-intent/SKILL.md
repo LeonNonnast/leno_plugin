@@ -27,14 +27,18 @@ Pfade stehen in `leno.yaml`; bestehende Ablagen des Projekts gehen vor.
 
 ## Ablauf
 
-1. **Anlegen:** Intent über `leno` aus der Vorlage anlegen; die freie ID zählt über alle Branches (siehe „Dateien anlegen“). Branch `<typ>/I-0012-kurztitel` (`feature/`, `fix/`, `refactor/`, `docs/`, `patch/`). Startstatus ist `planned`.
-2. **Feinentwurf (`planned`):** Vorhandene Spezifikation verlinken, nur offene Änderungsfragen klären und Tasks mit passenden Pflichten schneiden. ADR oder TRD nur bei eigenständigem Entscheidungs- oder Designbedarf anlegen bzw. anpassen. Erlaubt sind nur Planungsdateien.
+1. **Anlegen:** Intent und Branch `<typ>/I-0012-kurztitel` (`feature/`, `fix/`, `refactor/`, `docs/`, `patch/`) in einem Schritt über `leno` anlegen; die freie ID zählt über alle Branches (siehe „Dateien anlegen“). Setzt der Intent ein Feature um, es gleich mit angeben. Startstatus ist `planned`.
+2. **Feinentwurf (`planned`):** Vorhandene Spezifikation verlinken, nur offene Änderungsfragen klären und Tasks mit passenden Pflichten schneiden; je Task in `covers:` die Akzeptanzkriterien des Features nennen, die er erfüllt. ADR oder TRD nur bei eigenständigem Entscheidungs- oder Designbedarf anlegen bzw. anpassen. Erlaubt sind nur Planungsdateien.
 3. **Umsetzung (`in_progress`):** Jeder Commit trägt `Task: I-0012/T1`. Ein Task darf beliebig viele Commits haben, ein Commit mehrere Task-Trailer. Den Task-Status in der Intent-Datei pflegen.
 4. **Task abschließen:** Im letzten Commit des Tasks `status: done` setzen. Dann prüft Leno die Pflichten über alle Commits dieses Tasks.
 5. **Review (`review`):** Befunde als Commits zum betroffenen Task oder als neuer Task.
 6. **Abschließen:** Den Intent auf `done` setzen. Bei relevanter Auslieferungsänderung einen kurzen Changelog-Eintrag mit Verweis ergänzen; die Pflicht dafür im betroffenen Task führen. Ein abgebrochener Intent wird `cancelled`.
 
 Empfohlene Reihenfolge der Tasks: Feinentwurf → Umsetzung → Review-Befunde → Test und Doku. Die Prüfung erzwingt sie nicht.
+
+## Bezug zu Features
+
+Setzt ein Intent ein Feature um, nennt er es in `feature:` (Dateiname des Features ohne `.md`); jeder Task nennt in `covers:` die Akzeptanzkriterien, die er erfüllt, z. B. `[AC-01, AC-03]`. Daraus ergibt sich der Fortschritt je Feature: Ein Kriterium zählt, sobald ein erledigter Task es nennt. Bugfix, Refactoring und kleine Änderungen ohne Feature lassen beides weg. Aktiv ist ein Intent, den der Branch nennt und der `in_progress` oder `review` ist; ohne aktiven Intent sind nur Planungsdateien frei (Intent, Feature, ADR, TRD, Konzept).
 
 ## Pflichten
 
@@ -59,6 +63,7 @@ Die Prüfung läuft vor jedem Commit (commit-msg-Hook) und in der CI über alle 
 | L3 | Ein Task auf `done` hat alle Pflichten erfüllt. |
 | L4 | Umfang und Mindestpflichten passen zum Intent-Typ. |
 | L6 | Ein Intent auf `done` hat keine offenen Tasks und mindestens einen erledigten Task. |
+| L7 | `feature:` nennt ein vorhandenes Feature, `covers:` nur Akzeptanzkriterien, die es dort gibt; gemeldet mit Datei und Zeile. |
 
 L5 (pauschale ADR-Pflicht bei CONCEPT-Änderungen) entfällt; die übrigen Regelnummern bleiben stabil. Ob eine wesentliche Entscheidung ein ADR braucht, wird im Review beurteilt. Explizite ADR-, TRD- und Changelog-Pflichten prüft weiterhin L3. Ein Intent-Abschluss allein erzwingt keinen Changelog-Eintrag; dessen fachliche Relevanz wird im Review beurteilt.
 
@@ -81,7 +86,8 @@ Ohne Trailer zulässig: Merge-Commits, `fixup!`/`squash!`/`amend!`, Commits, die
 
 ## Als Agent
 
-- Vor der ersten Änderung Branch und Intent bestimmen. Fehlt ein passender Intent, ihn vorschlagen, statt eine Ausnahme zu setzen.
+- Vor der ersten Änderung den Stand des Branches über `leno` abfragen: aktiver Intent, offene Tasks, nächster Schritt. Fehlt ein passender Intent, ihn vorschlagen, statt eine Ausnahme zu setzen.
+- Sperrt der Agenten-Hook eine Änderung, den genannten nächsten Schritt gehen (Intent anlegen oder auf `in_progress` setzen), nicht über die Shell ausweichen.
 - Jeden Commit mit Task-Trailer versehen und den Task-Status im selben Zug pflegen.
 - Ausnahmen nur mit nachvollziehbarem Grund und nach Rücksprache mit dem Nutzer.
 - Bei einer LENO-Meldung den genannten nächsten Schritt ausführen; die Prüfung nicht umgehen.
@@ -110,4 +116,4 @@ Die Prüfung belegt Zuordnung, Lebenszyklus und erfüllte Pflichten. Ob ein TRD 
 
 ## Dateien anlegen
 
-Intents entstehen aus der Vorlage über `leno`; Aufruf, nächste freie ID und Prüfung im Skill [leno-cli](../leno-cli/SKILL.md).
+Intents entstehen samt Branch aus der Vorlage über `leno`; Aufruf, nächste freie ID, Stand des Branches und Prüfung im Skill [leno-cli](../leno-cli/SKILL.md). Sperre vor dem Schreiben und Sitzungshinweis: Skill [leno-setup](../leno-setup/SKILL.md), Abschnitt „Agenten-Hooks“.

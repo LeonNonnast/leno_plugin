@@ -1,6 +1,6 @@
 ---
 name: leno-cli
-description: Leno Guide – Befehle der CLI leno, mit Anlass und Grund. Einziger Ort der Befehlsreferenz; andere Leno-Skills verweisen hierher. Verwenden, wenn eine Leno-Datei (Konzept, Feature, Intent, ADR) angelegt, eine Entscheidung angenommen, die Objekte eines Repos samt Beziehungen oder seine Worktrees gelesen, Angaben geprüft, die nächste Intent-ID gebraucht oder die Leno-Prüfung eingerichtet oder ausgeführt wird.
+description: Leno Guide – Befehle der CLI leno, mit Anlass und Grund. Einziger Ort der Befehlsreferenz; andere Leno-Skills verweisen hierher. Verwenden, wenn eine Leno-Datei (Konzept, Feature, Intent, ADR) angelegt, eine Entscheidung angenommen, die Objekte eines Repos samt Beziehungen oder seine Worktrees gelesen, Angaben geprüft, ein Intent samt Branch angelegt, der Stand des Branches abgefragt, die nächste Intent-ID gebraucht oder die Leno-Prüfung eingerichtet oder ausgeführt wird.
 ---
 
 # Befehle von leno
@@ -22,16 +22,41 @@ Alle Befehle wirken im Repo des aktuellen Ordners; `--root <ordner>` vor dem Bef
 | `leno overview --workspace [--json]` | In einem Arbeitsordner, der selbst kein Repo ist, aber Repos als direkte Unterordner enthält: die Kennzahlen der Startseite je Repo und ihre Summe; ein Repo ohne lesbare Übersicht steht mit Meldung da und fehlt in der Summe, ebenso ein weiterer Worktree eines Repos im selben Ordner. Im Repo selbst genau dieses Repo. | Mehrere Repos verstehen, ohne die Sitzung zu wechseln; Vertrag [leno.workspace/1](../../../smr/contract/README.md#vertrag-lenoworkspace1). |
 | `leno files [--limit <n>] [--json]` | Welche Dateien sind gerade neu, geändert, gelöscht oder umbenannt? Für den Reiter „Dateien“ und für einen schnellen Blick, was ein Agent angefasst hat. `--limit` kürzt die Liste, die Gesamtzahl bleibt. | Quelle ist allein `git status`; jede Datei einmal, gemessen am letzten Commit. Fester Vertrag [leno.files/1](../../../smr/contract/files.md). Ohne Git-Repo ein Hinweis statt eines Fehlers. |
 | `leno worktrees [--json]` | Was in den Worktrees des Repos läuft: Branch, Vorsprung und Rückstand zur Basis (`base_branch` aus `leno.yaml`, sonst `main`), offene Dateien, letzter Commit und Zustand (aktiv, ruhend, erledigt). Vor dem Aufräumen oder wenn mehrere Agenten parallel arbeiten. | Feste Regeln für den Zustand statt Schätzung, Vertrag [leno.worktrees/1](../../../smr/contract/README.md#vertrag-lenoworktrees1). |
-| `leno validate [pfad]` | Nach dem Bearbeiten einer Leno-Datei, vor dem Commit: Sind die Angaben eindeutig auslesbar, stimmen Bezüge (Feature, Akzeptanzkriterien)? Mit Pfad nur für diese Datei oder diesen Ordner. | Je Befund eine Zeile `Datei:Zeile: Meldung`; Exit 1 nur bei Fehlern, Hinweise lassen Exit 0. |
+| `leno validate [pfad] [--json]` | Nach dem Bearbeiten einer Leno-Datei, vor dem Commit: Sind die Angaben eindeutig auslesbar, stimmen Bezüge (Feature, Akzeptanzkriterien)? Mit Pfad nur für diese Datei oder diesen Ordner. | Je Befund eine Zeile `Datei:Zeile: Meldung`; Exit 1 nur bei Fehlern, Hinweise lassen Exit 0. JSON im Format `leno.validate/1` mit `ok`, `errors`, `findings` (`path`, `line`, `kind`, `message`) und `next`. |
 | `leno new <typ> --title "…"` | Eine neue Leno-Datei anlegen: `feature` (`--slug <englischer-slug>`), `intent` (`--type feature\|bugfix\|refactoring\|docs\|patch`), `adr`, `concept` (`--dir <ordner>` für ein Konzept in einem Unterordner). Gibt den Pfad aus; danach fachlich ausfüllen. | Immer die eine Vorlage des Typs, nie eine zweite Kopie. Intents und ADRs bekommen die nächste freie ID (Intents über alle Branches); `--id` legt sie fest. Eine vorhandene Datei wird nie überschrieben; `--dir` gilt nur für `concept`, bleibt im Repo und nie in versteckten Ordnern wie `.git`; Feature, Intent und ADR liegen immer in ihrem Ablageordner aus `leno.yaml`. |
 | `leno template <typ>` | Die Vorlage und damit das Schema eines Typs nachlesen, z. B. welche `##`-Abschnitte ein Feature hat. | Dieselbe Vorlage, nach der `leno new` anlegt und `leno validate` prüft. |
 | `leno adr accept <id>` | Eine vorgeschlagene Entscheidung annehmen, nachdem der Mensch zugestimmt hat, z. B. über „annehmen“ im Reiter „Arbeit“ des Mods. | Ändert nur den Wert der Statuszeile von „vorgeschlagen“ auf „angenommen“ (Zusatz in Klammern entfällt, das Datum bleibt) und prüft das ADR danach. Abgelehnte, ersetzte oder unlesbare Statuszeilen bricht es ab, die Datei bleibt unverändert. Ablehnen oder Umschreiben gibt es bewusst nicht. |
+| `leno intent current [--json]` | Zu Beginn einer Sitzung und vor der ersten Änderung: Welcher Intent ist auf diesem Branch aktiv, welche Tasks sind offen, welche Ausnahmen (`Leno-Exempt`) wurden genutzt, und was ist der nächste Schritt? | Aktiv ist ein Intent, den der Branchname nennt und dessen Status `in_progress` oder `review` ist (Vorschlag, offen); dieselbe Zuordnung wie in der Commit-Prüfung. JSON im Format `leno.intent-current/1` mit `state` (`active`, `planned`, `closed`, `none`, `detached`, `missing`, `invalid`, `exempt`), `configured` (gibt es eine `leno.yaml`; ohne sie gilt die Standardablage, ohne Sperre und Prüfung), `noBase` (Basis nicht gefunden, Ausnahmen nicht ermittelt), `message` und `next`. |
+| `leno intent new "Titel"` | Eine neue Änderung beginnen: nächste freie ID, Branch `<art>/<ID>-<kurzname>` ab dem aktuellen Stand und Intent-Datei aus der Vorlage in einem Schritt. `--type feature\|bugfix\|refactoring\|docs\|patch` (Branch `feature/`, `fix/`, `refactor/`, `docs/`, `patch/`), `--feature <name>` trägt das Feature ein, `--slug <kurzname>`, `--no-branch` legt nur die Datei an und schlägt den Branch vor (etwa für einen eigenen Worktree), `--json` (`leno.intent-new/1`). | Ein unbekanntes oder mehrdeutiges Feature, ein vorhandener Branch oder ungesicherte Änderungen an bekannten Dateien lehnt es ab, ohne etwas anzulegen; die Meldung nennt ähnliche Features. Die ID zählt über alle Branches. |
+| `leno intent guard <pfad> [--json]` | Darf diese Datei jetzt geändert werden? Exit 0 frei, 1 gesperrt. | Frei sind Planungsdateien (Intent, Feature, ADR, TRD, `CONCEPT.md`) und alles, solange ein Intent aktiv oder der Branch ausgenommen ist; mit `mode: warn` nur eine Warnung. Dieselbe Entscheidung trifft der Agenten-Hook. |
+| `leno intent hook session-start\|pre-write` | Nur für die Agenten-Hooks des Plugins leno-guide (`hooks/hooks.json`): liest die Eingabe des Hooks als JSON von stdin und antwortet im Format von Claude Code. | Sitzungshinweis mit dem Stand des Branches; vor dem Schreiben dieselbe Entscheidung wie `guard`. Bricht `leno` ab, lässt Claude Code die Änderung mit Meldung durch. |
 | `leno intent status [--json]` | Stand aller Intents: Typ, Status, erledigte Tasks. | Liest dieselben Intents wie die Commit-Prüfung. |
-| `leno intent next-id` | Nächste freie Intent-ID, wenn ein Branch vor der Datei entsteht. | Zählt Arbeitsordner und alle lokalen und entfernten Branches; zwei parallele Intents bekommen keine gleiche ID. |
+| `leno intent next-id [--json]` | Nächste freie Intent-ID, wenn ein Branch vor der Datei entsteht; sonst `leno intent new`. | Zählt Arbeitsordner, Intent-Dateien und Namen aller lokalen und entfernten Branches (auch einen Branch aus `intent new` in einem anderen Worktree, der noch nichts committet hat); zwei parallele Intents bekommen keine gleiche ID. JSON im Format `leno.intent-next-id/1` mit `id` und `next`. |
 | `leno setup` | Leno-Prüfung in einem Repo einrichten: `leno.yaml`, Intent-Ordner, commit-msg-Hook. Gefahrlos wiederholbar. | Der Hook ruft `leno check commit-msg`; dieselben Regeln lokal und in der CI. |
-| `leno check commit-msg <datei>` | Läuft im Hook vor jedem Commit; von Hand nur zur Fehlersuche. | Regeln L1–L6 aus [leno-intent](../leno-intent/SKILL.md), Meldungen mit nächstem Schritt. |
-| `leno check range <basis>..<kopf>` | In der CI über alle Commits eines Pull Requests; Branch aus der CI-Umgebung oder `--branch <name>`. | Fängt Commits ab, die lokal ohne Hook entstanden sind. |
+| `leno check commit-msg <datei> [--json]` | Läuft im Hook vor jedem Commit; von Hand nur zur Fehlersuche. | Regeln L0–L4, L6 und L7 aus [leno-intent](../leno-intent/SKILL.md), Meldungen mit nächstem Schritt. `--json` liefert dasselbe im Format `leno.check/1` auf stdout (`ok`, je Commit `findings` mit `rule`, `text`, `next`). |
+| `leno check range <basis>..<kopf> [--json]` | In der CI über alle Commits eines Pull Requests; Branch aus der CI-Umgebung oder `--branch <name>`. | Fängt Commits ab, die lokal ohne Hook entstanden sind. |
 | `leno help`, `leno version` | Kurzübersicht, Version. | – |
+
+## CI
+
+Die Prüfung braucht die ganze Historie (`fetch-depth: 0`); den Branch liest `leno` selbst aus `GITHUB_HEAD_REF` bzw. `SYSTEM_PULLREQUEST_SOURCEBRANCH`. Werte aus dem PR kommen über `env:` statt direkt in die Befehlszeile. GitHub Actions:
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- run: leno check range "origin/$BASE_REF..HEAD"
+  env:
+    BASE_REF: ${{ github.base_ref }}
+```
+
+Azure Pipelines:
+
+```yaml
+- checkout: self
+  fetchDepth: 0
+- script: leno check range "origin/$(System.PullRequest.TargetBranchName)..HEAD"
+```
 
 ## Projektvorlagen
 
@@ -39,6 +64,7 @@ Eine eigene Vorlage je Typ und eigene Werte für `{{name}}` stehen in `leno.yaml
 
 ## Als Agent
 
+- Zu Beginn und vor der ersten Änderung `leno intent current` lesen; ohne aktiven Intent einen mit `leno intent new` anlegen (nach Rücksprache), statt eine Ausnahme zu setzen.
 - Vor dem Anlegen mit `leno objects` prüfen, ob es das Objekt schon gibt.
 - Neue Leno-Dateien nur mit `leno new` anlegen, nie durch Kopieren einer Vorlage.
 - Nach dem Bearbeiten `leno validate <pfad>` ausführen und Fehler beheben, bevor committet wird.

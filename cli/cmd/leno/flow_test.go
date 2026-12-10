@@ -343,6 +343,37 @@ var scenarios = []scenario{
 		{writes: []wfile{w("docs/intents/I-0001-deps.md", intentText("I-0001", "patch", "in_progress", []tk{{"T1", "done", `["file:go.mod", "adr:ADR-0009"]`}}))},
 			commit: "chore: fertig\n\nTask: I-0001/T1", fail: "L3", contains: []string{"ADR-0009 liegt nicht in docs/adr/"}},
 	}},
+	{name: "l7_feature_and_criteria", deviation: "L7 gibt es nur in leno; die Python-Prüfung ist eingefroren (ADR-0004)",
+		steps: []step{
+			{branch: "feature/I-0001-export", writes: []wfile{
+				w("docs/features/export.md", exportFeature),
+				w("docs/intents/I-0001-export.md", refIntent("export", "[AC-01, AC-09]")),
+				w("src/app.py", "x = 1\n"),
+			}, commit: "feat: x\n\nTask: I-0001/T1", fail: "L7",
+				contains: []string{"docs/intents/I-0001-export.md:14: Task T2 nennt AC-09; das gibt es im Feature „export“ nicht.", "docs/features/export.md ergänzen"}},
+			{writes: []wfile{w("docs/intents/I-0001-export.md", refIntent("exprot", "[AC-01]"))},
+				commit: "feat: x\n\nTask: I-0001/T1", fail: "L7", contains: []string{"docs/intents/I-0001-export.md:6: Feature „exprot“ gibt es nicht. Gesucht: docs/features/exprot.md."}},
+			{writes: []wfile{w("docs/intents/I-0001-export.md", refIntent("", "[AC-01]"))},
+				commit: "feat: x\n\nTask: I-0001/T1", fail: "L7", contains: []string{"der Intent aber kein Feature", "feature: setzen"}},
+			{writes: []wfile{w("docs/intents/I-0001-export.md", refIntent("export", "[AC-01, AC-02]"))},
+				commit: "feat: x\n\nTask: I-0001/T1"},
+			// Ein später entferntes Kriterium meldet den verwaisten Verweis.
+			{writes: []wfile{w("docs/features/export.md", strings.Replace(exportFeature, "- AC-02: CSV.\n", "", 1))},
+				commit: "docs: AC-02 weg\n\nTask: I-0001/T1", fail: "L7", contains: []string{"AC-02"}},
+		}},
+	// Formfehler in covers: und feature: meldet L7 mit Zeile; L1 bleibt wie
+	// in der Python-Prüfung, die beide Felder nicht kennt.
+	{name: "l7_reference_form", deviation: "L7 gibt es nur in leno; Python kennt feature: und covers: nicht und lässt den Commit durch (ADR-0004)",
+		steps: []step{
+			{branch: "feature/I-0001-export", writes: []wfile{
+				w("docs/features/export.md", exportFeature),
+				w("docs/intents/I-0001-export.md", refIntent("export", "[AC1]")),
+				w("src/app.py", "x = 1\n"),
+			}, commit: "feat: x\n\nTask: I-0001/T1", fail: "L7",
+				contains: []string{"docs/intents/I-0001-export.md:14: Task T2: covers „AC1“ ist keine Kennung"}},
+			{writes: []wfile{w("docs/intents/I-0001-export.md", refIntent("[export, b]", "[AC-01]"))},
+				commit: "feat: x\n\nTask: I-0001/T1", fail: "L7", contains: []string{"docs/intents/I-0001-export.md:6: feature „"}},
+		}},
 	{name: "exempt_branch", steps: []step{
 		{branch: "release/1.0", writes: []wfile{
 			w("leno.yaml", strings.Replace(defaultCfg(), "exempt_branches: []", "exempt_branches: [release/*]", 1)),
@@ -352,6 +383,15 @@ var scenarios = []scenario{
 }
 
 func defaultCfg() string { return intent.DefaultConfigText }
+
+const exportFeature = "# Feature: Export\n\n## Verhalten und Nutzen\nDaten exportieren.\n\n## Akzeptanzkriterien\n- AC-01: Export startet.\n- AC-02: CSV.\n"
+
+// refIntent ist ein Intent in Arbeit mit feature: (Zeile 6) und covers: an T2 (Zeile 14).
+func refIntent(feature, covers string) string {
+	return "---\nid: I-0001\ntype: feature\ntitle: Test\nstatus: in_progress\nfeature: " + feature + "\ntasks:\n" +
+		"  - id: T1\n    title: Ergebnis T1\n    duties: []\n    status: in_progress\n" +
+		"  - id: T2\n    title: Ergebnis T2\n    covers: " + covers + "\n    status: open\n---\n\n## Ziel\nTest.\n"
+}
 
 type outcome struct {
 	code  int

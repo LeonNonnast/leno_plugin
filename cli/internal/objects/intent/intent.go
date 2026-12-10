@@ -59,12 +59,42 @@ type Fields struct {
 	Tasks   []Task  `json:"tasks"`
 
 	featureLine int
-	covers      []cover
+	covers      []Cover
+	refProblems []RefProblem
+	featureBad  bool // feature: ist kein einzelner Name
 }
 
-type cover struct {
-	task, criterion string
-	line            int
+// RefProblem ist ein Formfehler in feature: oder covers: mit Zeile.
+type RefProblem struct {
+	Line    int
+	Message string
+}
+
+// RefProblems liefert die Formfehler in feature: und covers: mit Zeile;
+// die Commit-Prüfung meldet sie als L7, `leno validate` als Fehler.
+func (f Fields) RefProblems() []RefProblem { return f.refProblems }
+
+// FeatureBad meldet, ob feature: kein einzelner Name ist; dann prüft
+// niemand Feature und covers: weiter (der Formfehler ist schon gemeldet).
+func (f Fields) FeatureBad() bool { return f.featureBad }
+
+// Cover ist ein Eintrag aus covers: mit Fundstelle.
+type Cover struct {
+	Task, Criterion string
+	Line            int
+}
+
+// FeatureLine ist die Zeile von feature: (1, wenn es sie nicht gibt).
+func (f Fields) FeatureLine() int { return line(f.featureLine) }
+
+// Covers liefert die Einträge aus covers: aller Tasks.
+func (f Fields) Covers() []Cover { return f.covers }
+
+// ReadText liest eine Intent-Datei ohne Scan, z. B. aus einem Commit
+// (Commit-Prüfung, Stand des Branches). Wie im Index: Bei unlesbarem Kopf
+// ist das Objekt nil.
+func ReadText(path, text string) (*objects.Object, []objects.Finding) {
+	return read(nil, objects.File{Path: path, Text: text})
 }
 
 func read(_ *objects.Context, f objects.File) (*objects.Object, []objects.Finding) {
@@ -96,35 +126,27 @@ func read(_ *objects.Context, f objects.File) (*objects.Object, []objects.Findin
 			fields.featureLine = i + 1
 		}
 	}
-	if v := in.Get("feature"); v != nil {
-		if s := strings.TrimSpace(yamlsubset.Str(v)); s != "" {
+	for _, p := range in.RefProblems {
+		at := fields.featureLine
+		if p.Task != "" {
+			at = coversLine[p.Task]
+		} else {
+			fields.featureBad = true
+		}
+		fields.refProblems = append(fields.refProblems, RefProblem{Line: line(at), Message: p.Message})
+		out = append(out, objects.Finding{Path: f.Path, Line: line(at), Kind: objects.Error, Message: p.Message})
+	}
+	if v, ok := in.Get("feature").(string); ok {
+		if s := strings.TrimSpace(v); s != "" {
 			fields.Feature = &s
 		}
 	}
 	for _, t := range in.Tasks {
 		fields.Tasks = append(fields.Tasks, Task{ID: t.ID, Title: yamlsubset.Str(t.Title), Status: yamlsubset.Str(t.Status), Line: line(taskLine[t.ID])})
 	}
-	// covers: liest internal/intent nicht mit; hier aus dem Kopf.
-	if fm, err := yamlsubset.Frontmatter(f.Text); err == nil {
-		if raw, ok := fm.Get("tasks").([]any); ok {
-			for _, r := range raw {
-				t, ok := r.(*yamlsubset.Map)
-				if !ok {
-					continue
-				}
-				id := yamlsubset.Str(t.Get("id"))
-				v := t.Get("covers")
-				if v == nil {
-					continue
-				}
-				list, ok := v.([]any)
-				if !ok {
-					list = []any{v}
-				}
-				for _, c := range list {
-					fields.covers = append(fields.covers, cover{task: id, criterion: strings.TrimSpace(yamlsubset.Str(c)), line: line(coversLine[id])})
-				}
-			}
+	for _, t := range in.Tasks {
+		for _, c := range t.Covers {
+			fields.covers = append(fields.covers, Cover{Task: t.ID, Criterion: c, Line: line(coversLine[t.ID])})
 		}
 	}
 	id := in.Str("id")
@@ -168,27 +190,46 @@ func link(ix *objects.Index) ([]objects.Relation, []objects.Finding) {
 			target = ix.Get("feature", *f.Feature)
 			if target == nil {
 				out = append(out, objects.Finding{Path: o.Path, Line: line(f.featureLine), Kind: objects.Error,
-					Message: fmt.Sprintf("Feature „%s“ gibt es nicht.", *f.Feature)})
+					Message: MissingFeatureMessage(*f.Feature)})
 			} else {
 				rels = append(rels, objects.Relation{Kind: objects.Implements, From: o.Key(), To: target.Key()})
 			}
 		}
 		for _, c := range f.covers {
 			switch {
+			case f.featureBad:
+				// schon gemeldet: feature: ist kein einzelner Name
 			case f.Feature == nil:
-				out = append(out, objects.Finding{Path: o.Path, Line: c.line, Kind: objects.Error,
-					Message: fmt.Sprintf("Task %s nennt %s, der Intent aber kein Feature (feature:).", c.task, c.criterion)})
+				out = append(out, objects.Finding{Path: o.Path, Line: c.Line, Kind: objects.Error,
+					Message: NoFeatureMessage(c)})
 			case target == nil:
 				// schon gemeldet: Feature fehlt
-			case !hasCriterion(target, c.criterion):
-				out = append(out, objects.Finding{Path: o.Path, Line: c.line, Kind: objects.Error,
-					Message: fmt.Sprintf("Task %s nennt %s; das gibt es im Feature „%s“ nicht.", c.task, c.criterion, target.ID)})
+			case !hasCriterion(target, c.Criterion):
+				out = append(out, objects.Finding{Path: o.Path, Line: c.Line, Kind: objects.Error,
+					Message: MissingCriterionMessage(c, target.ID)})
 			default:
-				rels = append(rels, objects.Relation{Kind: objects.Covers, From: o.Key() + "#" + c.task, To: target.Key() + "#" + c.criterion})
+				rels = append(rels, objects.Relation{Kind: objects.Covers, From: o.Key() + "#" + c.Task, To: target.Key() + "#" + c.Criterion})
 			}
 		}
 	}
 	return rels, out
+}
+
+// Meldungen zu Bezügen; dieselben in `leno validate` und in der Commit-Prüfung.
+
+// MissingFeatureMessage: feature: nennt ein Feature, das es nicht gibt.
+func MissingFeatureMessage(name string) string {
+	return fmt.Sprintf("Feature „%s“ gibt es nicht.", name)
+}
+
+// NoFeatureMessage: Ein Task nennt Kriterien, der Intent aber kein Feature.
+func NoFeatureMessage(c Cover) string {
+	return fmt.Sprintf("Task %s nennt %s, der Intent aber kein Feature (feature:).", c.Task, c.Criterion)
+}
+
+// MissingCriterionMessage: Das Kriterium gibt es im Feature nicht.
+func MissingCriterionMessage(c Cover, feature string) string {
+	return fmt.Sprintf("Task %s nennt %s; das gibt es im Feature „%s“ nicht.", c.Task, c.Criterion, feature)
 }
 
 // TaskStatus liefert den Status eines Tasks („“, wenn es ihn nicht gibt).

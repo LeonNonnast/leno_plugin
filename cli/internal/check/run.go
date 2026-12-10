@@ -116,6 +116,67 @@ func CommitSnapshot(g gitx.Repo, rev string, hist []HistEntry) (*Snapshot, error
 		Files: files, Message: msg, History: hist}, nil
 }
 
+// Format ist die Kennung der JSON-Ausgabe von `leno check … --json`.
+const Format = "leno.check/1"
+
+// Result ist das Ergebnis einer Prüfung als JSON (AC-11 in intent-workflow):
+// dieselben Befunde und Hinweise wie im Text, je Commit.
+type Result struct {
+	Format string `json:"format"`
+	Mode   string `json:"mode"`
+	// OK: Die Prüfung lässt den Commit bzw. PR zu (mode: warn lässt immer zu).
+	OK bool `json:"ok"`
+	// Aborted: Die Prüfung brach ab (Meldung auf stderr); OK ist dann false.
+	Aborted bool           `json:"aborted"`
+	Checked int            `json:"checked"`
+	Commits []CommitResult `json:"commits"`
+}
+
+// CommitResult sind Befunde und Hinweise eines Commits; Commit ist beim
+// entstehenden Commit (commit-msg) leer.
+type CommitResult struct {
+	Commit   string        `json:"commit"`
+	Subject  string        `json:"subject"`
+	Findings []FindingJSON `json:"findings"`
+	Notes    []string      `json:"notes"`
+}
+
+// FindingJSON ist ein Befund mit Regel, Text und nächstem Schritt.
+type FindingJSON struct {
+	Rule string `json:"rule"`
+	Text string `json:"text"`
+	Next string `json:"next"`
+}
+
+// NewResult legt ein leeres Ergebnis an.
+func NewResult() *Result { return &Result{Format: Format, OK: true, Commits: []CommitResult{}} }
+
+func (r *Result) add(commit, subject string, findings []Finding, notes []string, cfg *intent.Config) int {
+	r.Checked++
+	r.Mode = cfg.Mode
+	code := exitFor(findings, cfg)
+	if code != 0 {
+		r.OK = false
+	}
+	if len(findings) == 0 && len(notes) == 0 {
+		return code
+	}
+	c := CommitResult{Commit: commit, Subject: subject, Findings: []FindingJSON{}, Notes: []string{}}
+	for _, f := range findings {
+		c.Findings = append(c.Findings, FindingJSON{f.Rule, f.Text, f.Hint})
+	}
+	c.Notes = append(c.Notes, notes...)
+	r.Commits = append(r.Commits, c)
+	return code
+}
+
+func exitFor(findings []Finding, cfg *intent.Config) int {
+	if len(findings) > 0 && cfg.Mode != "warn" {
+		return 1
+	}
+	return 0
+}
+
 // Report gibt Hinweise und Befunde aus und liefert den Exit-Code.
 func Report(stderr io.Writer, findings []Finding, notes []string, cfg *intent.Config) int {
 	for _, n := range notes {
@@ -153,7 +214,8 @@ func CurrentBranch(g gitx.Repo) string {
 
 // CommitMsg prüft den entstehenden Commit (Git-Hook commit-msg).
 // dir ist das Arbeitsverzeichnis, msgFile relativ dazu oder absolut.
-func CommitMsg(dir, msgFile string, stderr io.Writer) int {
+// Ist res gesetzt, landen Befunde dort statt auf stderr.
+func CommitMsg(dir, msgFile string, res *Result, stderr io.Writer) int {
 	root, err := gitx.Root(dir)
 	if err != nil {
 		return Abort(stderr, err)
@@ -188,6 +250,13 @@ func CommitMsg(dir, msgFile string, stderr io.Writer) int {
 		return Abort(stderr, err)
 	}
 	findings, notes := Check(snap, CurrentBranch(g), cfg)
+	if res != nil {
+		subject := ""
+		if m := CleanMessage(snap.Message); m != "" {
+			subject = splitLines(m)[0]
+		}
+		return res.add("", subject, findings, notes, cfg)
+	}
 	return Report(stderr, findings, notes, cfg)
 }
 
@@ -241,7 +310,8 @@ func ParseRange(args []string) (string, string, string, error) {
 }
 
 // Range prüft alle Commits zwischen Merge-Base und Kopf (CI).
-func Range(dir, base, head, branch string, getenv func(string) string, stderr io.Writer) int {
+// Ist res gesetzt, landen Befunde dort statt auf stderr.
+func Range(dir, base, head, branch string, getenv func(string) string, res *Result, stderr io.Writer) int {
 	root, err := gitx.Root(dir)
 	if err != nil {
 		return Abort(stderr, err)
@@ -253,6 +323,9 @@ func Range(dir, base, head, branch string, getenv func(string) string, stderr io
 		}
 	}
 	if cfg == nil {
+		if res != nil {
+			return 0
+		}
 		fmt.Fprintln(stderr, "LENO · keine leno.yaml – nichts zu prüfen.")
 		return 0
 	}
@@ -277,6 +350,16 @@ func Range(dir, base, head, branch string, getenv func(string) string, stderr io
 			return Abort(stderr, err)
 		}
 		findings, notes := Check(snap, branch, cfg)
+		if res != nil {
+			subject, err := g.Must("log", "-1", "--format=%s", rev)
+			if err != nil {
+				return Abort(stderr, err)
+			}
+			short, _ := g.Must("rev-parse", "--short", rev)
+			total += res.add(strings.TrimSpace(short), strings.TrimSpace(subject), findings, notes, cfg)
+			hist = append(hist, HistEntry{snap.Message, snap.Changed})
+			continue
+		}
 		if len(findings) > 0 || len(notes) > 0 {
 			subject, err := g.Must("log", "-1", "--format=%h %s", rev)
 			if err != nil {
@@ -286,6 +369,12 @@ func Range(dir, base, head, branch string, getenv func(string) string, stderr io
 		}
 		total += Report(stderr, findings, notes, cfg)
 		hist = append(hist, HistEntry{snap.Message, snap.Changed})
+	}
+	if res != nil {
+		if total > 0 {
+			return 1
+		}
+		return 0
 	}
 	fmt.Fprintf(stderr, "LENO · %d Commit(s) geprüft, %d mit Befund.\n", len(revs), total)
 	if total > 0 {

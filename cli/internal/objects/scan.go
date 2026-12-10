@@ -185,6 +185,19 @@ type Index struct {
 	// claimed: Typen, denen eine Datei zugeordnet ist (bei einem
 	// Widerspruch alle passenden); Grundlage für Filter.
 	claimed map[string][]string
+	// dups: weitere Dateien mit derselben Kennung (<typ>:<id> → Pfade).
+	dups map[string][]string
+}
+
+// Paths liefert alle Dateien mit dieser Kennung: zuerst die gelesene, dann
+// weitere mit derselben Kennung (dafür gibt es je eine Meldung). Leer, wenn
+// es das Objekt nicht gibt.
+func (ix *Index) Paths(typ, id string) []string {
+	o := ix.Get(typ, id)
+	if o == nil {
+		return nil
+	}
+	return append([]string{o.Path}, ix.dups[o.Key()]...)
 }
 
 // Get liefert ein Objekt nach Typ und ID.
@@ -314,7 +327,7 @@ func headerLine(text string) int {
 func Scan(root string) *Index {
 	ctx, findings := Open(root)
 	readable := Readable()
-	ix := &Index{Ctx: ctx, byKey: map[string]*Object{}, byPath: map[string]*Object{}, docs: map[string]*Doc{}, claimed: map[string][]string{}}
+	ix := &Index{Ctx: ctx, byKey: map[string]*Object{}, byPath: map[string]*Object{}, docs: map[string]*Doc{}, claimed: map[string][]string{}, dups: map[string][]string{}}
 	for _, a := range readable {
 		ix.Types = append(ix.Types, a.Type)
 	}
@@ -328,6 +341,7 @@ func Scan(root string) *Index {
 		if prev, dup := ix.byKey[o.Key()]; dup {
 			ix.Findings = append(ix.Findings, Finding{Path: rel, Line: o.Line, Kind: Error,
 				Message: fmt.Sprintf("Kennung %s gibt es schon in %s.", o.ID, prev.Path)})
+			ix.dups[o.Key()] = append(ix.dups[o.Key()], rel)
 			return
 		}
 		ix.byKey[o.Key()] = o

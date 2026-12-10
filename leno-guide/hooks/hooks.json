@@ -1,0 +1,28 @@
+{
+  "description": "Leno: Stand des Branches beim Sitzungsstart; vor dem Schreiben einer Datei fragt leno, ob ein Intent aktiv ist (Verhalten und offene Fragen: docs/features/intent-workflow.md).",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if ! command -v leno >/dev/null 2>&1; then printf '%s\\n' '{\"systemMessage\": \"LENO · leno nicht gefunden – kein Stand des Branches. leno installieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; exit 0; fi; out=$(leno intent hook session-start); rc=$?; if [ $rc -eq 2 ]; then printf '%s\\n' '{\"systemMessage\": \"LENO · leno zu alt oder abgestürzt – kein Stand des Branches. leno aktualisieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; exit 0; fi; [ -z \"$out\" ] || printf '%s\\n' \"$out\"; exit $rc",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if ! command -v leno >/dev/null 2>&1; then printf '%s\\n' '{\"systemMessage\": \"LENO · leno nicht gefunden – Änderung ohne Prüfung. leno installieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; exit 0; fi; out=$(leno intent hook pre-write); rc=$?; if [ $rc -eq 2 ]; then printf '%s\\n' '{\"systemMessage\": \"LENO · leno zu alt oder abgestürzt – Änderung ohne Prüfung. leno aktualisieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; exit 0; fi; [ -z \"$out\" ] || printf '%s\\n' \"$out\"; exit $rc",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

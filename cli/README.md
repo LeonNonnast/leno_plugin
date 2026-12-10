@@ -26,18 +26,11 @@ Der Hook, den `leno setup` anlegt, ruft `leno` aus dem `PATH` auf; fehlt `leno`,
 
 Pfade in `leno.yaml` (`*_dir`, `concept`, `changelog`) müssen relativ im Repo liegen; leere, absolute oder mit `..` hinausführende Pfade lehnt `leno` ab.
 
-Bewusste Abweichungen von der Python-Prüfung aus `leno-setup`: Pfade mit Umlauten und Sonderzeichen werden richtig gelesen; ein Muster, das sich nicht auswerten lässt, passt auf nichts, statt die Prüfung abzubrechen; Pfade in `leno.yaml` werden geprüft; Intent- und Task-Nummern bestehen nur aus den Ziffern 0–9.
+Die Python-Prüfung (`leno-setup/scripts/leno_check.py`) ist eingefroren; Regel L7 (Verweise auf Features und Akzeptanzkriterien) gibt es nur in `leno`. Bewusste Abweichungen von der Python-Prüfung: Pfade mit Umlauten und Sonderzeichen werden richtig gelesen; ein Muster, das sich nicht auswerten lässt, passt auf nichts, statt die Prüfung abzubrechen; Pfade in `leno.yaml` werden geprüft; Intent- und Task-Nummern bestehen nur aus den Ziffern 0–9.
 
-CI-Schritt, z. B. GitHub Actions. Die Prüfung braucht die ganze Historie (`fetch-depth: 0`); den Branch liest `leno` selbst aus `GITHUB_HEAD_REF`. Werte aus dem PR kommen über `env:` statt direkt in die Befehlszeile:
+Den CI-Schritt (GitHub Actions, Azure Pipelines) beschreibt der Skill [leno-cli](../leno-guide/skills/leno-cli/SKILL.md#ci).
 
-```yaml
-- uses: actions/checkout@v4
-  with:
-    fetch-depth: 0
-- run: leno check range "origin/$BASE_REF..HEAD"
-  env:
-    BASE_REF: ${{ github.base_ref }}
-```
+Arbeiten mit Intents ([intent-workflow](../docs/features/intent-workflow.md)): `leno intent new` legt Intent und Branch in einem Schritt an, `leno intent current` zeigt den Stand des Branches, `leno intent guard` entscheidet, ob eine Datei ohne aktiven Intent geändert werden darf. Die Agenten-Hooks des Plugins leno-guide ([hooks.json](../leno-guide/hooks/hooks.json)) rufen dafür `leno intent hook session-start` und `leno intent hook pre-write`; was geschieht, wenn `leno` fehlt, steht als offene Frage im Feature. Der Code liegt in `internal/workflow/`.
 
 ## Prüfen
 

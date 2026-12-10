@@ -58,7 +58,7 @@ tasks:
     title: leno-setup nennt keine eigenen Aufrufe mehr (leno_check.py) und verweist auf leno-cli – zusammen mit I-0001 T7
     duties: ["docs:leno-guide/skills/leno-setup/SKILL.md"]
     covers: [AC-11]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
@@ -72,6 +72,6 @@ Abhängigkeit: beginnt nach [I-0003](I-0003-docs-layout.md). Für die Beziehunge
 - Form der Adapter: Code je Typ unter `cli/internal/objects/<typ>/`, eingebunden über `objects/all` (umgesetzt).
 - Konzept und Komponente bekommen ihren Adapter erst mit [I-0005](I-0005-overview-start.md) und [I-0007](I-0007-architecture-view.md); bis dahin fehlen sie in der Ausgabe und im Mod.
 - Der Vergleichstest der Vorlagen ([ADR-0005](../adr/ADR-0005-templates-in-cli.md)) lief bis T7 und ist mit `create.py` entfallen.
-- AC-11 ist erst mit T11 erfüllt: `leno-setup` beschreibt die Einrichtung noch über die Python-Prüfung (`leno_check.py install`, `status`, `range`), [leno-cli](../../leno-guide/skills/leno-cli/SKILL.md) über `leno setup` und `leno check range`. Welcher Weg gilt (Python-Kopie in `.leno/` für CI ohne `leno` oder nur noch `leno`), klärt [I-0001](I-0001-intent-workflow.md) T7; danach verweist `leno-setup` nur noch auf `leno-cli` (Vorschlag, offen).
+- T11 ist mit [I-0001](I-0001-intent-workflow.md) T7 erledigt: `leno-setup` beschreibt die Einrichtung nur noch über `leno` und verweist für Aufrufe auf [leno-cli](../../leno-guide/skills/leno-cli/SKILL.md); die Python-Prüfung ist eingefroren, ihr Entfernen offen (Vorschlag, offen).
 - Die Mod-Tests prüfen die Darstellung an einer Kopie der Golden-Ausgabe (`smr/claude-mod/tests/golden.ts`), weil der Mod nur Code aus seinem Ordner laden darf; ein Go-Test hält die Kopie gleich.
 - Kopf-Feld für die Typangabe: `object: <typ>` (Vorschlag, offen).

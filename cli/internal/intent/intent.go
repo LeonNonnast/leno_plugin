@@ -182,6 +182,9 @@ type Task struct {
 	Title  any
 	Status any
 	Duties []string
+	// Covers nennt die Akzeptanzkriterien des Features (AC-01 …), die der
+	// Task erfüllt; nicht Teil der JSON-Ausgabe von `leno intent status`.
+	Covers []string
 }
 
 // StatusIs vergleicht den Task-Status mit einem Wert.
@@ -205,6 +208,16 @@ func (t Task) MarshalJSON() ([]byte, error) {
 type Intent struct {
 	FM    *yamlsubset.Map // vollständiges Frontmatter; "tasks" ist durch []Task ersetzt
 	Tasks []Task
+	// RefProblems sind Formfehler in feature: und covers:. Sie gehören zu
+	// den Bezügen (Regel L7, `leno validate` mit Zeile), nicht zu den
+	// Fehlern von Parse: L1 bleibt so wie in der Python-Prüfung.
+	RefProblems []RefProblem
+}
+
+// RefProblem ist ein Formfehler in feature: (Task leer) oder in covers:
+// eines Tasks.
+type RefProblem struct {
+	Task, Message string
 }
 
 // Get liefert einen Frontmatter-Wert.
@@ -231,7 +244,12 @@ func truthy(v any) bool {
 	return true
 }
 
-var taskIDRE = regexp.MustCompile(`^T[0-9]+$`)
+var (
+	taskIDRE = regexp.MustCompile(`^T[0-9]+$`)
+	// Verweise auf Kriterien anderer Features (F-0005/AC-01) folgen mit dem
+	// Feature feature-ids (AC-10).
+	criterionRE = regexp.MustCompile(`^AC-[0-9]+$`)
+)
 
 func in(v any, set []string) bool {
 	s, ok := v.(string)
@@ -254,11 +272,17 @@ func Parse(text string) (*Intent, []string) {
 		return nil, []string{err.Error()}
 	}
 	var errs []string
+	var refs []RefProblem
 	if !in(fm.Get("type"), Types) {
 		errs = append(errs, fmt.Sprintf("type „%s“ ungültig; erlaubt: %s.", yamlsubset.Str(fm.Get("type")), strings.Join(Types, ", ")))
 	}
 	if !in(fm.Get("status"), Statuses) {
 		errs = append(errs, fmt.Sprintf("status „%s“ ungültig; erlaubt: %s.", yamlsubset.Str(fm.Get("status")), strings.Join(Statuses, ", ")))
+	}
+	switch v := fm.Get("feature"); v.(type) {
+	case nil, string:
+	default:
+		refs = append(refs, RefProblem{"", fmt.Sprintf("feature „%s“ muss ein einzelner Name sein (Dateiname des Features ohne .md).", yamlsubset.Str(v))})
 	}
 	var tasks []any
 	if v := fm.Get("tasks"); truthy(v) {
@@ -303,12 +327,30 @@ func Parse(text string) (*Intent, []string) {
 			}
 			ds = append(ds, s)
 		}
+		var covers []any
+		if c := t.Get("covers"); truthy(c) {
+			if l, isList := c.([]any); isList {
+				covers = l
+			} else {
+				covers = []any{c}
+			}
+		}
+		cs := make([]string, 0, len(covers))
+		for _, c := range covers {
+			s, ok := c.(string)
+			s = strings.TrimSpace(s)
+			if !ok || !criterionRE.MatchString(s) {
+				refs = append(refs, RefProblem{id, fmt.Sprintf("Task %s: covers „%s“ ist keine Kennung eines Akzeptanzkriteriums (AC-01, AC-02 …).", id, yamlsubset.Str(c))})
+				continue
+			}
+			cs = append(cs, s)
+		}
 		title := t.Get("title")
 		if !truthy(title) {
 			title = ""
 		}
-		norm = append(norm, Task{ID: id, Title: title, Status: t.Get("status"), Duties: ds})
+		norm = append(norm, Task{ID: id, Title: title, Status: t.Get("status"), Duties: ds, Covers: cs})
 	}
 	fm.Set("tasks", norm)
-	return &Intent{FM: fm, Tasks: norm}, errs
+	return &Intent{FM: fm, Tasks: norm, RefProblems: refs}, errs
 }

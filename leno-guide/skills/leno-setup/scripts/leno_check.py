@@ -570,6 +570,9 @@ def cmd_next_id(_args):
     for ref in filter(None, git('for-each-ref', '--format=%(refname)', 'refs/heads', 'refs/remotes').splitlines()):
         out = git('ls-tree', '-r', '--name-only', ref, '--', cfg['intents_dir'], check=False) or ''
         names |= {n.rsplit('/', 1)[-1] for n in out.splitlines()}
+        # Branch ohne committete Datei (z. B. leno intent new in einem anderen Worktree)
+        if m := re.search(r'(?<![A-Za-z0-9])I-\d+', ref.split('/', 2)[-1]):
+            names.add(m.group(0))
     nums = [int(m.group(1)) for n in names if (m := re.match(r'I-(\d+)', n))]
     print(f'I-{(max(nums) + 1 if nums else 1):04d}')
     return 0

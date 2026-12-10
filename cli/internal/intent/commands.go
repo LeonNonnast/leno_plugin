@@ -135,10 +135,31 @@ func Status(dir string, asJSON bool, stdout, stderr io.Writer) int {
 	return 0
 }
 
-var idRE = regexp.MustCompile(`^I-([0-9]+)`)
+var (
+	idRE       = regexp.MustCompile(`^I-([0-9]+)`)
+	branchIDRE = regexp.MustCompile(`I-[0-9]+`)
+)
 
-// NextID gibt die nächste freie Intent-ID über Arbeitsverzeichnis und alle Branches aus.
-func NextID(dir string, stdout, stderr io.Writer) int {
+// BranchID findet die Intent-ID im Branchnamen (nicht direkt nach Buchstabe oder Ziffer).
+func BranchID(branch string) string {
+	for _, loc := range branchIDRE.FindAllStringIndex(branch, -1) {
+		if loc[0] > 0 {
+			c := branch[loc[0]-1]
+			if (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') {
+				continue
+			}
+		}
+		return branch[loc[0]:loc[1]]
+	}
+	return ""
+}
+
+// NextIDFormat ist die Kennung der JSON-Ausgabe von `leno intent next-id`.
+const NextIDFormat = "leno.intent-next-id/1"
+
+// NextID gibt die nächste freie Intent-ID über Arbeitsverzeichnis und alle
+// Branches aus; mit asJSON als {"format", "id", "next"}.
+func NextID(dir string, asJSON bool, stdout, stderr io.Writer) int {
 	root, cfg, code := rootAndConfig(dir, stderr)
 	if cfg == nil {
 		return code
@@ -147,12 +168,31 @@ func NextID(dir string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return report.Abort(stderr, err)
 	}
-	fmt.Fprintln(stdout, id)
+	if !asJSON {
+		fmt.Fprintln(stdout, id)
+		return 0
+	}
+	m := yamlsubset.NewMap()
+	m.Set("format", NextIDFormat)
+	m.Set("id", id)
+	m.Set("next", `Intent mit Branch und Datei anlegen: leno intent new "Titel".`)
+	raw, err := m.MarshalJSON()
+	if err != nil {
+		return report.Abort(stderr, err)
+	}
+	var b bytes.Buffer
+	if err := json.Indent(&b, raw, "", "  "); err != nil {
+		return report.Abort(stderr, err)
+	}
+	b.WriteByte('\n')
+	stdout.Write(b.Bytes())
 	return 0
 }
 
 // NextFree liefert die nächste freie Intent-ID (I-0012) über
-// Arbeitsverzeichnis und alle Branches.
+// Arbeitsverzeichnis, Dateien aller Branches und die Branchnamen selbst:
+// `leno intent new` legt Branch und Datei ohne Commit an, in einem anderen
+// Worktree ist die ID dann nur am Branchnamen zu sehen.
 func NextFree(root string, cfg *Config) (string, error) {
 	names := map[string]bool{}
 	paths, _ := filepath.Glob(filepath.Join(root, filepath.FromSlash(cfg.IntentsDir), "I-*.md"))
@@ -165,6 +205,9 @@ func NextFree(root string, cfg *Config) (string, error) {
 		return "", err
 	}
 	for _, ref := range gitx.Lines(refs) {
+		if id := BranchID(strings.TrimPrefix(strings.TrimPrefix(ref, "refs/heads/"), "refs/remotes/")); id != "" {
+			names[id] = true
+		}
 		files, _ := g.Files("ls-tree", "-r", "-z", "--name-only", "--end-of-options", ref, "--", cfg.IntentsDir)
 		for n := range files {
 			names[n[strings.LastIndex(n, "/")+1:]] = true

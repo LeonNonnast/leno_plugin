@@ -224,7 +224,8 @@ func templateValues(ctx *Context, typ string, o NewOptions) (map[string]string, 
 	if today.IsZero() {
 		today = time.Now()
 	}
-	values := map[string]string{"project": filepath.Base(ctx.Root), "date": today.Format("2006-01-02")}
+	// feature: leer, solange ein Intent kein Feature nennt (--set feature=…).
+	values := map[string]string{"project": filepath.Base(ctx.Root), "date": today.Format("2006-01-02"), "feature": ""}
 	files, err := ctx.Files()
 	if err != nil {
 		return nil, err

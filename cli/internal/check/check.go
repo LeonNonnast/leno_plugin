@@ -1,5 +1,6 @@
 // Package check prüft die Leno-Arbeitsweise Intent → Task → Commit
-// (Regeln L0–L4, L6). Regeln und Meldungen entsprechen leno_check.py.
+// (Regeln L0–L4, L6, L7). Regeln und Meldungen entsprechen leno_check.py;
+// L7 (Bezüge auf Feature und Akzeptanzkriterien) gibt es nur hier (ADR-0004).
 package check
 
 import (
@@ -44,7 +45,6 @@ var (
 	taskRE       = regexp.MustCompile(`(?i)^task:` + sp + `*(I-[0-9]+)/(T[0-9]+)` + sp + `*$`)
 	exemptRE     = regexp.MustCompile(`(?i)^leno-exempt:` + sp + `*(.*)$`)
 	exemptFullRE = regexp.MustCompile(`^(` + nsp + `+)` + sp + `+(?:–|—|-)` + sp + `+(` + nsp + `.*)$`)
-	intentIDRE   = regexp.MustCompile(`I-[0-9]+`)
 )
 
 // CleanMessage entfernt Kommentarzeilen und alles ab der Scissors-Zeile.
@@ -156,16 +156,7 @@ func IntentFiles(files map[string]bool, cfg *intent.Config, iid string) []string
 
 // BranchIntent findet die Intent-ID im Branchnamen (nicht direkt nach Buchstabe oder Ziffer).
 func BranchIntent(branch string) string {
-	for _, loc := range intentIDRE.FindAllStringIndex(branch, -1) {
-		if loc[0] > 0 {
-			c := branch[loc[0]-1]
-			if (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') {
-				continue
-			}
-		}
-		return branch[loc[0]:loc[1]]
-	}
-	return ""
+	return intent.BranchID(branch)
 }
 
 func dutyProblem(duty string, files map[string]bool, snap *Snapshot, cfg *intent.Config) string {
@@ -285,6 +276,9 @@ func Check(snap *Snapshot, branch string, cfg *intent.Config) ([]Finding, []stri
 		return out, notes
 	}
 
+	// L7 – Bezüge auf Feature und Akzeptanzkriterien
+	out = append(out, references(path, text, snap, cfg)...)
+
 	var prev *intent.Intent
 	if prevText, ok := snap.ReadPrev(path); ok && prevText != "" {
 		prev, _ = intent.Parse(prevText)
@@ -319,7 +313,7 @@ func Check(snap *Snapshot, branch string, cfg *intent.Config) ([]Finding, []stri
 		if f != cfg.Changelog {
 			work = append(work, f)
 		}
-		if !(under(f, cfg.IntentsDir) || under(f, cfg.AdrDir) || under(f, cfg.TrdDir) || under(f, cfg.FeaturesDir) || f == cfg.Concept) {
+		if !Planning(f, cfg) {
 			planning = append(planning, f)
 		}
 	}
