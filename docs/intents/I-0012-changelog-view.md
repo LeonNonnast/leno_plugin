@@ -2,7 +2,7 @@
 id: I-0012
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Changelog im Mod'
-status: review          # planned | in_progress | review | done | cancelled
+status: done            # planned | in_progress | review | done | cancelled
 feature: F-0011
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:

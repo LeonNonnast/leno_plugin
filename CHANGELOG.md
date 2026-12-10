@@ -15,3 +15,4 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 - Reiter „Worktrees“ zeigt jeden Worktree mit Abstand zur Basis und Zustand (I-0009).
 - Mehrere Repos in einem Arbeitsordner, mit Auswahl oben rechts (I-0010).
 - Features mit Kennung (`F-0001`) und ein Baum Feature → Intent → Task im Reiter „Arbeit“ (I-0011).
+- Reiter „Changelog“ zeigt die Einträge aus `CHANGELOG.md` und was noch fehlt; `leno changelog` liefert dasselbe (I-0012).
