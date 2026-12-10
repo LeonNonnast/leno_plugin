@@ -126,16 +126,8 @@ export const WORKFLOWS = {
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
             },
             {
-              "value": "I-0004",
-              "label": "I-0004 Objektmodell und Befehle der CLI · in Arbeit"
-            },
-            {
               "value": "I-0007",
               "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
-            },
-            {
-              "value": "I-0011",
-              "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
             }
           ],
           "hint": ""
@@ -393,16 +385,8 @@ export const WORKFLOWS = {
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
             },
             {
-              "value": "I-0004",
-              "label": "I-0004 Objektmodell und Befehle der CLI · in Arbeit"
-            },
-            {
               "value": "I-0007",
               "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
-            },
-            {
-              "value": "I-0011",
-              "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
             }
           ],
           "hint": ""
@@ -464,16 +448,8 @@ export const WORKFLOWS = {
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
             },
             {
-              "value": "I-0004",
-              "label": "I-0004 Objektmodell und Befehle der CLI · in Arbeit"
-            },
-            {
               "value": "I-0007",
               "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
-            },
-            {
-              "value": "I-0011",
-              "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
             }
           ],
           "hint": ""
@@ -526,16 +502,8 @@ export const WORKFLOWS = {
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
             },
             {
-              "value": "I-0004",
-              "label": "I-0004 Objektmodell und Befehle der CLI · in Arbeit"
-            },
-            {
               "value": "I-0007",
               "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
-            },
-            {
-              "value": "I-0011",
-              "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
             }
           ],
           "hint": ""
