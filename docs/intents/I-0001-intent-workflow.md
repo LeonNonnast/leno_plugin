@@ -9,7 +9,7 @@ tasks:
   - id: T1
     title: Offene Entscheidungen geklärt (Ort der Prüflogik, Sperre oder Warnung, aktiver Intent)
     duties: [adr:ADR-0004, "file:docs/features/intent-workflow.md"]
-    status: in_progress
+    status: done
   - id: T2
     title: Intent-Vorlage und Schema kennen Feature-Bezug und abgedeckte Akzeptanzkriterien
     duties: ["file:cli/internal/objects/intent/template.md", test]
@@ -44,7 +44,7 @@ tasks:
 Setzt das Feature [Arbeiten mit Intents über leno](../features/intent-workflow.md) um. Welche Akzeptanzkriterien ein Task abdeckt, steht in `covers:` am Task; T2 macht diese Felder zum Teil von Vorlage und Schema, T1 und T7 decken keine Kriterien ab.
 
 ## Offene Arbeitsfragen
-- Reihenfolge: T1 vor T2–T6, da die Prüflogik von [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md) abhängt. Ort der Prüflogik ist entschieden (ADR-0004 angenommen); offen in T1 sind noch Sperre oder Warnung und die Definition „aktiver Intent“.
+- Reihenfolge: T1 vor T2–T6, da die Prüflogik von [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md) abhängt. Ort der Prüflogik ist entschieden (ADR-0004 angenommen). Sperre oder Warnung, „aktiver Intent“ und das Verhalten ohne `leno` sind mit T1 als Vorschlag im [Feature](../features/intent-workflow.md) festgehalten und so umgesetzt; Leon entscheidet (Vorschlag, offen).
 - Übergang: Die Ablage liegt seit [I-0003](I-0003-docs-layout.md) unter `docs/`; dort wird auch `leno.yaml` angelegt und die Commit-Prüfung eingerichtet.
 - Versionsbindung je Repo (offen, siehe [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md)): Wie legt ein Repo fest, welche `leno`-Version prüft?
 - Aus Leons Ideensammlung vom 2026-12-10 (Punkt 7) gehören hierher: `feature:` und `covers:` in Vorlage und Schema (T2; ausgewertet für den Fortschrittsbalken wird schon seit [I-0006](I-0006-work-progress.md)), Intent in einem Schritt anlegen (T3) und Skills auf `leno` statt Python umstellen (T7, für leno-setup zusammen mit [I-0004](I-0004-object-model.md) T11).
