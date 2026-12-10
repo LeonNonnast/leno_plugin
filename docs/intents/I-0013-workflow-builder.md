@@ -2,7 +2,7 @@
 id: I-0013
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Workflow-Builder'
-status: review            # planned | in_progress | review | done | cancelled
+status: done              # planned | in_progress | review | done | cancelled
 feature: F-0015
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -47,11 +47,11 @@ Setzt das Feature [Workflow-Builder](../features/F-0015-workflow-builder.md) um.
 Abhängigkeit: beginnt nach [I-0011](I-0011-feature-ids.md), weil die Auswahl aus `leno` Features mit Kennung anbietet. [I-0014](I-0014-inbox.md) baut auf diesem Intent auf (Ablauf „Eingang abarbeiten“).
 
 ## Stand
-Alle Tasks erledigt, zur Prüfung. Umgesetzt wie in [ADR-0007](../adr/ADR-0007-workflow-templates.md) vorgeschlagen: Standard-Abläufe und Leitplanken unter `leno-guide/workflows/`, in `leno` als erzeugte Kopie eingebettet (`go generate`, Vergleichstest). Befehle `leno workflows`, `leno workflow render`, `leno skills`; Reiter „Abläufe“ im Mod mit Testdaten aus der echten Ausgabe.
+Alle Tasks erledigt, geprüft und erledigt. Umgesetzt wie in [ADR-0007](../adr/ADR-0007-workflow-templates.md) vorgeschlagen: Standard-Abläufe und Leitplanken unter `leno-guide/workflows/`, in `leno` als erzeugte Kopie eingebettet (`go generate`, Vergleichstest). Befehle `leno workflows`, `leno workflow render`, `leno skills`; Reiter „Abläufe“ im Mod mit Testdaten aus der echten Ausgabe.
 
 ## Offene Arbeitsfragen
 - ADR-0007 ist vorgeschlagen, nicht angenommen; Leon entscheidet Format und Ort (Vorschlag, offen).
 - Privat oder geschäftlich liest `leno` aus `~/.leno/config.yaml` (`private_paths`, `business_paths`, anderer Ort über `LENO_CONFIG`); ohne diese Datei sagt die Leitplanke „Privat oder geschäftlich unklar: vor dem ersten Commit fragen“ (Vorschlag, offen, siehe Feature).
 - Skills installierter Plugins kommen aus `installed_plugins.json` von Claude Code; Skills von Codex und persönliche Skills (`~/.claude/skills`) zählen noch nicht (Vorschlag, offen).
 - Die Auswahl „Eingang“ für den Ablauf „Feedback sammeln und abarbeiten“ folgt mit [I-0014](I-0014-inbox.md); bis dahin ist das Feedback ein Textfeld.
-- Ein erstes Review durch einen nicht beteiligten Subagenten ist eingearbeitet: mehrere Intents bei „Offenes bearbeiten“ und „Ausliefern“, gemeinsamer Branch geprüft (nicht Basis- oder Entwicklungs-Branch, gültiger Name), Task passend zum Intent, Vorgabe-Felder ohne „keine Angabe“, Vorschau ohne veraltete Läufe, Text eigener Abläufe ohne Steuerzeichen. Ein zweites Review ist ebenfalls eingearbeitet: Hinweis, wenn die gewählten Intents keine offenen Tasks haben; bei „Offenes bearbeiten“ sagt der Text je Art, was zu tun ist, und Abschluss sowie „Fertig“-Leitplanke kommen nur bei „umsetzen“ dazu (Angabe `implements` am Feld, Vorschlag, offen). Eine erneute Prüfung der Änderungen steht aus.
+- Ein erstes Review durch einen nicht beteiligten Subagenten ist eingearbeitet: mehrere Intents bei „Offenes bearbeiten“ und „Ausliefern“, gemeinsamer Branch geprüft (nicht Basis- oder Entwicklungs-Branch, gültiger Name), Task passend zum Intent, Vorgabe-Felder ohne „keine Angabe“, Vorschau ohne veraltete Läufe, Text eigener Abläufe ohne Steuerzeichen. Ein zweites Review ist ebenfalls eingearbeitet: Hinweis, wenn die gewählten Intents keine offenen Tasks haben; bei „Offenes bearbeiten“ sagt der Text je Art, was zu tun ist, und Abschluss sowie „Fertig“-Leitplanke kommen nur bei „umsetzen“ dazu (Angabe `implements` am Feld, Vorschlag, offen). Die Befunde beider Reviews sind eingearbeitet.
