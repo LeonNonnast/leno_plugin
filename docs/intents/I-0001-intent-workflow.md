@@ -35,7 +35,7 @@ tasks:
     covers: [AC-08, AC-11]
     status: in_progress
   - id: T7
-    title: Nutzung in README und Skills beschrieben
+    title: Nutzung in README und Skills beschrieben; leno-setup beschreibt die Einrichtung über leno statt über leno_check.py (zusammen mit I-0004 T11)
     duties: ["docs:cli/README.md", "docs:leno-guide/skills/leno-intent/SKILL.md", "docs:leno-guide/skills/leno-setup/SKILL.md"]
     status: open
 ---
@@ -47,4 +47,5 @@ Setzt das Feature [Arbeiten mit Intents über leno](../features/intent-workflow.
 - Reihenfolge: T1 vor T2–T6, da die Prüflogik von [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md) abhängt. Ort der Prüflogik ist entschieden (ADR-0004 angenommen); offen in T1 sind noch Sperre oder Warnung und die Definition „aktiver Intent“.
 - Übergang: Die Ablage liegt seit [I-0003](I-0003-docs-layout.md) unter `docs/`; dort wird auch `leno.yaml` angelegt und die Commit-Prüfung eingerichtet.
 - Versionsbindung je Repo (offen, siehe [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md)): Wie legt ein Repo fest, welche `leno`-Version prüft?
+- Aus Leons Ideensammlung vom 2026-12-10 (Punkt 7) gehören hierher: `feature:` und `covers:` in Vorlage und Schema (T2; ausgewertet für den Fortschrittsbalken wird schon seit [I-0006](I-0006-work-progress.md)), Intent in einem Schritt anlegen (T3) und Skills auf `leno` statt Python umstellen (T7, für leno-setup zusammen mit [I-0004](I-0004-object-model.md) T11).
 - Mehrere Ablagen: In diesem Repo gibt es seit [I-0003](I-0003-docs-layout.md) nur noch `docs/`; für andere Repos bleibt die Frage im Feature offen.

@@ -2,7 +2,7 @@
 id: I-0005
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Startseite der Projektübersicht"
-status: review          # planned | in_progress | review | done | cancelled
+status: done            # planned | in_progress | review | done | cancelled
 feature: overview-start
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -35,7 +35,7 @@ tasks:
 ## Bezug und Änderung
 Setzt das Feature [Startseite der Projektübersicht](../features/overview-start.md) um. Branch: `feature/I-0005-overview-start`.
 
-Abhängigkeit: beginnt nach [I-0004](I-0004-object-model.md) (Adapter-Muster, Vertrag, Mod liest `leno`). Kennzahlen aus [I-0006](I-0006-work-progress.md), [I-0008](I-0008-files-view.md) und [I-0009](I-0009-worktrees-view.md) kommen hinzu, sobald diese umgesetzt sind.
+Abhängigkeit: beginnt nach [I-0004](I-0004-object-model.md) (Adapter-Muster, Vertrag, Mod liest `leno`). Kennzahlen aus [I-0006](I-0006-work-progress.md), [I-0008](I-0008-files-view.md) und [I-0009](I-0009-worktrees-view.md) kommen hinzu, sobald diese umgesetzt sind. Die aktiven Worktrees kamen mit I-0009; die Kennzahlen „erledigte Akzeptanzkriterien“ und „geänderte Dateien“ aus AC-01 fehlen auf der Startseite noch und sind als [I-0011](I-0011-feature-ids.md) T10 geplant. Abgeschlossen nach dem Review (Commit `c4136c9`).
 
 ## Offene Arbeitsfragen
 - T1 nutzt `leno new concept` (I-0004); die Client-Konzepte tragen `kind:`/`uses:` nur, wo [architecture-view](../features/architecture-view.md) sie braucht: Mod und VS-Code-Ansicht `uses: [cli]` (Ordnerpfad; Form offen in architecture-view), der Mod zusätzlich `kind: client`, weil sich seine Art noch nicht ableiten lässt.

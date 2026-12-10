@@ -2,7 +2,7 @@
 id: I-0006
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Arbeit und Fortschritt"
-status: review          # planned | in_progress | review | done | cancelled
+status: done            # planned | in_progress | review | done | cancelled
 feature: work-progress
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -35,7 +35,7 @@ tasks:
 ## Bezug und Änderung
 Setzt das Feature [Arbeit und Fortschritt](../features/work-progress.md) um. Branch: `feature/I-0006-work-progress`.
 
-Abhängigkeit: beginnt nach [I-0004](I-0004-object-model.md) und zusätzlich nach [I-0001](I-0001-intent-workflow.md) T2, weil der Fortschritt `feature:` und `covers:` auswertet.
+Abhängigkeit: beginnt nach [I-0004](I-0004-object-model.md) und zusätzlich nach [I-0001](I-0001-intent-workflow.md) T2, weil der Fortschritt `feature:` und `covers:` auswertet. Abgeschlossen nach dem Review (Commit `f0160e6`); alle Tasks erledigt.
 
 ## Offene Arbeitsfragen
 - Erkennungsregel für ungeklärte Vorschläge: umgesetzt wie im Feature vorgeschlagen, beschrieben im [Vertrag](../../smr/contract/README.md) unter „Fortschritt und offene Fragen“; die Entscheidung im Feature bleibt offen (Vorschlag, offen).
