@@ -26,7 +26,7 @@ tasks:
     duties: ["docs:smr/README.md", "docs:leno-guide/skills/leno-cli/SKILL.md"]
     status: open
   - id: T5
-    title: Pflicht changelog folgt dem Ort aus changelog in leno.yaml (leno_check.py, leno_common.py und cli/internal/intent)
+    title: Test belegt, dass die Pflicht changelog dem Ort aus changelog in leno.yaml folgt (schon umgesetzt); leno-intent beschreibt die Datei aus changelog, Standard CHANGELOG.md
     duties: [test, "docs:leno-guide/skills/leno-intent/SKILL.md"]
     covers: [AC-08]
     status: open
@@ -40,4 +40,3 @@ Abhängigkeit: beginnt nach [I-0011](I-0011-feature-ids.md), weil die Gruppen In
 ## Offene Arbeitsfragen
 - Dieses Repo hat noch kein `CHANGELOG.md`; die Tests auf den echten Ausgaben zeigen also zuerst den Fall „kein Changelog“. Ob T3 einen ersten Eintrag anlegt (Pflicht `changelog`), ist offen (Vorschlag, offen: ja, mit den Intents I-0001 bis I-0011).
 - Obergrenze der Commits ohne Changelog: 200 (Vorschlag, offen, siehe Feature AC-05).
-- T5 gilt nur, wenn Feature AC-08 angenommen wird; sonst entfällt `changelog:` in `leno.yaml`, und der Reiter liest fest `CHANGELOG.md` (Vorschlag, offen).
