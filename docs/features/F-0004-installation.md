@@ -1,3 +1,6 @@
+---
+id: F-0004
+---
 # Feature: Installation
 
 ## Verhalten und Nutzen

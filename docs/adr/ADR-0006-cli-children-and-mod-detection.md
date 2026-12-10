@@ -7,7 +7,7 @@ Die ##-Überschriften sind das Schema; nicht umbenennen. Status: vorgeschlagen, 
 abgelehnt oder ersetzt (mit Verweis auf das neue ADR). Wer entschieden hat, in Klammern. -->
 
 ## Entscheidungsfrage und Kontext
-Der Reiter „Architektur“ zeigt unter einer CLI ihre Befehle, und ein Mod gilt als Client ([architecture-view](../features/architecture-view.md), offene Fachfragen; [I-0007](../intents/I-0007-architecture-view.md) T1). Beides soll nach „Verlässlich statt interpretiert“ ([CONCEPT.md](../../CONCEPT.md)) aus vorhandenen Dateien folgen, ohne etwas zu starten.
+Der Reiter „Architektur“ zeigt unter einer CLI ihre Befehle, und ein Mod gilt als Client ([architecture-view](../features/F-0001-architecture-view.md), offene Fachfragen; [I-0007](../intents/I-0007-architecture-view.md) T1). Beides soll nach „Verlässlich statt interpretiert“ ([CONCEPT.md](../../CONCEPT.md)) aus vorhandenen Dateien folgen, ohne etwas zu starten.
 
 Zwei Fragen: Woher kommen die Befehle einer CLI? Woran ist ein Plugin als Mod (Oberfläche) erkennbar?
 

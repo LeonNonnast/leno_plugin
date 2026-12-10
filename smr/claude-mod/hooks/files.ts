@@ -2,7 +2,7 @@
 //
 // Liest die Ausgabe von `leno files --json` (Vertrag leno.files/1, smr/contract/files.md) defensiv
 // und hält fest, was zuletzt galt: die Liste, ob sie veraltet ist, und welche Zeilen gerade
-// aufleuchten. Feature: docs/features/files-view.md.
+// aufleuchten. Feature: docs/features/F-0003-files-view.md.
 
 import type { FileChange, FileRow, FilesState } from '../types'
 import { safePath, str } from './model'

@@ -30,7 +30,7 @@ Die Python-Prüfung (`leno-setup/scripts/leno_check.py`) ist eingefroren; Regel 
 
 Den CI-Schritt (GitHub Actions, Azure Pipelines) beschreibt der Skill [leno-cli](../leno-guide/skills/leno-cli/SKILL.md#ci).
 
-Arbeiten mit Intents ([intent-workflow](../docs/features/intent-workflow.md)): `leno intent new` legt Intent und Branch in einem Schritt an, `leno intent current` zeigt den Stand des Branches, `leno intent guard` entscheidet, ob eine Datei ohne aktiven Intent geändert werden darf. Die Agenten-Hooks des Plugins leno-guide ([hooks.json](../leno-guide/hooks/hooks.json)) rufen dafür `leno intent hook session-start` und `leno intent hook pre-write`; was geschieht, wenn `leno` fehlt, steht als offene Frage im Feature. Der Code liegt in `internal/workflow/`.
+Arbeiten mit Intents ([intent-workflow](../docs/features/F-0005-intent-workflow.md)): `leno intent new` legt Intent und Branch in einem Schritt an, `leno intent current` zeigt den Stand des Branches, `leno intent guard` entscheidet, ob eine Datei ohne aktiven Intent geändert werden darf. Die Agenten-Hooks des Plugins leno-guide ([hooks.json](../leno-guide/hooks/hooks.json)) rufen dafür `leno intent hook session-start` und `leno intent hook pre-write`; was geschieht, wenn `leno` fehlt, steht als offene Frage im Feature. Der Code liegt in `internal/workflow/`.
 
 ## Prüfen
 

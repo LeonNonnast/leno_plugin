@@ -1,3 +1,6 @@
+---
+id: F-0013
+---
 # Feature: Eingang für Ideen und Feedback
 
 ## Verhalten und Nutzen
@@ -8,7 +11,7 @@ Als jemand, der beim Arbeiten eine Idee hat oder merkt, dass etwas hakt, halte i
 ### Erfassen
 `leno note add --kind idee|feedback|fehler --about <ziel> [--from agent] "Text"` legt einen Eintrag `docs/inbox/N-xxxx-<slug>.md` an (anderer Ort: `inbox_dir` in `leno.yaml`). Er enthält:
 
-- **Kennung** `N-xxxx` nach dem Muster aus [feature-ids](feature-ids.md),
+- **Kennung** `N-xxxx` nach dem Muster aus [feature-ids](F-0012-feature-ids.md),
 - **Art:** `idee`, `feedback` oder `fehler`,
 - **Herkunft:** Mensch (Standard) oder Agent (`--from agent`),
 - **Bezug:** worauf er sich bezieht, z. B. ein Pfad, eine Kennung (`F-0003`, `I-0011`), ein Skill (`leno-intent`), ein Befehl (`leno validate`) oder der Mod,
@@ -18,7 +21,7 @@ Als jemand, der beim Arbeiten eine Idee hat oder merkt, dass etwas hakt, halte i
 Der Slug im Dateinamen entsteht aus dem Text: Kleinbuchstaben `a-z`, Ziffern und Bindestriche, Umlaute umschrieben (`ä` → `ae`), alles andere wird zum Bindestrich, höchstens 40 Zeichen (Vorschlag, offen); bleibt nichts übrig, heißt er `eintrag`. `inbox_dir` muss ein Pfad relativ zum Stamm des Repos sein und darf ihn nicht verlassen (kein absoluter Pfad, kein `..`); sonst meldet `leno validate` einen Fehler, und `leno note add` legt nichts an.
 
 ### Objekttyp Eingangseintrag (`note`)
-Nach [object-model](object-model.md) und [add-object-type](../../.agents/skills/add-object-type/SKILL.md):
+Nach [object-model](F-0007-object-model.md) und [add-object-type](../../.agents/skills/add-object-type/SKILL.md):
 
 - **Erkennen:** Ablage `docs/inbox/N-*.md` bzw. `inbox_dir` aus `leno.yaml`.
 - **Auslesen:** alle Angaben oben, mit Zeile.
@@ -29,7 +32,7 @@ Nach [object-model](object-model.md) und [add-object-type](../../.agents/skills/
 Eingangseinträge zählen für die Leno-Prüfung wie Intents als Planungsdateien, damit man sie auch auf einem Branch mit Intent `planned` committen kann (Vorschlag, offen).
 
 ### Feedback zum Plugin
-Bezieht sich ein Eintrag auf Leno selbst – einen Skill des Leno Guide, `leno` oder den Mod –, schreibt `leno` ihn nicht ins aktuelle Repo, sondern in den Eingang des Marketplace-Repos. Den Ort kennt `leno` aus der Installation ([installation](installation.md)) oder aus `marketplace:` in `leno.yaml` (Vorschlag, offen). Gibt es keinen lokalen Klon, landet der Eintrag unter `~/.leno/inbox/`. Die Meldung nennt immer, wohin geschrieben wurde.
+Bezieht sich ein Eintrag auf Leno selbst – einen Skill des Leno Guide, `leno` oder den Mod –, schreibt `leno` ihn nicht ins aktuelle Repo, sondern in den Eingang des Marketplace-Repos. Den Ort kennt `leno` aus der Installation ([installation](F-0004-installation.md)) oder aus `marketplace:` in `leno.yaml` (Vorschlag, offen). Gibt es keinen lokalen Klon, landet der Eintrag unter `~/.leno/inbox/`. Die Meldung nennt immer, wohin geschrieben wurde.
 
 `leno note add` schreibt in einem anderen Repo als dem aktuellen nur die Datei und committet dort nie. Committet wird der Eintrag erst beim Abarbeiten im Marketplace-Repo selbst, mit dessen Git-Identität; die Identität des Ausgangsrepos (z. B. eine repo-lokale geschäftliche Adresse) gelangt so nie in das Marketplace-Repo.
 
@@ -47,7 +50,7 @@ Der Skill [leno-guide](../../leno-guide/skills/leno-guide/) weist den Agenten an
 - Reiter „Eingang“: Einträge nach Status, neue zuerst, je Zeile Art, Herkunft, Bezug und Text; ein Klick legt einen Verweis ins Eingabefeld.
 
 ### Abarbeiten
-Der Ablauf „Eingang abarbeiten“ im [workflow-builder](workflow-builder.md) wählt Einträge aus. Je Eintrag klärt der Agent mit dem Menschen:
+Der Ablauf „Eingang abarbeiten“ im [workflow-builder](F-0015-workflow-builder.md) wählt Einträge aus. Je Eintrag klärt der Agent mit dem Menschen:
 
 - **Feature oder Intent anlegen:** Status `übernommen`, Ergebnis verweist darauf.
 - **Direkte Korrektur:** mit dem Abschluss-Standard des Workflow-Builders (eigener Branch, Tests, Review, Pull Request bzw. Merge); Status `erledigt` im selben Commit wie die Korrektur, Ergebnis nennt den Commit.
@@ -83,10 +86,10 @@ Nicht dazu gehören: Einträge aus fremden Systemen (Issues, E-Mails), Abstimmen
 | `inbox_dir` ist absolut oder enthält `..` | `leno validate` meldet einen Fehler; `leno note add` legt nichts an |
 | Kein Remote | Abarbeiten endet mit lokalem Commit bzw. `merge --no-ff`; kein Push |
 | Mensch lehnt Push ab | lokaler Stand bleibt; Abschlussmeldung nennt, was noch nicht gepusht ist |
-| Arbeitsordner mit mehreren Repos, Auswahl „alle“ | Kennzahl als Summe; Reiter braucht ein gewähltes Repo ([multi-repo](multi-repo.md)) |
+| Arbeitsordner mit mehreren Repos, Auswahl „alle“ | Kennzahl als Summe; Reiter braucht ein gewähltes Repo ([multi-repo](F-0006-multi-repo.md)) |
 
 ## Verweise und offene Fachfragen
-- Arbeitsstand: [I-0014](../intents/I-0014-inbox.md); baut auf [workflow-builder](workflow-builder.md) (Ablauf „Eingang abarbeiten“) und [feature-ids](feature-ids.md) (Kennung) auf.
-- Offen: Woher kennt `leno` den Ort des Marketplace-Repos, solange es die Installation ([installation](installation.md)) noch nicht gibt? Vorschlag: `marketplace:` in `~/.leno/config.yaml`, sonst `~/.leno/inbox/`.
+- Arbeitsstand: [I-0014](../intents/I-0014-inbox.md); baut auf [workflow-builder](F-0015-workflow-builder.md) (Ablauf „Eingang abarbeiten“) und [feature-ids](F-0012-feature-ids.md) (Kennung) auf.
+- Offen: Woher kennt `leno` den Ort des Marketplace-Repos, solange es die Installation ([installation](F-0004-installation.md)) noch nicht gibt? Vorschlag: `marketplace:` in `~/.leno/config.yaml`, sonst `~/.leno/inbox/`.
 - Offen: Wie gelangen Einträge aus `~/.leno/inbox/` später ins Marketplace-Repo? Vorschlag: der Ablauf „Eingang abarbeiten“ bietet an, sie zu übernehmen.
 - Offen: Heißen Art und Status im Kopf deutsch (`idee`, `neu`) wie in der Befehlszeile? Vorschlag: ja, wie im Befehl.

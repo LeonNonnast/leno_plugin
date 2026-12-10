@@ -1,3 +1,6 @@
+---
+id: F-0005
+---
 # Feature: Arbeiten mit Intents über leno
 
 ## Verhalten und Nutzen
@@ -17,7 +20,7 @@ Ein Schritt (z. B. `leno intent new "Titel"`) vergibt die nächste freie ID, leg
 Ein Intent kann sein Feature nennen, ein Task die Akzeptanzkriterien, die er erfüllt. Beide Angaben sind freiwillig; Änderungen ohne Feature (Bugfix, Refactoring) lassen sie weg.
 
 ### Stand anzeigen
-Für den aktuellen Branch: aktiver Intent und offene Tasks. Je Feature: Fortschritt aus den Akzeptanzkriterien, die erledigte Tasks abdecken (AC-05 ist die maßgebliche Definition). Die Darstellung von Intents folgt als Objekttyp im Feature [object-model](object-model.md); den Fortschritt zeigt [work-progress](work-progress.md).
+Für den aktuellen Branch: aktiver Intent und offene Tasks. Je Feature: Fortschritt aus den Akzeptanzkriterien, die erledigte Tasks abdecken (AC-05 ist die maßgebliche Definition). Die Darstellung von Intents folgt als Objekttyp im Feature [object-model](F-0007-object-model.md); den Fortschritt zeigt [work-progress](F-0009-work-progress.md).
 
 ### Sperre vor Änderungen
 Ein Agenten-Hook fragt `leno` vor jeder Dateiänderung, ob ein Intent aktiv ist. Planungsdateien bleiben frei.
@@ -28,7 +31,7 @@ Die bestehenden Regeln aus [leno-intent](../../leno-guide/skills/leno-intent/SKI
 ### Hinweis beim Sitzungsstart
 Zu Beginn einer Sitzung zeigt `leno` den Stand des Branches, z. B. „kein Intent aktiv“ oder „I-0002, T1 offen“.
 
-Nicht dazu: Planung und Inhalt der Intents (bleibt beim Skill), Darstellung in Mod und VS Code (Features [object-model](object-model.md) und [work-progress](work-progress.md)), Einrichtung im Zielprojekt (siehe offene Fragen).
+Nicht dazu: Planung und Inhalt der Intents (bleibt beim Skill), Darstellung in Mod und VS Code (Features [object-model](F-0007-object-model.md) und [work-progress](F-0009-work-progress.md)), Einrichtung im Zielprojekt (siehe offene Fragen).
 
 ## Akzeptanzkriterien
 - AC-01: Ein Befehl legt einen Intent mit der nächsten freien ID, passendem Branch und Intent-Datei aus der Leno-Vorlage an; der neue Intent erscheint danach im Stand des Branches.
@@ -76,5 +79,5 @@ Nicht dazu: Planung und Inhalt der Intents (bleibt beim Skill), Darstellung in M
 - Offen: Verhalten, wenn `leno` fehlt oder abbricht – Vorschlag, umgesetzt: warnen und durchlassen, weil Commit- und CI-Prüfung ohnehin greifen und ein kaputtes Werkzeug die Arbeit nicht anhalten soll – Leon entscheidet.
 - Offen: Die Commit-Prüfung (L7) sucht Features nur in `features_dir`, `leno validate` auch über Kopf und Ablage-Konvention. Damit `leno intent new` keinen Intent anlegt, den die Commit-Prüfung ablehnt, nimmt es mit `--feature` nur Features aus `features_dir` an (Vorschlag, offen; betrifft AC-03 bei mehreren Ablagen).
 - Offen: Mehrere Ablagen in einem Repo – wie werden sie benannt, und gilt eine ID-Folge für alle?
-- Offen: Wem gehört die Einrichtung im Zielprojekt (Hooks, CI, `leno.yaml`)? Vorschlag: Feature [Installation](installation.md) oder eigenes Feature „Projekt einrichten“.
+- Offen: Wem gehört die Einrichtung im Zielprojekt (Hooks, CI, `leno.yaml`)? Vorschlag: Feature [Installation](F-0004-installation.md) oder eigenes Feature „Projekt einrichten“.
 - Offen: endgültige Befehlsnamen; lädt Codex Hooks aus Plugins (ungeprüft, betrifft AC-06 und AC-09)?

@@ -3,7 +3,7 @@ id: I-0002
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Projektübersicht sichtbar machen"
 status: done            # planned | in_progress | review | done | cancelled
-feature: object-model
+feature: F-0007
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
   - id: T1
@@ -30,7 +30,7 @@ tasks:
 ---
 
 ## Bezug und Änderung
-Setzt die Darstellung aus dem Feature [Objektmodell und Befehle der CLI](../features/object-model.md) um: die Übersicht mit Kennzahlen im Mod, Klick führt in den Chat (Grundlage für AC-10), und AC-12 (Klick in VS Code öffnet die Datei). Den Fortschritt je Feature liefert [Arbeiten mit Intents über leno](../features/intent-workflow.md), AC-05.
+Setzt die Darstellung aus dem Feature [Objektmodell und Befehle der CLI](../features/F-0007-object-model.md) um: die Übersicht mit Kennzahlen im Mod, Klick führt in den Chat (Grundlage für AC-10), und AC-12 (Klick in VS Code öffnet die Datei). Den Fortschritt je Feature liefert [Arbeiten mit Intents über leno](../features/F-0005-intent-workflow.md), AC-05.
 
 Die Objekte liefert seit [I-0004](I-0004-object-model.md) `leno objects --json` (Vertrag [leno.objects/1](../../smr/contract/README.md)); die von Hand erzeugte Vorschau und T1 sind damit entfallen. Die Oberflächen lesen keine Markdown-Dateien selbst.
 

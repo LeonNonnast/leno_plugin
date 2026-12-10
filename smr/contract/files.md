@@ -1,6 +1,6 @@
 # Vertrag leno.files/1
 
-Der Reiter „Dateien“ im Mod zeigt die Ausgabe von `leno files --json`. Was gezeigt wird und warum, beschreibt das Feature [Geänderte Dateien live](../../docs/features/files-view.md); hier steht nur die Form der Ausgabe. Quelle ist allein `git status` des Repos.
+Der Reiter „Dateien“ im Mod zeigt die Ausgabe von `leno files --json`. Was gezeigt wird und warum, beschreibt das Feature [Geänderte Dateien live](../../docs/features/F-0003-files-view.md); hier steht nur die Form der Ausgabe. Quelle ist allein `git status` des Repos.
 
 Gleicher Stand ergibt Zeichen für Zeichen dieselbe Ausgabe: Pfade relativ zum Repo mit `/`, nach Pfad sortiert, keine Zeitstempel.
 

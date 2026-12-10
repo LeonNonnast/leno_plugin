@@ -20,6 +20,6 @@ Entschieden ist **Go** (von Leon entschieden). Gründe: eine Binärdatei läuft 
 
 ## Folgen und Neubewertung
 
-- Builds und Releases für Linux, macOS und Windows werden nötig; wie `leno` auf den Rechner kommt, klärt das [Feature Installation](../features/installation.md).
+- Builds und Releases für Linux, macOS und Windows werden nötig; wie `leno` auf den Rechner kommt, klärt das [Feature Installation](../features/F-0004-installation.md).
 - Die Prüfung der Leno-Skripte wandert nach [ADR-0004](ADR-0004-intent-logic-in-cli.md) in `leno`; die übrigen Skripte (z. B. `create.py`) bleiben vorerst Python, ihre Ablösung ist eine eigene Entscheidung ([ADR-0005](ADR-0005-templates-in-cli.md) für `create.py`).
 - Neu bewerten, wenn Releases zu aufwendig werden oder Logik zwingend mit den Oberflächen geteilt werden muss.

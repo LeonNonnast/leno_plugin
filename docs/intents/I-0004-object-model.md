@@ -3,7 +3,7 @@ id: I-0004
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Objektmodell und Befehle der CLI"
 status: in_progress     # planned | in_progress | review | done | cancelled
-feature: object-model
+feature: F-0007
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
   - id: T1
@@ -62,7 +62,7 @@ tasks:
 ---
 
 ## Bezug und Änderung
-Setzt das Feature [Objektmodell und Befehle der CLI](../features/object-model.md) um; die Entscheidung zum Erzeugen steht in [ADR-0005](../adr/ADR-0005-templates-in-cli.md). Branch: `feature/I-0004-object-model`.
+Setzt das Feature [Objektmodell und Befehle der CLI](../features/F-0007-object-model.md) um; die Entscheidung zum Erzeugen steht in [ADR-0005](../adr/ADR-0005-templates-in-cli.md). Branch: `feature/I-0004-object-model`.
 
 Übernimmt [I-0002](I-0002-project-overview.md) T4 (Objekte aus `leno` statt aus der Vorschau). AC-12 ist mit I-0002 T3 erfüllt und braucht hier keinen Task.
 

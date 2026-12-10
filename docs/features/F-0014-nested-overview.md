@@ -1,3 +1,6 @@
+---
+id: F-0014
+---
 # Feature: Verschachtelte Übersicht
 
 ## Verhalten und Nutzen
@@ -6,9 +9,9 @@ Als jemand, der in ein Projekt zurückkehrt, sehe ich die Arbeit als Baum: Featu
 ## Umfang und Grenzen
 
 ### Baum
-Der Baum steht im Reiter „Arbeit“ oberhalb der Liste „Zu erledigen“ ([work-progress](work-progress.md)) und ersetzt dort die flache Liste der Features mit ihren Balken (Vorschlag, offen). Die Gruppen, die auf der Startseite „vorerst“ unter den Vorhaben stehen ([I-0005](../intents/I-0005-overview-start.md)), entfallen dann dort (Vorschlag, offen).
+Der Baum steht im Reiter „Arbeit“ oberhalb der Liste „Zu erledigen“ ([work-progress](F-0009-work-progress.md)) und ersetzt dort die flache Liste der Features mit ihren Balken (Vorschlag, offen). Die Gruppen, die auf der Startseite „vorerst“ unter den Vorhaben stehen ([I-0005](../intents/I-0005-overview-start.md)), entfallen dann dort (Vorschlag, offen).
 
-- **Ebene 1:** Features mit Kennung ([feature-ids](feature-ids.md)), Titel und Fortschritt (abgedeckt von gesamt, Regel aus work-progress).
+- **Ebene 1:** Features mit Kennung ([feature-ids](F-0012-feature-ids.md)), Titel und Fortschritt (abgedeckt von gesamt, Regel aus work-progress).
 - **Ebene 2:** die Intents, die das Feature umsetzen (`feature:`), mit Status; dazu die Entscheidungen, auf die das Feature verweist.
 - **Ebene 3:** die Tasks eines Intents mit Status.
 - **„ohne Feature“:** Intents ohne `feature:` und Entscheidungen, auf die kein Feature verweist.
@@ -50,8 +53,8 @@ Nicht dazu gehören: Bearbeiten im Baum (außer den Knöpfen aus work-progress),
 | Repo noch ohne Feature-Kennungen | Features erscheinen mit ihrem Namen statt der Kennung |
 | `~/go/bin/leno` ist nicht ausführbar | gilt wie „nicht installiert“ |
 | `leno` im `PATH` ist älter als das in `~/go/bin` | das im `PATH` gilt; ist es zu alt, nennt der Hinweis zusätzlich das neuere in `~/go/bin` (Vorschlag, offen) |
-| Arbeitsordner mit mehreren Repos, Auswahl „alle“ | wie bei den anderen Reitern: Hinweis, dass ein Repo gewählt werden muss ([multi-repo](multi-repo.md)) |
+| Arbeitsordner mit mehreren Repos, Auswahl „alle“ | wie bei den anderen Reitern: Hinweis, dass ein Repo gewählt werden muss ([multi-repo](F-0006-multi-repo.md)) |
 
 ## Verweise und offene Fachfragen
-- Arbeitsstand: [I-0011](../intents/I-0011-feature-ids.md), zusammen mit [feature-ids](feature-ids.md).
+- Arbeitsstand: [I-0011](../intents/I-0011-feature-ids.md), zusammen mit [feature-ids](F-0012-feature-ids.md).
 - Offen: Steht der Baum im Reiter „Arbeit“ oder auf der Startseite? Vorschlag: „Arbeit“, weil Start den Überblick über die Vorhaben gibt.

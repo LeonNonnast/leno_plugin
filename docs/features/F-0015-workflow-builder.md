@@ -1,3 +1,6 @@
+---
+id: F-0015
+---
 # Feature: Workflow-Builder
 
 ## Verhalten und Nutzen
@@ -6,12 +9,12 @@ Als jemand, der Agenten immer wieder dieselben Arten von Aufträgen gibt, baue i
 ## Umfang und Grenzen
 
 ### Schritte im Reiter
-Der Reiter führt der Reihe nach durch: **Ablauf** → **Auswahl aus leno** (z. B. Feature, Intent, Task, Eintrag im [Eingang](inbox.md)) → **Art** (z. B. planen, umsetzen, prüfen) → **Ausführung** (z. B. selbst oder über Subagenten) → **Kontext** → **Abschluss** → **Vorschau** → **ins Eingabefeld**. Ein Schritt, für den der Ablauf kein Feld hat, entfällt.
+Der Reiter führt der Reihe nach durch: **Ablauf** → **Auswahl aus leno** (z. B. Feature, Intent, Task, Eintrag im [Eingang](F-0013-inbox.md)) → **Art** (z. B. planen, umsetzen, prüfen) → **Ausführung** (z. B. selbst oder über Subagenten) → **Kontext** → **Abschluss** → **Vorschau** → **ins Eingabefeld**. Ein Schritt, für den der Ablauf kein Feld hat, entfällt.
 
 ### Abläufe als Vorlagen mit Feldern
 - Ein Ablauf ist eine Vorlage: Name, kurze Beschreibung, Felder (Art, Pflicht, Vorauswahl), vorausgewählte Skills und Objekte, Abschluss und der Text des Prompts mit Platzhaltern `{{feld}}`.
 - Standard-Abläufe liegen im Leno Guide; repo-eigene unter `docs/workflows/` (anderer Ort: `workflows_dir` in `leno.yaml`). Ein repo-eigener Ablauf mit gleichem Namen ersetzt den Standard.
-- Start-Abläufe: Stand und Offenes; Offenes bearbeiten; Idee → Konzept, Feature oder Intent; Feedback sammeln und abarbeiten (= „Eingang abarbeiten“, [inbox](inbox.md)); Starten und zeigen; Review; Ausliefern und aufräumen; Übergabe und Wiedereinstieg; Projekt einrichten; Release.
+- Start-Abläufe: Stand und Offenes; Offenes bearbeiten; Idee → Konzept, Feature oder Intent; Feedback sammeln und abarbeiten (= „Eingang abarbeiten“, [inbox](F-0013-inbox.md)); Starten und zeigen; Review; Ausliefern und aufräumen; Übergabe und Wiedereinstieg; Projekt einrichten; Release.
 
 ### Befehle
 - `leno workflows --json`: alle Abläufe mit Name, Beschreibung, Herkunft (Leno Guide oder Repo), Feldern und Vorauswahl.
@@ -74,7 +77,7 @@ Nicht dazu gehören: Abläufe ausführen oder überwachen, Abläufe im Mod bearb
 | Pfad weder privat noch geschäftlich erkennbar | Leitplanke „Kontext unklar: vor dem ersten Commit fragen“ |
 | Ein vorgewählter Skill ist nicht installiert | Hinweis in der Vorschau; der Skill bleibt genannt, wenn man ihn nicht abwählt |
 | Sehr langer Prompt | Vorschau zeigt alles; gekürzt wird nicht von selbst |
-| Arbeitsordner mit mehreren Repos, Auswahl „alle“ | Hinweis, dass ein Repo gewählt werden muss ([multi-repo](multi-repo.md)) |
+| Arbeitsordner mit mehreren Repos, Auswahl „alle“ | Hinweis, dass ein Repo gewählt werden muss ([multi-repo](F-0006-multi-repo.md)) |
 | Wert enthält `{{anderes_feld}}` | bleibt wörtlich stehen; es wird nicht erneut ersetzt |
 | Wert oder Objekttitel enthält Steuer- oder Richtungszeichen bzw. einen Zeilenumbruch in einem einzeiligen Feld | werden zu Leerzeichen |
 | `--set` mit unbekanntem oder doppeltem Schlüssel | Meldung mit dem Namen des Schlüssels; kein Prompt |
@@ -85,6 +88,6 @@ Nicht dazu gehören: Abläufe ausführen oder überwachen, Abläufe im Mod bearb
 ## Verweise und offene Fachfragen
 - Arbeitsstand: [I-0013](../intents/I-0013-workflow-builder.md). Abläufe nennen Skills des [Leno Guide](../../leno-guide/skills/leno-intent/SKILL.md) und Befehle aus [leno-cli](../../leno-guide/skills/leno-cli/SKILL.md).
 - Offen: Format der Vorlage (Markdown mit YAML-Kopf wie die übrigen Leno-Dateien oder reines YAML) und Ort der Standard-Abläufe im Leno Guide; wesentliche Entscheidung, daher ADR. Vorschlag: Markdown mit Kopf unter `leno-guide/workflows/`, eingebettet in `leno` wie die Vorlagen ([ADR-0005](../adr/ADR-0005-templates-in-cli.md)).
-- Offen: Woher kennt `leno` die Skills installierter Plugins? Vorschlag: aus dem Ort des Marketplace ([installation](installation.md)) und `.agents/skills` des Repos.
+- Offen: Woher kennt `leno` die Skills installierter Plugins? Vorschlag: aus dem Ort des Marketplace ([installation](F-0004-installation.md)) und `.agents/skills` des Repos.
 - Offen: Wo steht die Regel „privat oder geschäftlich aus dem Pfad“? Vorschlag: Nutzereinstellung außerhalb des Repos (z. B. `~/.leno/config.yaml`), weil sie für alle Repos gilt.
 - Offen: Welche Werte hat „Ausführung“? Vorschlag: „selbst“ und „über Subagenten (Umsetzung, Test, Review, Doku getrennt)“.

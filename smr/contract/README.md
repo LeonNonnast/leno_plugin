@@ -1,6 +1,6 @@
 # Vertrag leno.objects/2
 
-Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur die Ausgabe von `leno objects --json` oder, für die Startseite, von `leno overview --json` ([unten](#vertrag-lenooverview1)). Was erkannt, ausgelesen und geprüft wird, beschreibt das Feature [Objektmodell und Befehle der CLI](../../docs/features/object-model.md); hier steht nur die Form der Ausgabe. Golden-Tests halten sie für feste Beispiel-Repos fest: [testdata](../../cli/internal/objects/testdata/) in der CLI. Die geänderten Dateien für den Reiter „Dateien“ liefert `leno files --json` nach dem eigenen Vertrag [leno.files/1](files.md).
+Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur die Ausgabe von `leno objects --json` oder, für die Startseite, von `leno overview --json` ([unten](#vertrag-lenooverview1)). Was erkannt, ausgelesen und geprüft wird, beschreibt das Feature [Objektmodell und Befehle der CLI](../../docs/features/F-0007-object-model.md); hier steht nur die Form der Ausgabe. Golden-Tests halten sie für feste Beispiel-Repos fest: [testdata](../../cli/internal/objects/testdata/) in der CLI. Die geänderten Dateien für den Reiter „Dateien“ liefert `leno files --json` nach dem eigenen Vertrag [leno.files/1](files.md).
 
 Gleiche Dateien ergeben Zeichen für Zeichen dieselbe Ausgabe, auf jedem Rechner: Pfade relativ zum Repo mit `/`, keine Zeitstempel, feste Reihenfolge (Objekte nach Typ und Pfad, Beziehungen nach `from`, `kind`, `to`, Meldungen nach Datei, Zeile und Text).
 
@@ -21,17 +21,17 @@ Jedes Objekt hat `type`, `id`, `title`, `path` (relativ zum Repo), `line` und, w
 
 | Typ | `id` | Weitere Felder |
 | --- | --- | --- |
-| `feature` | Kennung aus dem Kopf (`F-0003`, [feature-ids](../../docs/features/feature-ids.md)); in einem Repo, das noch nicht umgestellt ist, der Dateiname ohne `.md` | `slug` (Name ohne Kennung, z. B. `feature-ids`), `story` (erster Absatz von „Verhalten und Nutzen“), `concept` (Pfad des verlinkten Konzepts oder `null`), `sections[]` mit `name`, `line`; `criteria[]` mit `id`, `line`, `text`, `isProposal`; `cases[]` mit `situation`, `expected`, `line`; `progress` (siehe unten); `open[]` (siehe unten) |
+| `feature` | Kennung aus dem Kopf (`F-0003`, [feature-ids](../../docs/features/F-0012-feature-ids.md)); in einem Repo, das noch nicht umgestellt ist, der Dateiname ohne `.md` | `slug` (Name ohne Kennung, z. B. `feature-ids`), `story` (erster Absatz von „Verhalten und Nutzen“), `concept` (Pfad des verlinkten Konzepts oder `null`), `sections[]` mit `name`, `line`; `criteria[]` mit `id`, `line`, `text`, `isProposal`; `cases[]` mit `situation`, `expected`, `line`; `progress` (siehe unten); `open[]` (siehe unten) |
 | `adr` | `ADR-0001` | `status`: Wortlaut ohne Zusatz in Klammern, z. B. `angenommen`; `open[]` (siehe unten) |
-| `concept` | Ordner relativ zum Repo, `.` im Stamm | `title` nach der Titelregel aus [overview-start](../../docs/features/overview-start.md); `folder`, `depth` (0 im Stamm), `kind` (aus dem Kopf oder `null`), `uses[]` (aus dem Kopf); `idea` mit `text`, `problem`, `goal` (leer, wenn der Teil fehlt) und `line` (Zeile von „Ziel“, sonst von „Problem“; 0, wenn beides fehlt); `sections[]` mit `name`, `line`, `text` (ohne Kommentare, Platzhalterzeilen der Vorlage wie `[Wohin soll es gehen?]` und Hervorhebungen, Zeilen bleiben erhalten; leer heißt: Abschnitt ist leer); `message`: warum die Datei nicht ausgelesen werden konnte (z. B. `Datei nicht lesbar.`, dann Titel aus dem Ordner, `line` 1, keine Abschnitte), sonst leer |
+| `concept` | Ordner relativ zum Repo, `.` im Stamm | `title` nach der Titelregel aus [overview-start](../../docs/features/F-0008-overview-start.md); `folder`, `depth` (0 im Stamm), `kind` (aus dem Kopf oder `null`), `uses[]` (aus dem Kopf); `idea` mit `text`, `problem`, `goal` (leer, wenn der Teil fehlt) und `line` (Zeile von „Ziel“, sonst von „Problem“; 0, wenn beides fehlt); `sections[]` mit `name`, `line`, `text` (ohne Kommentare, Platzhalterzeilen der Vorlage wie `[Wohin soll es gehen?]` und Hervorhebungen, Zeilen bleiben erhalten; leer heißt: Abschnitt ist leer); `message`: warum die Datei nicht ausgelesen werden konnte (z. B. `Datei nicht lesbar.`, dann Titel aus dem Ordner, `line` 1, keine Abschnitte), sonst leer |
 | `intent` | `I-0001` | `status`, `kind` (feature, bugfix, refactoring, docs, patch), `feature` (Wortlaut aus `feature:`, also die Kennung des Features, oder `null`), `tasks[]` mit `id`, `title`, `status`, `line` |
 | `component` | Ordner relativ zum Repo, z. B. `smr/claude-mod` | `kind` (`client`, `cli`, `plugin`, `other`), `kindFrom` (`manifest`, `concept`, `none`), `dir`, `concept` und `manifest` (Pfad oder `null`), `parent` (ID der umgebenden Komponente oder `null`), `children[]` mit `name`, `part` (`component`, `command`, `program`, `package`), `path` (Datei oder leer), `component` (ID, wenn das Kind selbst Komponente ist, sonst `null`) |
 
-Eine Komponente hat keine eigene Markdown-Datei: `path` ist ihr `CONCEPT.md`, sonst ihr erstes Manifest; `title` ist der Konzepttitel ohne „– Konzept“, sonst der Name aus dem Manifest, sonst der Ordnername. Erkennen und Regeln: [architecture-view](../../docs/features/architecture-view.md).
+Eine Komponente hat keine eigene Markdown-Datei: `path` ist ihr `CONCEPT.md`, sonst ihr erstes Manifest; `title` ist der Konzepttitel ohne „– Konzept“, sonst der Name aus dem Manifest, sonst der Ordnername. Erkennen und Regeln: [architecture-view](../../docs/features/F-0001-architecture-view.md).
 
 ### Fortschritt und offene Fragen
 
-- `progress` eines Features: `covered` (Kennungen der Kriterien, die ein erledigter Task über `covers:` abdeckt, jede einmal, in der Reihenfolge des Features) und `total` (Anzahl aller Kriterien). `null`, solange kein Task ein Kriterium des Features nennt: Der Fortschritt ist dann unbekannt, nicht 0. Nennt ein Task ein Kriterium, das es nicht gibt, zählt es nicht; dafür gibt es eine Meldung. Gezählt werden die Intents im ausgecheckten Stand: Die Tasks des aktuellen Branches zählen mit, auch wenn er noch nicht gemergt ist; Tasks, die nur auf anderen Branches stehen, sieht `leno` nicht (Vorschlag, offen; weicht vom Vorschlag in intent-workflow ab, dass ungemergte Tasks nicht zählen). Regel: [work-progress](../../docs/features/work-progress.md), maßgeblich [intent-workflow](../../docs/features/intent-workflow.md) AC-05.
+- `progress` eines Features: `covered` (Kennungen der Kriterien, die ein erledigter Task über `covers:` abdeckt, jede einmal, in der Reihenfolge des Features) und `total` (Anzahl aller Kriterien). `null`, solange kein Task ein Kriterium des Features nennt: Der Fortschritt ist dann unbekannt, nicht 0. Nennt ein Task ein Kriterium, das es nicht gibt, zählt es nicht; dafür gibt es eine Meldung. Gezählt werden die Intents im ausgecheckten Stand: Die Tasks des aktuellen Branches zählen mit, auch wenn er noch nicht gemergt ist; Tasks, die nur auf anderen Branches stehen, sieht `leno` nicht (Vorschlag, offen; weicht vom Vorschlag in intent-workflow ab, dass ungemergte Tasks nicht zählen). Regel: [work-progress](../../docs/features/F-0009-work-progress.md), maßgeblich [intent-workflow](../../docs/features/F-0005-intent-workflow.md) AC-05.
 - `open[]` mit `line` und `text`: ungeklärte Vorschläge, je Zeile einmal. Erkennungsregel (Vorschlag, offen): jede Zeile mit dem Kennzeichen „(Vorschlag, offen“, das nicht als Zitat („…“, `"…"` oder in Backticks) dasteht, und jeder Listenpunkt „Offen: …“ im Abschnitt „Verweise und offene Fachfragen“. Kopf, Code-Blöcke und HTML-Kommentare zählen nicht.
 
 ## Beziehungen
@@ -59,7 +59,7 @@ Rangfolge nach [ADR-0003](../../docs/adr/ADR-0003-concept-detection.md): Typanga
 
 # Vertrag leno.overview/1
 
-`leno overview --json` liefert die Startseite der Projektübersicht ([overview-start](../../docs/features/overview-start.md)) in einem Aufruf. Golden-Test: [testdata](../../cli/internal/overview/testdata/) in der CLI.
+`leno overview --json` liefert die Startseite der Projektübersicht ([overview-start](../../docs/features/F-0008-overview-start.md)) in einem Aufruf. Golden-Test: [testdata](../../cli/internal/overview/testdata/) in der CLI.
 
 | Feld | Inhalt |
 | --- | --- |
@@ -72,20 +72,20 @@ Rangfolge nach [ADR-0003](../../docs/adr/ADR-0003-concept-detection.md): Typanga
 | --- | --- | --- |
 | `concepts` | Vorhaben / Vorhaben | Anzahl der Konzepte |
 | `features` | Features / Feature | Anzahl der Features |
-| `criteria_done` | erledigte Akzeptanzkriterien / erledigtes Akzeptanzkriterium | Summe von `progress.covered` aller Features: Kriterien, die ein erledigter Task abdeckt ([work-progress](../../docs/features/work-progress.md)) |
+| `criteria_done` | erledigte Akzeptanzkriterien / erledigtes Akzeptanzkriterium | Summe von `progress.covered` aller Features: Kriterien, die ein erledigter Task abdeckt ([work-progress](../../docs/features/F-0009-work-progress.md)) |
 | `criteria` | Akzeptanzkriterien / Akzeptanzkriterium | Akzeptanzkriterien aller Features |
 | `decisions` | offene Entscheidungen / offene Entscheidung | ADRs mit Status `vorgeschlagen` |
 | `intents` | Intents in Arbeit / Intent in Arbeit | Intents mit Status `in_progress` oder `review` |
 | `tasks` | offene Tasks / offener Task | Tasks `open` oder `in_progress` in Intents, die nicht `done` oder `cancelled` sind |
 | `findings` | Prüfmeldungen / Prüfmeldung | alle Meldungen aus `objects` |
 
-Zwei Kennzahlen hängen vom Arbeitsstand ab statt von den Dateien und stehen deshalb nicht in `kpis`: „geänderte Dateien“ ergänzt der Mod aus `count` von `leno files --json` ([leno.files/1](files.md), [files-view](../../docs/features/files-view.md)), „aktive Worktrees“ aus `leno worktrees --json` ([unten](#vertrag-lenoworktrees1), [worktrees-view](../../docs/features/worktrees-view.md)). Fehlt die Quelle, fehlt die Kennzahl, statt 0 zu zeigen.
+Zwei Kennzahlen hängen vom Arbeitsstand ab statt von den Dateien und stehen deshalb nicht in `kpis`: „geänderte Dateien“ ergänzt der Mod aus `count` von `leno files --json` ([leno.files/1](files.md), [files-view](../../docs/features/F-0003-files-view.md)), „aktive Worktrees“ aus `leno worktrees --json` ([unten](#vertrag-lenoworktrees1), [worktrees-view](../../docs/features/F-0010-worktrees-view.md)). Fehlt die Quelle, fehlt die Kennzahl, statt 0 zu zeigen.
 
 Fehlt `leno` oder kennt es `overview` noch nicht (Exit-Code 2), sagt der Mod, wie man `leno` einrichtet; sonst gelten die Regeln aus „Was die Oberflächen absichern“.
 
 ## Vertrag leno.workspace/1
 
-`leno overview --workspace --json` liefert in einem Arbeitsordner mit mehreren Repos die Startseite je Repo und die Summe der Kennzahlen in einem Aufruf ([multi-repo](../../docs/features/multi-repo.md)). Golden-Test: [testdata](../../cli/internal/workspace/testdata/) in der CLI. Repos sind die direkten Unterordner mit `.git` (Ordner oder Datei), nach Namen sortiert; versteckte Ordner und Verweise zählen nicht (Vorschlag, offen). Pfade sind relativ zum Arbeitsordner mit `/`, keine Zeitstempel.
+`leno overview --workspace --json` liefert in einem Arbeitsordner mit mehreren Repos die Startseite je Repo und die Summe der Kennzahlen in einem Aufruf ([multi-repo](../../docs/features/F-0006-multi-repo.md)). Golden-Test: [testdata](../../cli/internal/workspace/testdata/) in der CLI. Repos sind die direkten Unterordner mit `.git` (Ordner oder Datei), nach Namen sortiert; versteckte Ordner und Verweise zählen nicht (Vorschlag, offen). Pfade sind relativ zum Arbeitsordner mit `/`, keine Zeitstempel.
 
 | Feld | Inhalt |
 | --- | --- |
@@ -105,7 +105,7 @@ Bricht das Auslesen eines Repos ab, steht in `message` eine feste Meldung in All
 
 ## Vertrag leno.worktrees/1
 
-Der Reiter „Worktrees“ liest nur die Ausgabe von `leno worktrees --json`. Was die Zustände bedeuten, beschreibt das Feature [Worktrees im Blick](../../docs/features/worktrees-view.md); hier steht nur die Form. Anders als `leno.objects/2` hängt die Ausgabe von der Uhr und von den Ordnern auf dem Rechner ab: Pfade sind absolut, Zeiten in UTC (RFC 3339). Reihenfolge: Haupt-Worktree zuerst, dann nach Pfad.
+Der Reiter „Worktrees“ liest nur die Ausgabe von `leno worktrees --json`. Was die Zustände bedeuten, beschreibt das Feature [Worktrees im Blick](../../docs/features/F-0010-worktrees-view.md); hier steht nur die Form. Anders als `leno.objects/2` hängt die Ausgabe von der Uhr und von den Ordnern auf dem Rechner ab: Pfade sind absolut, Zeiten in UTC (RFC 3339). Reihenfolge: Haupt-Worktree zuerst, dann nach Pfad.
 
 | Feld | Inhalt |
 | --- | --- |
@@ -134,4 +134,4 @@ Jeder Worktree hat:
 | `state` | genau einer: `done` (Intent `done` oder gemergt) vor `active` (offene Dateien oder Commit jünger als `activeHours`) vor `dormant` |
 | `reason` | Begründung des Zustands in Alltagssprache, z. B. „Intent I-0009 ist erledigt, aber 2 offene Dateien“ |
 
-Der Mod nutzt `path` nur als Klickziel, wenn er absolut ist (`/…` oder Laufwerk wie `C:/…`), kein `..` enthält und keinen Leerraum und keine Steuerzeichen. Sonst steht die Zeile ohne Klickziel da, mit dem Hinweis, dass sie nicht klickbar ist. Ob Leerzeichen im Pfad erlaubt sein sollen, hängt an der Form des Verweises `@worktree:<ordner>` (Vorschlag, offen; siehe [Feature](../../docs/features/worktrees-view.md)).
+Der Mod nutzt `path` nur als Klickziel, wenn er absolut ist (`/…` oder Laufwerk wie `C:/…`), kein `..` enthält und keinen Leerraum und keine Steuerzeichen. Sonst steht die Zeile ohne Klickziel da, mit dem Hinweis, dass sie nicht klickbar ist. Ob Leerzeichen im Pfad erlaubt sein sollen, hängt an der Form des Verweises `@worktree:<ordner>` (Vorschlag, offen; siehe [Feature](../../docs/features/F-0010-worktrees-view.md)).

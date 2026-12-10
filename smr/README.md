@@ -20,7 +20,7 @@ Im Chat `/project-overview` eingeben. Der Bereich hat fünf Reiter: Start, Archi
 
 ### Startseite
 
-Der Reiter Start ist die Startseite ([overview-start](../docs/features/overview-start.md)) und beantwortet beim Wiedereinstieg: Wie steht es um das Projekt, und worum geht es in seinen Vorhaben?
+Der Reiter Start ist die Startseite ([overview-start](../docs/features/F-0008-overview-start.md)) und beantwortet beim Wiedereinstieg: Wie steht es um das Projekt, und worum geht es in seinen Vorhaben?
 
 - **Kennzahlen** oben: Vorhaben, Features, Akzeptanzkriterien, offene Entscheidungen, Intents in Arbeit, offene Tasks, Prüfmeldungen und aktive Worktrees. Geänderte Dateien fehlen als Kennzahl noch, statt 0 zu zeigen.
 - **Vorhaben** darunter: jedes Konzept des Repos mit seinem Titel, das oberste zuerst, dann nach Ordner. Ein Klick klappt ein Vorhaben auf oder zu; beim Öffnen ist nur das oberste aufgeklappt. Aufgeklappt stehen da: **Idee** (das Problem und das Ziel in einem Satz), **Vision**, **Mission** und **Strategie**. Fehlt etwas davon, steht dort ein kurzer Hinweis, und `leno` zählt es als Prüfmeldung.
@@ -30,11 +30,11 @@ Der Titel eines Vorhabens ist die erste Überschrift seines Konzepts ohne „–
 
 ### Architektur
 
-Architektur zeigt die Teile des Repos immer in zwei Ebenen: oben die Gruppen nach Art mit Pfeilen, z. B. „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“, darunter je Gruppe ihre Komponenten oder, bei nur einer, deren Teile. Enter oder Klick öffnet eine Komponente mit ›; sie steht dann oben, ihre Teile darunter. Backspace oder z geht zurück. Ein Klick auf einen Eintrag ohne › (z. B. einen Befehl) oder auf die oberste Zeile einer geöffneten Komponente legt einen Verweis auf seine Datei ins Eingabefeld. Komponenten sind Ordner mit `CONCEPT.md` oder Manifest; was sich nicht ableiten lässt, steht als `kind:` und `uses:` im Kopf des Konzepts ([architecture-view](../docs/features/architecture-view.md)).
+Architektur zeigt die Teile des Repos immer in zwei Ebenen: oben die Gruppen nach Art mit Pfeilen, z. B. „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“, darunter je Gruppe ihre Komponenten oder, bei nur einer, deren Teile. Enter oder Klick öffnet eine Komponente mit ›; sie steht dann oben, ihre Teile darunter. Backspace oder z geht zurück. Ein Klick auf einen Eintrag ohne › (z. B. einen Befehl) oder auf die oberste Zeile einer geöffneten Komponente legt einen Verweis auf seine Datei ins Eingabefeld. Komponenten sind Ordner mit `CONCEPT.md` oder Manifest; was sich nicht ableiten lässt, steht als `kind:` und `uses:` im Kopf des Konzepts ([architecture-view](../docs/features/F-0001-architecture-view.md)).
 
 ### Arbeit
 
-Arbeit zeigt, wie weit jedes Feature ist und was als Nächstes zu tun ist ([work-progress](../docs/features/work-progress.md)). Oben steht in einer Zeile, wie die Objekte zusammenhängen: Konzept → Feature → Akzeptanzkriterium ← Task ← Intent → Commits, Entscheidungen wirken quer auf alle. Darunter je Feature ein Balken: wie viele seiner Akzeptanzkriterien erledigte Tasks schon abdecken. „unbekannt“ heißt, dass noch kein Task ein Kriterium dieses Features nennt; „keine Kriterien“, dass das Feature keine hat. Die Liste „Zu erledigen“ sammelt vorgeschlagene Entscheidungen, offene Tasks der Intents in Arbeit, ungeklärte Vorschläge und offene Fachfragen („Offen: …“) aus Features und Entscheidungen und die Prüfmeldungen, jeweils mit Datei und Zeile. Rechts neben jedem Eintrag sitzt ein kleiner Knopf:
+Arbeit zeigt, wie weit jedes Feature ist und was als Nächstes zu tun ist ([work-progress](../docs/features/F-0009-work-progress.md)). Oben steht in einer Zeile, wie die Objekte zusammenhängen: Konzept → Feature → Akzeptanzkriterium ← Task ← Intent → Commits, Entscheidungen wirken quer auf alle. Darunter je Feature ein Balken: wie viele seiner Akzeptanzkriterien erledigte Tasks schon abdecken. „unbekannt“ heißt, dass noch kein Task ein Kriterium dieses Features nennt; „keine Kriterien“, dass das Feature keine hat. Die Liste „Zu erledigen“ sammelt vorgeschlagene Entscheidungen, offene Tasks der Intents in Arbeit, ungeklärte Vorschläge und offene Fachfragen („Offen: …“) aus Features und Entscheidungen und die Prüfmeldungen, jeweils mit Datei und Zeile. Rechts neben jedem Eintrag sitzt ein kleiner Knopf:
 
 - **annehmen** bei einer vorgeschlagenen Entscheidung: setzt sie mit `leno adr accept` auf „angenommen“, ändert sonst nichts an der Datei und zeigt das Ergebnis der Prüfung.
 - **bearbeiten** bei allen anderen: legt „Bearbeite @…“ ins Eingabefeld. Abgeschickt wird erst, wenn du Enter drückst.
@@ -53,7 +53,7 @@ Worktrees zeigt, was in jedem Worktree des Repos läuft: oben die Basis (`base_b
 
 ### Mehrere Repos
 
-Liegen mehrere Repos in einem Arbeitsordner, der selbst kein Repo ist (z. B. `~/workspaces` mit je einem Ordner pro Repo), steht oben rechts eine Auswahl: „alle“ und jedes Repo ([multi-repo](../docs/features/multi-repo.md)). Als Repo zählt jeder direkte Unterordner mit Git; tiefer wird nicht gesucht. Quelle ist `leno overview --workspace --json`; dasselbe als Text: `leno overview --workspace`.
+Liegen mehrere Repos in einem Arbeitsordner, der selbst kein Repo ist (z. B. `~/workspaces` mit je einem Ordner pro Repo), steht oben rechts eine Auswahl: „alle“ und jedes Repo ([multi-repo](../docs/features/F-0006-multi-repo.md)). Als Repo zählt jeder direkte Unterordner mit Git; tiefer wird nicht gesucht. Quelle ist `leno overview --workspace --json`; dasselbe als Text: `leno overview --workspace`.
 
 - **Ein Repo gewählt:** Alle Reiter zeigen dieses Repo, genau wie in einer Sitzung, die im Repo selbst läuft. Verweise tragen den Ordner des Repos davor, z. B. `@file:alpha/docs/intents/I-0001.md:9`, damit sie vom Arbeitsordner aus stimmen.
 - **„alle“:** Start zeigt die Summe der Kennzahlen und darunter jedes Repo mit seinen Kennzahlen; ein Klick auf ein Repo wählt es. Ein Repo ohne lesbare Übersicht steht mit seiner Meldung da, und über der Liste steht, dass es in der Summe fehlt. Die übrigen Reiter sagen, dass sie ein Repo brauchen, und „aktive Worktrees“ fehlt in der Summe (Vorschlag, offen).
@@ -70,7 +70,7 @@ Prüfen: `claude plugin validate smr/claude-mod` und `claude plugin test smr/cla
 
 ## VS Code
 
-Im Explorer erscheint unter den Dateien die Ansicht „Projektübersicht“. Die Kopfzeile zeigt die Kennzahlen, darunter die Gruppen; ein Klick öffnet die Datei an der passenden Zeile. Die Ansicht liest neu, wenn sich ein `CONCEPT.md` oder eine Markdown-Datei unter einem `docs/`-Ordner ändert. Sie bleibt auf ihrem Stand; die neuen Reiter entstehen nur im Mod ([object-model](../docs/features/object-model.md)). Sie läuft nur in vertrauenswürdigen Ordnern, weil sie `leno` und `git` startet.
+Im Explorer erscheint unter den Dateien die Ansicht „Projektübersicht“. Die Kopfzeile zeigt die Kennzahlen, darunter die Gruppen; ein Klick öffnet die Datei an der passenden Zeile. Die Ansicht liest neu, wenn sich ein `CONCEPT.md` oder eine Markdown-Datei unter einem `docs/`-Ordner ändert. Sie bleibt auf ihrem Stand; die neuen Reiter entstehen nur im Mod ([object-model](../docs/features/F-0007-object-model.md)). Sie läuft nur in vertrauenswürdigen Ordnern, weil sie `leno` und `git` startet.
 
 Bauen und testen (Node 20 oder neuer):
 

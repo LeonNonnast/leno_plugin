@@ -3,17 +3,17 @@ id: I-0011
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Feature-IDs und verschachtelte Übersicht'
 status: in_progress     # planned | in_progress | review | done | cancelled
-feature: feature-ids
+feature: F-0012
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
   - id: T1
     title: Planung angelegt – Features und Intents I-0011 bis I-0014 aus den gesammelten Ideen, Lücken der Abschlussprüfung als Tasks, Status der Intents I-0002 bis I-0010 aufgeräumt
     duties:
-      - "file:docs/features/feature-ids.md"
-      - "file:docs/features/nested-overview.md"
-      - "file:docs/features/changelog-view.md"
-      - "file:docs/features/workflow-builder.md"
-      - "file:docs/features/inbox.md"
+      - "file:docs/features/F-0012-feature-ids.md"
+      - "file:docs/features/F-0014-nested-overview.md"
+      - "file:docs/features/F-0011-changelog-view.md"
+      - "file:docs/features/F-0015-workflow-builder.md"
+      - "file:docs/features/F-0013-inbox.md"
       - "file:docs/intents/I-0012-changelog-view.md"
       - "file:docs/intents/I-0013-workflow-builder.md"
       - "file:docs/intents/I-0014-inbox.md"
@@ -42,7 +42,7 @@ tasks:
     title: Dieses Repo mit leno migrate feature-ids umgestellt; Golden-Ausgaben und Kopien im Mod neu, Mod liest leno.objects/2 und zeigt die Kennung vor dem Titel
     duties: [test]
     covers: [AC-07, AC-09]
-    status: open
+    status: in_progress
   - id: T7
     title: Skills leno-core-function, leno-intent, leno-cli und add-object-type beschreiben die Kennung, je nur ihren Teil
     duties:
@@ -75,7 +75,7 @@ tasks:
 ---
 
 ## Bezug und Änderung
-Setzt die Features [Feature-IDs](../features/feature-ids.md) und [Verschachtelte Übersicht](../features/nested-overview.md) um. Branch: `feature/I-0011-feature-ids`. Die Ideen dazu stammen aus Leons Sammlung vom 2026-12-10; T1 hat sie in Features und Intents überführt.
+Setzt die Features [Feature-IDs](../features/F-0012-feature-ids.md) und [Verschachtelte Übersicht](../features/F-0014-nested-overview.md) um. Branch: `feature/I-0011-feature-ids`. Die Ideen dazu stammen aus Leons Sammlung vom 2026-12-10; T1 hat sie in Features und Intents überführt.
 
 `feature:` nennt nur feature-ids, weil ein Intent bisher genau ein Feature nennt und `covers:` nur dessen Kriterien kennt. Die Tasks zu nested-overview (T8, T9) und T10 (overview-start AC-01) nennen ihre Kriterien deshalb im Titel; sobald T5 umgesetzt ist, bekommen sie `covers: [F-xxxx/AC-yy]`.
 
@@ -83,8 +83,8 @@ Status: Der Intent bleibt `planned`, obwohl T1 erledigt ist. T1 ist der Feinentw
 
 Zusätzlich schließt dieser Intent zwei Lücken aus der Abschlussprüfung von I-0005 bis I-0010:
 
-- T10: Die Startseite zeigt die Kennzahlen „Features mit erledigten Akzeptanzkriterien“ und „geänderte Dateien“ aus [overview-start](../features/overview-start.md) AC-01 noch nicht (`leno overview --json` liefert keine solchen `kpis`), obwohl [I-0006](I-0006-work-progress.md) und [I-0008](I-0008-files-view.md) die Werte inzwischen liefern.
-- T11: Die Zeile zu `smr/` in [AGENTS.md](../../AGENTS.md) nennt unter `contract/` nur `leno objects`, `leno overview` und `leno files`, nicht `leno overview --workspace` ([multi-repo](../features/multi-repo.md)) und `leno worktrees`.
+- T10: Die Startseite zeigt die Kennzahlen „Features mit erledigten Akzeptanzkriterien“ und „geänderte Dateien“ aus [overview-start](../features/F-0008-overview-start.md) AC-01 noch nicht (`leno overview --json` liefert keine solchen `kpis`), obwohl [I-0006](I-0006-work-progress.md) und [I-0008](I-0008-files-view.md) die Werte inzwischen liefern.
+- T11: Die Zeile zu `smr/` in [AGENTS.md](../../AGENTS.md) nennt unter `contract/` nur `leno objects`, `leno overview` und `leno files`, nicht `leno overview --workspace` ([multi-repo](../features/F-0006-multi-repo.md)) und `leno worktrees`.
 
 Nicht hierher gehört das Architektur-Beispiel „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“: Es ist als [I-0007](I-0007-architecture-view.md) T4 geplant und hängt an den Namen der Client-Konzepte und an [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md) (Begründung dort).
 

@@ -1,14 +1,17 @@
+---
+id: F-0009
+---
 # Feature: Arbeit und Fortschritt
 
 ## Verhalten und Nutzen
 Als jemand, der Agenten arbeiten lässt, sehe ich im Reiter „Arbeit“, wie weit jedes Feature ist und was als Nächstes zu tun ist, und kann es mit einem Klick an den Agenten geben oder eine Entscheidung annehmen. Problem und Richtung: [CONCEPT.md](../../CONCEPT.md), Funktionen „Zeigen“ und „Leiten“.
 
-Der Reiter erklärt dazu in einer Zeile, wie die Objekte zusammenhängen: Konzept → Feature → Akzeptanzkriterium ← Task ← Intent → Commits; Entscheidungen (ADRs) wirken quer auf alle. Die Beziehungen kommen aus dem Index von [object-model](object-model.md).
+Der Reiter erklärt dazu in einer Zeile, wie die Objekte zusammenhängen: Konzept → Feature → Akzeptanzkriterium ← Task ← Intent → Commits; Entscheidungen (ADRs) wirken quer auf alle. Die Beziehungen kommen aus dem Index von [object-model](F-0007-object-model.md).
 
 ## Umfang und Grenzen
 
 ### Fortschritt je Feature
-Je Feature ein Balken aus abgedeckten und gesamten Akzeptanzkriterien. Abgedeckt ist ein Kriterium, wenn ein erledigter Task es über `covers:` nennt; maßgeblich ist [intent-workflow](intent-workflow.md), AC-05.
+Je Feature ein Balken aus abgedeckten und gesamten Akzeptanzkriterien. Abgedeckt ist ein Kriterium, wenn ein erledigter Task es über `covers:` nennt; maßgeblich ist [intent-workflow](F-0005-intent-workflow.md), AC-05.
 
 ### Zu erledigen
 Eine Liste mit:
@@ -48,7 +51,7 @@ Nicht dazu gehören: Ablehnen oder Umschreiben von ADRs aus der Übersicht, auto
 | Eintrag ohne Datei, z. B. Prüfmeldung zum ganzen Repo | Klick legt den Text des Eintrags in „…“ ins Eingabefeld, „bearbeiten“ „Bearbeite „…““ (Vorschlag, offen) |
 
 ## Verweise und offene Fachfragen
-- Arbeitsstand: [I-0006](../intents/I-0006-work-progress.md); hängt an [I-0001](../intents/I-0001-intent-workflow.md) T2 (`feature:` und `covers:`) und an [object-model](object-model.md).
+- Arbeitsstand: [I-0006](../intents/I-0006-work-progress.md); hängt an [I-0001](../intents/I-0001-intent-workflow.md) T2 (`feature:` und `covers:`) und an [object-model](F-0007-object-model.md).
 - Offen: Woran ist ein ungeklärter Vorschlag erkennbar? Vorschlag: das Kennzeichen „(Vorschlag, offen)“ und der Abschnitt „Verweise und offene Fachfragen“ mit „Offen:“.
 - Offen: Zählen Tasks auf ungemergten Branches zum Fortschritt (in intent-workflow als Vorschlag offen)?
 - Offen: Braucht `leno adr accept` die Zustimmung im Chat, oder reicht der Klick?

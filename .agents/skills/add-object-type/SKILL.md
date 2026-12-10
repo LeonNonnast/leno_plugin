@@ -5,7 +5,7 @@ description: Einen neuen Objekttyp für smr anlegen oder einen bestehenden ände
 
 # Neuen Objekttyp anlegen
 
-Grundlage ist das Feature [object-model](../../../docs/features/object-model.md): Jeder Objekttyp ist ein Adapter mit Erkennen, Auslesen, Prüfen und Erzeugen in der CLI und Darstellen im Client. Ein neuer Typ folgt demselben Muster und bringt immer dasselbe Paket mit.
+Grundlage ist das Feature [object-model](../../../docs/features/F-0007-object-model.md): Jeder Objekttyp ist ein Adapter mit Erkennen, Auslesen, Prüfen und Erzeugen in der CLI und Darstellen im Client. Ein neuer Typ folgt demselben Muster und bringt immer dasselbe Paket mit.
 
 ## Leitfragen
 

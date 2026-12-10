@@ -1,3 +1,6 @@
+---
+id: F-0012
+---
 # Feature: Feature-IDs
 
 ## Verhalten und Nutzen
@@ -12,17 +15,17 @@ Als jemand, der mit Agenten an einem Repo arbeitet, erkenne ich jedes Feature an
 - Intents nennen ihr Feature mit der Kennung: `feature: F-0003`.
 
 ### Jeder Typ mit Kennung
-Dasselbe Muster gilt für jeden Objekttyp mit eigener Kennung: ein Präfix je Typ (`F-` Feature, `I-` Intent, `ADR-` Entscheidung, `N-` Eintrag im [Eingang](inbox.md)), fortlaufende Nummer, Kennung im Dateinamen. Konzepte und Komponenten bekommen keine Kennung; sie heißen nach ihrem Ordner. Wer einen neuen Typ anlegt, legt sein Präfix fest ([add-object-type](../../.agents/skills/add-object-type/SKILL.md)).
+Dasselbe Muster gilt für jeden Objekttyp mit eigener Kennung: ein Präfix je Typ (`F-` Feature, `I-` Intent, `ADR-` Entscheidung, `N-` Eintrag im [Eingang](F-0013-inbox.md)), fortlaufende Nummer, Kennung im Dateinamen. Konzepte und Komponenten bekommen keine Kennung; sie heißen nach ihrem Ordner. Wer einen neuen Typ anlegt, legt sein Präfix fest ([add-object-type](../../.agents/skills/add-object-type/SKILL.md)).
 
 ### Objekttyp Feature (`feature`) – Änderung
-Ergänzt den Objekttyp aus [object-model](object-model.md):
+Ergänzt den Objekttyp aus [object-model](F-0007-object-model.md):
 
 - **Erkennen:** unverändert über die Ablage.
 - **Auslesen:** `id` ist die Kennung aus dem Kopf; der Name ohne Kennung kommt als eigenes Feld `slug` dazu.
 - **Vertrag:** Weil sich die Bedeutung von `id` und damit die Beziehungen (`feature:<id>`) ändern, wird daraus die neue Fassung `leno.objects/2`, nicht nur ein zusätzliches Feld; ein Client, der nur `/1` kennt, zeigt dann wie vorgesehen einen Hinweis statt falsch verstandener Daten ([smr/contract](../../smr/contract/README.md)) (Vorschlag, offen). Der Mod wird mit umgestellt; die VS-Code-Ansicht zeigt den Hinweis, bis sie nachzieht.
 - **Prüfen:** fehlende Kennung, doppelt vergebene Kennung, Kennung in falscher Form, Dateiname und Kopf passen nicht zusammen – jeweils mit Datei und Zeile. Nennt ein Intent ein Feature noch mit dem alten Namen, nennt die Meldung die passende Kennung. In einem Repo, das noch nicht umgestellt ist, gilt der „Übergang“ unten.
 - **Erzeugen:** `leno new feature` vergibt die nächste freie Kennung (über alle Branches, wie bei Intents) und legt `F-xxxx-<slug>.md` aus der in der CLI eingebetteten Vorlage an ([ADR-0005](../adr/ADR-0005-templates-in-cli.md)).
-- **Darstellen:** Kennung vor dem Titel, z. B. „F-0003 Feature-IDs“ ([nested-overview](nested-overview.md)).
+- **Darstellen:** Kennung vor dem Titel, z. B. „F-0003 Feature-IDs“ ([nested-overview](F-0014-nested-overview.md)).
 
 ### Bestehende Repos umstellen
 `leno migrate feature-ids` stellt ein Repo um: Es vergibt Kennungen, benennt die Dateien um, setzt den Kopf und passt `feature:` in Intents und alle Links auf die Dateien an. Ohne Bestätigung zeigt es nur, was es ändern würde. Reihenfolge der Kennungen: nach dem ersten Commit der Datei, bei gleichem Zeitpunkt alphabetisch (Vorschlag, offen).
@@ -64,6 +67,6 @@ Nicht dazu gehören: Kennungen für Konzepte und Komponenten, Umbenennen von Int
 | Intent nennt sein Feature mit dem Namen, Repo noch nicht umgestellt | gültig, keine Meldung; nach der Umstellung ein Fehler mit der passenden Kennung (siehe „Übergang“) |
 
 ## Verweise und offene Fachfragen
-- Arbeitsstand: [I-0011](../intents/I-0011-feature-ids.md). Baut auf [object-model](object-model.md) und [intent-workflow](intent-workflow.md) auf; die Darstellung beschreibt [nested-overview](nested-overview.md).
+- Arbeitsstand: [I-0011](../intents/I-0011-feature-ids.md). Baut auf [object-model](F-0007-object-model.md) und [intent-workflow](F-0005-intent-workflow.md) auf; die Darstellung beschreibt [nested-overview](F-0014-nested-overview.md).
 - Offen: Braucht die Kennung ein ADR? Vorschlag: nein, sie folgt dem Muster der Intents und ADRs.
 - Offen: Was steht außer `id:` im Kopf eines Features? Vorschlag: vorerst nichts.

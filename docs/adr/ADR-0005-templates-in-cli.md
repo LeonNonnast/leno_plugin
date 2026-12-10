@@ -6,7 +6,7 @@ Entscheidungsstatus: angenommen (von Leon entschieden) · Datum: 2026-12-10
 
 Wo leben die Vorlagen für Leno-Dateien, und welches Werkzeug legt neue Dateien an?
 
-Heute legt `create.py` (damals unter `leno-guide/skills/leno-guide/scripts/`, mit [I-0004](../intents/I-0004-object-model.md) entfernt) Konzept, Feature und Intent aus den Vorlagen der Skills an (`templates/` je Skill, [Aufrufe](../../leno-guide/skills/leno-guide/references/file-tools.md)). Die Prüfung ist nach [ADR-0004](ADR-0004-intent-logic-in-cli.md) bereits in `leno`; offen blieb dort die Folgefrage, ob auch das Erzeugen in die CLI gehört. Das Feature [object-model](../features/object-model.md) gibt jedem Objekttyp die Funktion „Erzeugen“ und sieht dafür `leno new <typ>` vor.
+Heute legt `create.py` (damals unter `leno-guide/skills/leno-guide/scripts/`, mit [I-0004](../intents/I-0004-object-model.md) entfernt) Konzept, Feature und Intent aus den Vorlagen der Skills an (`templates/` je Skill, [Aufrufe](../../leno-guide/skills/leno-guide/references/file-tools.md)). Die Prüfung ist nach [ADR-0004](ADR-0004-intent-logic-in-cli.md) bereits in `leno`; offen blieb dort die Folgefrage, ob auch das Erzeugen in die CLI gehört. Das Feature [object-model](../features/F-0007-object-model.md) gibt jedem Objekttyp die Funktion „Erzeugen“ und sieht dafür `leno new <typ>` vor.
 
 ## Erwogene Alternativen
 
@@ -24,6 +24,6 @@ Projektvorlagen über `files.<typ>.template` in `leno.yaml` bleiben möglich und
 
 - **Übergang:** `create.py` und die Vorlagen der Skills bleiben bestehen, bis `leno new` umgesetzt ist ([I-0004](../intents/I-0004-object-model.md)). Danach wird `create.py` entfernt.
 - **Drift während des Übergangs:** Solange es beide Vorlagen gibt, können sie auseinanderlaufen. Änderungen an Vorlagen werden in dieser Zeit an beiden Stellen gemacht; ein Test vergleicht die eingebetteten Vorlagen mit denen der Skills, bis `create.py` entfällt.
-- **Skills verweisen auf `leno new`:** Die Skills beschreiben weiter, wann und warum eine Datei entsteht und was hineingehört. Den Aufruf nennen sie nicht selbst, sondern verlinken den Skill `leno-cli`, den einzigen Ort der Befehlsreferenz ([object-model](../features/object-model.md)).
+- **Skills verweisen auf `leno new`:** Die Skills beschreiben weiter, wann und warum eine Datei entsteht und was hineingehört. Den Aufruf nennen sie nicht selbst, sondern verlinken den Skill `leno-cli`, den einzigen Ort der Befehlsreferenz ([object-model](../features/F-0007-object-model.md)).
 - **Plugins weniger eigenständig:** Wie bei der Prüfung hängt nun auch das Anlegen am Plugin leno-guide an `leno`. Die Spannung zu „Plugins bleiben getrennt“ in [cli/CONCEPT.md](../../cli/CONCEPT.md) wächst; die Klärung dort steht weiter aus.
 - **Neu bewerten,** wenn die Skills ohne `leno` nutzbar sein müssen oder eingebettete Vorlagen Projektanpassungen erschweren.

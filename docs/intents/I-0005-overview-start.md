@@ -3,7 +3,7 @@ id: I-0005
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Startseite der Projektübersicht"
 status: done            # planned | in_progress | review | done | cancelled
-feature: overview-start
+feature: F-0008
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
   - id: T1
@@ -33,12 +33,12 @@ tasks:
 ---
 
 ## Bezug und Änderung
-Setzt das Feature [Startseite der Projektübersicht](../features/overview-start.md) um. Branch: `feature/I-0005-overview-start`.
+Setzt das Feature [Startseite der Projektübersicht](../features/F-0008-overview-start.md) um. Branch: `feature/I-0005-overview-start`.
 
 Abhängigkeit: beginnt nach [I-0004](I-0004-object-model.md) (Adapter-Muster, Vertrag, Mod liest `leno`). Kennzahlen aus [I-0006](I-0006-work-progress.md), [I-0008](I-0008-files-view.md) und [I-0009](I-0009-worktrees-view.md) kommen hinzu, sobald diese umgesetzt sind. Die aktiven Worktrees kamen mit I-0009; die Kennzahlen „erledigte Akzeptanzkriterien“ und „geänderte Dateien“ aus AC-01 fehlen auf der Startseite noch und sind als [I-0011](I-0011-feature-ids.md) T10 geplant. Abgeschlossen nach dem Review (Commit `c4136c9`).
 
 ## Offene Arbeitsfragen
-- T1 nutzt `leno new concept` (I-0004); die Client-Konzepte tragen `kind:`/`uses:` nur, wo [architecture-view](../features/architecture-view.md) sie braucht: Mod und VS-Code-Ansicht `uses: [cli]` (Ordnerpfad; Form offen in architecture-view), der Mod zusätzlich `kind: client`, weil sich seine Art noch nicht ableiten lässt.
+- T1 nutzt `leno new concept` (I-0004); die Client-Konzepte tragen `kind:`/`uses:` nur, wo [architecture-view](../features/F-0001-architecture-view.md) sie braucht: Mod und VS-Code-Ansicht `uses: [cli]` (Ordnerpfad; Form offen in architecture-view), der Mod zusätzlich `kind: client`, weil sich seine Art noch nicht ableiten lässt.
 - Regel für den Satz „Idee“: umgesetzt wie im Feature vorgeschlagen – erster Punkt von „Problem“ (sein fett gesetzter Anfang, sonst sein erster Satz), dann „→“, dann der erste Satz von „Ziel“; jeder Teil auf 160 Zeichen gekürzt. Kommentare (auch mehrzeilige), Code-Blöcke und Platzhalter der Vorlage zählen nicht. (Vorschlag, offen)
 - Platzhalter der Vorlage: Eine Zeile, die nur aus `[…]` besteht (kein Link), zählt wie ein Kommentar. Ein frisch angelegtes Konzept zeigt deshalb „Abschnitt ist leer“ mit Prüfmeldung statt der Fragen der Vorlage. (Vorschlag, offen)
 - „Voller Text auf Klick“ bei langer Idee: Ein Klick auf die Idee legt einen Verweis auf „Ziel“ ins Eingabefeld; ist „Problem“ gekürzt, führt eine eigene Zeile „Problem ganz lesen“ zu dessen Abschnitt. (Vorschlag, offen)

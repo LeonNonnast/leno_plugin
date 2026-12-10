@@ -1,3 +1,6 @@
+---
+id: F-0006
+---
 # Feature: Mehrere Repos in einem Arbeitsordner
 
 ## Verhalten und Nutzen
@@ -5,7 +8,7 @@ Als jemand, der in einem Arbeitsordner mit mehreren Repos arbeitet, sehe ich die
 
 ## Umfang und Grenzen
 - Ist der Arbeitsordner selbst kein Repo, enthält aber Repos (direkte Unterordner), ist er ein Workspace.
-- `leno overview --workspace` liefert die Übersicht nach [overview-start](overview-start.md) je Repo und die Summe der Kennzahlen.
+- `leno overview --workspace` liefert die Übersicht nach [overview-start](F-0008-overview-start.md) je Repo und die Summe der Kennzahlen.
 - Der Mod zeigt oben rechts eine Auswahl der Repos und „alle“; die Auswahl gilt für alle Reiter.
 - Kennzahlen erscheinen je Repo und als Summe.
 
@@ -29,7 +32,7 @@ Nicht dazu gehören: Repos tiefer als eine Ebene unter dem Arbeitsordner, gemein
 | Ein späteres Lesen der Repos schlägt fehl (z. B. Zeitüberschreitung) | die zuletzt gelesene Liste und die Auswahl bleiben, der Fehler erscheint als Hinweis |
 
 ## Verweise und offene Fachfragen
-- Arbeitsstand: [I-0010](../intents/I-0010-multi-repo.md); folgt nach [overview-start](overview-start.md), [work-progress](work-progress.md), [architecture-view](architecture-view.md), [files-view](files-view.md) und [worktrees-view](worktrees-view.md).
+- Arbeitsstand: [I-0010](../intents/I-0010-multi-repo.md); folgt nach [overview-start](F-0008-overview-start.md), [work-progress](F-0009-work-progress.md), [architecture-view](F-0001-architecture-view.md), [files-view](F-0003-files-view.md) und [worktrees-view](F-0010-worktrees-view.md).
 - Offen: Soll die Auswahl je Sitzung gemerkt werden? Umgesetzt: Sie gilt für die ganze Sitzung, eine neue Sitzung beginnt bei „alle“ (Vorschlag, offen).
 - Offen: Gibt es Kennzahlen, deren Summe nichts aussagt (z. B. Fortschritt)? Vorschlag: Fortschritt bei „alle“ als Summe der Kriterien, nicht als Mittelwert. Umgesetzt: Summiert werden die Kennzahlen der Startseite; „aktive Worktrees“ fehlt bei „alle“, weil `leno worktrees` je Repo läuft (Vorschlag, offen).
 - Offen: Was zeigen Architektur, Arbeit, Dateien und Worktrees bei „alle“? Umgesetzt: einen Hinweis, ein Repo zu wählen; nur Start zeigt die Summe und jedes Repo (Vorschlag, offen).

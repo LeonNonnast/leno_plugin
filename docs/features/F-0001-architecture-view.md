@@ -1,3 +1,6 @@
+---
+id: F-0001
+---
 # Feature: Architektur in zwei Ebenen
 
 ## Verhalten und Nutzen
@@ -13,7 +16,7 @@ Ein Ordner ohne eigene Art und ohne Manifest, der nur andere Komponenten umfasst
 Eine Komponente lässt sich auswählen und öffnen; sie steht dann oben, ihre Kinder darunter. Zurück geht es zur vorigen Ansicht. Tasten (Vorschlag, offen): Enter öffnet, Backspace geht zurück.
 
 ### Objekttyp Komponente (`component`)
-Neuer Objekttyp nach [object-model](object-model.md):
+Neuer Objekttyp nach [object-model](F-0007-object-model.md):
 
 - **Erkennen:** ein Ordner mit `CONCEPT.md` oder einem Manifest (`go.mod`, `package.json`, `plugin.json`). Der Repo-Stamm ist der Rahmen, keine eigene Komponente.
 - **Art:** abgeleitet, wo möglich:
@@ -24,7 +27,7 @@ Neuer Objekttyp nach [object-model](object-model.md):
 
   Lässt sich die Art nicht ableiten, nennt sie `kind:` im Kopf des Konzepts; ohne beides gilt `other`.
 - **Auslesen:** Name (Konzepttitel, sonst Manifest, sonst Ordner), Ort, Art, Kinder (z. B. Unterbefehle einer CLI, Pakete eines Go-Moduls, Unterordner, die selbst Komponenten sind) und Beziehungen.
-- **Beziehungen:** nur, was sich deterministisch ableiten lässt (z. B. Abhängigkeiten im Manifest auf eine andere Komponente des Repos). Dass Mod und VS-Code-Ansicht `leno` aufrufen, steht in keinem Manifest; solche Beziehungen nennt `uses:` im Kopf des Konzepts der Komponente. Deshalb brauchen die Clients eigene Konzepte ([overview-start](overview-start.md), [I-0005](../intents/I-0005-overview-start.md)).
+- **Beziehungen:** nur, was sich deterministisch ableiten lässt (z. B. Abhängigkeiten im Manifest auf eine andere Komponente des Repos). Dass Mod und VS-Code-Ansicht `leno` aufrufen, steht in keinem Manifest; solche Beziehungen nennt `uses:` im Kopf des Konzepts der Komponente. Deshalb brauchen die Clients eigene Konzepte ([overview-start](F-0008-overview-start.md), [I-0005](../intents/I-0005-overview-start.md)).
 - **Prüfen:** `uses:` nennt eine Komponente, die es nicht gibt; Beziehung steht doppelt (abgeleitet und in `uses:`); `kind:` widerspricht der abgeleiteten Art.
 - **Erzeugen:** entfällt, Komponenten entstehen mit Ordner und Manifest.
 - **Darstellen:** wie oben.
@@ -55,7 +58,7 @@ Nicht dazu gehören: Abhängigkeiten zu Fremdpaketen, Diagramme als Bild, mehr a
 | `node_modules`, `.git` und Build-Ordner | werden nicht durchsucht |
 
 ## Verweise und offene Fachfragen
-- Arbeitsstand: [I-0007](../intents/I-0007-architecture-view.md); baut auf [object-model](object-model.md) und den Client-Konzepten aus [I-0005](../intents/I-0005-overview-start.md) auf.
+- Arbeitsstand: [I-0007](../intents/I-0007-architecture-view.md); baut auf [object-model](F-0007-object-model.md) und den Client-Konzepten aus [I-0005](../intents/I-0005-overview-start.md) auf.
 - Offen: Woran ist „Hooks für eine Oberfläche“ in `plugin.json` verlässlich erkennbar? Vorschlag in [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md): Die Hooks-Datei des Plugins nennt `modules` (Vorschlag, offen).
 - Offen: Kinder einer CLI – aus dem Code der Befehle oder aus `leno help`? Vorschlag in [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md): je Befehl eine Datei `cmd/<programm>/cmd_<name>.go` (Vorschlag, offen).
 - Offen: genaue Form von `uses:` und `kind:` im Konzeptkopf. Vorschlag, offen: `kind:` ist eine von `client`, `cli`, `plugin`, `other`; `uses:` ist eine Liste von Ordnern relativ zum Repo (z. B. `uses: [cli]`), ersatzweise relativ zum Ordner des Konzepts oder der eindeutige Name einer Komponente.

@@ -3,7 +3,7 @@ id: I-0013
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Workflow-Builder'
 status: planned         # planned | in_progress | review | done | cancelled
-feature: workflow-builder
+feature: F-0015
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
   - id: T1
@@ -42,7 +42,7 @@ tasks:
 ---
 
 ## Bezug und Änderung
-Setzt das Feature [Workflow-Builder](../features/workflow-builder.md) um. Branch: `feature/I-0013-workflow-builder`.
+Setzt das Feature [Workflow-Builder](../features/F-0015-workflow-builder.md) um. Branch: `feature/I-0013-workflow-builder`.
 
 Abhängigkeit: beginnt nach [I-0011](I-0011-feature-ids.md), weil die Auswahl aus `leno` Features mit Kennung anbietet. [I-0014](I-0014-inbox.md) baut auf diesem Intent auf (Ablauf „Eingang abarbeiten“).
 
