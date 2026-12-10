@@ -13,7 +13,7 @@ Plugins für Claude Code und Codex, mit denen Mensch und KI-Agent ein Projekt gl
 1. Repo klonen und hineinwechseln:
 
    ```bash
-   git clone <adresse-des-repos> my-plugins
+   git clone <adresse-des-repos> my-plugins   # Adresse vom Besitzer des Repos; es ist privat
    cd my-plugins
    ```
 
@@ -24,15 +24,15 @@ Plugins für Claude Code und Codex, mit denen Mensch und KI-Agent ein Projekt gl
    ```
 
    Das legt `leno` nach `~/go/bin` (genauer: nach `GOBIN` bzw. `$(go env GOPATH)/bin`).
-   Meldet Go „error obtaining VCS status“ (etwa in einem Worktree oder einem entpackten Archiv), `-buildvcs=false` anhängen: `go install -buildvcs=false ./cmd/leno`.
+   Meldet Go „error obtaining VCS status“ (etwa in einem Worktree oder einem entpackten Archiv), `-buildvcs=false` ergänzen: `(cd cli && go install -buildvcs=false ./cmd/leno)`.
 
-3. `~/go/bin` in den `PATH` aufnehmen, falls `leno version` „command not found“ meldet. Für Bash in `~/.bashrc`, für Zsh in `~/.zshrc`:
+3. Den Ordner aus Schritt 2 in den `PATH` aufnehmen, falls `leno version` „command not found“ meldet. Für Bash in `~/.bashrc`, für Zsh in `~/.zshrc`:
 
    ```bash
-   echo 'export PATH="$HOME/go/bin:$PATH"' >> ~/.bashrc   # Zsh: ~/.zshrc
+   echo 'export PATH="$(go env GOPATH)/bin:$PATH"' >> ~/.bashrc   # Zsh: ~/.zshrc
    ```
 
-   Danach ein neues Terminal öffnen.
+   Ist `GOBIN` gesetzt, stattdessen diesen Ordner eintragen. Danach ein neues Terminal öffnen.
 
 4. Im Repo-Ordner ansehen, was `leno` einrichten würde – das ändert noch nichts:
 
@@ -87,6 +87,7 @@ Danach eine neue Sitzung starten. Ein Plugin wird nur aktualisiert, wenn sich se
 ## Entfernen
 
 ```bash
+cd my-plugins
 leno uninstall          # zeigt, was entfernt würde
 leno uninstall --yes    # entfernt Plugins und Marketplace aus Claude Code und Codex
 rm "$(command -v leno)" # leno selbst
