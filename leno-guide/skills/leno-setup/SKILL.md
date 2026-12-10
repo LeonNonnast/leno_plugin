@@ -7,7 +7,7 @@ description: Richtet die Leno-Prüfung (Intent → Task → Commit) in einem Git
 
 ## Haltung
 
-**Eine Prüfung, ein Werkzeug.** Prüfen, Anlegen, Stand und Sperre laufen über die CLI `leno` ([ADR-0004](../../../docs/adr/ADR-0004-intent-logic-in-cli.md)): lokal im Hook, in der CI und für Agenten dieselben Regeln und Meldungen. Aufrufe stehen nur im Skill [leno-cli](../leno-cli/SKILL.md); hier steht, was in welcher Reihenfolge geschieht und warum.
+**Eine Prüfung, ein Werkzeug.** Prüfen, Anlegen, Stand und Sperre laufen über die CLI `leno` (im Repo my-plugins: `docs/adr/ADR-0004-intent-logic-in-cli.md`): lokal im Hook, in der CI und für Agenten dieselben Regeln und Meldungen. Aufrufe stehen nur im Skill [leno-cli](../leno-cli/SKILL.md); hier steht, was in welcher Reihenfolge geschieht und warum.
 
 ## Vorgehen
 
@@ -28,7 +28,7 @@ Das Plugin leno-guide bringt zwei Hooks für Agenten mit (`hooks/hooks.json` im 
 - **Sitzungsstart:** Der Stand des Branches erscheint als Hinweis, z. B. „Kein Intent aktiv“ oder „I-0012 ist in Arbeit; weiter mit T2“.
 - **Vor dem Schreiben:** Ohne aktiven Intent (Status `in_progress` oder `review`) wird eine Änderung an einer Datei abgefangen, die keine Planungsdatei ist; die Meldung nennt den nächsten Schritt. Planungsdateien (Intent, Feature, ADR, TRD, Eingang, Konzept) bleiben frei.
 
-Commit- und CI-Prüfung bleiben das Sicherheitsnetz: Änderungen über die Shell erreicht der Hook nicht, Clients ohne Hooks (z. B. Codex, ungeprüft) haben weder Sperre noch Sitzungshinweis. Ob gesperrt oder nur gewarnt wird und was geschieht, wenn `leno` fehlt oder abbricht, steht als Vorschlag im Feature [intent-workflow](../../../docs/features/F-0005-intent-workflow.md) (offene Fachfragen).
+Commit- und CI-Prüfung bleiben das Sicherheitsnetz: Änderungen über die Shell erreicht der Hook nicht, Clients ohne Hooks (z. B. Codex, ungeprüft) haben weder Sperre noch Sitzungshinweis. Ob gesperrt oder nur gewarnt wird und was geschieht, wenn `leno` fehlt oder abbricht, steht als Vorschlag im Feature intent-workflow (im Repo my-plugins: `docs/features/F-0005-intent-workflow.md`) (offene Fachfragen).
 
 ## Umstieg von der Python-Prüfung
 

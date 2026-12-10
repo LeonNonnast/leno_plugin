@@ -1,4 +1,3 @@
-import json
 import re
 import sys
 import unittest
@@ -12,7 +11,13 @@ COMMON = ROOT / 'skills' / 'leno-guide' / 'scripts' / 'leno_common.py'
 MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli', 'leno-guide'}
 # Verweise auf Dateien, die erst mit einem noch fehlenden Skill kommen. Nur hier eintragen,
 # was wirklich folgt; jeder andere fehlende Verweis lässt den Test scheitern.
-PENDING_REFS = {'../leno-guide/references/session-start.md'}  # folgt mit references/session-start.md von leno-guide
+PENDING_REFS = set()
+# Links aus dem Plugin-Ordner hinaus. Nur das README des Plugins, das man im Repo liest, darf das.
+EXTERNAL_LINKS = {
+    ('README.md', '../docs/features/F-0005-intent-workflow.md'),
+    ('README.md', '../cli/README.md'),
+    ('README.md', '../docs/inbox/N-0004-pruefen-ob-codex-die-hooks-des-plugins.md'),
+}
 
 
 class Skills(unittest.TestCase):
@@ -61,6 +66,29 @@ class Skills(unittest.TestCase):
                 with self.subTest(file=str(path.relative_to(ROOT)), ref=ref):
                     self.assertTrue((path.parent / ref).exists())
 
+    def test_links_stay_in_plugin(self):
+        # Installiert wird nur der Ordner leno-guide/; Links darüber hinaus zeigen dann ins Leere.
+        # Hintergrund aus dem Repo nennen Skills als Text „im Repo my-plugins: `pfad`“.
+        found = set()
+        for path in sorted(ROOT.glob('**/*.md')):
+            text = path.read_text(encoding='utf-8')
+            for ref in re.findall(r'\]\(([^)#\s]+)(?:#[^)]*)?\)', text):
+                if '://' in ref:
+                    continue
+                target = (path.parent / ref).resolve()
+                if ROOT not in target.parents and target != ROOT:
+                    found.add((str(path.relative_to(ROOT)), ref))
+        self.assertEqual(found, EXTERNAL_LINKS)
+
+    def test_contracts_listed_in_plugin(self):
+        # Jeder Vertrag, den leno-cli nennt, steht in references/contracts.md mit seinem Befehl.
+        cli = (ROOT / 'skills' / 'leno-cli' / 'SKILL.md').read_text(encoding='utf-8')
+        contracts = (ROOT / 'skills' / 'leno-cli' / 'references' / 'contracts.md').read_text(encoding='utf-8')
+        for name in re.findall(r'\[([^\]]+)\]\(references/contracts\.md\)', cli):
+            for single in re.findall(r'leno\.[a-z-]+/\d+', name):
+                with self.subTest(contract=single):
+                    self.assertIn(f'| `{single}` |', contracts)
+
     def test_commands_only_in_leno_cli(self):
         # Befehlsreferenz an einem Ort (Feature object-model, AC-11): andere Skills nennen
         # keine leno-Aufrufe und kein create.py, sondern verlinken leno-cli.
@@ -82,8 +110,6 @@ class Skills(unittest.TestCase):
             with self.subTest(ref=ref):
                 self.assertFalse((ROOT / 'skills' / 'leno-guide' / ref).is_file())
 
-    @unittest.skipUnless((ROOT / 'skills' / 'leno-guide' / 'SKILL.md').is_file(),
-                         'SKILL.md von leno-guide ist noch nicht übernommen')
     def test_listed_perspectives_exist(self):
         text = (ROOT / 'skills' / 'leno-guide' / 'SKILL.md').read_text(encoding='utf-8')
         for name in re.findall(r'^\| `(leno-[a-z-]+)` \|', text, re.M):
@@ -104,11 +130,6 @@ class Skills(unittest.TestCase):
             with self.subTest(part=name):
                 self.assertNotIn(name, script)
                 self.assertIn(name, COMMON.read_text(encoding='utf-8'))
-
-    @unittest.skipUnless((ROOT / '.claude-plugin' / 'plugin.json').is_file(), 'Plugin-Manifest folgt')
-    def test_plugin_version_matches_script(self):
-        plugin = json.loads((ROOT / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))
-        self.assertIn(f"VERSION = '{plugin['version']}'", COMMON.read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

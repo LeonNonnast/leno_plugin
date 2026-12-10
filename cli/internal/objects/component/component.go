@@ -30,9 +30,9 @@ const Type = "component"
 
 // Arten einer Komponente.
 const (
-	Client = "client" // Oberfläche: Mod (plugin.json mit Oberflächen-Hooks), VS-Code-Erweiterung
+	Client = "client" // Oberfläche: Mod (Hooks-Datei nennt modules, ADR-0006), VS-Code-Erweiterung
 	CLI    = "cli"    // go.mod mit Ordner cmd/
-	Plugin = "plugin" // plugin.json ohne Oberflächen-Hooks
+	Plugin = "plugin" // plugin.json, dessen Hooks-Datei keine modules nennt
 	Other  = "other"  // weder ableitbar noch im Konzept genannt
 )
 
@@ -474,12 +474,11 @@ func (c *comp) setName(n string) {
 // pluginRoot steht in plugin.json für den Ordner des Plugins.
 const pluginRoot = "${CLAUDE_PLUGIN_ROOT}"
 
-// mod: Die Hooks eines Plugins laden Module für die Oberfläche (Mod). Woran
-// ein Mod verlässlich erkennbar ist, ist offen; Vorschlag: der Schlüssel
-// modules mit mindestens einem Eintrag (ADR-0006). hooks in plugin.json ist
-// ein Pfad, eine Liste von Pfaden oder die Hooks selbst; ohne Angabe gilt
-// hooks/hooks.json. Pfade außerhalb des Plugins oder nicht lesbare Angaben
-// ergeben einen Hinweis; das Plugin gilt dann als plugin.
+// mod: Die Hooks eines Plugins laden Module für die Oberfläche (Mod). Erkannt
+// wird ein Mod am Schlüssel modules mit mindestens einem Eintrag (ADR-0006).
+// hooks in plugin.json ist ein Pfad, eine Liste von Pfaden oder die Hooks
+// selbst; ohne Angabe gilt hooks/hooks.json. Pfade außerhalb des Plugins oder
+// nicht lesbare Angaben ergeben einen Hinweis; das Plugin gilt dann als plugin.
 func (c *comp) mod(root, manifest string, hooks any) bool {
 	hint := func(msg string) {
 		c.hints = append(c.hints, objects.Finding{Path: manifest, Kind: objects.Hint, Message: msg + " Die Art gilt als „plugin“, solange nichts anderes erkennbar ist."})

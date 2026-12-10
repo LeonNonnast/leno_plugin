@@ -1,6 +1,6 @@
 # Abläufe
 
-Ein Ablauf ist eine Vorlage für einen Auftrag an einen Agenten: Felder, vorausgewählte Skills und Dateien, die Angabe, ob er etwas umsetzt, und der Text des Prompts mit Platzhaltern `{{feld}}`. Wozu: [Workflow-Builder](../../docs/features/F-0015-workflow-builder.md); Format und Ort: [ADR-0007](../../docs/adr/ADR-0007-workflow-templates.md). Auflisten und zusammensetzen mit `leno workflows` und `leno workflow render` ([leno-cli](../skills/leno-cli/SKILL.md)); im Mod baut der Reiter „Abläufe“ den Prompt per Klick.
+Ein Ablauf ist eine Vorlage für einen Auftrag an einen Agenten: Felder, vorausgewählte Skills und Dateien, die Angabe, ob er etwas umsetzt, und der Text des Prompts mit Platzhaltern `{{feld}}`. Wozu und in welchem Format, steht im Repo my-plugins: `docs/features/F-0015-workflow-builder.md` und `docs/adr/ADR-0007-workflow-templates.md`. Auflisten und zusammensetzen mit `leno workflows` und `leno workflow render` ([leno-cli](../skills/leno-cli/SKILL.md)); im Mod baut der Reiter „Abläufe“ den Prompt per Klick.
 
 Die Standard-Abläufe stehen hier, eine Datei je Ablauf; der Dateiname ohne `.md` ist der Name. Ein Repo legt eigene unter `docs/workflows/` ab (anderer Ort: `workflows_dir` in `leno.yaml`); ein eigener Ablauf mit gleichem Namen ersetzt den Standard. `README.md` und `guardrails.md` sind keine Abläufe.
 

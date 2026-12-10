@@ -1,12 +1,12 @@
 {
-  "description": "Leno: Stand des Branches beim Sitzungsstart; vor dem Schreiben einer Datei fragt leno, ob ein Intent aktiv ist (Verhalten und offene Fragen: docs/features/F-0005-intent-workflow.md).",
+  "description": "Leno: Stand des Branches beim Sitzungsstart; vor dem Schreiben einer Datei fragt leno, ob ein Intent aktiv ist. leno kommt aus dem PATH, sonst aus $GOBIN, $GOPATH/bin oder ~/go/bin. Fehlt es, meldet nur der Sitzungsstart das, und nur in Repos mit leno.yaml; das Schreiben bleibt still frei (Verhalten und offene Fragen: docs/features/F-0005-intent-workflow.md).",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "if ! command -v leno >/dev/null 2>&1; then printf '%s\\n' '{\"systemMessage\": \"LENO · leno nicht gefunden – kein Stand des Branches. leno installieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; exit 0; fi; out=$(leno intent hook session-start); rc=$?; if [ $rc -eq 2 ]; then printf '%s\\n' '{\"systemMessage\": \"LENO · leno zu alt oder abgestürzt – kein Stand des Branches. leno aktualisieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; exit 0; fi; [ -z \"$out\" ] || printf '%s\\n' \"$out\"; exit $rc",
+            "command": "L=$(command -v leno 2>/dev/null); if [ -z \"$L\" ]; then g=${GOPATH%%:*}; for d in \"$GOBIN\" \"${g:+$g/bin}\" \"$HOME/go/bin\"; do if [ -n \"$d\" ] && [ -x \"$d/leno\" ]; then L=\"$d/leno\"; break; fi; done; fi; if [ -z \"$L\" ]; then r=$(git rev-parse --show-toplevel 2>/dev/null); if [ -n \"$r\" ] && [ -f \"$r/leno.yaml\" ]; then printf '%s\\n' '{\"systemMessage\": \"LENO · leno nicht gefunden – kein Stand des Branches, keine Sperre vor dem Schreiben. leno installieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; fi; exit 0; fi; out=$(\"$L\" intent hook session-start); rc=$?; if [ $rc -eq 2 ]; then printf '%s\\n' '{\"systemMessage\": \"LENO · leno zu alt oder abgestürzt – kein Stand des Branches. leno aktualisieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; exit 0; fi; [ -z \"$out\" ] || printf '%s\\n' \"$out\"; exit $rc",
             "timeout": 15
           }
         ]
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if ! command -v leno >/dev/null 2>&1; then printf '%s\\n' '{\"systemMessage\": \"LENO · leno nicht gefunden – Änderung ohne Prüfung. leno installieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; exit 0; fi; out=$(leno intent hook pre-write); rc=$?; if [ $rc -eq 2 ]; then printf '%s\\n' '{\"systemMessage\": \"LENO · leno zu alt oder abgestürzt – Änderung ohne Prüfung. leno aktualisieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; exit 0; fi; [ -z \"$out\" ] || printf '%s\\n' \"$out\"; exit $rc",
+            "command": "L=$(command -v leno 2>/dev/null); if [ -z \"$L\" ]; then g=${GOPATH%%:*}; for d in \"$GOBIN\" \"${g:+$g/bin}\" \"$HOME/go/bin\"; do if [ -n \"$d\" ] && [ -x \"$d/leno\" ]; then L=\"$d/leno\"; break; fi; done; fi; if [ -z \"$L\" ]; then exit 0; fi; out=$(\"$L\" intent hook pre-write); rc=$?; if [ $rc -eq 2 ]; then printf '%s\\n' '{\"systemMessage\": \"LENO · leno zu alt oder abgestürzt – Änderung ohne Prüfung. leno aktualisieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; exit 0; fi; [ -z \"$out\" ] || printf '%s\\n' \"$out\"; exit $rc",
             "timeout": 15
           }
         ]

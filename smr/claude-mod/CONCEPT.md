@@ -1,8 +1,7 @@
 ---
-kind: client
 uses: [cli]
 ---
-# Client Mod – Konzept
+# Mod – Konzept
 
 Teil von [smr](../CONCEPT.md).
 

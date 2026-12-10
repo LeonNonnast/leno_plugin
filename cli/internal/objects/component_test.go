@@ -179,8 +179,9 @@ func TestArchitectureLikeThisRepo(t *testing.T) {
 	}
 }
 
-// Das echte Repo: die drei Teile werden erkannt, egal ob die Client-Konzepte
-// aus I-0005 schon da sind.
+// Das echte Repo: die drei Teile werden erkannt; die Clients heißen nach ihren
+// Konzepten „Mod“ und „VS-Code-Ansicht“, die Art des Mods folgt aus dem
+// Manifest (AC-08, ADR-0006).
 func TestComponentsOfThisRepo(t *testing.T) {
 	root := filepath.Join("..", "..", "..")
 	if _, err := os.Stat(filepath.Join(root, "cli", "go.mod")); err != nil {
@@ -194,6 +195,15 @@ func TestComponentsOfThisRepo(t *testing.T) {
 	}
 	if got["cli"] != nil && !strings.Contains(childNames(got["cli"]), "command:objects") {
 		t.Errorf("Befehle der CLI: %s", childNames(got["cli"]))
+	}
+	ix := objects.Scan(root)
+	for id, title := range map[string]string{"smr/claude-mod": "Mod", "smr/vscode": "VS-Code-Ansicht"} {
+		if o := ix.Get(component.Type, id); o == nil || o.Title != title {
+			t.Errorf("%s: %+v, erwartet Titel %q", id, o, title)
+		}
+	}
+	if f := got["smr/claude-mod"]; f == nil || f.KindFrom != "manifest" {
+		t.Errorf("Art des Mods aus dem Manifest erwartet: %+v", f)
 	}
 }
 
