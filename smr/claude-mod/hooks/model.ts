@@ -17,6 +17,10 @@ export interface Task { id: string; title: string; status: string; line: number 
 export interface Criterion { id: string; line: number; text: string; isProposal: boolean }
 export interface Finding { path: string; line: number | null; kind: string; message: string }
 export interface Relation { kind: string; from: string; to: string }
+/** Ungeklärter Vorschlag oder offene Fachfrage in einer Datei (Feature, ADR). */
+export interface OpenQuestion { line: number; text: string }
+/** Fortschritt eines Features: abgedeckte Kriterien und alle; null heißt unbekannt. */
+export interface Progress { covered: string[]; total: number }
 
 export interface Item {
   type: string
@@ -30,6 +34,10 @@ export interface Item {
   story: string
   criteria: Criterion[]
   tasks: Task[]
+  /** Feature: Fortschritt aus leno; null, solange kein Task ein Kriterium nennt. */
+  progress: Progress | null
+  /** Feature, ADR: ungeklärte Vorschläge. */
+  open: OpenQuestion[]
 }
 
 export interface Objects {
@@ -80,6 +88,13 @@ export function safePath(v: unknown): string {
 
 const TYPE_ID = /^[a-z][a-z0-9-]*$/
 
+/** Fortschritt aus leno: nur mit ganzer Zahl `total` ab 0, sonst unbekannt (null). */
+function progressOf(v: unknown): Progress | null {
+  if (!isObj(v) || typeof v.total !== 'number' || !Number.isInteger(v.total) || v.total < 0) return null
+  const covered = [...new Set(arr(v.covered).map(str).filter(Boolean))]
+  return { covered: covered.slice(0, v.total), total: v.total }
+}
+
 /** Liest die Objektausgabe. Objekte ohne Typ oder Namen entfallen. */
 export function parseObjects(text: string): ParseResult {
   let raw: unknown
@@ -111,6 +126,8 @@ export function parseObjects(text: string): ParseResult {
       story: str(o.story),
       criteria: arr(o.criteria).filter(isObj).map(c => ({ id: str(c.id), line: num(c.line), text: str(c.text), isProposal: c.isProposal === true })),
       tasks: arr(o.tasks).filter(isObj).map(t => ({ id: str(t.id), title: str(t.title), status: str(t.status), line: num(t.line) })),
+      progress: progressOf(o.progress),
+      open: arr(o.open).filter(isObj).map(q => ({ line: num(q.line), text: str(q.text) })).filter(q => q.text),
     })
   }
   const relations = arr(raw.relations).filter(isObj).map(r => ({ kind: str(r.kind), from: str(r.from), to: str(r.to) }))

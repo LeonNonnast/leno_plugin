@@ -9,18 +9,21 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Loaded, Target } from '../types'
-import { LENO_MISSING, LENO_TIMEOUT_MS, NO_DATA, judgeLeno, plainText, refOf, viewOf } from './model'
+import { LENO_MISSING, LENO_TIMEOUT_MS, NO_DATA, judgeLeno, plainText, refOf, str, viewOf } from './model'
 import type { LenoRun } from './model'
 import { TABS, stepTab } from './tabs'
+import { ADR_ID, workOf } from './work'
 
 const PANE = 'project-overview'
 const TITLE = 'Projektübersicht'
 
-const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-3' })
+const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-4' })
 /** Wurzel des Repos, einmal je Sitzung ermittelt. */
 const rootAtom = atom({ plugin: 'project-overview', key: 'root' } as const, '')
 /** Gewählter Reiter (Index in TABS). */
 const tabAtom = atom({ plugin: 'project-overview', key: 'tab' } as const, 0)
+/** Ergebnis der letzten Aktion im Bereich (z. B. „annehmen“). */
+const noticeAtom = atom({ plugin: 'project-overview', key: 'notice' } as const, '')
 
 /** Wurzel des Git-Repos des Arbeitsordners (ohne Git der Arbeitsordner); nur beim ersten Mal gefragt. */
 async function rootOf($: EngineInterface): Promise<string> {
@@ -49,7 +52,7 @@ async function runLeno($: EngineInterface, root: string): Promise<LenoRun> {
 /** Liest die Objekte aus leno und liefert die fertige Ansicht oder den Grund, warum es keine gibt. */
 async function load($: EngineInterface): Promise<Loaded> {
   const verdict = judgeLeno(await runLeno($, await rootOf($)))
-  if ('objects' in verdict) return { view: viewOf(verdict.objects) }
+  if ('objects' in verdict) return { view: viewOf(verdict.objects), work: workOf(verdict.objects) }
   if ('problem' in verdict) return { problem: verdict.problem }
   return { problem: LENO_MISSING }
 }
@@ -84,12 +87,40 @@ function refresh($: EngineInterface): Promise<Loaded> {
   return inFlight
 }
 
-/** Legt eine Referenz auf Datei und Zeile ins Eingabefeld des Chats. */
-async function toChat($: EngineInterface, t: Target): Promise<void> {
+/** Hängt Text an das Eingabefeld des Chats an; vorhandener Text bleibt, nichts wird abgeschickt. */
+async function fillChat($: EngineInterface, text: string): Promise<void> {
   const box = await $.prompt.read().catch(() => ({ text: '' }))
   const sep = box.text && !/\s$/.test(box.text) ? ' ' : ''
-  const filled = await $.prompt.fill({ text: `${sep}${refOf(t)} `, mode: 'append' }).catch(() => ({ isFilled: false }))
-  if (!filled.isFilled) $.ui.toast(`Konnte nichts ins Eingabefeld legen: ${refOf(t)}`)
+  const filled = await $.prompt.fill({ text: `${sep}${text} `, mode: 'append' }).catch(() => ({ isFilled: false }))
+  if (!filled.isFilled) $.ui.toast(`Konnte nichts ins Eingabefeld legen: ${text}`)
+}
+
+/** Legt eine Referenz auf Datei und Zeile ins Eingabefeld des Chats. */
+const toChat = ($: EngineInterface, t: Target) => fillChat($, refOf(t))
+
+/** Wie lange `leno adr accept` brauchen darf. */
+const ACCEPT_TIMEOUT_MS = 10000
+
+/**
+ * Nimmt eine Entscheidung an: `leno adr accept <id>` ändert nur die Statuszeile und prüft danach.
+ * Das Ergebnis steht im Bereich; danach wird neu gelesen.
+ */
+async function accept($: EngineInterface, id: string): Promise<void> {
+  if (!ADR_ID.test(id)) return
+  const say = (text: string) => update($, noticeAtom, () => text)
+  await say(`Nehme ${id} an …`)
+  const r = await $.process
+    .run(['leno', 'adr', 'accept', id], { cwd: await rootOf($), timeoutMs: ACCEPT_TIMEOUT_MS })
+    .catch(() => undefined)
+  if (!r) await say(`${id} nicht angenommen: leno ließ sich nicht ausführen.`)
+  else if (r.exitCode === 2) await say(`${id} nicht angenommen: leno kennt „adr accept“ noch nicht. ${LENO_MISSING}`)
+  else {
+    // Ausgabe von leno: was geändert wurde und das Ergebnis der Prüfung.
+    const lines = (r.exitCode === 0 ? r.stdout : `${r.stdout}\n${r.stderr}`).split('\n').map(str).filter(Boolean)
+    const text = lines.join(' · ').replace(/^leno adr accept: /, '')
+    await say(r.exitCode === 0 ? text : `${id}: ${text || `beendet mit Fehler ${r.exitCode}`}`)
+  }
+  await refresh($)
 }
 
 const wrap = (n: number) => ((n % TABS.length) + TABS.length) % TABS.length
@@ -151,7 +182,14 @@ export const register: Register = on => {
             <Button key={`tab-${t.key}`} label={t.label} hotkey={String(n + 1)} plain dimColor={n !== at} onPress={() => selectTab($, n)} />
           ))}
         </Box>
-        {tab.render({ ui, loaded: now, toChat: t => void toChat($, t) })}
+        {tab.render({
+          ui,
+          loaded: now,
+          toChat: t => void toChat($, t),
+          fill: text => void fillChat($, text),
+          accept: id => void accept($, id).catch(() => undefined),
+          notice: await read($, noticeAtom),
+        })}
         <Box flexDirection="row" gap={2} marginTop={1}>
           <Text dimColor>← → oder 1–5 wechseln den Reiter.</Text>
           <Button key="reload" label="Neu laden" hotkey="r" plain dimColor onPress={() => refresh($)} />

@@ -204,7 +204,7 @@ test('Reiter: 1 bis 5 wählen, Platzhalter „folgt“', async ($, on) => {
   expect(await ui.find({ type: 'Text', text: /^Die Architektur in zwei Ebenen folgt \(I-0007\)\.$/ })).toBeDefined()
   expect(await ui.find({ key: 'row-task:I-0002/T2' })).toBeUndefined()
   await ui.press({ key: 'tab-work' })
-  expect(await ui.find({ type: 'Text', text: /Arbeit und Fortschritt folgt \(I-0006\)/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^Konzept → Feature/ })).toBeDefined()
   await ui.press({ key: 'tab-files' })
   expect(await ui.find({ type: 'Text', text: /geänderten Dateien folgt \(I-0008\)/ })).toBeDefined()
   await ui.press({ key: 'tab-worktrees' })

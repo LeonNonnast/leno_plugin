@@ -15,7 +15,7 @@ tasks:
     title: Liste „Zu erledigen“ aus Entscheidungen, Tasks, Vorschlägen und Prüfmeldungen
     duties: [test]
     covers: [AC-02]
-    status: in_progress
+    status: done
   - id: T3
     title: leno adr accept ändert nur die Statuszeile und prüft danach
     duties: [test]
@@ -25,7 +25,7 @@ tasks:
     title: Reiter „Arbeit“ im Mod mit Kette, Klick, annehmen und bearbeiten
     duties: [test]
     covers: [AC-01, AC-02, AC-03, AC-04, AC-05]
-    status: open
+    status: done
   - id: T5
     title: Reiter „Arbeit“ in der Beschreibung von smr erklärt
     duties: ["docs:smr/README.md"]

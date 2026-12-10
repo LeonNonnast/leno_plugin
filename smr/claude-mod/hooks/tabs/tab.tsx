@@ -12,6 +12,12 @@ export interface TabContext {
   loaded: Loaded
   /** Legt einen Verweis auf Datei und Zeile ins Eingabefeld des Chats. */
   toChat: (t: Target) => void
+  /** Hängt Text an das Eingabefeld an, ohne abzuschicken. */
+  fill?: (text: string) => void
+  /** Nimmt eine Entscheidung an (`leno adr accept <id>`) und lädt danach neu. */
+  accept?: (id: string) => void
+  /** Ergebnis der letzten Aktion im Bereich, z. B. von „annehmen“. */
+  notice?: string
 }
 
 export interface Tab {
