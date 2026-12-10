@@ -19,7 +19,7 @@ export const SELF = {
       "key": "criteria_done",
       "label": "erledigte Akzeptanzkriterien",
       "labelOne": "erledigtes Akzeptanzkriterium",
-      "value": 129
+      "value": 130
     },
     {
       "key": "criteria",
@@ -43,7 +43,7 @@ export const SELF = {
       "key": "tasks",
       "label": "offene Tasks",
       "labelOne": "offener Task",
-      "value": 3
+      "value": 2
     },
     {
       "key": "findings",
@@ -227,12 +227,12 @@ export const SELF = {
     {
       "type": "concept",
       "id": "smr/claude-mod",
-      "title": "Client Mod",
+      "title": "Mod",
       "path": "smr/claude-mod/CONCEPT.md",
-      "line": 5,
+      "line": 4,
       "folder": "smr/claude-mod",
       "depth": 2,
-      "kind": "client",
+      "kind": null,
       "uses": [
         "cli"
       ],
@@ -240,42 +240,42 @@ export const SELF = {
         "text": "Kontext wechseln kostet. → Überblick und Rückfrage ohne Wechsel: Die Übersicht steht neben dem Chat und bleibt nach jeder Antwort aktuell.",
         "problem": "Kontext wechseln kostet.",
         "goal": "Überblick und Rückfrage ohne Wechsel: Die Übersicht steht neben dem Chat und bleibt nach jeder Antwort aktuell.",
-        "line": 22
+        "line": 21
       },
       "sections": [
         {
           "name": "Vision",
-          "line": 9,
+          "line": 8,
           "text": "Neben dem Chat steht immer das aktuelle Bild des Projekts, und jede Stelle daraus ist einen Klick vom Gespräch entfernt."
         },
         {
           "name": "Mission",
-          "line": 13,
+          "line": 12,
           "text": "Wir zeigen die Projektübersicht dort, wo mit dem Agenten in der Kommandozeile gearbeitet wird, und bringen ihre Stellen direkt in den Chat."
         },
         {
           "name": "Problem",
-          "line": 17,
+          "line": 16,
           "text": "- Kontext wechseln kostet. Wer im Chat arbeitet, muss für den Überblick in Dateien oder einen Editor wechseln.\n- Verweise tippen ist mühsam. Will man den Agenten nach einer Stelle fragen, sucht man Datei und Zeile selbst heraus."
         },
         {
           "name": "Ziel",
-          "line": 22,
+          "line": 21,
           "text": "Überblick und Rückfrage ohne Wechsel: Die Übersicht steht neben dem Chat und bleibt nach jeder Antwort aktuell."
         },
         {
           "name": "Lösungsansatz",
-          "line": 26,
+          "line": 25,
           "text": "1. Übersicht neben dem Chat mit Startseite und weiteren Reitern.\n2. Klick in den Chat: ein Verweis auf die Stelle landet im Eingabefeld.\n3. Statuszeile: was gerade in Arbeit ist."
         },
         {
           "name": "Nutzen und Mehrwert",
-          "line": 32,
+          "line": 31,
           "text": "- Wiedereinstieg in einer neuen Sitzung ohne Suchen.\n- Präzise Fragen an den Agenten mit einem Klick."
         },
         {
           "name": "Strategie",
-          "line": 37,
+          "line": 36,
           "text": "- Nur anzeigen, was leno liefert. Keine eigene Auswertung.\n- Nach jeder Antwort neu lesen, damit das Bild Schritt hält.\n- Verständliche Hinweise statt leerer Flächen, wenn etwas fehlt."
         }
       ],
@@ -284,7 +284,7 @@ export const SELF = {
     {
       "type": "concept",
       "id": "smr/vscode",
-      "title": "Client VS Code",
+      "title": "VS-Code-Ansicht",
       "path": "smr/vscode/CONCEPT.md",
       "line": 4,
       "folder": "smr/vscode",
@@ -423,12 +423,7 @@ export const SELF = {
         "path": "docs/adr/ADR-0006-cli-children-and-mod-detection.md",
         "line": 1,
         "status": "angenommen",
-        "open": [
-          {
-            "line": 27,
-            "text": "Vorgeschlagen sind **C** und **D** (Vorschlag, offen; noch nicht von Leon entschieden). Gründe: Beide lesen nur Dateien, die es ohnehin gibt, und liefern auf jedem Rechner dasselbe. C folgt einer Konvention, die dieses Repo schon festgelegt hat; folgt eine CLI ihr nicht, erscheint ihr Programm als Kind. D trifft den Mod dieses Repos und jedes Plugin, das Module für Oberflächen lädt."
-          }
-        ]
+        "open": []
       },
       {
         "type": "adr",
@@ -721,13 +716,13 @@ export const SELF = {
         "parent": null,
         "children": [
           {
-            "name": "Client Mod",
+            "name": "Mod",
             "part": "component",
             "path": "smr/claude-mod/CONCEPT.md",
             "component": "smr/claude-mod"
           },
           {
-            "name": "Client VS Code",
+            "name": "VS-Code-Ansicht",
             "part": "component",
             "path": "smr/vscode/CONCEPT.md",
             "component": "smr/vscode"
@@ -737,9 +732,9 @@ export const SELF = {
       {
         "type": "component",
         "id": "smr/claude-mod",
-        "title": "Client Mod",
+        "title": "Mod",
         "path": "smr/claude-mod/CONCEPT.md",
-        "line": 5,
+        "line": 4,
         "kind": "client",
         "kindFrom": "manifest",
         "dir": "smr/claude-mod",
@@ -751,7 +746,7 @@ export const SELF = {
       {
         "type": "component",
         "id": "smr/vscode",
-        "title": "Client VS Code",
+        "title": "VS-Code-Ansicht",
         "path": "smr/vscode/CONCEPT.md",
         "line": 4,
         "kind": "client",
@@ -930,12 +925,12 @@ export const SELF = {
       {
         "type": "concept",
         "id": "smr/claude-mod",
-        "title": "Client Mod",
+        "title": "Mod",
         "path": "smr/claude-mod/CONCEPT.md",
-        "line": 5,
+        "line": 4,
         "folder": "smr/claude-mod",
         "depth": 2,
-        "kind": "client",
+        "kind": null,
         "uses": [
           "cli"
         ],
@@ -943,42 +938,42 @@ export const SELF = {
           "text": "Kontext wechseln kostet. → Überblick und Rückfrage ohne Wechsel: Die Übersicht steht neben dem Chat und bleibt nach jeder Antwort aktuell.",
           "problem": "Kontext wechseln kostet.",
           "goal": "Überblick und Rückfrage ohne Wechsel: Die Übersicht steht neben dem Chat und bleibt nach jeder Antwort aktuell.",
-          "line": 22
+          "line": 21
         },
         "sections": [
           {
             "name": "Vision",
-            "line": 9,
+            "line": 8,
             "text": "Neben dem Chat steht immer das aktuelle Bild des Projekts, und jede Stelle daraus ist einen Klick vom Gespräch entfernt."
           },
           {
             "name": "Mission",
-            "line": 13,
+            "line": 12,
             "text": "Wir zeigen die Projektübersicht dort, wo mit dem Agenten in der Kommandozeile gearbeitet wird, und bringen ihre Stellen direkt in den Chat."
           },
           {
             "name": "Problem",
-            "line": 17,
+            "line": 16,
             "text": "- Kontext wechseln kostet. Wer im Chat arbeitet, muss für den Überblick in Dateien oder einen Editor wechseln.\n- Verweise tippen ist mühsam. Will man den Agenten nach einer Stelle fragen, sucht man Datei und Zeile selbst heraus."
           },
           {
             "name": "Ziel",
-            "line": 22,
+            "line": 21,
             "text": "Überblick und Rückfrage ohne Wechsel: Die Übersicht steht neben dem Chat und bleibt nach jeder Antwort aktuell."
           },
           {
             "name": "Lösungsansatz",
-            "line": 26,
+            "line": 25,
             "text": "1. Übersicht neben dem Chat mit Startseite und weiteren Reitern.\n2. Klick in den Chat: ein Verweis auf die Stelle landet im Eingabefeld.\n3. Statuszeile: was gerade in Arbeit ist."
           },
           {
             "name": "Nutzen und Mehrwert",
-            "line": 32,
+            "line": 31,
             "text": "- Wiedereinstieg in einer neuen Sitzung ohne Suchen.\n- Präzise Fragen an den Agenten mit einem Klick."
           },
           {
             "name": "Strategie",
-            "line": 37,
+            "line": 36,
             "text": "- Nur anzeigen, was leno liefert. Keine eigene Auswertung.\n- Nach jeder Antwort neu lesen, damit das Bild Schritt hält.\n- Verständliche Hinweise statt leerer Flächen, wenn etwas fehlt."
           }
         ],
@@ -987,7 +982,7 @@ export const SELF = {
       {
         "type": "concept",
         "id": "smr/vscode",
-        "title": "Client VS Code",
+        "title": "VS-Code-Ansicht",
         "path": "smr/vscode/CONCEPT.md",
         "line": 4,
         "folder": "smr/vscode",
@@ -1177,7 +1172,8 @@ export const SELF = {
             "AC-04",
             "AC-05",
             "AC-06",
-            "AC-07"
+            "AC-07",
+            "AC-08"
           ],
           "total": 8
         },
@@ -1191,15 +1187,7 @@ export const SELF = {
             "text": "Eine Komponente lässt sich auswählen und öffnen; sie steht dann oben, ihre Kinder darunter. Zurück geht es zur vorigen Ansicht. Tasten (Vorschlag, offen): Enter öffnet, Backspace geht zurück."
           },
           {
-            "line": 62,
-            "text": "Offen: Woran ist „Hooks für eine Oberfläche“ in `plugin.json` verlässlich erkennbar? Vorschlag in [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md): Die Hooks-Datei des Plugins nennt `modules` (Vorschlag, offen)."
-          },
-          {
             "line": 63,
-            "text": "Offen: Kinder einer CLI – aus dem Code der Befehle oder aus `leno help`? Vorschlag in [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md): je Befehl eine Datei `cmd/<programm>/cmd_<name>.go` (Vorschlag, offen)."
-          },
-          {
-            "line": 64,
             "text": "Offen: genaue Form von `uses:` und `kind:` im Konzeptkopf. Vorschlag, offen: `kind:` ist eine von `client`, `cli`, `plugin`, `other`; `uses:` ist eine Liste von Ordnern relativ zum Repo (z. B. `uses: [cli]`), ersatzweise relativ zum Ordner des Konzepts oder der eindeutige Name einer Komponente."
           }
         ]
@@ -4189,7 +4177,7 @@ export const SELF = {
         "title": "Architektur in zwei Ebenen",
         "path": "docs/intents/I-0007-architecture-view.md",
         "line": 1,
-        "status": "in_progress",
+        "status": "review",
         "kind": "feature",
         "feature": "F-0001",
         "tasks": [
@@ -4214,7 +4202,7 @@ export const SELF = {
           {
             "id": "T4",
             "title": "In diesem Repo „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“; braucht die Client-Konzepte mit uses aus I-0005 T1",
-            "status": "open",
+            "status": "done",
             "line": 23
           }
         ]

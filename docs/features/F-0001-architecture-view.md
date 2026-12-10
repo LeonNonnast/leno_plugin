@@ -59,6 +59,5 @@ Nicht dazu gehören: Abhängigkeiten zu Fremdpaketen, Diagramme als Bild, mehr a
 
 ## Verweise und offene Fachfragen
 - Arbeitsstand: [I-0007](../intents/I-0007-architecture-view.md); baut auf [object-model](F-0007-object-model.md) und den Client-Konzepten aus [I-0005](../intents/I-0005-overview-start.md) auf.
-- Offen: Woran ist „Hooks für eine Oberfläche“ in `plugin.json` verlässlich erkennbar? Vorschlag in [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md): Die Hooks-Datei des Plugins nennt `modules` (Vorschlag, offen).
-- Offen: Kinder einer CLI – aus dem Code der Befehle oder aus `leno help`? Vorschlag in [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md): je Befehl eine Datei `cmd/<programm>/cmd_<name>.go` (Vorschlag, offen).
+- Entschieden in [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md): Ein Plugin ist ein Mod („Hooks für eine Oberfläche“), wenn seine Hooks-Datei `modules` nennt; die Kinder einer CLI sind ihre Befehle, je Befehl eine Datei `cmd/<programm>/cmd_<name>.go`.
 - Offen: genaue Form von `uses:` und `kind:` im Konzeptkopf. Vorschlag, offen: `kind:` ist eine von `client`, `cli`, `plugin`, `other`; `uses:` ist eine Liste von Ordnern relativ zum Repo (z. B. `uses: [cli]`), ersatzweise relativ zum Ordner des Konzepts oder der eindeutige Name einer Komponente.

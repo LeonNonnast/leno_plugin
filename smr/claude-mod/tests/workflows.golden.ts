@@ -127,7 +127,7 @@ export const WORKFLOWS = {
             },
             {
               "value": "I-0007",
-              "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
+              "label": "I-0007 Architektur in zwei Ebenen · in Prüfung"
             }
           ],
           "hint": ""
@@ -148,10 +148,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0003/T7",
               "label": "I-0003/T7 CI-Workflow prüft jeden Pull Request mit leno check range"
-            },
-            {
-              "value": "I-0007/T4",
-              "label": "I-0007/T4 In diesem Repo „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“; braucht die Client-Konzepte mit uses aus I-0005 T1"
             }
           ],
           "hint": ""
@@ -386,7 +382,7 @@ export const WORKFLOWS = {
             },
             {
               "value": "I-0007",
-              "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
+              "label": "I-0007 Architektur in zwei Ebenen · in Prüfung"
             }
           ],
           "hint": ""
@@ -449,7 +445,7 @@ export const WORKFLOWS = {
             },
             {
               "value": "I-0007",
-              "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
+              "label": "I-0007 Architektur in zwei Ebenen · in Prüfung"
             }
           ],
           "hint": ""
@@ -503,7 +499,7 @@ export const WORKFLOWS = {
             },
             {
               "value": "I-0007",
-              "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
+              "label": "I-0007 Architektur in zwei Ebenen · in Prüfung"
             }
           ],
           "hint": ""

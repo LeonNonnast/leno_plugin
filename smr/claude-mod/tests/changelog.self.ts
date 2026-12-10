@@ -159,11 +159,57 @@ export const CHANGELOG_SELF = {
       "hash": "4ba86ff863feceeebbe1d86b3b36ed34e503d7ef",
       "subject": "docs: Changelog um I-0013, I-0014 und I-0015 ergänzt"
     },
-    "count": 0,
+    "count": 2,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
-    "groups": [],
+    "groups": [
+      {
+        "intent": "I-0004",
+        "title": "Objektmodell und Befehle der CLI",
+        "path": "docs/intents/I-0004-object-model.md",
+        "line": 1,
+        "status": "done",
+        "isKnown": true,
+        "count": 1,
+        "commits": [
+          {
+            "hash": "ac5815177621cd84b951621bbfcfe54a71ddc3ae",
+            "subject": "test: Testdaten des Mods nach den Statuskorrekturen neu erzeugt"
+          }
+        ]
+      },
+      {
+        "intent": "I-0011",
+        "title": "Feature-IDs und verschachtelte Übersicht",
+        "path": "docs/intents/I-0011-feature-ids.md",
+        "line": 1,
+        "status": "done",
+        "isKnown": true,
+        "count": 1,
+        "commits": [
+          {
+            "hash": "ac5815177621cd84b951621bbfcfe54a71ddc3ae",
+            "subject": "test: Testdaten des Mods nach den Statuskorrekturen neu erzeugt"
+          }
+        ]
+      },
+      {
+        "intent": null,
+        "title": "ohne Intent",
+        "path": null,
+        "line": 0,
+        "status": null,
+        "isKnown": false,
+        "count": 1,
+        "commits": [
+          {
+            "hash": "88d33866ecd2e40603f94cafe34885a4c8e8e39e",
+            "subject": "fix: Review-Befunde aus dem Merge von I-0015 behoben"
+          }
+        ]
+      }
+    ],
     "notes": []
   },
   "findings": []

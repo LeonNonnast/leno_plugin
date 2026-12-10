@@ -474,9 +474,8 @@ func (c *comp) setName(n string) {
 // pluginRoot steht in plugin.json für den Ordner des Plugins.
 const pluginRoot = "${CLAUDE_PLUGIN_ROOT}"
 
-// mod: Die Hooks eines Plugins laden Module für die Oberfläche (Mod). Woran
-// ein Mod verlässlich erkennbar ist, ist offen; Vorschlag: der Schlüssel
-// modules mit mindestens einem Eintrag (ADR-0006). hooks in plugin.json ist
+// mod: Die Hooks eines Plugins laden Module für die Oberfläche (Mod). Erkannt
+// wird ein Mod am Schlüssel modules mit mindestens einem Eintrag (ADR-0006). hooks in plugin.json ist
 // ein Pfad, eine Liste von Pfaden oder die Hooks selbst; ohne Angabe gilt
 // hooks/hooks.json. Pfade außerhalb des Plugins oder nicht lesbare Angaben
 // ergeben einen Hinweis; das Plugin gilt dann als plugin.
