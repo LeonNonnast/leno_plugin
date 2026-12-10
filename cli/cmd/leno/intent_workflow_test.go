@@ -97,7 +97,6 @@ func TestIntentNewRefusesWithoutLeavingAnything(t *testing.T) {
 	if code, err := r.commit("docs: mehr Features\n\nLeno-Exempt: all – Testaufbau", true); code != 0 {
 		t.Fatal(err)
 	}
-	r.git("branch", "feature/I-0001-vorhanden")
 	cases := []struct {
 		name string
 		args []string
@@ -107,7 +106,6 @@ func TestIntentNewRefusesWithoutLeavingAnything(t *testing.T) {
 		{"ähnlich", []string{"X", "--feature", "csv"}, []string{"Gemeint ist vielleicht „export-csv“."}},
 		{"mehrere ähnlich", []string{"X", "--feature", "xpor"}, []string{"Passend wären mehrere: export, export-csv."}},
 		{"mehrdeutig", []string{"X", "--feature", "export"}, []string{"Das Feature „export“ ist mehrdeutig: docs/features/export.md, other/export.md"}},
-		{"Branch vorhanden", []string{"Vorhanden"}, []string{"Den Branch feature/I-0001-vorhanden gibt es schon; nichts angelegt."}},
 		{"falsche Art", []string{"X", "--type", "fix"}, []string{"--type „fix“ ist ungültig"}},
 		{"leerer Titel", []string{" "}, []string{"Der Titel fehlt"}},
 	}
@@ -160,6 +158,31 @@ func TestIntentNewCountsAllBranches(t *testing.T) {
 	code, out, errOut := r.leno("intent", "new", "Neu")
 	if code != 0 || !strings.Contains(out, "I-0005") {
 		t.Fatalf("%d %s %s", code, out, errOut)
+	}
+}
+
+// Parallele Worktrees: `intent new` legt Branch und Datei ohne Commit an; ein
+// zweiter Worktree darf dieselbe ID nicht noch einmal vergeben.
+func TestIntentNewInParallelWorktrees(t *testing.T) {
+	a := newRepo(t, goFlavor)
+	a.git("add", "-A")
+	if code, err := a.commit("chore: leno.yaml\n\nLeno-Exempt: all – Testaufbau", true); code != 0 {
+		t.Fatal(err)
+	}
+	b := &repo{t: t, path: filepath.Join(t.TempDir(), "b"), fl: goFlavor}
+	if out, errOut, code := a.git("worktree", "add", "-q", "--detach", b.path); code != 0 {
+		t.Fatal(code, out, errOut)
+	}
+	code, out, errOut := a.leno("intent", "new", "Bar")
+	if code != 0 || !strings.Contains(out, "I-0001") {
+		t.Fatalf("A: %d %s %s", code, out, errOut)
+	}
+	if code, out, errOut := b.leno("intent", "next-id"); code != 0 || strings.TrimSpace(out) != "I-0002" {
+		t.Fatalf("B next-id: %d %q %s", code, out, errOut)
+	}
+	code, out, errOut = b.leno("intent", "new", "Qux")
+	if code != 0 || !strings.Contains(out, "I-0002") || b.branch() != "feature/I-0002-qux" {
+		t.Fatalf("B: %d %s %s", code, out, errOut)
 	}
 }
 

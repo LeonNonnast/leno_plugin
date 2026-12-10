@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if command -v leno >/dev/null 2>&1; then leno intent hook session-start; else printf '%s\\n' '{\"systemMessage\": \"LENO · leno nicht gefunden – kein Stand des Branches. leno installieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; fi",
+            "command": "if ! command -v leno >/dev/null 2>&1; then printf '%s\\n' '{\"systemMessage\": \"LENO · leno nicht gefunden – kein Stand des Branches. leno installieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; exit 0; fi; out=$(leno intent hook session-start); rc=$?; if [ $rc -eq 2 ]; then printf '%s\\n' '{\"systemMessage\": \"LENO · leno zu alt oder abgestürzt – kein Stand des Branches. leno aktualisieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; exit 0; fi; [ -z \"$out\" ] || printf '%s\\n' \"$out\"; exit $rc",
             "timeout": 15
           }
         ]
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if command -v leno >/dev/null 2>&1; then leno intent hook pre-write; else printf '%s\\n' '{\"systemMessage\": \"LENO · leno nicht gefunden – Änderung ohne Prüfung. leno installieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; fi",
+            "command": "if ! command -v leno >/dev/null 2>&1; then printf '%s\\n' '{\"systemMessage\": \"LENO · leno nicht gefunden – Änderung ohne Prüfung. leno installieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; exit 0; fi; out=$(leno intent hook pre-write); rc=$?; if [ $rc -eq 2 ]; then printf '%s\\n' '{\"systemMessage\": \"LENO · leno zu alt oder abgestürzt – Änderung ohne Prüfung. leno aktualisieren (Skill leno-setup); Commit- und CI-Prüfung greifen weiter.\"}'; exit 0; fi; [ -z \"$out\" ] || printf '%s\\n' \"$out\"; exit $rc",
             "timeout": 15
           }
         ]

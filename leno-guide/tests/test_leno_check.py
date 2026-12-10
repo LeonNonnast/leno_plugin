@@ -229,6 +229,8 @@ class Flow(unittest.TestCase):
         self.assertPasses(self.repo.commit('docs: intent'))
         self.repo.git('checkout', '-q', 'main')
         self.assertEqual(self.repo.script('next-id').stdout.strip(), 'I-0002')
+        self.repo.git('branch', 'feature/I-0007-anderswo')  # Branch ohne Intent-Datei zählt mit
+        self.assertEqual(self.repo.script('next-id').stdout.strip(), 'I-0008')
         self.repo.git('checkout', '-q', 'feature/I-0001-export')
         rows = json.loads(self.repo.script('status', '--json').stdout)
         self.assertEqual(rows[0]['id'], 'I-0001')

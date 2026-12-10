@@ -45,7 +45,6 @@ var (
 	taskRE       = regexp.MustCompile(`(?i)^task:` + sp + `*(I-[0-9]+)/(T[0-9]+)` + sp + `*$`)
 	exemptRE     = regexp.MustCompile(`(?i)^leno-exempt:` + sp + `*(.*)$`)
 	exemptFullRE = regexp.MustCompile(`^(` + nsp + `+)` + sp + `+(?:–|—|-)` + sp + `+(` + nsp + `.*)$`)
-	intentIDRE   = regexp.MustCompile(`I-[0-9]+`)
 )
 
 // CleanMessage entfernt Kommentarzeilen und alles ab der Scissors-Zeile.
@@ -157,16 +156,7 @@ func IntentFiles(files map[string]bool, cfg *intent.Config, iid string) []string
 
 // BranchIntent findet die Intent-ID im Branchnamen (nicht direkt nach Buchstabe oder Ziffer).
 func BranchIntent(branch string) string {
-	for _, loc := range intentIDRE.FindAllStringIndex(branch, -1) {
-		if loc[0] > 0 {
-			c := branch[loc[0]-1]
-			if (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') {
-				continue
-			}
-		}
-		return branch[loc[0]:loc[1]]
-	}
-	return ""
+	return intent.BranchID(branch)
 }
 
 func dutyProblem(duty string, files map[string]bool, snap *Snapshot, cfg *intent.Config) string {
