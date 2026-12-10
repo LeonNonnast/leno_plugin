@@ -10,7 +10,7 @@ tasks:
     title: Konzepte für smr, Mod und VS-Code-Ansicht angelegt (Vision, Mission, Problem, Ziel, Strategie knapp)
     duties: ["file:smr/CONCEPT.md", "file:smr/claude-mod/CONCEPT.md", "file:smr/vscode/CONCEPT.md"]
     covers: [AC-09]
-    status: open
+    status: done
   - id: T2
     title: Objekttyp Konzept vollständig, mit Titelregel, Ordnertiefe und Idee
     duties: [test]
