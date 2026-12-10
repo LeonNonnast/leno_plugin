@@ -44,7 +44,7 @@ export const SELF_SHOW: Record<string, unknown> = {
     "title": "Arbeit als Baum je Feature",
     "path": "docs/intents/I-0015-feature-tree.md",
     "line": 1,
-    "status": "in_progress",
+    "status": "review",
     "sections": [
       {
         "name": "Bezug und Änderung",
@@ -54,7 +54,7 @@ export const SELF_SHOW: Record<string, unknown> = {
       {
         "name": "Offene Arbeitsfragen",
         "line": 62,
-        "text": "- Form von leno show: entschieden im Vertrag leno.show/1.\n- Ob der Mod leno show beim Aufklappen einzeln aufruft oder die Details beim Laden für alle sichtbaren Entscheidungen und Intents holt (Vorschlag, offen: einzeln beim Aufklappen, Ergebnis bis zum nächsten Neuladen behalten)."
+        "text": "- Form von leno show: entschieden im Vertrag leno.show/1.\n- Wann der Mod leno show aufruft: festgehalten im Feature, Abschnitt Details aus leno."
       }
     ],
     "intent": {
@@ -63,7 +63,7 @@ export const SELF_SHOW: Record<string, unknown> = {
       "branches": [
         "feature/I-0015-feature-tree"
       ],
-      "done": 5,
+      "done": 8,
       "total": 8,
       "tasks": [
         {
@@ -136,7 +136,7 @@ export const SELF_SHOW: Record<string, unknown> = {
         {
           "id": "T6",
           "title": "Details per Klick aus leno show mit den Knöpfen [annehmen], [bearbeiten] und [@ in den Chat]; der Verweis kommt nur noch über den Knopf",
-          "status": "open",
+          "status": "done",
           "line": 36,
           "covers": [
             "AC-08",
@@ -150,7 +150,7 @@ export const SELF_SHOW: Record<string, unknown> = {
         {
           "id": "T7",
           "title": "Mod zeigt nach dem Annehmen den nächsten Schritt aus leno und den Knopf [Commit-Anweisung in den Chat]",
-          "status": "open",
+          "status": "done",
           "line": 41,
           "covers": [
             "AC-13"
@@ -162,7 +162,7 @@ export const SELF_SHOW: Record<string, unknown> = {
         {
           "id": "T8",
           "title": "leno show, nächster Schritt nach dem Annehmen und der neue Reiter „Arbeit“ in den Beschreibungen erklärt",
-          "status": "open",
+          "status": "done",
           "line": 46,
           "covers": [],
           "duties": [
