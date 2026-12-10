@@ -2,7 +2,7 @@
 id: I-0013
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Workflow-Builder'
-status: in_progress       # planned | in_progress | review | done | cancelled
+status: review            # planned | in_progress | review | done | cancelled
 feature: F-0015
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -46,7 +46,12 @@ Setzt das Feature [Workflow-Builder](../features/F-0015-workflow-builder.md) um.
 
 Abhängigkeit: beginnt nach [I-0011](I-0011-feature-ids.md), weil die Auswahl aus `leno` Features mit Kennung anbietet. [I-0014](I-0014-inbox.md) baut auf diesem Intent auf (Ablauf „Eingang abarbeiten“).
 
+## Stand
+Alle Tasks erledigt, zur Prüfung. Umgesetzt wie in [ADR-0007](../adr/ADR-0007-workflow-templates.md) vorgeschlagen: Standard-Abläufe und Leitplanken unter `leno-guide/workflows/`, in `leno` als erzeugte Kopie eingebettet (`go generate`, Vergleichstest). Befehle `leno workflows`, `leno workflow render`, `leno skills`; Reiter „Abläufe“ im Mod mit Testdaten aus der echten Ausgabe.
+
 ## Offene Arbeitsfragen
-- T1 ist die wesentliche Entscheidung zu Format und Ort der Vorlagen (Vorschlag, offen: Markdown mit YAML-Kopf unter `leno-guide/workflows/`, in `leno` eingebettet wie die Vorlagen nach [ADR-0005](../adr/ADR-0005-templates-in-cli.md)). Die Kennung ADR-0007 ist die nächste freie zum Zeitpunkt der Planung; legt ein anderer Branch vorher ein ADR an, wird die Pflicht angepasst.
-- T5 nennt `leno-guide/workflows/*` als Pflicht; ändert T1 den Ort, wird die Pflicht mit angepasst.
-- Die Regel „privat oder geschäftlich aus dem Pfad“ braucht eine Nutzereinstellung außerhalb des Repos (Vorschlag, offen, siehe Feature).
+- ADR-0007 ist vorgeschlagen, nicht angenommen; Leon entscheidet Format und Ort (Vorschlag, offen).
+- Privat oder geschäftlich liest `leno` aus `~/.leno/config.yaml` (`private_paths`, `business_paths`, anderer Ort über `LENO_CONFIG`); ohne diese Datei sagt die Leitplanke „Kontext unklar: vor dem ersten Commit fragen“ (Vorschlag, offen, siehe Feature).
+- Skills installierter Plugins kommen aus `installed_plugins.json` von Claude Code; Skills von Codex und persönliche Skills (`~/.claude/skills`) zählen noch nicht (Vorschlag, offen).
+- Die Auswahl „Eingang“ für den Ablauf „Feedback sammeln und abarbeiten“ folgt mit [I-0014](I-0014-inbox.md); bis dahin ist das Feedback ein Textfeld.
+- Ein separates Review durch einen nicht beteiligten Subagenten steht noch aus.

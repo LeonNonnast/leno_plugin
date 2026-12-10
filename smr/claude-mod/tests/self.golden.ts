@@ -19,7 +19,7 @@ export const SELF = {
       "key": "criteria_done",
       "label": "erledigte Akzeptanzkriterien",
       "labelOne": "erledigtes Akzeptanzkriterium",
-      "value": 83
+      "value": 96
     },
     {
       "key": "criteria",
@@ -31,19 +31,19 @@ export const SELF = {
       "key": "decisions",
       "label": "offene Entscheidungen",
       "labelOne": "offene Entscheidung",
-      "value": 2
+      "value": 1
     },
     {
       "key": "intents",
       "label": "Intents in Arbeit",
       "labelOne": "Intent in Arbeit",
-      "value": 5
+      "value": 6
     },
     {
       "key": "tasks",
       "label": "offene Tasks",
       "labelOne": "offener Task",
-      "value": 21
+      "value": 14
     },
     {
       "key": "findings",
@@ -343,7 +343,7 @@ export const SELF = {
       "intent"
     ],
     "counts": {
-      "adr": 6,
+      "adr": 7,
       "component": 4,
       "concept": 5,
       "feature": 15,
@@ -375,7 +375,7 @@ export const SELF = {
         "title": "Erkennung eines Konzepts",
         "path": "docs/adr/ADR-0003-concept-detection.md",
         "line": 1,
-        "status": "vorgeschlagen",
+        "status": "angenommen",
         "open": [
           {
             "line": 35,
@@ -412,11 +412,29 @@ export const SELF = {
         "title": "Kinder einer CLI und Erkennen eines Mods",
         "path": "docs/adr/ADR-0006-cli-children-and-mod-detection.md",
         "line": 1,
-        "status": "vorgeschlagen",
+        "status": "angenommen",
         "open": [
           {
             "line": 27,
             "text": "Vorgeschlagen sind **C** und **D** (Vorschlag, offen; noch nicht von Leon entschieden). Gründe: Beide lesen nur Dateien, die es ohnehin gibt, und liefern auf jedem Rechner dasselbe. C folgt einer Konvention, die dieses Repo schon festgelegt hat; folgt eine CLI ihr nicht, erscheint ihr Programm als Kind. D trifft den Mod dieses Repos und jedes Plugin, das Module für Oberflächen lädt."
+          }
+        ]
+      },
+      {
+        "type": "adr",
+        "id": "ADR-0007",
+        "title": "Format und Ort der Ablauf-Vorlagen",
+        "path": "docs/adr/ADR-0007-workflow-templates.md",
+        "line": 1,
+        "status": "vorgeschlagen",
+        "open": [
+          {
+            "line": 25,
+            "text": "Vorgeschlagen sind **A** und **E** (Vorschlag, offen; noch nicht von Leon entschieden). Gründe: A folgt dem Format aller Leno-Dateien und hält den Prompt lesbar; E hält die Abläufe dort, wo das Vorgehen beschrieben ist, und `leno` liefert sie trotzdem ohne Abhängigkeit vom Installationsort. Die Kopie ist erzeugt, nie von Hand gepflegt; der Vergleichstest macht jede Abweichung sichtbar."
+          },
+          {
+            "line": 27,
+            "text": "Die Leitplanken, die `leno` an jeden Prompt hängt, stehen ebenso im Leno Guide (`leno-guide/workflows/guardrails.md`) und werden mit eingebettet. Ein Repo ergänzt eigene in `docs/workflows/guardrails.md`, kann aber keine abschalten (Vorschlag, offen)."
           }
         ]
       },
@@ -497,6 +515,12 @@ export const SELF = {
             "name": "validate",
             "part": "command",
             "path": "cli/cmd/leno/cmd_validate.go",
+            "component": null
+          },
+          {
+            "name": "workflows",
+            "part": "command",
+            "path": "cli/cmd/leno/cmd_workflows.go",
             "component": null
           },
           {
@@ -3338,7 +3362,21 @@ export const SELF = {
           }
         ],
         "progress": {
-          "covered": [],
+          "covered": [
+            "AC-01",
+            "AC-02",
+            "AC-03",
+            "AC-04",
+            "AC-05",
+            "AC-06",
+            "AC-07",
+            "AC-08",
+            "AC-09",
+            "AC-10",
+            "AC-11",
+            "AC-12",
+            "AC-13"
+          ],
           "total": 13
         },
         "open": [
@@ -3356,19 +3394,19 @@ export const SELF = {
           },
           {
             "line": 90,
-            "text": "Offen: Format der Vorlage (Markdown mit YAML-Kopf wie die übrigen Leno-Dateien oder reines YAML) und Ort der Standard-Abläufe im Leno Guide; wesentliche Entscheidung, daher ADR. Vorschlag: Markdown mit Kopf unter `leno-guide/workflows/`, eingebettet in `leno` wie die Vorlagen ([ADR-0005](../adr/ADR-0005-templates-in-cli.md))."
+            "text": "Offen: Format der Vorlage (Markdown mit YAML-Kopf wie die übrigen Leno-Dateien oder reines YAML) und Ort der Standard-Abläufe im Leno Guide; wesentliche Entscheidung, daher ADR. Vorschlag: Markdown mit Kopf unter `leno-guide/workflows/`, eingebettet in `leno` wie die Vorlagen ([ADR-0005](../adr/ADR-0005-templates-in-cli.md)); so umgesetzt, Entscheidung in [ADR-0007](../adr/ADR-0007-workflow-templates.md) (vorgeschlagen)."
           },
           {
             "line": 91,
-            "text": "Offen: Woher kennt `leno` die Skills installierter Plugins? Vorschlag: aus dem Ort des Marketplace ([installation](F-0004-installation.md)) und `.agents/skills` des Repos."
+            "text": "Offen: Woher kennt `leno` die Skills installierter Plugins? Vorschlag: aus dem Ort des Marketplace ([installation](F-0004-installation.md)) und `.agents/skills` des Repos. Umgesetzt (Vorschlag, offen): `.agents/skills`, Ordner `skills/` im Repo und `installed_plugins.json` von Claude Code ([Vertrag](../../smr/contract/workflows.md#lenoskills1))."
           },
           {
             "line": 92,
-            "text": "Offen: Wo steht die Regel „privat oder geschäftlich aus dem Pfad“? Vorschlag: Nutzereinstellung außerhalb des Repos (z. B. `~/.leno/config.yaml`), weil sie für alle Repos gilt."
+            "text": "Offen: Wo steht die Regel „privat oder geschäftlich aus dem Pfad“? Vorschlag: Nutzereinstellung außerhalb des Repos (z. B. `~/.leno/config.yaml`), weil sie für alle Repos gilt. Umgesetzt (Vorschlag, offen): `~/.leno/config.yaml` bzw. `LENO_CONFIG` mit `private_paths` und `business_paths` ([Aufbau](../../leno-guide/workflows/README.md))."
           },
           {
             "line": 93,
-            "text": "Offen: Welche Werte hat „Ausführung“? Vorschlag: „selbst“ und „über Subagenten (Umsetzung, Test, Review, Doku getrennt)“."
+            "text": "Offen: Welche Werte hat „Ausführung“? Vorschlag: „selbst“ und „über Subagenten (Umsetzung, Test, Review, Doku getrennt)“; so umgesetzt (Vorschlag, offen)."
           }
         ]
       },
@@ -3954,50 +3992,50 @@ export const SELF = {
         "title": "Workflow-Builder",
         "path": "docs/intents/I-0013-workflow-builder.md",
         "line": 1,
-        "status": "planned",
+        "status": "review",
         "kind": "feature",
         "feature": "F-0015",
         "tasks": [
           {
             "id": "T1",
             "title": "Entscheidung zu Format und Ort der Ablauf-Vorlagen festgehalten",
-            "status": "open",
+            "status": "done",
             "line": 9
           },
           {
             "id": "T2",
             "title": "Abläufe aus dem Leno Guide und docs/workflows laden, repo-eigene ersetzen den Standard; leno workflows --json",
-            "status": "open",
+            "status": "done",
             "line": 13
           },
           {
             "id": "T3",
             "title": "leno workflow render mit Feldern, Abschluss-Standard, Regel für den Entwicklungs-Branch und Leitplanken",
-            "status": "open",
+            "status": "done",
             "line": 18
           },
           {
             "id": "T4",
             "title": "leno skills --json listet die Skills aus Plugins und .agents/skills",
-            "status": "open",
+            "status": "done",
             "line": 23
           },
           {
             "id": "T5",
             "title": "Start-Abläufe als Standard im Leno Guide geschrieben",
-            "status": "open",
+            "status": "done",
             "line": 28
           },
           {
             "id": "T6",
             "title": "Reiter „Abläufe“ im Mod mit Schritten, Kontext mit Vorauswahl, Vorschau und „ins Eingabefeld“",
-            "status": "open",
+            "status": "done",
             "line": 33
           },
           {
             "id": "T7",
             "title": "Befehle im Skill leno-cli und der Reiter in der Beschreibung von smr erklärt",
-            "status": "open",
+            "status": "done",
             "line": 38
           }
         ]
@@ -4166,6 +4204,21 @@ export const SELF = {
         "kind": "references",
         "from": "adr:ADR-0006",
         "to": "intent:I-0007"
+      },
+      {
+        "kind": "references",
+        "from": "adr:ADR-0007",
+        "to": "adr:ADR-0005"
+      },
+      {
+        "kind": "references",
+        "from": "adr:ADR-0007",
+        "to": "feature:F-0015"
+      },
+      {
+        "kind": "references",
+        "from": "adr:ADR-0007",
+        "to": "intent:I-0013"
       },
       {
         "kind": "uses",
@@ -4646,6 +4699,11 @@ export const SELF = {
         "kind": "references",
         "from": "feature:F-0015",
         "to": "adr:ADR-0005"
+      },
+      {
+        "kind": "references",
+        "from": "feature:F-0015",
+        "to": "adr:ADR-0007"
       },
       {
         "kind": "references",
@@ -5585,7 +5643,7 @@ export const SELF = {
       {
         "kind": "references",
         "from": "intent:I-0013",
-        "to": "adr:ADR-0005"
+        "to": "adr:ADR-0007"
       },
       {
         "kind": "references",

@@ -139,7 +139,7 @@ export const WORKFLOWS = {
             },
             {
               "value": "I-0013",
-              "label": "I-0013 Workflow-Builder · in Arbeit"
+              "label": "I-0013 Workflow-Builder · in Prüfung"
             },
             {
               "value": "I-0014",
@@ -188,30 +188,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0012/T5",
               "label": "I-0012/T5 Test belegt, dass die Pflicht changelog dem Ort aus changelog in leno.yaml folgt (schon umgesetzt); leno-intent beschreibt die Datei aus changelog, Standard CHANGELOG.md"
-            },
-            {
-              "value": "I-0013/T2",
-              "label": "I-0013/T2 Abläufe aus dem Leno Guide und docs/workflows laden, repo-eigene ersetzen den Standard; leno workflows --json"
-            },
-            {
-              "value": "I-0013/T3",
-              "label": "I-0013/T3 leno workflow render mit Feldern, Abschluss-Standard, Regel für den Entwicklungs-Branch und Leitplanken"
-            },
-            {
-              "value": "I-0013/T4",
-              "label": "I-0013/T4 leno skills --json listet die Skills aus Plugins und .agents/skills"
-            },
-            {
-              "value": "I-0013/T5",
-              "label": "I-0013/T5 Start-Abläufe als Standard im Leno Guide geschrieben"
-            },
-            {
-              "value": "I-0013/T6",
-              "label": "I-0013/T6 Reiter „Abläufe“ im Mod mit Schritten, Kontext mit Vorauswahl, Vorschau und „ins Eingabefeld“"
-            },
-            {
-              "value": "I-0013/T7",
-              "label": "I-0013/T7 Befehle im Skill leno-cli und der Reiter in der Beschreibung von smr erklärt"
             },
             {
               "value": "I-0014/T1",
@@ -465,7 +441,7 @@ export const WORKFLOWS = {
             },
             {
               "value": "I-0013",
-              "label": "I-0013 Workflow-Builder · in Arbeit"
+              "label": "I-0013 Workflow-Builder · in Prüfung"
             },
             {
               "value": "I-0014",
@@ -548,7 +524,7 @@ export const WORKFLOWS = {
             },
             {
               "value": "I-0013",
-              "label": "I-0013 Workflow-Builder · in Arbeit"
+              "label": "I-0013 Workflow-Builder · in Prüfung"
             },
             {
               "value": "I-0014",
@@ -622,7 +598,7 @@ export const WORKFLOWS = {
             },
             {
               "value": "I-0013",
-              "label": "I-0013 Workflow-Builder · in Arbeit"
+              "label": "I-0013 Workflow-Builder · in Prüfung"
             },
             {
               "value": "I-0014",
@@ -707,7 +683,7 @@ export const SKILLS = {
     },
     {
       "name": "leno-cli",
-      "description": "Leno Guide – Befehle der CLI leno, mit Anlass und Grund. Einziger Ort der Befehlsreferenz; andere Leno-Skills verweisen hierher. Verwenden, wenn eine Leno-Datei (Konzept, Feature, Intent, ADR) angelegt, eine Entscheidung angenommen, die Objekte eines Repos samt Beziehungen oder seine Worktrees gelesen, Angaben geprüft, ein Intent samt Branch angelegt, der Stand des Branches abgefragt, die nächste Intent-ID gebraucht oder die Leno-Prüfung eingerichtet oder ausgeführt wird.",
+      "description": "Leno Guide – Befehle der CLI leno, mit Anlass und Grund. Einziger Ort der Befehlsreferenz; andere Leno-Skills verweisen hierher. Verwenden, wenn eine Leno-Datei (Konzept, Feature, Intent, ADR) angelegt, eine Entscheidung angenommen, die Objekte eines Repos samt Beziehungen oder seine Worktrees gelesen, Angaben geprüft, ein Intent samt Branch angelegt, der Stand des Branches abgefragt, die nächste Intent-ID gebraucht, die Leno-Prüfung eingerichtet oder ausgeführt, ein Auftrag an einen Agenten aus einem Ablauf zusammengesetzt oder nach verfügbaren Skills gefragt wird.",
       "origin": "plugin",
       "plugin": "leno-guide",
       "path": "leno-guide/skills/leno-cli/SKILL.md"

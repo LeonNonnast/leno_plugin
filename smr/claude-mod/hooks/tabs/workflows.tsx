@@ -39,12 +39,13 @@ function field(c: TabContext, f: FlowsApi, w: Workflow, fd: WorkflowField): Rend
     )
   }
   if (isChoice) {
-    const options = [...(fd.isRequired ? [] : [{ value: NONE, label: '– keine Angabe –' }]), ...fd.options]
-    const value = options.some(o => o.value === v) ? v : fd.isRequired ? (options[0]?.value ?? NONE) : NONE
+    // Ohne Wert steht „bitte wählen“ da, damit nichts gewählt aussieht, was nicht gewählt ist.
+    const isSet = fd.options.some(o => o.value === v)
+    const none = fd.isRequired ? (isSet ? [] : [{ value: NONE, label: '– bitte wählen –' }]) : [{ value: NONE, label: '– keine Angabe –' }]
+    const options = [...none, ...fd.options]
     return (
       <Box key={`fieldbox-${fd.name}`} flexDirection="column">
-        <Select key={`field-${fd.name}`} label={label} options={options} value={value} onSelect={x => f.setValue(fd.name, x === NONE ? '' : x)} />
-        {fd.isRequired && !v ? <Text dimColor>{'  noch nichts gewählt'}</Text> : null}
+        <Select key={`field-${fd.name}`} label={label} options={options} value={isSet ? v : NONE} onSelect={x => f.setValue(fd.name, x === NONE ? '' : x)} />
       </Box>
     )
   }

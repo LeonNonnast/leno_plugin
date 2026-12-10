@@ -152,8 +152,8 @@ test('Reiter Abläufe: Schritt für Schritt bis zur Vorschau, Prompt aus leno in
   expect(await steps(ui)).toEqual(['1 Ablauf →', '2 Auswahl aus leno →', '3 Ausführung →', '4 Kontext →', '5 Vorschau'])
   // Auswahl aus leno: Intent wählen.
   await ui.press({ key: 'wf-next' })
-  const pick = await ui.find({ key: 'field-intent' })
-  expect(pick).toBeDefined()
+  // Pflichtfeld ohne Wert: „bitte wählen“, nichts sieht gewählt aus.
+  expect((await ui.find({ key: 'field-intent' }))?.props.value).toBe(NONE)
   await ui.select({ key: 'field-intent', value: INTENT })
   // Ausführung: vorausgewählt „über Subagenten“.
   await ui.press({ key: 'wf-next' })
