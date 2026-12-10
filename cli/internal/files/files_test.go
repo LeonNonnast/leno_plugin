@@ -1,0 +1,116 @@
+package files
+
+import (
+	"bytes"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestParseKinds(t *testing.T) {
+	out := strings.Join([]string{
+		"?? neu/datei.md",
+		" M geaendert.go",
+		"MM gestaged-und-weiter.go",
+		"A  angelegt.txt",
+		"AM angelegt-und-weiter.txt",
+		"AD angelegt-und-weg.txt",
+		" D weg.md",
+		"D  weg-gestaged.md",
+		"R  neuer-name.md", "alter-name.md",
+		"RM umbenannt-und-geaendert.md", "vorher.md",
+		"C  kopie.md", "original.md",
+		"UU konflikt.go",
+		"!! ignoriert.log",
+		" T typ.sh",
+		"?? Ümlaut mit Leerzeichen.md",
+	}, "\x00") + "\x00"
+	got := Parse([]byte(out))
+	want := []File{
+		{Path: "angelegt-und-weiter.txt", Change: Added},
+		{Path: "angelegt.txt", Change: Added},
+		{Path: "geaendert.go", Change: Modified},
+		{Path: "gestaged-und-weiter.go", Change: Modified},
+		{Path: "konflikt.go", Change: Modified},
+		{Path: "kopie.md", Change: Added},
+		{Path: "neu/datei.md", Change: Added},
+		{Path: "neuer-name.md", Change: Renamed, From: "alter-name.md"},
+		{Path: "typ.sh", Change: Modified},
+		{Path: "umbenannt-und-geaendert.md", Change: Renamed, From: "vorher.md"},
+		{Path: "weg-gestaged.md", Change: Deleted},
+		{Path: "weg.md", Change: Deleted},
+		{Path: "Ümlaut mit Leerzeichen.md", Change: Added},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("\n got %+v\nwant %+v", got, want)
+	}
+}
+
+func TestParseEmpty(t *testing.T) {
+	if got := Parse(nil); len(got) != 0 {
+		t.Fatalf("%+v", got)
+	}
+}
+
+func TestLimitKeepsCount(t *testing.T) {
+	l := List{Format: Format, IsRepo: true, Count: 3, Files: []File{{"a", Added, ""}, {"b", Added, ""}, {"c", Added, ""}}}
+	got := l.Limit(1)
+	if got.Count != 3 || len(got.Files) != 1 || len(l.Files) != 3 {
+		t.Fatalf("%+v", got)
+	}
+	if got := l.Limit(-1); len(got.Files) != 3 {
+		t.Fatalf("%+v", got)
+	}
+}
+
+func TestJSONShape(t *testing.T) {
+	var b bytes.Buffer
+	l := List{Format: Format, IsRepo: true, Count: 2, Files: []File{{"a.md", Renamed, "b.md"}, {"c<&>.md", Modified, ""}}}
+	if err := l.JSON(&b); err != nil {
+		t.Fatal(err)
+	}
+	want := `{
+  "format": "leno.files/1",
+  "isRepo": true,
+  "count": 2,
+  "files": [
+    {
+      "path": "a.md",
+      "change": "renamed",
+      "from": "b.md"
+    },
+    {
+      "path": "c<&>.md",
+      "change": "modified"
+    }
+  ]
+}
+`
+	if b.String() != want {
+		t.Fatalf("%s", b.String())
+	}
+	b.Reset()
+	_ = List{Format: Format}.JSON(&b)
+	if !strings.Contains(b.String(), `"files": []`) {
+		t.Fatalf("leere Liste als []: %s", b.String())
+	}
+}
+
+func TestText(t *testing.T) {
+	var b bytes.Buffer
+	List{Format: Format, IsRepo: true, Count: 3, Files: []File{{"a.md", Added, ""}, {"n.md", Renamed, "o.md"}}}.Text(&b)
+	want := "Geänderte Dateien (3)\n  + a.md\n  R o.md → n.md\n  … und 1 weitere\n"
+	if b.String() != want {
+		t.Fatalf("%q", b.String())
+	}
+	b.Reset()
+	List{Format: Format, IsRepo: true}.Text(&b)
+	if b.String() != "Geänderte Dateien (0)\n  keine Änderungen\n" {
+		t.Fatalf("%q", b.String())
+	}
+	b.Reset()
+	List{Format: Format}.Text(&b)
+	if !strings.HasPrefix(b.String(), "Kein Git-Repo") {
+		t.Fatalf("%q", b.String())
+	}
+}

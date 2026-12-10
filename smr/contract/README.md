@@ -1,6 +1,6 @@
 # Vertrag leno.objects/1
 
-Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur die Ausgabe von `leno objects --json`. Was erkannt, ausgelesen und geprüft wird, beschreibt das Feature [Objektmodell und Befehle der CLI](../../docs/features/object-model.md); hier steht nur die Form der Ausgabe. Golden-Tests halten sie für feste Beispiel-Repos fest: [testdata](../../cli/internal/objects/testdata/) in der CLI.
+Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur die Ausgabe von `leno objects --json`. Was erkannt, ausgelesen und geprüft wird, beschreibt das Feature [Objektmodell und Befehle der CLI](../../docs/features/object-model.md); hier steht nur die Form der Ausgabe. Die geänderten Dateien für den Reiter „Dateien“ liefert `leno files --json` nach dem eigenen Vertrag [leno.files/1](files.md). Golden-Tests halten sie für feste Beispiel-Repos fest: [testdata](../../cli/internal/objects/testdata/) in der CLI.
 
 Gleiche Dateien ergeben Zeichen für Zeichen dieselbe Ausgabe, auf jedem Rechner: Pfade relativ zum Repo mit `/`, keine Zeitstempel, feste Reihenfolge (Objekte nach Typ und Pfad, Beziehungen nach `from`, `kind`, `to`, Meldungen nach Datei, Zeile und Text).
 

@@ -2,7 +2,7 @@
 id: I-0008
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Geänderte Dateien live"
-status: planned         # planned | in_progress | review | done | cancelled
+status: in_progress     # planned | in_progress | review | done | cancelled
 feature: files-view
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -10,7 +10,7 @@ tasks:
     title: leno files --json liefert die geänderten Dateien aus git status
     duties: [test]
     covers: [AC-01, AC-05]
-    status: open
+    status: done
   - id: T2
     title: Reiter „Dateien“ im Mod mit Zeichen, Aufleuchten und Klick
     duties: [test]
