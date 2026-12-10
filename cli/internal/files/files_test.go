@@ -2,9 +2,11 @@ package files
 
 import (
 	"bytes"
+	"fmt"
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestParseKinds(t *testing.T) {
@@ -58,6 +60,31 @@ func TestParseOncePerPath(t *testing.T) {
 	want := []File{{Path: "a", Change: Modified}, {Path: "b", Change: Modified}, {Path: "d", Change: Modified}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("\n got %+v\nwant %+v", got, want)
+	}
+}
+
+func TestParseManyEntriesLinear(t *testing.T) {
+	// Ein node_modules ohne .gitignore bringt leicht 100.000 neue Dateien.
+	// Mit quadratischem Zusammenfassen dauerte das Sekunden bis Minuten und
+	// riss die Zeitgrenze des Mods (10 s); linear sind es Millisekunden.
+	const n = 100000
+	var b strings.Builder
+	for i := 0; i < n; i++ {
+		fmt.Fprintf(&b, "?? f%d\x00", i)
+	}
+	b.WriteString(" M f7\x00")
+	start := time.Now()
+	got := Parse([]byte(b.String()))
+	if d := time.Since(start); d > 2*time.Second {
+		t.Fatalf("Parse brauchte %v für %d Einträge", d, n)
+	}
+	if len(got) != n {
+		t.Fatalf("%d Einträge, erwartet %d", len(got), n)
+	}
+	for _, f := range got {
+		if f.Path == "f7" && f.Change != Modified {
+			t.Fatalf("f7: %+v", f)
+		}
 	}
 }
 

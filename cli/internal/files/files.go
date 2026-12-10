@@ -52,6 +52,7 @@ type List struct {
 func Parse(out []byte) []File {
 	parts := strings.Split(string(out), "\x00")
 	var list []File
+	at := map[string]int{} // Pfad -> Position in list
 	for i := 0; i < len(parts); i++ {
 		e := parts[i]
 		if len(e) < 4 || e[2] != ' ' {
@@ -67,7 +68,7 @@ func Parse(out []byte) []File {
 			}
 		}
 		if f, ok := classify(x, y, path, from); ok {
-			list = add(list, f)
+			list = add(list, at, f)
 		}
 	}
 	sort.Slice(list, func(i, j int) bool { return list[i].Path < list[j].Path })
@@ -78,16 +79,16 @@ func Parse(out []byte) []File {
 // damit jede Datei einmal erscheint. Zwei verschiedene Arten für denselben
 // Pfad (etwa `D  a` und `?? a` nach `git rm --cached a`) heißen gemessen am
 // letzten Commit: die Datei gibt es noch, aber anders, also geändert.
-func add(list []File, f File) []File {
-	for i := range list {
-		if list[i].Path != f.Path {
-			continue
-		}
+// at führt die Position je Pfad, damit Parse auch bei sehr vielen Einträgen
+// (etwa ein node_modules ohne .gitignore) linear bleibt.
+func add(list []File, at map[string]int, f File) []File {
+	if i, ok := at[f.Path]; ok {
 		if list[i] != f {
 			list[i] = File{Path: f.Path, Change: Modified}
 		}
 		return list
 	}
+	at[f.Path] = len(list)
 	return append(list, f)
 }
 
