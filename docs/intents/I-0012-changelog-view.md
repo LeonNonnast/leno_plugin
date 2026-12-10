@@ -3,7 +3,7 @@ id: I-0012
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Changelog im Mod'
 status: planned         # planned | in_progress | review | done | cancelled
-feature: changelog-view
+feature: F-0011
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
   - id: T1
@@ -33,7 +33,7 @@ tasks:
 ---
 
 ## Bezug und Änderung
-Setzt das Feature [Changelog im Mod](../features/changelog-view.md) um. Branch: `feature/I-0012-changelog-view`.
+Setzt das Feature [Changelog im Mod](../features/F-0011-changelog-view.md) um. Branch: `feature/I-0012-changelog-view`.
 
 Abhängigkeit: beginnt nach [I-0011](I-0011-feature-ids.md), weil die Gruppen Intents und Features mit Kennung zeigen und der Reiter neben dem Baum aus nested-overview steht.
 

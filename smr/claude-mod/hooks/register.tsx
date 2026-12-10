@@ -20,8 +20,7 @@ import type { EngineInterface, Register, Timer } from 'claude-code'
 import type { FilesState, Loaded, Place, Target } from '../types'
 import { FILES_LIMIT, FILES_TIMEOUT_MS, FLASH_MS, SETTLE_MS, judgeFiles, nextFiles, relativeTo } from './files'
 import type { FilesRun } from './files'
-import { LENO_MISSING, LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded, judgeOverview, plainText, refOf, str, viewOf } from './model'
-import type { LenoRun } from './model'
+import { LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded, judgeOverview, lenoMissing, lenoNotInPath, lenoOldFor, lenoOldWithOther, plainText, refOf, str, viewOf } from './model'
 import { TABS, stepTab } from './tabs'
 import { allRepos, repoPicker } from './tabs/all'
 import { ADR_ID, workOf } from './work'
@@ -31,7 +30,7 @@ import { ALL, allStatus, chosenRepo, hasChoice, judgeWorkspace, nextWorkspace, p
 const PANE = 'project-overview'
 const TITLE = 'Projektübersicht'
 
-const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-7' })
+const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-8' })
 /** Wurzel des Repos (ohne Git der Arbeitsordner), einmal je Sitzung ermittelt. */
 const placeAtom = atom({ plugin: 'project-overview', key: 'place' } as const, null, { shape: 'place-1' })
 /** Repos des Arbeitsordners; null, solange nicht gelesen oder der Ordner selbst ein Repo ist. */
@@ -96,35 +95,83 @@ const ARGV: Record<LenoCommand, string[]> = {
   workspace: ['leno', 'overview', '--workspace', '--json'],
 }
 
-async function runLeno($: EngineInterface, root: string, command: LenoCommand): Promise<LenoRun> {
+/**
+ * Ordner, in denen `go install` leno ablegt, in dieser Reihenfolge: $GOBIN, das erste $GOPATH/bin,
+ * ~/go/bin (Feature nested-overview; GOBIN und GOPATH: Vorschlag, offen).
+ */
+async function goBins($: EngineInterface): Promise<string[]> {
+  const get = async (v: Promise<string | undefined>) => ((await v.catch(() => undefined)) ?? '').trim()
+  const gobin = await get($.env.get('GOBIN'))
+  const gopath = (await get($.env.get('GOPATH'))).split(':')[0] ?? ''
+  const home = await get($.env.get('HOME'))
+  return [...new Set([gobin, gopath && `${gopath}/bin`, home && `${home}/go/bin`].filter(d => d.startsWith('/')))]
+}
+
+/** Ein Aufruf von leno samt Ordner, aus dem es kam, wenn nicht aus dem PATH. */
+type Ran = { run: FilesRun; from?: string }
+
+async function spawn($: EngineInterface, argv: string[], cwd: string, timeoutMs: number): Promise<FilesRun> {
   const started = Date.now()
   try {
-    const r = await $.process.run(ARGV[command], { cwd: root, timeoutMs: LENO_TIMEOUT_MS })
-    return { kind: 'done', exitCode: r.exitCode, stdout: r.stdout, isTruncated: r.isStdoutTruncated }
+    const r = await $.process.run(argv, { cwd, timeoutMs })
+    return { kind: 'done', exitCode: r.exitCode, stdout: r.stdout, stderr: r.stderr, isTruncated: r.isStdoutTruncated }
   } catch (err) {
     // Abgelehnt heißt: startet nicht (leno fehlt) oder läuft noch nach der Frist.
     const msg = err instanceof Error ? err.message : String(err)
-    const isTimeout = /time|still running/i.test(msg) || Date.now() - started >= LENO_TIMEOUT_MS - 500
+    const isTimeout = /time|still running/i.test(msg) || Date.now() - started >= timeoutMs - 500
     return isTimeout ? { kind: 'timeout' } : { kind: 'absent' }
   }
 }
 
 /**
+ * Startet leno: zuerst aus dem PATH; fehlt es dort, aus den Ordnern von `go install` (AC-06). Ein
+ * dort liegendes, aber nicht ausführbares leno gilt wie keines.
+ */
+async function lenoRun($: EngineInterface, args: string[], cwd: string, timeoutMs: number): Promise<Ran> {
+  const first = await spawn($, ['leno', ...args], cwd, timeoutMs)
+  if (first.kind !== 'absent') return { run: first }
+  for (const dir of await goBins($)) {
+    const r = await spawn($, [`${dir}/leno`, ...args], cwd, timeoutMs)
+    if (r.kind !== 'absent') return { run: r, from: dir }
+  }
+  return { run: first }
+}
+
+/**
+ * Ist das leno im PATH zu alt, eines aus `go install` aber nicht: dessen Ordner, damit der Hinweis es
+ * nennt (Vorschlag, offen). Das leno im PATH gilt trotzdem.
+ */
+async function newerElsewhere($: EngineInterface, args: string[], cwd: string): Promise<string | undefined> {
+  for (const dir of await goBins($)) {
+    const r = await spawn($, [`${dir}/leno`, ...args], cwd, LENO_TIMEOUT_MS)
+    if (r.kind === 'done' && r.exitCode === 0) return dir
+  }
+  return undefined
+}
+
+const runLeno = ($: EngineInterface, root: string, command: LenoCommand): Promise<Ran> =>
+  lenoRun($, ARGV[command].slice(1), root, LENO_TIMEOUT_MS)
+
+/**
  * Fügt Objekte und Worktrees zur fertigen Ansicht oder zum Grund, warum es keine gibt. Die Worktrees
  * haben ihren eigenen Hinweis; die Kennzahl „aktive Worktrees“ kommt nur dazu, wenn leno sie
- * geliefert hat.
+ * geliefert hat. `other`: Ordner eines passenden leno, wenn das im PATH zu alt ist.
  */
-function compose(objects: LenoRun | undefined, worktrees: Loaded['worktrees']): Loaded {
+function compose(objects: Ran | undefined, worktrees: Loaded['worktrees'], other?: string): Loaded {
   if (!objects) return { problem: 'Lese die Projektübersicht …', worktrees }
-  const verdict = judgeOverview(objects)
+  const verdict = judgeOverview(objects.run)
+  // leno nur aus einem Ordner von `go install`: Daten zeigen und sagen, wie es in den PATH kommt.
+  const note = objects.from ? { lenoNote: lenoNotInPath(objects.from) } : {}
   // Kennzahlen kommen aus leno (overview), nicht aus der eigenen Zählung; „aktive Worktrees“ aus leno worktrees.
   if ('start' in verdict) {
     const view = { ...viewOf(verdict.objects), kpis: [...verdict.start.kpis] }
     if (worktrees?.list) view.kpis.push(activeKpi(worktrees.list))
-    return { view, start: verdict.start, work: workOf(verdict.objects), worktrees }
+    return { view, start: verdict.start, work: workOf(verdict.objects), worktrees, ...note }
   }
-  if ('problem' in verdict) return { problem: verdict.problem, worktrees }
-  return { problem: LENO_MISSING, worktrees }
+  if ('problem' in verdict) return { problem: verdict.problem, worktrees, ...note }
+  // Fehlt leno oder ist es zu alt – nie beides in einem Hinweis (AC-07).
+  if (verdict.why === 'old' && other) return { problem: lenoOldWithOther(other), worktrees }
+  return { problem: lenoMissing(verdict.why), worktrees, ...note }
 }
 
 /**
@@ -136,24 +183,27 @@ async function load($: EngineInterface, publish: (l: Loaded) => Promise<void>): 
   const { root, isAll } = await whereOf($)
   // Bei „alle“ gibt es nur die Summe aus `leno overview --workspace`.
   if (isAll) return { isAll: true }
-  let objects: LenoRun | undefined
+  let objects: Ran | undefined
+  let other: string | undefined
   let worktrees = (await read($, loaded))?.worktrees
   // Nacheinander schreiben, jeweils den neuesten Stand: Ein früher gebautes Ergebnis überschreibt
   // nie ein späteres.
   let chain = Promise.resolve()
-  const show = () => (chain = chain.then(() => publish(compose(objects, worktrees))))
+  const show = () => (chain = chain.then(() => publish(compose(objects, worktrees, other))))
   await Promise.all([
-    runLeno($, root, 'overview').then(r => {
+    runLeno($, root, 'overview').then(async r => {
+      // Zu alt im PATH: Gibt es ein passendes leno aus `go install`, nennt der Hinweis es.
+      if (!r.from && r.run.kind === 'done' && r.run.exitCode === 2) other = await newerElsewhere($, ARGV.overview.slice(1), root)
       objects = r
       return show()
     }),
     runLeno($, root, 'worktrees').then(r => {
-      worktrees = worktreesOf(judgeWorktrees(r))
+      worktrees = worktreesOf(judgeWorktrees(r.run))
       return objects ? show() : undefined
     }),
   ])
   await chain
-  return compose(objects, worktrees)
+  return compose(objects, worktrees, other)
 }
 
 // Neu laden nur einmal gleichzeitig: Wer während eines Laufs fragt, bekommt einen weiteren Lauf
@@ -217,15 +267,7 @@ const clearNotice = ($: EngineInterface) => update($, noticeAtom, () => '')
 const WRITING_TOOLS = ['Edit', 'Write', 'NotebookEdit']
 
 async function runFiles($: EngineInterface, root: string): Promise<FilesRun> {
-  const started = Date.now()
-  try {
-    const r = await $.process.run(['leno', 'files', '--json', '--limit', String(FILES_LIMIT)], { cwd: root, timeoutMs: FILES_TIMEOUT_MS })
-    return { kind: 'done', exitCode: r.exitCode, stdout: r.stdout, stderr: r.stderr, isTruncated: r.isStdoutTruncated }
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err)
-    const isTimeout = /time|still running/i.test(msg) || Date.now() - started >= FILES_TIMEOUT_MS - 500
-    return isTimeout ? { kind: 'timeout' } : { kind: 'absent' }
-  }
+  return (await lenoRun($, ['files', '--json', '--limit', String(FILES_LIMIT)], root, FILES_TIMEOUT_MS)).run
 }
 
 /** Seit dem letzten Lauf geschriebene Dateien (relativ zum Repo); sie leuchten nach dem Lauf auf. */
@@ -333,7 +375,7 @@ async function refreshWorkspaceRuns($: EngineInterface): Promise<void> {
 async function refreshWorkspaceOnce($: EngineInterface): Promise<void> {
   const place = await placeOf($)
   if (place.isRepo) return
-  const ws = judgeWorkspace(await runLeno($, place.root, 'workspace'))
+  const ws = judgeWorkspace((await runLeno($, place.root, 'workspace')).run)
   await update($, workspaceAtom, prev => nextWorkspace(prev, ws))
 }
 
@@ -392,11 +434,10 @@ async function accept($: EngineInterface, id: string): Promise<void> {
   if (!ADR_ID.test(id)) return
   const say = (text: string) => update($, noticeAtom, () => text)
   await say(`Nehme ${id} an …`)
-  const r = await $.process
-    .run(['leno', 'adr', 'accept', id], { cwd: (await whereOf($)).root, timeoutMs: ACCEPT_TIMEOUT_MS })
-    .catch(() => undefined)
+  const ran = (await lenoRun($, ['adr', 'accept', id], (await whereOf($)).root, ACCEPT_TIMEOUT_MS)).run
+  const r = ran.kind === 'done' ? ran : undefined
   if (!r) await say(`${id} nicht angenommen: leno ließ sich nicht ausführen.`)
-  else if (r.exitCode === 2) await say(`${id} nicht angenommen: leno kennt „adr accept“ noch nicht. ${LENO_MISSING}`)
+  else if (r.exitCode === 2) await say(`${id} nicht angenommen: ${lenoOldFor('leno adr accept')}`)
   else {
     // Ausgabe von leno: was geändert wurde und das Ergebnis der Prüfung.
     const lines = (r.exitCode === 0 ? r.stdout : `${r.stdout}\n${r.stderr}`).split('\n').map(str).filter(Boolean)
@@ -493,7 +534,9 @@ export const register: Register = on => {
         )
       : null
     // Hinweis zum Arbeitsordner: leno zu alt oder keine Repos darin; die Übersicht zeigt dann den Ordner selbst.
-    const wsNote = ws?.problem || (ws?.info && !choice ? ws.info.message : '')
+    const wsNote = [ws?.problem || (ws?.info && !choice ? ws.info.message : ''), now?.lenoNote ?? '']
+      .filter((t, n, all) => t && all.indexOf(t) === n && t !== now?.problem)
+      .join(' ')
     const note = wsNote ? (
       <Text key="ws-note" dimColor wrap="wrap">
         {wsNote}
@@ -539,12 +582,14 @@ export const register: Register = on => {
       body = tab.render({
         ui,
         loaded: now,
-        files: tab.key === 'files' ? await read($, filesAtom) : null,
+        files: tab.key === 'files' || tab.key === 'start' ? await read($, filesAtom) : null,
         toChat: t => void toChat($, t, prefix),
         ref,
         toChatWorktree: dir => void fillChat($, worktreeRef(dir)),
         isOpen: (key, index) => isExpanded(chosen, key, index),
         toggle: (key, index) => void update($, expandedAtom, m => ({ ...m, [key]: !isExpanded(m, key, index) })),
+        isOpenOr: (key, atStart) => chosen[key] ?? atStart,
+        toggleOr: (key, atStart) => void update($, expandedAtom, m => ({ ...m, [key]: !(m[key] ?? atStart) })),
         fill: text => void fillChat($, text),
         accept: id => void accept($, id).catch(() => undefined),
         notice: await read($, noticeAtom),

@@ -119,7 +119,7 @@ func base(key string) string {
 	return key
 }
 
-// JSON schreibt den Index im Vertrag leno.objects/1.
+// JSON schreibt den Index im Vertrag leno.objects/2.
 func (ix *Index) JSON(w io.Writer) error {
 	counts := make([]field, 0, len(ix.Types)+1)
 	for _, t := range ix.Types {

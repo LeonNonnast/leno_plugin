@@ -6,7 +6,8 @@
 import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import { ALL, ALL_HINT, SEARCH_FROM, WORKSPACE_MISSING, chosenRepo, judgeWorkspace, missingNote, nextWorkspace, parseWorkspace, refIn, repoOptions, repoPath, sumTitle, workspaceText } from '../hooks/workspace'
+import { ALL, ALL_HINT, SEARCH_FROM, WORKSPACE_OLD, chosenRepo, judgeWorkspace, missingNote, nextWorkspace, parseWorkspace, refIn, repoOptions, repoPath, sumTitle, workspaceText } from '../hooks/workspace'
+import { LENO_ABSENT } from '../hooks/model'
 
 const WS = '/ws'
 
@@ -133,8 +134,8 @@ test('Modell: Arbeitsordner lesen; im Repo selbst keine Auswahl (AC-04); unbrauc
   expect(parseWorkspace(workspace(TWO, { format: 'leno.workspace/2' })).problem).toMatch(/neuere Fassung/)
   expect(parseWorkspace(workspace(TWO, { format: 'leno.overview/1' })).problem).toBe('unbekanntes Format')
   const run = (exitCode: number, stdout = '') => judgeWorkspace({ kind: 'done', exitCode, stdout, isTruncated: false })
-  expect(run(2).problem).toBe(WORKSPACE_MISSING)
-  expect(judgeWorkspace({ kind: 'absent' }).problem).toBe(WORKSPACE_MISSING)
+  expect(run(2).problem).toBe(WORKSPACE_OLD)
+  expect(judgeWorkspace({ kind: 'absent' }).problem).toBe(LENO_ABSENT)
   expect(run(1).problem).toMatch(/beendet mit Fehler 1/)
   expect(judgeWorkspace({ kind: 'timeout' }).problem).toMatch(/keine Antwort/)
   expect(judgeWorkspace({ kind: 'done', exitCode: 0, stdout: workspace(TWO), isTruncated: true }).problem).toMatch(/zu groß/)

@@ -99,8 +99,27 @@ export type Todo = {
   accept?: string
 }
 
+/**
+ * Eine Zeile im Baum des Reiters „Arbeit“ (Feature nested-overview): Feature, Intent, Task,
+ * Entscheidung, die Gruppe „ohne Feature“ oder die zusammengefassten erledigten Tasks.
+ */
+export type TreeNode = {
+  key: string
+  kind: 'feature' | 'intent' | 'task' | 'adr' | 'none' | 'done'
+  text: string
+  /** Status oder Fortschritt in Alltagssprache. */
+  note: string
+  /** Feature mit bekanntem Fortschritt: abgedeckte und alle Kriterien (für den Balken). */
+  progress?: { covered: number; total: number }
+  tone?: 'normal' | 'dim' | 'warning' | 'success'
+  target?: Target
+  children: TreeNode[]
+  /** Beim Öffnen aufgeklappt: Features und Intents, an denen gerade gearbeitet wird. */
+  isOpenAtStart: boolean
+}
+
 /** Inhalt des Reiters „Arbeit“. */
-export type Work = { bars: Bar[]; todo: Todo[] }
+export type Work = { bars: Bar[]; todo: Todo[]; tree: TreeNode[] }
 
 /** Ein Worktree aus `leno worktrees --json` (Vertrag leno.worktrees/1), geprüft. */
 export type Worktree = {
@@ -167,6 +186,8 @@ export type Place = { root: string; isRepo: boolean }
 
 /** Was der Mod zuletzt gelesen hat: die fertige Ansicht oder der Grund, warum es keine gibt. */
 export type Loaded = {
+  /** Hinweis zu leno selbst, z. B. dass es nicht im PATH liegt; die Daten sind trotzdem da. */
+  lenoNote?: string
   /** Bei „alle“ im Arbeitsordner: Es gibt nur die Summe (aus WorkspaceState), keine Ansicht eines Repos. */
   isAll?: boolean
   view?: View

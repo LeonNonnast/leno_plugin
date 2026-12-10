@@ -1,3 +1,6 @@
+---
+id: F-0007
+---
 # Feature: Objektmodell und Befehle der CLI
 
 ## Verhalten und Nutzen
@@ -19,7 +22,7 @@ Jeder Objekttyp ist ein Adapter mit vier Funktionen in der CLI und einer im Clie
 Eine Registry kennt alle Adapter. Ein Scan des Repos baut daraus einen Index mit den Beziehungen zwischen Objekten:
 
 - Feature ↔ Intent über `feature:` im Intent,
-- Task → Akzeptanzkriterium über `covers:` im Task ([intent-workflow](intent-workflow.md), AC-02, AC-03, AC-05),
+- Task → Akzeptanzkriterium über `covers:` im Task ([intent-workflow](F-0005-intent-workflow.md), AC-02, AC-03, AC-05),
 - Verweise auf ADRs aus Links in Features, Intents und ADRs,
 - Feature → Konzept über den Link auf eine Konzeptdatei.
 
@@ -40,15 +43,15 @@ Die Ausgabe mit `--json` folgt dem Vertrag `leno.objects/1` mit Versionsfeld. Er
 - **Auslesen:** Schema ist die Vorlage [feature/template.md](../../cli/internal/objects/feature/template.md). Dazu Ort, Titel, Story (erster Absatz von „Verhalten und Nutzen“), Verweis auf das Konzept, Akzeptanzkriterien mit Kennung (`AC-01`), Text und Kennzeichen „Vorschlag, offen“ sowie Grenzfälle mit Situation und erwartetem Verhalten, jeweils mit Fundstelle.
 - **Prüfen:** „Verhalten und Nutzen“ oder „Akzeptanzkriterien“ fehlt; Akzeptanzkriterium ohne Kennung; Kennung doppelt; Abschnitt gehört nicht zum Schema.
 - **Erzeugen:** `leno new feature --title "…" --slug <englischer-slug>`.
-- **Darstellen:** Kennzahlen: Anzahl der Features, je Feature Akzeptanzkriterien und Prüfmeldungen. Liste: Titel, Story in einem Satz, Konzept. Detail: Story, Akzeptanzkriterien, Grenzfälle. Fortschritt kommt aus den Intents ([work-progress](work-progress.md)), nicht aus Checkboxen im Feature.
+- **Darstellen:** Kennzahlen: Anzahl der Features, je Feature Akzeptanzkriterien und Prüfmeldungen. Liste: Titel, Story in einem Satz, Konzept. Detail: Story, Akzeptanzkriterien, Grenzfälle. Fortschritt kommt aus den Intents ([work-progress](F-0009-work-progress.md)), nicht aus Checkboxen im Feature.
 
 ### Weitere Typen
-ADR und Intent werden so weit ausgelesen, wie Index und Darstellung sie brauchen: Ort, Titel, Status und Beziehungen. Das Konzept ist als vollständiger Typ in [overview-start](overview-start.md) beschrieben, die Komponente in [architecture-view](architecture-view.md); bis dahin fehlen diese Typen in der Ausgabe.
+ADR und Intent werden so weit ausgelesen, wie Index und Darstellung sie brauchen: Ort, Titel, Status und Beziehungen. Das Konzept ist als vollständiger Typ in [overview-start](F-0008-overview-start.md) beschrieben, die Komponente in [architecture-view](F-0001-architecture-view.md); bis dahin fehlen diese Typen in der Ausgabe.
 
 ### Erzeugen
 `leno new` legt jeden Typ an, für den es eine Vorlage gibt: Feature, Intent, Konzept und ADR ([ADR-0005](../adr/ADR-0005-templates-in-cli.md)). Die Vorlagen liegen beim Adapter ihres Typs; `create.py` und die Vorlagen der Skills sind entfernt.
 
-Nicht dazu gehören: Todos und andere neue Typen, die Installation von `leno` ([installation](installation.md)) und die VS-Code-Erweiterung. Sie bleibt in diesem und den darauf aufbauenden Features ([overview-start](overview-start.md), [work-progress](work-progress.md), [architecture-view](architecture-view.md), [files-view](files-view.md), [worktrees-view](worktrees-view.md), [multi-repo](multi-repo.md)) auf ihrem Stand; die neuen Ansichten entstehen nur im Mod.
+Nicht dazu gehören: Todos und andere neue Typen, die Installation von `leno` ([installation](F-0004-installation.md)) und die VS-Code-Erweiterung. Sie bleibt in diesem und den darauf aufbauenden Features ([overview-start](F-0008-overview-start.md), [work-progress](F-0009-work-progress.md), [architecture-view](F-0001-architecture-view.md), [files-view](F-0003-files-view.md), [worktrees-view](F-0010-worktrees-view.md), [multi-repo](F-0006-multi-repo.md)) auf ihrem Stand; die neuen Ansichten entstehen nur im Mod.
 
 ## Akzeptanzkriterien
 - AC-01: Kommt ein neuer Objekttyp hinzu, erscheinen seine Objekte in `leno objects`, seine Meldungen in `leno validate` und, falls er eine Vorlage hat, `leno new <typ>`; die Ausgabe für die bestehenden Typen bleibt dabei unverändert.
@@ -82,7 +85,7 @@ Nicht dazu gehören: Todos und andere neue Typen, die Installation von `leno` ([
 
 ## Verweise und offene Fachfragen
 - Arbeitsstand: [I-0004](../intents/I-0004-object-model.md). Entscheidungen: [ADR-0003](../adr/ADR-0003-concept-detection.md), [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md), [ADR-0005](../adr/ADR-0005-templates-in-cli.md).
-- Felder `feature:` und `covers:` im Intent: [intent-workflow](intent-workflow.md), umgesetzt in [I-0001](../intents/I-0001-intent-workflow.md) T2.
+- Felder `feature:` und `covers:` im Intent: [intent-workflow](F-0005-intent-workflow.md), umgesetzt in [I-0001](../intents/I-0001-intent-workflow.md) T2.
 - Offen: Referenz beim Klick in den Chat; vorerst `@file:<pfad>:<zeile>`.
 - Form der Adapter: Code je Typ unter `cli/internal/objects/<typ>/` (umgesetzt mit [I-0004](../intents/I-0004-object-model.md)), weil Prüfregeln sich schlecht deklarativ fassen lassen.
 - Offen: Name des Kopf-Feldes für die Typangabe; vorerst `object: <typ>` (Vorschlag, offen).

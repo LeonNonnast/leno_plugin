@@ -6,7 +6,7 @@
 // Repo und ihre Summe für „alle“. Gezählt wird nur in leno.
 
 import type { Kpi, RepoEntry, Target, WorkspaceInfo, WorkspaceState } from '../types'
-import { kpiText, kpisFrom, refOf, safePath, str } from './model'
+import { LENO_ABSENT, kpiText, kpisFrom, lenoOldFor, refOf, safePath, str } from './model'
 import type { LenoRun } from './model'
 
 export type { RepoEntry, WorkspaceInfo, WorkspaceState }
@@ -21,9 +21,8 @@ export const ALL_LABEL = 'alle'
 /** Ab so vielen Repos erscheint über der Auswahl ein Suchfeld (Vorschlag, offen). */
 export const SEARCH_FROM = 10
 
-/** Fehlt leno oder kennt es `overview --workspace` noch nicht. */
-export const WORKSPACE_MISSING =
-  'Für mehrere Repos braucht es leno mit „leno overview --workspace“. leno fehlt hier oder ist zu alt; bis dahin zeigt die Übersicht nur diesen Ordner. Einrichten: im Ordner cli des Marketplace „go install ./cmd/leno“, danach neu laden.'
+/** leno kennt `overview --workspace` noch nicht; fehlt leno ganz, gilt LENO_ABSENT. */
+export const WORKSPACE_OLD = `${lenoOldFor('leno overview --workspace')} Bis dahin zeigt die Übersicht nur diesen Ordner.`
 
 /** Bei „alle“ zeigen die übrigen Reiter nichts, sondern diesen Hinweis (Vorschlag, offen). */
 export const ALL_HINT = 'Bei „alle“ zeigt nur Start etwas: die Summe und jedes Repo. Wähle oben rechts ein Repo, dann zeigt dieser Reiter dieses Repo.'
@@ -86,9 +85,9 @@ export function parseWorkspace(text: string): WorkspaceState {
 /** Wie der Aufruf ausging: Arbeitsordner, nichts (kein Arbeitsordner) oder ein Hinweis. */
 export function judgeWorkspace(r: LenoRun): WorkspaceState {
   const problem = (why: string) => ({ problem: `leno hat keine lesbare Liste der Repos geliefert (${why}).` })
-  if (r.kind === 'absent') return { problem: WORKSPACE_MISSING }
+  if (r.kind === 'absent') return { problem: LENO_ABSENT }
   if (r.kind === 'timeout') return problem('keine Antwort in der erwarteten Zeit')
-  if (r.exitCode === 2) return { problem: WORKSPACE_MISSING }
+  if (r.exitCode === 2) return { problem: WORKSPACE_OLD }
   if (r.exitCode !== 0) return problem(`beendet mit Fehler ${r.exitCode}`)
   if (r.isTruncated) return problem('Ausgabe zu groß')
   const parsed = parseWorkspace(r.stdout)

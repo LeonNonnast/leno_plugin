@@ -1,3 +1,6 @@
+---
+id: F-0003
+---
 # Feature: Geänderte Dateien live
 
 ## Verhalten und Nutzen
@@ -32,5 +35,5 @@ Nicht dazu gehören: Inhalt der Änderungen (Diff), Dateien außerhalb des Repos
 | `git` fehlt oder hängt | Meldung, letzte Liste bleibt sichtbar und als veraltet markiert |
 
 ## Verweise und offene Fachfragen
-- Arbeitsstand: [I-0008](../intents/I-0008-files-view.md); baut auf [object-model](object-model.md) auf (Vertrag und Aufruf).
+- Arbeitsstand: [I-0008](../intents/I-0008-files-view.md); baut auf [object-model](F-0007-object-model.md) auf (Vertrag und Aufruf).
 - Offen: Gehören untracked Ordner als ein Eintrag oder als einzelne Dateien in die Liste? Umgesetzt sind einzelne Dateien (Vorschlag, offen).

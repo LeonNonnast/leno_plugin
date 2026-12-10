@@ -2,7 +2,7 @@
 // Erlaubt sind nur relative Imports und Typ-Imports (ein Test prüft das). Die Datei liegt im
 // Mod-Ordner, weil der Plugin-Cache von Claude Code nur diesen Ordner mitnimmt.
 //
-// Liest die Ausgabe von `leno objects --json` (Vertrag leno.objects/1) und `leno overview --json`
+// Liest die Ausgabe von `leno objects --json` (Vertrag leno.objects/2, auch noch /1) und `leno overview --json`
 // (Vertrag leno.overview/1, beide smr/contract/README.md) defensiv und baut daraus Kennzahlen,
 // Gruppen und die Startseite. Die Oberflächen lesen keine Markdown-Dateien;
 // erkannt, ausgelesen und verknüpft wird nur in leno.
@@ -11,8 +11,9 @@ import type { ArchComponent, ArchPart, Architecture, ConceptCard, ConceptPart, G
 
 export type { ArchComponent, ArchPart, Architecture, ConceptCard, ConceptPart, Group, Kpi, Row, StartPage, Target, View }
 
-/** Vertrag, den dieses Modell liest. */
-export const FORMAT = 'leno.objects/1'
+/** Vertrag, den dieses Modell liest; /1 nur, solange ein älteres leno ihn liefert (Feature-ID dort = Name). */
+export const FORMAT = 'leno.objects/2'
+const FORMATS = new Set([FORMAT, 'leno.objects/1'])
 
 export interface Task { id: string; title: string; status: string; line: number }
 export interface Criterion { id: string; line: number; text: string; isProposal: boolean }
@@ -31,6 +32,8 @@ export interface Item {
   type: string
   id: string
   title: string
+  /** Feature: Name ohne Kennung (leno.objects/2); leer, wenn leno ihn nicht liefert. */
+  slug: string
   /** Relativer, geprüfter Pfad; leer, wenn der gelieferte Pfad unzulässig war (dann kein Klickziel). */
   path: string
   line: number
@@ -119,6 +122,7 @@ function itemOf(o: Obj): Item | undefined {
     type,
     id,
     title: str(o.title) || id,
+    slug: type === 'feature' ? str(o.slug) : '',
     path: safePath(o.path),
     line: num(o.line),
     status: str(o.status),
@@ -164,7 +168,7 @@ export function parseObjects(text: string): ParseResult {
 
 function objectsOf(raw: unknown): ParseResult {
   if (!isObj(raw) || typeof raw.format !== 'string') return { problem: 'Die Daten haben ein unbekanntes Format.' }
-  if (raw.format !== FORMAT) {
+  if (!FORMATS.has(raw.format)) {
     // Neuere Fassung des Vertrags: lieber ein Hinweis als falsche Daten.
     return raw.format.startsWith('leno.objects/')
       ? { problem: `leno liefert eine neuere Fassung der Daten (${str(raw.format)}), die diese Ansicht noch nicht kennt. Bitte die Ansicht aktualisieren.` }
@@ -194,7 +198,10 @@ export type LenoRun =
   | { kind: 'timeout' }
   | { kind: 'done'; exitCode: number; stdout: string; isTruncated: boolean }
 
-export type LenoVerdict = { objects: Objects } | { fallback: true } | { problem: string }
+/** Warum es keine Daten gibt: leno fehlt (`absent`) oder kennt den Befehl noch nicht (`old`). */
+export type LenoMissing = 'absent' | 'old'
+
+export type LenoVerdict = { objects: Objects } | { fallback: true; why: LenoMissing } | { problem: string }
 
 /** Exit-Code von leno für einen unbekannten Befehl (cli/cmd/leno/main.go). */
 const UNKNOWN_COMMAND = 2
@@ -204,9 +211,29 @@ export const LENO_TIMEOUT_MS = 10000
 
 export const LENO_PROBLEM = 'leno hat keine lesbare Übersicht geliefert'
 
-/** Fehlt leno oder kennt es `objects` noch nicht. */
-export const LENO_MISSING =
-  'Für die Übersicht braucht es leno mit dem Befehl „leno overview“. leno fehlt hier oder ist zu alt. Einrichten: im Ordner cli des Marketplace „go install ./cmd/leno“, danach neu laden.'
+/** leno fehlt: weder im PATH noch dort, wo `go install` es ablegt (Feature nested-overview, AC-07). */
+export const LENO_ABSENT =
+  'leno ist nicht installiert. Die Übersicht braucht leno. Einrichten: im Ordner cli des Marketplace „go install ./cmd/leno“, danach neu laden.'
+
+/** leno ist da, kennt den nötigen Befehl aber noch nicht (Exit-Code 2). */
+export const lenoOldFor = (command: string): string =>
+  `leno ist zu alt: Es kennt „${command}“ noch nicht. Aktualisieren: im Ordner cli des Marketplace „go install ./cmd/leno“, danach neu laden.`
+
+export const LENO_OLD = lenoOldFor('leno overview')
+
+/** Hinweis zum fehlenden leno, je nach Grund – nie beides in einem Satz. */
+export const lenoMissing = (why: LenoMissing): string => (why === 'old' ? LENO_OLD : LENO_ABSENT)
+
+/**
+ * leno liegt nicht im PATH, aber dort, wo `go install` es ablegt; der Mod nutzt es von dort (AC-06).
+ * `dir` ist der Ordner, z. B. /home/leon/go/bin.
+ */
+export const lenoNotInPath = (dir: string): string =>
+  `leno liegt nicht im PATH, sondern in ${dir}; die Übersicht nutzt es von dort. Damit es auch in der Shell geht: in ~/.bashrc oder ~/.zshrc „export PATH="${dir}:$PATH"“ ergänzen und die Shell neu starten.`
+
+/** Ein leno im PATH ist zu alt, in `dir` liegt ein anderes (Vorschlag, offen). */
+export const lenoOldWithOther = (dir: string): string =>
+  `${LENO_OLD} In ${dir} liegt ein weiteres leno; damit es gilt, ${dir} im PATH vor den anderen Ordnern nennen.`
 
 /**
  * Fehlt leno oder kennt es `objects` noch nicht: `fallback`. Antwortet leno, aber nicht
@@ -214,9 +241,9 @@ export const LENO_MISSING =
  */
 export function judgeLeno(r: LenoRun): LenoVerdict {
   const problem = (why: string) => ({ problem: `${LENO_PROBLEM} (${why}).` })
-  if (r.kind === 'absent') return { fallback: true }
+  if (r.kind === 'absent') return { fallback: true, why: 'absent' }
   if (r.kind === 'timeout') return problem('keine Antwort in der erwarteten Zeit')
-  if (r.exitCode === UNKNOWN_COMMAND) return { fallback: true }
+  if (r.exitCode === UNKNOWN_COMMAND) return { fallback: true, why: 'old' }
   if (r.exitCode !== 0) return problem(`beendet mit Fehler ${r.exitCode}`)
   if (r.isTruncated) return problem('Ausgabe zu groß')
   const parsed = parseObjects(r.stdout)
@@ -274,6 +301,12 @@ export function kpisOf(o: Objects): Kpi[] {
   ]
 }
 
+/** Feature-Kennung wie F-0003 (Feature feature-ids); vor der Umstellung heißt ein Feature nach seinem Namen. */
+export const FEATURE_ID = /^F-[0-9]{4,}$/
+
+/** Anzeige eines Features: Kennung vor dem Titel, ohne Kennung nur der Titel. */
+export const featureText = (f: Item): string => (FEATURE_ID.test(f.id) ? `${f.id} ${f.title}` : f.title)
+
 const done = (i: Item) => i.tasks.filter(t => t.status === 'done').length
 const counted = (i: Item) => i.tasks.filter(t => t.status !== 'cancelled').length
 const keyOf = (i: Item) => `${i.type}:${i.id}`
@@ -297,7 +330,7 @@ export function viewOf(o: Objects): View {
       .filter((i): i is Item => !!i && isOpenIntent(i))
       .map(i => `${i.id} (${intentStatus(i.status)})`)
     const more = linked.length ? ` · dazu: ${linked.join(', ')}` : ''
-    return { key: `feature:${f.id}`, text: f.title, note: `${f.criteria.length} Kriterien${more}`, ...at(f) }
+    return { key: `feature:${f.id}`, text: featureText(f), note: `${f.criteria.length} Kriterien${more}`, ...at(f) }
   })
 
   const adrs: Row[] = by('adr').map(a => ({
@@ -463,14 +496,14 @@ export function conceptsFrom(v: unknown): ConceptCard[] {
   return concepts
 }
 
-export type OverviewVerdict = { start: StartPage; objects: Objects } | { fallback: true } | { problem: string }
+export type OverviewVerdict = { start: StartPage; objects: Objects } | { fallback: true; why: LenoMissing } | { problem: string }
 
 /** Wie judgeLeno, für `leno overview --json`. */
 export function judgeOverview(r: LenoRun): OverviewVerdict {
   const problem = (why: string) => ({ problem: `${LENO_PROBLEM} (${why}).` })
-  if (r.kind === 'absent') return { fallback: true }
+  if (r.kind === 'absent') return { fallback: true, why: 'absent' }
   if (r.kind === 'timeout') return problem('keine Antwort in der erwarteten Zeit')
-  if (r.exitCode === UNKNOWN_COMMAND) return { fallback: true }
+  if (r.exitCode === UNKNOWN_COMMAND) return { fallback: true, why: 'old' }
   if (r.exitCode !== 0) return problem(`beendet mit Fehler ${r.exitCode}`)
   if (r.isTruncated) return problem('Ausgabe zu groß')
   const parsed = parseOverview(r.stdout)

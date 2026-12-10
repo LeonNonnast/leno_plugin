@@ -2,6 +2,7 @@ package workflow
 
 import (
 	"fmt"
+	"path"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -20,7 +21,7 @@ const NewFormat = "leno.intent-new/1"
 type NewOptions struct {
 	Title    string
 	Type     string // feature (Standard), bugfix, refactoring, docs, patch
-	Feature  string // Name des Features (Dateiname ohne .md); leer: keines
+	Feature  string // Kennung (F-0003) oder Name des Features; leer: keines
 	Slug     string
 	NoBranch bool // nur die Datei anlegen, Branch vorschlagen
 }
@@ -179,21 +180,35 @@ func NewIntent(dir string, o NewOptions) (*Created, error) {
 	return c, nil
 }
 
-// ResolveFeature findet ein Feature nach seinem Namen (Dateiname ohne .md).
+// ResolveFeature findet ein Feature nach seiner Kennung (F-0003) oder
+// seinem Namen (Dateiname ohne Kennung und .md) und liefert, was feature:
+// nennt: die Kennung, vor der Umstellung des Repos den Namen.
 // Ein unbekannter oder mehrdeutiger Name wird abgelehnt (AC-02); die
 // Meldung nennt ähnliche Features. Angenommen wird nur ein Feature in
 // featuresDir, weil die Commit-Prüfung (L7) es nur dort sucht; sonst legte
 // leno einen Intent an, den die eigene Prüfung ablehnt.
 func ResolveFeature(ix *objects.Index, featuresDir, name string) (string, error) {
-	next := "Mit --feature genau einen vorhandenen Namen angeben (Dateiname ohne .md); alle Features: leno objects --type feature."
-	if o := ix.Get("feature", name); o != nil {
-		if paths := ix.Paths("feature", name); len(paths) > 1 {
-			return "", &Problem{fmt.Sprintf("Das Feature „%s“ ist mehrdeutig: %s; nichts angelegt.", name, strings.Join(paths, ", ")),
-				"Eine der Dateien umbenennen, sodass jeder Name einmal vorkommt."}
+	next := "Mit --feature genau eine vorhandene Kennung (F-0003) oder einen Namen angeben; alle Features: leno objects --type feature."
+	o := ix.Get("feature", name)
+	if o == nil {
+		for _, f := range ix.OfType("feature") {
+			if s, ok := f.Fields.(interface{ Slug() string }); ok && s.Slug() == name {
+				if o != nil {
+					return "", &Problem{fmt.Sprintf("Das Feature „%s“ ist mehrdeutig: %s, %s; nichts angelegt.", name, o.Path, f.Path),
+						"Mit --feature die Kennung angeben."}
+				}
+				o = f
+			}
 		}
-		if want := featuresDir + "/" + o.ID + ".md"; o.Path != want {
+	}
+	if o != nil {
+		if paths := ix.Paths("feature", o.ID); len(paths) > 1 {
+			return "", &Problem{fmt.Sprintf("Das Feature „%s“ ist mehrdeutig: %s; nichts angelegt.", o.ID, strings.Join(paths, ", ")),
+				"Eine der Dateien umbenennen, sodass jede Kennung einmal vorkommt."}
+		}
+		if path.Dir(o.Path) != featuresDir {
 			return "", &Problem{fmt.Sprintf("Das Feature „%s“ liegt in %s, nicht in %s/; die Commit-Prüfung (L7) fände es dort nicht. Nichts angelegt.", o.ID, o.Path, featuresDir),
-				fmt.Sprintf("Die Feature-Datei nach %s verschieben (features_dir in leno.yaml) oder den Intent ohne --feature anlegen.", want)}
+				fmt.Sprintf("Die Feature-Datei nach %s/ verschieben (features_dir in leno.yaml) oder den Intent ohne --feature anlegen.", featuresDir)}
 		}
 		if !plainName.MatchString(o.ID) {
 			return "", &Problem{fmt.Sprintf("Den Namen „%s“ kann feature: nicht aufnehmen; nichts angelegt.", o.ID),

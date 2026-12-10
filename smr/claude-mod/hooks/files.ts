@@ -2,10 +2,10 @@
 //
 // Liest die Ausgabe von `leno files --json` (Vertrag leno.files/1, smr/contract/files.md) defensiv
 // und hält fest, was zuletzt galt: die Liste, ob sie veraltet ist, und welche Zeilen gerade
-// aufleuchten. Feature: docs/features/files-view.md.
+// aufleuchten. Feature: docs/features/F-0003-files-view.md.
 
-import type { FileChange, FileRow, FilesState } from '../types'
-import { safePath, str } from './model'
+import type { FileChange, FileRow, FilesState, Kpi } from '../types'
+import { LENO_ABSENT, lenoOldFor, safePath, str } from './model'
 
 export type { FileChange, FileRow, FilesState }
 
@@ -76,16 +76,15 @@ export type FilesRun =
   | { kind: 'timeout' }
   | { kind: 'done'; exitCode: number; stdout: string; stderr: string; isTruncated: boolean }
 
-/** Fehlt leno oder kennt es `files` noch nicht. */
-export const FILES_LENO_MISSING =
-  'Für die geänderten Dateien braucht es leno mit dem Befehl „leno files“. leno fehlt hier oder ist zu alt. Einrichten: im Ordner cli des Marketplace „go install ./cmd/leno“, danach neu laden.'
+/** leno kennt `files` noch nicht; fehlt leno ganz, gilt LENO_ABSENT. */
+export const FILES_LENO_OLD = lenoOldFor('leno files')
 
 /** Beurteilt die Antwort von leno: Liste oder Grund, warum es keine gibt. */
 export function judgeFiles(r: FilesRun): { list: FileList } | { problem: string } {
   const problem = (why: string) => ({ problem: `Die geänderten Dateien ließen sich nicht lesen: ${why}.` })
-  if (r.kind === 'absent') return { problem: FILES_LENO_MISSING }
+  if (r.kind === 'absent') return { problem: LENO_ABSENT }
   if (r.kind === 'timeout') return problem('keine Antwort in der erwarteten Zeit')
-  if (r.exitCode === 2) return { problem: FILES_LENO_MISSING }
+  if (r.exitCode === 2) return { problem: FILES_LENO_OLD }
   if (r.exitCode !== 0) {
     const why = str(r.stderr).replace(/^leno:\s*/, '')
     return problem(why || `beendet mit Fehler ${r.exitCode}`)
@@ -129,3 +128,14 @@ export function relativeTo(root: string, file: unknown): string {
 
 /** Zeilentext: Zeichen und Pfad, bei Umbenennung alter und neuer Pfad. */
 export const fileText = (f: FileRow) => `${SYMBOL[f.change]} ${f.change === 'renamed' && f.from ? `${f.from} → ${f.path}` : f.path}`
+
+/**
+ * Kennzahl „geänderte Dateien“ für die Startseite (Feature overview-start, AC-01): aus der zuletzt
+ * gelesenen Liste, vor „aktive Worktrees“. Fehlt die Liste oder ist sie veraltet, fehlt die Kennzahl.
+ */
+export function withFilesKpi(kpis: readonly Kpi[], s: FilesState | null | undefined): Kpi[] {
+  if (!s || !s.files || !s.isRepo || s.problem || s.isStale) return [...kpis]
+  const k: Kpi = { key: 'files', label: 'geänderte Dateien', labelOne: 'geänderte Datei', value: s.count }
+  const at = kpis.findIndex(x => x.key === 'worktrees')
+  return at < 0 ? [...kpis, k] : [...kpis.slice(0, at), k, ...kpis.slice(at)]
+}

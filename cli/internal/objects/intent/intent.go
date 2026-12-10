@@ -176,10 +176,14 @@ func line(n int) int {
 
 // link verbindet Intents mit Features und Tasks mit Akzeptanzkriterien.
 // Fehlt das Ziel, gibt es eine Meldung und keinen Bezug im Index.
+// feature: nennt die Kennung (F-0003); solange kein Feature des Repos eine
+// hat, gilt der Name (Übergang, Feature feature-ids). covers: nennt ein
+// Kriterium des eigenen Features (AC-01) oder eines anderen (F-0005/AC-01).
 func link(ix *objects.Index) ([]objects.Relation, []objects.Finding) {
 	var rels []objects.Relation
 	var out []objects.Finding
 	_, hasFeatures := objects.Lookup("feature")
+	features := Features(ix)
 	for _, o := range ix.OfType(Type) {
 		f, ok := o.Fields.(Fields)
 		if !ok {
@@ -187,32 +191,95 @@ func link(ix *objects.Index) ([]objects.Relation, []objects.Finding) {
 		}
 		var target *objects.Object
 		if f.Feature != nil && hasFeatures {
-			target = ix.Get("feature", *f.Feature)
-			if target == nil {
-				out = append(out, objects.Finding{Path: o.Path, Line: line(f.featureLine), Kind: objects.Error,
-					Message: MissingFeatureMessage(*f.Feature)})
-			} else {
+			var msg string
+			target, msg = features.Resolve(*f.Feature)
+			if msg != "" {
+				out = append(out, objects.Finding{Path: o.Path, Line: line(f.featureLine), Kind: objects.Error, Message: msg})
+			}
+			if target != nil {
 				rels = append(rels, objects.Relation{Kind: objects.Implements, From: o.Key(), To: target.Key()})
 			}
 		}
 		for _, c := range f.covers {
+			fid, ac := lenointent.SplitCriterion(c.Criterion)
+			t := target
 			switch {
+			case fid != "" && hasFeatures:
+				t = ix.Get("feature", fid)
+				if t == nil {
+					out = append(out, objects.Finding{Path: o.Path, Line: c.Line, Kind: objects.Error,
+						Message: fmt.Sprintf("Task %s nennt %s; das Feature %s gibt es nicht.", c.Task, c.Criterion, fid)})
+					continue
+				}
+			case fid != "":
+				continue
 			case f.featureBad:
-				// schon gemeldet: feature: ist kein einzelner Name
+				continue // schon gemeldet: feature: ist kein einzelner Name
 			case f.Feature == nil:
 				out = append(out, objects.Finding{Path: o.Path, Line: c.Line, Kind: objects.Error,
 					Message: NoFeatureMessage(c)})
+				continue
 			case target == nil:
-				// schon gemeldet: Feature fehlt
-			case !hasCriterion(target, c.Criterion):
-				out = append(out, objects.Finding{Path: o.Path, Line: c.Line, Kind: objects.Error,
-					Message: MissingCriterionMessage(c, target.ID)})
-			default:
-				rels = append(rels, objects.Relation{Kind: objects.Covers, From: o.Key() + "#" + c.Task, To: target.Key() + "#" + c.Criterion})
+				continue // schon gemeldet: Feature fehlt
 			}
+			if !hasCriterion(t, ac) {
+				out = append(out, objects.Finding{Path: o.Path, Line: c.Line, Kind: objects.Error,
+					Message: MissingCriterionMessage(c, t.ID)})
+				continue
+			}
+			rels = append(rels, objects.Relation{Kind: objects.Covers, From: o.Key() + "#" + c.Task, To: t.Key() + "#" + ac})
 		}
 	}
 	return rels, out
+}
+
+// FeatureSet sind die Features eines Repos, nach Kennung und nach Namen.
+type FeatureSet struct {
+	byID, bySlug map[string]*objects.Object
+	// Migrated: Ein Feature hat eine Kennung; dann gilt der Name nicht mehr.
+	Migrated bool
+}
+
+// Features sammelt die Features des Index.
+func Features(ix *objects.Index) FeatureSet {
+	s := FeatureSet{byID: map[string]*objects.Object{}, bySlug: map[string]*objects.Object{}}
+	for _, o := range ix.OfType("feature") {
+		s.byID[o.ID] = o
+		slug := o.ID
+		if n, ok := o.Fields.(interface{ Slug() string }); ok && n.Slug() != "" {
+			slug = n.Slug()
+		}
+		if _, dup := s.bySlug[slug]; !dup {
+			s.bySlug[slug] = o
+		}
+		if lenointent.IsFeatureID(o.ID) {
+			s.Migrated = true
+		}
+	}
+	return s
+}
+
+// Resolve findet das Feature zu feature:. Nennt die Angabe in einem
+// umgestellten Repo noch den Namen, kommt das Feature samt Meldung mit der
+// passenden Kennung zurück.
+//
+// Im umgestellten Repo ist ein Name nie gültig, auch wenn ein Feature ohne
+// Kennung ihn als ID trägt (Datei ohne Kopf und ohne Nummer).
+func (s FeatureSet) Resolve(ref string) (*objects.Object, string) {
+	if s.Migrated && !lenointent.IsFeatureID(ref) {
+		o := s.byID[ref]
+		if o == nil {
+			o = s.bySlug[ref]
+		}
+		if o != nil {
+			return o, OldNameMessage(ref, o.ID)
+		}
+		return nil, MissingFeatureMessage(ref)
+	}
+	if o := s.byID[ref]; o != nil {
+		return o, ""
+	}
+	return nil, MissingFeatureMessage(ref)
 }
 
 // Meldungen zu Bezügen; dieselben in `leno validate` und in der Commit-Prüfung.
@@ -222,6 +289,15 @@ func MissingFeatureMessage(name string) string {
 	return fmt.Sprintf("Feature „%s“ gibt es nicht.", name)
 }
 
+// OldNameMessage: feature: nennt den Namen statt der Kennung. Hat das
+// Feature selbst noch keine Kennung (id ist keine), heißt es das.
+func OldNameMessage(name, id string) string {
+	if !lenointent.IsFeatureID(id) {
+		return fmt.Sprintf("feature: nennt den Namen „%s“; Features heißen jetzt nach ihrer Kennung, und dieses Feature hat noch keine: erst id: in seinen Kopf eintragen.", name)
+	}
+	return fmt.Sprintf("feature: nennt den Namen „%s“; Features heißen jetzt nach ihrer Kennung: feature: %s.", name, id)
+}
+
 // NoFeatureMessage: Ein Task nennt Kriterien, der Intent aber kein Feature.
 func NoFeatureMessage(c Cover) string {
 	return fmt.Sprintf("Task %s nennt %s, der Intent aber kein Feature (feature:).", c.Task, c.Criterion)
@@ -229,7 +305,8 @@ func NoFeatureMessage(c Cover) string {
 
 // MissingCriterionMessage: Das Kriterium gibt es im Feature nicht.
 func MissingCriterionMessage(c Cover, feature string) string {
-	return fmt.Sprintf("Task %s nennt %s; das gibt es im Feature „%s“ nicht.", c.Task, c.Criterion, feature)
+	_, ac := lenointent.SplitCriterion(c.Criterion)
+	return fmt.Sprintf("Task %s nennt %s; das gibt es im Feature „%s“ nicht.", c.Task, ac, feature)
 }
 
 // TaskStatus liefert den Status eines Tasks („“, wenn es ihn nicht gibt).

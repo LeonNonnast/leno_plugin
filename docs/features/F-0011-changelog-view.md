@@ -1,3 +1,6 @@
+---
+id: F-0011
+---
 # Feature: Changelog im Mod
 
 ## Verhalten und Nutzen
@@ -16,7 +19,7 @@ Als jemand, der wissen will, was sich im Projekt zuletzt getan hat, sehe ich im 
 - Ein Klick auf eine Gruppe legt einen Prompt ins Eingabefeld, z. B. „Ergänze CHANGELOG.md um I-0011 (Feature-IDs und verschachtelte Übersicht) @docs/intents/I-0011-feature-ids.md“. Titel und Kennungen im Prompt werden wie in den übrigen Reitern bereinigt: Steuer-, Zeilentrenn- und Richtungszeichen werden zu Leerzeichen ([textsafe](../../cli/internal/textsafe/textsafe.go), im Mod dieselbe Zeichenklasse). Abgeschickt wird erst mit Enter; was im Titel eines Intents steht, sieht man also vorher im Eingabefeld.
 
 ### Objekttyp Changelog-Eintrag (`changelog`)
-Nach [object-model](object-model.md) und [add-object-type](../../.agents/skills/add-object-type/SKILL.md):
+Nach [object-model](F-0007-object-model.md) und [add-object-type](../../.agents/skills/add-object-type/SKILL.md):
 
 - **Erkennen:** `CHANGELOG.md` im Stamm bzw. der Ort aus `leno.yaml`; jeder `##`-Abschnitt ist ein Eintrag.
 - **Auslesen:** Überschrift, Version und Datum (falls vorhanden), Punkte, genannte Intents, Zeile.
@@ -27,7 +30,7 @@ Nach [object-model](object-model.md) und [add-object-type](../../.agents/skills/
 ### Ein Aufruf
 `leno changelog --json` liefert Einträge und die Gruppen „noch nicht im Changelog“ in einem Aufruf (neuer Vertrag `leno.changelog/1` in [smr/contract](../../smr/contract/README.md)); ohne `--json` dasselbe lesbar.
 
-Nicht dazu gehören: den Changelog automatisch schreiben, Versionsnummern vergeben, ein Release ausliefern (Ablauf „Release“ im [workflow-builder](workflow-builder.md)).
+Nicht dazu gehören: den Changelog automatisch schreiben, Versionsnummern vergeben, ein Release ausliefern (Ablauf „Release“ im [workflow-builder](F-0015-workflow-builder.md)).
 
 ## Akzeptanzkriterien
 - AC-01: Der Reiter „Changelog“ zeigt die Einträge aus `CHANGELOG.md`, neueste zuerst, je mit Überschrift und Punkten.
@@ -53,7 +56,7 @@ Nicht dazu gehören: den Changelog automatisch schreiben, Versionsnummern vergeb
 | Task-Zeile mit Kennung in anderer Form (`Task: I-11/T1`) | Gruppe „I-11“ mit dem Hinweis „Intent nicht gefunden“ |
 | Flacher Klon ohne vollständige Historie | Hinweis, dass ältere Commits fehlen; Gruppen aus dem, was da ist |
 | Repo ohne Commits | leere Liste mit Hinweis |
-| Arbeitsordner mit mehreren Repos, Auswahl „alle“ | Hinweis, dass ein Repo gewählt werden muss ([multi-repo](multi-repo.md)) |
+| Arbeitsordner mit mehreren Repos, Auswahl „alle“ | Hinweis, dass ein Repo gewählt werden muss ([multi-repo](F-0006-multi-repo.md)) |
 | `leno` kennt `changelog` noch nicht | Hinweis „leno ist zu alt“ wie bei den anderen Reitern |
 
 ## Verweise und offene Fachfragen

@@ -1,6 +1,6 @@
 // Erzeugt aus cli/internal/objects/testdata/components.golden.json (TestModCopy); nicht von Hand ändern.
 export const COMPONENTS_GOLDEN = {
-  "format": "leno.objects/1",
+  "format": "leno.objects/2",
   "types": [
     "adr",
     "component",

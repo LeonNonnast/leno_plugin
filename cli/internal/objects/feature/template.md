@@ -1,6 +1,10 @@
+---
+id: {{id}}
+---
 # Feature: {{title}}
 
-<!-- Ein Feature = eine Datei. Die ##-Überschriften sind das Schema; nicht umbenennen, keine
+<!-- Ein Feature = eine Datei mit Kennung: Dateiname F-0003-<slug>.md, im Kopf id: F-0003;
+leno new feature vergibt sie, nie neu. Die ##-Überschriften sind das Schema; nicht umbenennen, keine
 weiteren ##-Abschnitte. Für Teilfälle (z. B. je Objekttyp) ###-Unterabschnitte unter
 „Umfang und Grenzen“ nutzen. Nicht benötigte Abschnitte weglassen. -->
 

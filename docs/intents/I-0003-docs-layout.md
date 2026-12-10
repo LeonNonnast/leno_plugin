@@ -3,7 +3,7 @@ id: I-0003
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Eine Ablage für Dokumente"
 status: in_progress     # planned | in_progress | review | done | cancelled
-feature: docs-layout
+feature: F-0002
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
   - id: T1
@@ -18,14 +18,14 @@ tasks:
   - id: T3
     title: Features und Intents für Ablage, Objektmodell und Ansichten angelegt; object-adapters geht in object-model auf
     duties:
-      - "file:docs/features/docs-layout.md"
-      - "file:docs/features/object-model.md"
-      - "file:docs/features/overview-start.md"
-      - "file:docs/features/work-progress.md"
-      - "file:docs/features/architecture-view.md"
-      - "file:docs/features/files-view.md"
-      - "file:docs/features/worktrees-view.md"
-      - "file:docs/features/multi-repo.md"
+      - "file:docs/features/F-0002-docs-layout.md"
+      - "file:docs/features/F-0007-object-model.md"
+      - "file:docs/features/F-0008-overview-start.md"
+      - "file:docs/features/F-0009-work-progress.md"
+      - "file:docs/features/F-0001-architecture-view.md"
+      - "file:docs/features/F-0003-files-view.md"
+      - "file:docs/features/F-0010-worktrees-view.md"
+      - "file:docs/features/F-0006-multi-repo.md"
       - "file:docs/intents/I-0004-object-model.md"
       - "file:docs/intents/I-0005-overview-start.md"
       - "file:docs/intents/I-0006-work-progress.md"
@@ -54,11 +54,11 @@ tasks:
 ---
 
 ## Bezug und Änderung
-Setzt das Feature [Eine Ablage für Dokumente](../features/docs-layout.md) um. Branch: `feature/I-0003-docs-layout`.
+Setzt das Feature [Eine Ablage für Dokumente](../features/F-0002-docs-layout.md) um. Branch: `feature/I-0003-docs-layout`.
 
-Zusätzlich legt dieser Intent die Planung der folgenden Features an, ohne Code dafür zu schreiben: [object-model](../features/object-model.md) ([I-0004](I-0004-object-model.md)), [overview-start](../features/overview-start.md) ([I-0005](I-0005-overview-start.md)), [work-progress](../features/work-progress.md) ([I-0006](I-0006-work-progress.md)), [architecture-view](../features/architecture-view.md) ([I-0007](I-0007-architecture-view.md)), [files-view](../features/files-view.md) ([I-0008](I-0008-files-view.md)), [worktrees-view](../features/worktrees-view.md) ([I-0009](I-0009-worktrees-view.md)) und [multi-repo](../features/multi-repo.md) ([I-0010](I-0010-multi-repo.md)).
+Zusätzlich legt dieser Intent die Planung der folgenden Features an, ohne Code dafür zu schreiben: [object-model](../features/F-0007-object-model.md) ([I-0004](I-0004-object-model.md)), [overview-start](../features/F-0008-overview-start.md) ([I-0005](I-0005-overview-start.md)), [work-progress](../features/F-0009-work-progress.md) ([I-0006](I-0006-work-progress.md)), [architecture-view](../features/F-0001-architecture-view.md) ([I-0007](I-0007-architecture-view.md)), [files-view](../features/F-0003-files-view.md) ([I-0008](I-0008-files-view.md)), [worktrees-view](../features/F-0010-worktrees-view.md) ([I-0009](I-0009-worktrees-view.md)) und [multi-repo](../features/F-0006-multi-repo.md) ([I-0010](I-0010-multi-repo.md)).
 
 `feature:` und `covers:` werden hier schon genutzt; beide Prüfungen dulden die Felder, ausgewertet werden sie erst mit [I-0001](I-0001-intent-workflow.md) T2.
 
 ## Offene Arbeitsfragen
-- T7: Es gibt noch keine CI. Bis dahin prüft nur der lokale Hook; Commits mit `--no-verify` bleiben ungeprüft (siehe Grenzfälle im Feature). Offen ist, wie `leno` in die CI kommt ([installation](../features/installation.md)) und welcher Dienst prüft, sobald das Repo auf GitHub liegt.
+- T7: Es gibt noch keine CI. Bis dahin prüft nur der lokale Hook; Commits mit `--no-verify` bleiben ungeprüft (siehe Grenzfälle im Feature). Offen ist, wie `leno` in die CI kommt ([installation](../features/F-0004-installation.md)) und welcher Dienst prüft, sobald das Repo auf GitHub liegt.

@@ -1,9 +1,18 @@
-// Reiter „Arbeit“ (Feature work-progress): Kette der Objekte, Fortschritt je Feature und die Liste
-// „Zu erledigen“. Ein Klick auf einen Eintrag legt einen Verweis ins Eingabefeld; rechts davon
-// „annehmen“ (Entscheidung) oder „bearbeiten“ (alles andere). Abgeschickt wird nie.
+// Reiter „Arbeit“: oben die Kette der Objekte, darunter die Arbeit als Baum Feature → Intent → Task
+// mit den Entscheidungen beim Feature und allem Übrigen unter „ohne Feature“ (Feature
+// nested-overview), darunter die Liste „Zu erledigen“ (Feature work-progress).
+//
+// Im Baum klappt das Zeichen links (▸ zu, ▾ offen) per Klick oder Enter; ein Klick auf den Text legt
+// einen Verweis ins Eingabefeld. Beim Öffnen sind genau die Features offen, an denen gerade
+// gearbeitet wird. Bricht eine Zeile um, steht die Fortsetzung unter dem Text; Balken und Zahl
+// stehen in einem eigenen Block rechts und bleiben zusammen. In der Liste sitzt rechts „annehmen“
+// (Entscheidung) oder „bearbeiten“ (alles andere). Abgeschickt wird nie.
 
+import type { RenderElement } from 'claude-code'
+
+import type { TreeNode } from '../../types'
 import { CHAIN, NOTHING_TO_DO, barOf, editOf, todoRef } from '../work'
-import type { Tab } from './tab'
+import type { Tab, TabContext } from './tab'
 
 const TONE = {
   decision: { color: 'warning' },
@@ -12,36 +21,79 @@ const TONE = {
   finding: { dimColor: true },
 } as const
 
+const NODE_TONE: Record<NonNullable<TreeNode['tone']>, { dimColor?: boolean; color?: string }> = {
+  normal: {},
+  dim: { dimColor: true },
+  warning: { color: 'warning' },
+  success: { color: 'success' },
+}
+
+/** Eine Zeile des Baums und, wenn sie offen ist, ihre Unterzeilen. */
+function treeRows(c: TabContext, n: TreeNode, depth: number): RenderElement[] {
+  const { Box, Button, Text } = c.ui
+  const hasChildren = n.children.length > 0
+  const isOpen = hasChildren && c.isOpenOr(n.key, n.isOpenAtStart)
+  const isHead = n.kind === 'feature' || n.kind === 'none'
+  const label = (
+    <Text {...NODE_TONE[n.tone ?? 'normal']} bold={isHead} wrap="wrap">
+      {n.text}
+      {!n.progress && n.note ? (
+        <Text dimColor bold={false}>
+          {`  ${n.note}`}
+        </Text>
+      ) : null}
+    </Text>
+  )
+  const t = n.target
+  const p = n.progress
+  return [
+    <Box key={`tree-${n.key}`} flexDirection="row" gap={1} paddingLeft={depth * 2}>
+      <Box flexShrink={0} width={1}>
+        {hasChildren ? (
+          <Button key={`toggle-${n.key}`} plain onPress={() => c.toggleOr(n.key, n.isOpenAtStart)}>
+            <Text>{isOpen ? '▾' : '▸'}</Text>
+          </Button>
+        ) : (
+          <Text> </Text>
+        )}
+      </Box>
+      <Box flexShrink={1} flexGrow={1}>
+        {t ? (
+          <Button key={`row-${n.key}`} plain onPress={() => c.toChat(t)}>
+            {label}
+          </Button>
+        ) : (
+          label
+        )}
+      </Box>
+      {p ? (
+        <Box key={`bar-${n.key}`} flexShrink={0}>
+          <Text wrap="truncate-end">
+            <Text color="success">{barOf(p.covered, p.total)}</Text>
+            <Text dimColor>{` ${n.note}`}</Text>
+          </Text>
+        </Box>
+      ) : null}
+    </Box>,
+    ...(isOpen ? n.children.flatMap(ch => treeRows(c, ch, depth + 1)) : []),
+  ]
+}
+
 export const work: Tab = {
   key: 'work',
   label: 'Arbeit',
-  render: ({ ui, loaded, toChat, ref, fill, accept, notice }) => {
+  render: c => {
+    const { ui, loaded, toChat, ref, fill, accept, notice } = c
     const { Box, Button, Text } = ui
-    const w = loaded.work ?? { bars: [], todo: [] }
+    const w = loaded.work ?? { bars: [], todo: [], tree: [] }
     return (
       <Box flexDirection="column">
         <Text dimColor wrap="wrap">{CHAIN}</Text>
 
         <Box flexDirection="column" marginTop={1}>
-          <Text bold>Fortschritt je Feature</Text>
-          {w.bars.length === 0 ? <Text dimColor>  keine Features</Text> : null}
-          {w.bars.map(b => {
-            const line = (
-              <Text wrap="truncate-end" dimColor={b.covered === null}>
-                {`  ${b.text}  `}
-                {b.covered === null ? null : <Text color="success">{barOf(b.covered, b.total)}</Text>}
-                <Text dimColor>{`  ${b.note}`}</Text>
-              </Text>
-            )
-            const t = b.target
-            return t ? (
-              <Button key={`bar-${b.key}`} plain onPress={() => toChat(t)}>
-                {line}
-              </Button>
-            ) : (
-              <Box key={`bar-${b.key}`}>{line}</Box>
-            )
-          })}
+          <Text bold>Features und Arbeit</Text>
+          {w.tree.length === 0 ? <Text dimColor>  keine Features</Text> : null}
+          {w.tree.flatMap(n => treeRows(c, n, 0))}
         </Box>
 
         <Box flexDirection="column" marginTop={1}>
@@ -85,7 +137,7 @@ export const work: Tab = {
           </Box>
         ) : null}
         <Text dimColor wrap="wrap">
-          Klick auf einen Eintrag legt einen Verweis ins Eingabefeld. „bearbeiten“ legt eine fertige Anweisung dazu, abgeschickt wird erst von dir. „annehmen“ setzt die Entscheidung auf angenommen.
+          ▸ und ▾ klappen auf und zu. Klick auf einen Eintrag legt einen Verweis ins Eingabefeld. „bearbeiten“ legt eine fertige Anweisung dazu, abgeschickt wird erst von dir. „annehmen“ setzt die Entscheidung auf angenommen.
         </Text>
       </Box>
     )

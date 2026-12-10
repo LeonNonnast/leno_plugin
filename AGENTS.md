@@ -16,11 +16,11 @@ Hier werden die Projekte `leno-guide` und `show_me_repo` ohne Git-Historie zusam
 | `leno-guide/tests/` | Tests der Skripte |
 | `docs/` | Ablage für das ganze Repo: `adr/` (Entscheidungen), `features/` (Features bzw. User Stories mit Akzeptanzkriterien, eine Datei je Feature, [Schema](leno-guide/skills/leno-core-function/SKILL.md)), `intents/` (Intents); Pfade in [leno.yaml](leno.yaml). Konzepte bleiben als `CONCEPT.md` bei ihrem Ordner |
 | `cli/` | Marketplace-CLI `leno` (Go) mit eigenem [CONCEPT.md](cli/CONCEPT.md) und [README](cli/README.md); je Befehl eine Datei `cmd/leno/cmd_<name>.go`, je Objekttyp ein Adapter mit Vorlage unter `internal/objects/<typ>/` |
-| `smr/` | Plugin, das ein Projekt sichtbar macht ([README](smr/README.md)): `contract/` (Verträge der Ausgaben von `leno objects`, `leno overview` und `leno files`), `claude-mod/` (Mod für Claude Code, ein Reiter je Datei unter `hooks/tabs/`), `vscode/` (Ansicht im Explorer); erkannt wird nur in `leno`, die Oberflächen lesen keine Markdown-Dateien |
+| `smr/` | Plugin, das ein Projekt sichtbar macht ([README](smr/README.md)): `contract/` (Verträge der Ausgaben von `leno objects`, `leno overview`, `leno overview --workspace`, `leno files` und `leno worktrees`), `claude-mod/` (Mod für Claude Code, ein Reiter je Datei unter `hooks/tabs/`), `vscode/` (Ansicht im Explorer); erkannt wird nur in `leno`, die Oberflächen lesen keine Markdown-Dateien |
 | `.claude-plugin/marketplace.json` | Marketplace für Claude Code; nennt bisher nur den Mod aus `smr/claude-mod` |
 | `.agents/skills/` | Skills für die Arbeit an diesem Repo; `.claude/skills` ist ein Symlink darauf, damit Claude Code sie findet |
 
-Wie Objekttypen erkannt, ausgelesen, geprüft, erzeugt und dargestellt werden, beschreibt das Feature [object-model](docs/features/object-model.md); einen neuen Typ anlegen: Skill [add-object-type](.agents/skills/add-object-type/SKILL.md).
+Wie Objekttypen erkannt, ausgelesen, geprüft, erzeugt und dargestellt werden, beschreibt das Feature [object-model](docs/features/F-0007-object-model.md); einen neuen Typ anlegen: Skill [add-object-type](.agents/skills/add-object-type/SKILL.md).
 
 ## Konventionen
 

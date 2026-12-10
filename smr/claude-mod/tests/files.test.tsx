@@ -5,7 +5,8 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import { FILES_LENO_MISSING, FLASH_MS, SETTLE_MS, fileText, judgeFiles, nextFiles, parseFiles, relativeTo } from '../hooks/files'
+import { FILES_LENO_OLD, FLASH_MS, SETTLE_MS, fileText, judgeFiles, nextFiles, parseFiles, relativeTo, withFilesKpi } from '../hooks/files'
+import { LENO_ABSENT } from '../hooks/model'
 import type { FileRow } from '../hooks/files'
 
 const ROOT = '/repo'
@@ -102,8 +103,8 @@ test('Modell: kaputte oder fremde Daten führen zu einer verständlichen Meldung
 
 test('Modell: Antwort von leno files beurteilen', () => {
   const done = (exitCode: number, stdout = '', stderr = '') => ({ kind: 'done' as const, exitCode, stdout, stderr, isTruncated: false })
-  expect(judgeFiles({ kind: 'absent' })).toEqual({ problem: FILES_LENO_MISSING })
-  expect(judgeFiles(done(2))).toEqual({ problem: FILES_LENO_MISSING })
+  expect(judgeFiles({ kind: 'absent' })).toEqual({ problem: LENO_ABSENT })
+  expect(judgeFiles(done(2))).toEqual({ problem: FILES_LENO_OLD })
   expect(judgeFiles({ kind: 'timeout' })).toEqual({ problem: 'Die geänderten Dateien ließen sich nicht lesen: keine Antwort in der erwarteten Zeit.' })
   expect(judgeFiles(done(1, '', 'leno: git fehlt oder startet nicht\n'))).toEqual({ problem: 'Die geänderten Dateien ließen sich nicht lesen: git fehlt oder startet nicht.' })
   expect(judgeFiles(done(1))).toEqual({ problem: 'Die geänderten Dateien ließen sich nicht lesen: beendet mit Fehler 1.' })
@@ -245,9 +246,30 @@ test('leno kennt files noch nicht: Hinweis zum Einrichten, die Übersicht bleibt
   await ui.unmount()
 })
 
-test('leno fehlt ganz: derselbe Hinweis', async ($, on) => {
+test('leno fehlt ganz: „nicht installiert“', async ($, on) => {
   engine(on, 'absent')
   const ui = await openFiles($)
-  expect(await ui.find({ type: 'Text', text: /leno fehlt hier oder ist zu alt/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /leno ist nicht installiert/ })).toBeDefined()
+  await ui.unmount()
+})
+
+// ── Kennzahl auf der Startseite (overview-start AC-01, I-0011 T10) ────────────
+
+test('Modell: Kennzahl „geänderte Dateien“ vor „aktive Worktrees“, nur mit gültiger Liste', () => {
+  const kpis = [{ key: 'findings', label: 'Prüfmeldungen', value: 0 }, { key: 'worktrees', label: 'aktive Worktrees', value: 1 }]
+  const state = (patch: object = {}) => ({ files: [], isRepo: true, count: 3, isStale: false, flash: [], ...patch })
+  expect(withFilesKpi(kpis, state()).map(k => `${k.key}=${k.value}`)).toEqual(['findings=0', 'files=3', 'worktrees=1'])
+  expect(withFilesKpi([], state({ count: 1 }))).toEqual([{ key: 'files', label: 'geänderte Dateien', labelOne: 'geänderte Datei', value: 1 }])
+  // Ohne Liste, ohne Repo, veraltet oder mit Fehler fehlt sie, statt 0 zu zeigen.
+  for (const bad of [null, state({ files: undefined }), state({ isRepo: false }), state({ isStale: true }), state({ problem: 'x' })]) {
+    expect(withFilesKpi(kpis, bad).map(k => k.key)).toEqual(['findings', 'worktrees'])
+  }
+})
+
+test('Startseite zeigt die geänderten Dateien als Kennzahl', async ($, on) => {
+  engine(on, { exitCode: 0, stdout: out([{ path: 'a.md', change: 'added' }, { path: 'b.go', change: 'modified' }]) })
+  const ui = await openFiles($)
+  await ui.press({ key: 'tab-start' })
+  expect(await ui.find({ type: 'Text', text: /^2 geänderte Dateien$/ })).toBeDefined()
   await ui.unmount()
 })

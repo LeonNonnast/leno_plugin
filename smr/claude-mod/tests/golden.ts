@@ -1,6 +1,6 @@
 // Erzeugt aus cli/internal/objects/testdata/repo.golden.json (TestModCopy); nicht von Hand ändern.
 export const GOLDEN = {
-  "format": "leno.objects/1",
+  "format": "leno.objects/2",
   "types": [
     "adr",
     "component",
@@ -14,7 +14,7 @@ export const GOLDEN = {
     "concept": 4,
     "feature": 4,
     "intent": 3,
-    "findings": 32
+    "findings": 36
   },
   "objects": [
     {
@@ -231,6 +231,7 @@ export const GOLDEN = {
       "title": "Kaputt",
       "path": "docs/features/broken.md",
       "line": 1,
+      "slug": "broken",
       "story": "Als Test will ich Fehler sehen.",
       "concept": null,
       "sections": [
@@ -254,6 +255,7 @@ export const GOLDEN = {
       "title": "Export",
       "path": "docs/features/export.md",
       "line": 1,
+      "slug": "export",
       "story": "Als Nutzerin will ich Daten exportieren, damit ich sie weitergeben kann. Problem: [Konzept](../../CONCEPT.md).",
       "concept": "CONCEPT.md",
       "sections": [
@@ -334,6 +336,7 @@ export const GOLDEN = {
       "title": "Doppelt",
       "path": "docs/features/twice.md",
       "line": 1,
+      "slug": "twice",
       "story": "Als Test will ich doppelte Kennungen sehen.",
       "concept": null,
       "sections": [
@@ -379,6 +382,7 @@ export const GOLDEN = {
       "title": "Import",
       "path": "notes/import.md",
       "line": 4,
+      "slug": "import",
       "story": "Als Nutzerin will ich Daten importieren.",
       "concept": null,
       "sections": [
@@ -620,9 +624,21 @@ export const GOLDEN = {
     },
     {
       "path": "docs/features/broken.md",
+      "line": 1,
+      "kind": "hint",
+      "message": "Feature ohne Kennung (F-0001 …); alle Features umstellen: leno migrate feature-ids."
+    },
+    {
+      "path": "docs/features/broken.md",
       "line": 6,
       "kind": "hint",
       "message": "Abschnitt „Kriterien“ gehört nicht zum Schema der Vorlage."
+    },
+    {
+      "path": "docs/features/export.md",
+      "line": 1,
+      "kind": "hint",
+      "message": "Feature ohne Kennung (F-0001 …); alle Features umstellen: leno migrate feature-ids."
     },
     {
       "path": "docs/features/export.md",
@@ -635,6 +651,12 @@ export const GOLDEN = {
       "line": 31,
       "kind": "hint",
       "message": "Abschnitt „Verweise und offene Fachfragen“ ist leer."
+    },
+    {
+      "path": "docs/features/twice.md",
+      "line": 1,
+      "kind": "hint",
+      "message": "Feature ohne Kennung (F-0001 …); alle Features umstellen: leno migrate feature-ids."
     },
     {
       "path": "docs/features/twice.md",
@@ -671,6 +693,12 @@ export const GOLDEN = {
       "line": 1,
       "kind": "error",
       "message": "Kein YAML-Frontmatter zwischen zwei „---“-Zeilen gefunden."
+    },
+    {
+      "path": "notes/import.md",
+      "line": 1,
+      "kind": "hint",
+      "message": "Feature ohne Kennung (F-0001 …); alle Features umstellen: leno migrate feature-ids."
     },
     {
       "path": "notes/unknown.md",

@@ -1,5 +1,5 @@
 {
-  "description": "Leno: Stand des Branches beim Sitzungsstart; vor dem Schreiben einer Datei fragt leno, ob ein Intent aktiv ist (Verhalten und offene Fragen: docs/features/intent-workflow.md).",
+  "description": "Leno: Stand des Branches beim Sitzungsstart; vor dem Schreiben einer Datei fragt leno, ob ein Intent aktiv ist (Verhalten und offene Fragen: docs/features/F-0005-intent-workflow.md).",
   "hooks": {
     "SessionStart": [
       {

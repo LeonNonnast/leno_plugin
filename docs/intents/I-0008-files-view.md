@@ -3,7 +3,7 @@ id: I-0008
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Geänderte Dateien live"
 status: done            # planned | in_progress | review | done | cancelled
-feature: files-view
+feature: F-0003
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
   - id: T1
@@ -28,7 +28,7 @@ tasks:
 ---
 
 ## Bezug und Änderung
-Setzt das Feature [Geänderte Dateien live](../features/files-view.md) um. Branch: `feature/I-0008-files-view`.
+Setzt das Feature [Geänderte Dateien live](../features/F-0003-files-view.md) um. Branch: `feature/I-0008-files-view`.
 
 Abhängigkeit: beginnt nach [I-0004](I-0004-object-model.md). Abgeschlossen nach dem Review (Commit `4f205f1`); alle Tasks erledigt.
 

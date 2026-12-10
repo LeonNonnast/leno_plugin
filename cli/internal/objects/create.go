@@ -189,6 +189,9 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 	if len(missing) > 0 {
 		return "", fmt.Errorf("Werte für die Vorlage fehlen: %s; mit --set name=wert ergänzen.", strings.Join(missing, ", "))
 	}
+	if spec.Finish != nil {
+		text = spec.Finish(text, id)
+	}
 	if spec.Check != nil {
 		if err := spec.Check(text); err != nil {
 			return "", err

@@ -61,13 +61,18 @@ func Build(ix *objects.Index) *Overview {
 	add(concept.Type, "concepts", "Vorhaben", "Vorhaben", len(concepts))
 
 	features := ix.OfType(feature.Type)
-	criteria := 0
+	criteria, covered := 0, 0
 	for _, f := range features {
 		if fs, ok := f.Fields.(feature.Fields); ok {
 			criteria += len(fs.Criteria)
+			if fs.Progress != nil {
+				covered += len(fs.Progress.Covered)
+			}
 		}
 	}
 	add(feature.Type, "features", "Features", "Feature", len(features))
+	// Erledigt: Kriterien, die ein erledigter Task abdeckt (work-progress).
+	add(feature.Type, "criteria_done", "erledigte Akzeptanzkriterien", "erledigtes Akzeptanzkriterium", covered)
 	add(feature.Type, "criteria", "Akzeptanzkriterien", "Akzeptanzkriterium", criteria)
 
 	proposed := 0
@@ -97,7 +102,9 @@ func Build(ix *objects.Index) *Overview {
 	add(intent.Type, "intents", "Intents in Arbeit", "Intent in Arbeit", running)
 	add(intent.Type, "tasks", "offene Tasks", "offener Task", open)
 	add("", "findings", "Prüfmeldungen", "Prüfmeldung", len(ix.Findings))
-	// Geänderte Dateien und Worktrees folgen mit files-view und worktrees-view.
+	// Geänderte Dateien und aktive Worktrees hängen vom Arbeitsstand ab, nicht
+	// von den Dateien; sie ergänzt die Oberfläche aus leno files und leno
+	// worktrees (Vertrag leno.overview/1).
 	return &Overview{Kpis: kpis, Concepts: concepts, Index: ix}
 }
 
@@ -123,7 +130,7 @@ func Concepts(ix *objects.Index) []*objects.Object {
 }
 
 // JSON schreibt die Startseite im Vertrag leno.overview/1; objects ist die
-// vollständige Ausgabe von `leno objects --json` (leno.objects/1).
+// vollständige Ausgabe von `leno objects --json` (leno.objects/2).
 func (o *Overview) JSON(w io.Writer) error {
 	var objs bytes.Buffer
 	if err := o.Index.JSON(&objs); err != nil {

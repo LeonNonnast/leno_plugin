@@ -1,3 +1,6 @@
+---
+id: F-0002
+---
 # Feature: Eine Ablage für Dokumente
 
 ## Verhalten und Nutzen
@@ -8,7 +11,7 @@ Dazu gehören:
 
 - eine globale Ablage `docs/` im Repo-Stamm mit `adr/`, `features/` und `intents/`; die Pfade stehen in [leno.yaml](../../leno.yaml),
 - Konzepte bleiben bei dem Ordner, den sie beschreiben (z. B. [CONCEPT.md](../../CONCEPT.md), [cli/CONCEPT.md](../../cli/CONCEPT.md)),
-- die Commit-Prüfung durch `leno` ist in diesem Repo über den lokalen Hook eingerichtet (`leno setup`, [intent-workflow](intent-workflow.md)).
+- die Commit-Prüfung durch `leno` ist in diesem Repo über den lokalen Hook eingerichtet (`leno setup`, [intent-workflow](F-0005-intent-workflow.md)).
 
 Nicht dazu gehören: mehrere Ablagen je Repo-Teil, eine eigene Ablage für TRDs (folgt bei Bedarf unter `docs/trd/`), die Einrichtung in anderen Projekten.
 
@@ -30,4 +33,4 @@ Nicht dazu gehören: mehrere Ablagen je Repo-Teil, eine eigene Ablage für TRDs 
 
 ## Verweise und offene Fachfragen
 - Arbeitsstand: [I-0003](../intents/I-0003-docs-layout.md).
-- Mehrere Ablagen je Repo waren in [intent-workflow](intent-workflow.md) offen; mit diesem Feature gibt es in diesem Repo nur eine.
+- Mehrere Ablagen je Repo waren in [intent-workflow](F-0005-intent-workflow.md) offen; mit diesem Feature gibt es in diesem Repo nur eine.

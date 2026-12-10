@@ -4,11 +4,11 @@ smr zeigt, was in einem Repo ansteht: die Vorhaben (`CONCEPT.md`), Features, Ent
 
 | Ordner | Inhalt |
 | --- | --- |
-| `contract/` | Form der Ausgaben von `leno`: Objekte und Startseite ([leno.objects/1, leno.overview/1](contract/README.md)), mehrere Repos ([leno.workspace/1](contract/README.md#vertrag-lenoworkspace1)), geänderte Dateien ([leno.files/1](contract/files.md)), Worktrees ([leno.worktrees/1](contract/README.md#vertrag-lenoworktrees1)) |
+| `contract/` | Form der Ausgaben von `leno`: Objekte und Startseite ([leno.objects/2, leno.overview/1](contract/README.md)), mehrere Repos ([leno.workspace/1](contract/README.md#vertrag-lenoworkspace1)), geänderte Dateien ([leno.files/1](contract/files.md)), Worktrees ([leno.worktrees/1](contract/README.md#vertrag-lenoworktrees1)) |
 | `claude-mod/` | Mod für Claude Code: Bereich „Projektübersicht“ mit Reitern neben dem Chat und Statuszeile |
 | `vscode/` | VS-Code-Ansicht „Projektübersicht“ im Explorer |
 
-Beide Oberflächen brauchen `leno` im `PATH` ([Bauen](../cli/README.md)), z. B. aus dem Ordner `cli`: `go install ./cmd/leno`.
+Beide Oberflächen brauchen `leno` ([Bauen](../cli/README.md)), z. B. aus dem Ordner `cli`: `go install ./cmd/leno`. Der Mod sucht es zuerst im `PATH`, dann dort, wohin `go install` baut (`GOBIN`, `GOPATH/bin`, `~/go/bin`). Findet er es nur dort, zeigt er alles und sagt oben „leno liegt nicht im PATH“ mit der Zeile, die das behebt. Fehlt es ganz, heißt es „leno ist nicht installiert“; kennt das gefundene `leno` einen Befehl noch nicht, „leno ist zu alt“, nie beides zugleich. Die VS-Code-Ansicht sucht nur im `PATH`.
 
 ## Claude Code
 
@@ -20,9 +20,9 @@ Im Chat `/project-overview` eingeben. Der Bereich hat fünf Reiter: Start, Archi
 
 ### Startseite
 
-Der Reiter Start ist die Startseite ([overview-start](../docs/features/overview-start.md)) und beantwortet beim Wiedereinstieg: Wie steht es um das Projekt, und worum geht es in seinen Vorhaben?
+Der Reiter Start ist die Startseite ([overview-start](../docs/features/F-0008-overview-start.md)) und beantwortet beim Wiedereinstieg: Wie steht es um das Projekt, und worum geht es in seinen Vorhaben?
 
-- **Kennzahlen** oben: Vorhaben, Features, Akzeptanzkriterien, offene Entscheidungen, Intents in Arbeit, offene Tasks, Prüfmeldungen und aktive Worktrees. Geänderte Dateien fehlen als Kennzahl noch, statt 0 zu zeigen.
+- **Kennzahlen** oben: Vorhaben, Features, Akzeptanzkriterien, offene Entscheidungen, Intents in Arbeit, offene Tasks, erledigte Akzeptanzkriterien, Prüfmeldungen, geänderte Dateien und aktive Worktrees. Eine Kennzahl ohne gültigen Wert fehlt, statt 0 zu zeigen.
 - **Vorhaben** darunter: jedes Konzept des Repos mit seinem Titel, das oberste zuerst, dann nach Ordner. Ein Klick klappt ein Vorhaben auf oder zu; beim Öffnen ist nur das oberste aufgeklappt. Aufgeklappt stehen da: **Idee** (das Problem und das Ziel in einem Satz), **Vision**, **Mission** und **Strategie**. Fehlt etwas davon, steht dort ein kurzer Hinweis, und `leno` zählt es als Prüfmeldung.
 - Darunter vorerst Features, Entscheidungen, offene Arbeit und Prüfmeldungen.
 
@@ -30,11 +30,11 @@ Der Titel eines Vorhabens ist die erste Überschrift seines Konzepts ohne „–
 
 ### Architektur
 
-Architektur zeigt die Teile des Repos immer in zwei Ebenen: oben die Gruppen nach Art mit Pfeilen, z. B. „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“, darunter je Gruppe ihre Komponenten oder, bei nur einer, deren Teile. Enter oder Klick öffnet eine Komponente mit ›; sie steht dann oben, ihre Teile darunter. Backspace oder z geht zurück. Ein Klick auf einen Eintrag ohne › (z. B. einen Befehl) oder auf die oberste Zeile einer geöffneten Komponente legt einen Verweis auf seine Datei ins Eingabefeld. Komponenten sind Ordner mit `CONCEPT.md` oder Manifest; was sich nicht ableiten lässt, steht als `kind:` und `uses:` im Kopf des Konzepts ([architecture-view](../docs/features/architecture-view.md)).
+Architektur zeigt die Teile des Repos immer in zwei Ebenen: oben die Gruppen nach Art mit Pfeilen, z. B. „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“, darunter je Gruppe ihre Komponenten oder, bei nur einer, deren Teile. Enter oder Klick öffnet eine Komponente mit ›; sie steht dann oben, ihre Teile darunter. Backspace oder z geht zurück. Ein Klick auf einen Eintrag ohne › (z. B. einen Befehl) oder auf die oberste Zeile einer geöffneten Komponente legt einen Verweis auf seine Datei ins Eingabefeld. Komponenten sind Ordner mit `CONCEPT.md` oder Manifest; was sich nicht ableiten lässt, steht als `kind:` und `uses:` im Kopf des Konzepts ([architecture-view](../docs/features/F-0001-architecture-view.md)).
 
 ### Arbeit
 
-Arbeit zeigt, wie weit jedes Feature ist und was als Nächstes zu tun ist ([work-progress](../docs/features/work-progress.md)). Oben steht in einer Zeile, wie die Objekte zusammenhängen: Konzept → Feature → Akzeptanzkriterium ← Task ← Intent → Commits, Entscheidungen wirken quer auf alle. Darunter je Feature ein Balken: wie viele seiner Akzeptanzkriterien erledigte Tasks schon abdecken. „unbekannt“ heißt, dass noch kein Task ein Kriterium dieses Features nennt; „keine Kriterien“, dass das Feature keine hat. Die Liste „Zu erledigen“ sammelt vorgeschlagene Entscheidungen, offene Tasks der Intents in Arbeit, ungeklärte Vorschläge und offene Fachfragen („Offen: …“) aus Features und Entscheidungen und die Prüfmeldungen, jeweils mit Datei und Zeile. Rechts neben jedem Eintrag sitzt ein kleiner Knopf:
+Arbeit zeigt, wie weit jedes Feature ist und was als Nächstes zu tun ist ([work-progress](../docs/features/F-0009-work-progress.md)). Oben steht in einer Zeile, wie die Objekte zusammenhängen: Konzept → Feature → Akzeptanzkriterium ← Task ← Intent → Commits, Entscheidungen wirken quer auf alle. Darunter steht ein Baum ([nested-overview](../docs/features/F-0014-nested-overview.md)): jedes Feature mit seiner Kennung vor dem Titel (z. B. „F-0012 Feature-IDs“) und einem Balken, wie viele seiner Akzeptanzkriterien erledigte Tasks schon abdecken; darunter seine Intents mit Status und erledigten Tasks, darunter die offenen Tasks und, zugeklappt, „n erledigt“; danach die Entscheidungen, auf die das Feature verweist. Intents ohne Feature und Entscheidungen, auf die kein Feature verweist, stehen unter „ohne Feature“. Das Zeichen links (▸ zu, ▾ auf) klappt auf und zu; ein Klick auf den Text legt einen Verweis ins Eingabefeld. Beim Öffnen sind nur Features mit einem Intent in Arbeit aufgeklappt. Ein langer Titel bricht unter sich um; Balken und Zahl bleiben rechts zusammen. „unbekannt“ heißt, dass noch kein Task ein Kriterium dieses Features nennt; „keine Kriterien“, dass das Feature keine hat. Die Liste „Zu erledigen“ sammelt vorgeschlagene Entscheidungen, offene Tasks der Intents in Arbeit, ungeklärte Vorschläge und offene Fachfragen („Offen: …“) aus Features und Entscheidungen und die Prüfmeldungen, jeweils mit Datei und Zeile. Rechts neben jedem Eintrag sitzt ein kleiner Knopf:
 
 - **annehmen** bei einer vorgeschlagenen Entscheidung: setzt sie mit `leno adr accept` auf „angenommen“, ändert sonst nichts an der Datei und zeigt das Ergebnis der Prüfung.
 - **bearbeiten** bei allen anderen: legt „Bearbeite @…“ ins Eingabefeld. Abgeschickt wird erst, wenn du Enter drückst.
@@ -53,7 +53,7 @@ Worktrees zeigt, was in jedem Worktree des Repos läuft: oben die Basis (`base_b
 
 ### Mehrere Repos
 
-Liegen mehrere Repos in einem Arbeitsordner, der selbst kein Repo ist (z. B. `~/workspaces` mit je einem Ordner pro Repo), steht oben rechts eine Auswahl: „alle“ und jedes Repo ([multi-repo](../docs/features/multi-repo.md)). Als Repo zählt jeder direkte Unterordner mit Git; tiefer wird nicht gesucht. Quelle ist `leno overview --workspace --json`; dasselbe als Text: `leno overview --workspace`.
+Liegen mehrere Repos in einem Arbeitsordner, der selbst kein Repo ist (z. B. `~/workspaces` mit je einem Ordner pro Repo), steht oben rechts eine Auswahl: „alle“ und jedes Repo ([multi-repo](../docs/features/F-0006-multi-repo.md)). Als Repo zählt jeder direkte Unterordner mit Git; tiefer wird nicht gesucht. Quelle ist `leno overview --workspace --json`; dasselbe als Text: `leno overview --workspace`.
 
 - **Ein Repo gewählt:** Alle Reiter zeigen dieses Repo, genau wie in einer Sitzung, die im Repo selbst läuft. Verweise tragen den Ordner des Repos davor, z. B. `@file:alpha/docs/intents/I-0001.md:9`, damit sie vom Arbeitsordner aus stimmen.
 - **„alle“:** Start zeigt die Summe der Kennzahlen und darunter jedes Repo mit seinen Kennzahlen; ein Klick auf ein Repo wählt es. Ein Repo ohne lesbare Übersicht steht mit seiner Meldung da, und über der Liste steht, dass es in der Summe fehlt. Die übrigen Reiter sagen, dass sie ein Repo brauchen, und „aktive Worktrees“ fehlt in der Summe (Vorschlag, offen).
@@ -64,13 +64,13 @@ Liegen mehrere Repos in einem Arbeitsordner, der selbst kein Repo ist (z. B. `~/
 
 Läuft die Sitzung in einem Repo, gibt es keine Auswahl, und alles bleibt wie oben beschrieben. Enthält der Ordner keine Repos oder kennt `leno` die Option `--workspace` noch nicht, steht ein Hinweis da, und die Übersicht zeigt den Ordner selbst.
 
-Live mitlesen: Der Bereich liest nach jeder Antwort im Chat neu, den Reiter Dateien zusätzlich kurz nachdem der Agent eine Datei geschrieben hat (Edit, Write); du musst dafür nichts tun. Änderungen über die Shell erscheinen spätestens nach der Antwort oder mit r. Wer am Mod selbst arbeitet, startet Claude Code mit `--plugin-dir smr/claude-mod` aus dem Worktree, in dem er arbeitet; Änderungen am Mod lädt Claude Code dann am Ende jeder Antwort neu. Braucht die Änderung auch ein neues `leno`, baut man es aus demselben Worktree (im Ordner `cli`: `go install ./cmd/leno`), sonst zeigt der Mod den Hinweis, dass `leno` zu alt ist. Um mehrere Repos zu sehen, startet man Claude Code im Arbeitsordner darüber und gibt `--plugin-dir` mit dem vollen Pfad zu `smr/claude-mod` an.
+Live mitlesen: Der Bereich liest nach jeder Antwort im Chat neu, den Reiter Dateien zusätzlich kurz nachdem der Agent eine Datei geschrieben hat (Edit, Write); du musst dafür nichts tun. Änderungen über die Shell erscheinen spätestens nach der Antwort oder mit r. Wer am Mod selbst arbeitet, startet Claude Code mit `--plugin-dir smr/claude-mod` aus dem Worktree, in dem er arbeitet; Änderungen am Mod lädt Claude Code dann am Ende jeder Antwort neu. Braucht die Änderung auch ein neues `leno`, baut man es aus demselben Worktree (im Ordner `cli`: `go install ./cmd/leno`), sonst zeigt der Mod den Hinweis, dass `leno` zu alt ist; liegt ein passendes `leno` in `~/go/bin`, das im `PATH` aber ist älter, nennt der Hinweis beide. Um mehrere Repos zu sehen, startet man Claude Code im Arbeitsordner darüber und gibt `--plugin-dir` mit dem vollen Pfad zu `smr/claude-mod` an.
 
 Prüfen: `claude plugin validate smr/claude-mod` und `claude plugin test smr/claude-mod`.
 
 ## VS Code
 
-Im Explorer erscheint unter den Dateien die Ansicht „Projektübersicht“. Die Kopfzeile zeigt die Kennzahlen, darunter die Gruppen; ein Klick öffnet die Datei an der passenden Zeile. Die Ansicht liest neu, wenn sich ein `CONCEPT.md` oder eine Markdown-Datei unter einem `docs/`-Ordner ändert. Sie bleibt auf ihrem Stand; die neuen Reiter entstehen nur im Mod ([object-model](../docs/features/object-model.md)). Sie läuft nur in vertrauenswürdigen Ordnern, weil sie `leno` und `git` startet.
+Im Explorer erscheint unter den Dateien die Ansicht „Projektübersicht“. Die Kopfzeile zeigt die Kennzahlen, darunter die Gruppen; ein Klick öffnet die Datei an der passenden Zeile. Die Ansicht liest neu, wenn sich ein `CONCEPT.md` oder eine Markdown-Datei unter einem `docs/`-Ordner ändert. Sie bleibt auf ihrem Stand; die neuen Reiter entstehen nur im Mod ([object-model](../docs/features/F-0007-object-model.md)). Sie läuft nur in vertrauenswürdigen Ordnern, weil sie `leno` und `git` startet.
 
 Bauen und testen (Node 20 oder neuer):
 

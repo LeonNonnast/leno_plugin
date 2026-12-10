@@ -1,6 +1,11 @@
 // Package feature ist der Objekttyp Feature (`feature`), der erste
 // vollständige Typ (Feature object-model): Erkennen, Auslesen, Prüfen,
 // Erzeugen. Schema sind die „## “-Überschriften von template.md.
+//
+// Jedes Feature hat eine Kennung F-0003 (Feature feature-ids): im
+// Dateinamen (F-0003-<slug>.md) und als id: im Kopf. Solange kein Feature
+// eines Repos eine Kennung hat, gilt der Dateiname ohne .md als Kennung
+// (Übergang), und fehlende Kennungen sind nur Hinweise.
 package feature
 
 import (
@@ -12,6 +17,7 @@ import (
 
 	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
+	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
 )
 
 //go:embed template.md
@@ -37,8 +43,10 @@ func init() {
 		Convention: func(p string) bool { return objects.InDir(p, "docs/features", nil) },
 		ConfigKeys: []string{"features_dir"},
 		Read:       read,
+		Link:       link,
 		Derive:     derive,
-		New:        &objects.NewSpec{Template: template, DirKey: "features_dir", NeedsTitle: true},
+		New: &objects.NewSpec{Template: template, DirKey: "features_dir", Prefix: "F", NeedsTitle: true,
+			NextID: NextFree, Finish: withID},
 	})
 }
 
@@ -65,6 +73,8 @@ type Case struct {
 
 // Fields sind die Angaben eines Features im Vertrag.
 type Fields struct {
+	// SlugName ist der Name ohne Kennung (Dateiname ohne F-0003- und .md).
+	SlugName string      `json:"slug"`
 	Story    string      `json:"story"`
 	Concept  *string     `json:"concept"`
 	Sections []Section   `json:"sections"`
@@ -75,6 +85,78 @@ type Fields struct {
 	Progress *Progress `json:"progress"`
 	// Open: ungeklärte Vorschläge und offene Fachfragen.
 	Open []objects.OpenQuestion `json:"open"`
+
+	// noHead: Der Kopf nennt keine Kennung (Meldung erst in link, weil
+	// sie davon abhängt, ob das Repo schon umgestellt ist).
+	noHead bool
+	// idLine: Zeile von id: im Kopf (0 ohne Kopf).
+	idLine int
+}
+
+// Slug liefert den Namen ohne Kennung.
+func (f Fields) Slug() string { return f.SlugName }
+
+// IDLine liefert die Zeile von id: im Kopf (0 ohne); dort zeigt die Meldung
+// zu einer doppelten Kennung hin.
+func (f Fields) IDLine() int { return f.idLine }
+
+// Ref ist, was ein Feature ausmacht, um es zu finden: Kennung (oder im
+// Übergang der Name), Name ohne Kennung und Datei. Gelesen ohne Scan, z. B.
+// aus einem Commit für die Commit-Prüfung.
+type Ref struct {
+	ID, Slug, Path string
+	// HasID: Die Kennung hat die Form F-0003 (aus Kopf oder Dateiname).
+	HasID bool
+}
+
+var fileRE = regexp.MustCompile(`^(F-[0-9]+)-(.+)$`)
+
+// SplitName trennt einen Dateinamen in Kennung und Namen:
+// „F-0003-feature-ids.md“ → F-0003, feature-ids; „x.md“ → "", x.
+func SplitName(p string) (id, slug string) {
+	name := strings.TrimSuffix(path.Base(p), ".md")
+	if m := fileRE.FindStringSubmatch(name); m != nil {
+		return m[1], m[2]
+	}
+	return "", name
+}
+
+// head liest die Kennung aus dem Kopf: Wert und Zeile; leer, wenn es
+// keinen Kopf oder kein id: gibt.
+func head(text string) (string, int) {
+	if !strings.HasPrefix(text, "---\n") {
+		return "", 0
+	}
+	fm, err := yamlsubset.Frontmatter(text)
+	if err != nil || !fm.Has("id") {
+		return "", 0
+	}
+	at := 0
+	for i, l := range strings.Split(text, "\n") {
+		if i > 0 && strings.TrimRight(l, " \t") == "---" {
+			break
+		}
+		if strings.HasPrefix(l, "id:") || strings.HasPrefix(l, "id ") {
+			at = i + 1
+			break
+		}
+	}
+	return strings.TrimSpace(yamlsubset.Str(fm.Get("id"))), at
+}
+
+// Identify bestimmt Kennung und Namen einer Feature-Datei: zuerst der Kopf,
+// dann die Nummer im Dateinamen, sonst (Übergang) der Name selbst.
+func Identify(p, text string) Ref {
+	fileID, slug := SplitName(p)
+	r := Ref{Slug: slug, Path: p}
+	if id, _ := head(text); intent.IsFeatureID(id) {
+		r.ID, r.HasID = id, true
+	} else if fileID != "" && intent.IsFeatureID(fileID) {
+		r.ID, r.HasID = fileID, true
+	} else {
+		r.ID = strings.TrimSuffix(path.Base(p), ".md")
+	}
+	return r
 }
 
 // Progress ist der Fortschritt eines Features (intent-workflow, AC-05):
@@ -98,7 +180,22 @@ func read(ctx *objects.Context, f objects.File) (*objects.Object, []objects.Find
 	add := func(line int, kind, msg string) {
 		out = append(out, objects.Finding{Path: f.Path, Line: line, Kind: kind, Message: msg})
 	}
-	id := strings.TrimSuffix(path.Base(f.Path), ".md")
+	ref := Identify(f.Path, f.Text)
+	id := ref.ID
+	fileID, _ := SplitName(f.Path)
+	headID, headLine := head(f.Text)
+	noHead := false
+	switch {
+	case headID == "":
+		noHead = true
+	case !intent.IsFeatureID(headID):
+		add(headLine, objects.Error, fmt.Sprintf("Kennung „%s“ hat die falsche Form; erwartet F- und vier Ziffern, z. B. F-0003.", headID))
+	case fileID != "" && fileID != headID:
+		add(headLine, objects.Error, fmt.Sprintf("Der Dateiname nennt %s, der Kopf %s; beides muss übereinstimmen.", fileID, headID))
+	}
+	if headID != "" && fileID == "" && intent.IsFeatureID(headID) {
+		add(headLine, objects.Error, fmt.Sprintf("Der Dateiname nennt die Kennung nicht; erwartet %s-%s.md.", headID, ref.Slug))
+	}
 	title := prefixRE.ReplaceAllString(d.Title, "")
 	line := d.TitleAt
 	if title == "" {
@@ -114,7 +211,7 @@ func read(ctx *objects.Context, f objects.File) (*objects.Object, []objects.Find
 	for _, h := range objects.Headings(tpl) {
 		schema[h] = true
 	}
-	fields := Fields{Sections: []Section{}, Criteria: []Criterion{}, Cases: []Case{}}
+	fields := Fields{SlugName: ref.Slug, Sections: []Section{}, Criteria: []Criterion{}, Cases: []Case{}, noHead: noHead, idLine: headLine}
 	for _, s := range d.Sections {
 		fields.Sections = append(fields.Sections, Section{Name: s.Name, Line: s.Line})
 		if len(schema) > 0 && !schema[s.Name] {
@@ -257,6 +354,42 @@ func cells(row string) []string {
 		}
 	}
 	return append(out, strings.TrimSpace(b.String()))
+}
+
+// link meldet fehlende Kennungen: als Fehler, sobald ein Feature des Repos
+// eine Kennung hat, sonst als Hinweis (Übergang, Feature feature-ids).
+func link(ix *objects.Index) ([]objects.Relation, []objects.Finding) {
+	migrated := Migrated(ix)
+	var out []objects.Finding
+	for _, o := range ix.OfType(Type) {
+		f, ok := o.Fields.(Fields)
+		if !ok || !f.noHead {
+			continue
+		}
+		if !migrated {
+			out = append(out, objects.Finding{Path: o.Path, Line: 1, Kind: objects.Hint,
+				Message: "Feature ohne Kennung (F-0001 …); alle Features umstellen: leno migrate feature-ids."})
+			continue
+		}
+		want := "die nächste freie Kennung"
+		if intent.IsFeatureID(o.ID) {
+			want = o.ID
+		}
+		out = append(out, objects.Finding{Path: o.Path, Line: 1, Kind: objects.Error,
+			Message: fmt.Sprintf("Kennung fehlt im Kopf (id: …); %s eintragen oder leno migrate feature-ids aufrufen.", want)})
+	}
+	return nil, out
+}
+
+// Migrated meldet, ob ein Feature des Repos eine Kennung hat. Dann ist das
+// Repo umgestellt: Fehlende Kennungen und alte Namen sind Fehler.
+func Migrated(ix *objects.Index) bool {
+	for _, o := range ix.OfType(Type) {
+		if intent.IsFeatureID(o.ID) {
+			return true
+		}
+	}
+	return false
 }
 
 // CriterionIDs liefert die Kennungen der Akzeptanzkriterien.

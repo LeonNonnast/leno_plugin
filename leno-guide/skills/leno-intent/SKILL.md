@@ -38,7 +38,7 @@ Empfohlene Reihenfolge der Tasks: Feinentwurf → Umsetzung → Review-Befunde �
 
 ## Bezug zu Features
 
-Setzt ein Intent ein Feature um, nennt er es in `feature:` (Dateiname des Features ohne `.md`); jeder Task nennt in `covers:` die Akzeptanzkriterien, die er erfüllt, z. B. `[AC-01, AC-03]`. Daraus ergibt sich der Fortschritt je Feature: Ein Kriterium zählt, sobald ein erledigter Task es nennt. Bugfix, Refactoring und kleine Änderungen ohne Feature lassen beides weg. Aktiv ist ein Intent, den der Branch nennt und der `in_progress` oder `review` ist; ohne aktiven Intent sind nur Planungsdateien frei (Intent, Feature, ADR, TRD, Konzept).
+Setzt ein Intent ein Feature um, nennt er es in `feature:` mit seiner Kennung, z. B. `feature: F-0005` (Repos, deren Features noch keine Kennung haben: Dateiname ohne `.md`). Jeder Task nennt in `covers:` die Akzeptanzkriterien, die er erfüllt, z. B. `[AC-01, AC-03]`; ein Kriterium eines anderen Features mit dessen Kennung davor, z. B. `F-0008/AC-01` (Vorschlag, offen). Daraus ergibt sich der Fortschritt je Feature: Ein Kriterium zählt, sobald ein erledigter Task es nennt. Bugfix, Refactoring und kleine Änderungen ohne Feature lassen beides weg. Aktiv ist ein Intent, den der Branch nennt und der `in_progress` oder `review` ist; ohne aktiven Intent sind nur Planungsdateien frei (Intent, Feature, ADR, TRD, Konzept).
 
 ## Pflichten
 
@@ -63,7 +63,7 @@ Die Prüfung läuft vor jedem Commit (commit-msg-Hook) und in der CI über alle 
 | L3 | Ein Task auf `done` hat alle Pflichten erfüllt. |
 | L4 | Umfang und Mindestpflichten passen zum Intent-Typ. |
 | L6 | Ein Intent auf `done` hat keine offenen Tasks und mindestens einen erledigten Task. |
-| L7 | `feature:` nennt ein vorhandenes Feature, `covers:` nur Akzeptanzkriterien, die es dort gibt; gemeldet mit Datei und Zeile. |
+| L7 | `feature:` nennt ein vorhandenes Feature mit Kennung (nennt es noch den alten Namen, sagt die Meldung die passende Kennung), `covers:` nur Akzeptanzkriterien, die es dort gibt, mit `F-xxxx/` davor in jenem Feature; gemeldet mit Datei und Zeile. |
 
 L5 (pauschale ADR-Pflicht bei CONCEPT-Änderungen) entfällt; die übrigen Regelnummern bleiben stabil. Ob eine wesentliche Entscheidung ein ADR braucht, wird im Review beurteilt. Explizite ADR-, TRD- und Changelog-Pflichten prüft weiterhin L3. Ein Intent-Abschluss allein erzwingt keinen Changelog-Eintrag; dessen fachliche Relevanz wird im Review beurteilt.
 
