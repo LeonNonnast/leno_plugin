@@ -53,15 +53,42 @@ export type StartPage = {
   concepts: ConceptCard[]
 }
 
+/** Ein Feature mit seinem Fortschritt (Reiter „Arbeit“). */
+export type Bar = {
+  key: string
+  text: string
+  /** Abgedeckte Kriterien; null, wenn es keine Kriterien gibt oder der Fortschritt unbekannt ist. */
+  covered: number | null
+  total: number
+  note: string
+  target?: Target
+}
+
+/** Ein Eintrag der Liste „Zu erledigen“. */
+export type Todo = {
+  key: string
+  kind: 'decision' | 'task' | 'proposal' | 'finding'
+  text: string
+  /** Art und Ort in Alltagssprache. */
+  note: string
+  target?: Target
+  /** Kennung des ADRs, das „annehmen“ annimmt; nur bei vorgeschlagenen Entscheidungen. */
+  accept?: string
+}
+
+/** Inhalt des Reiters „Arbeit“. */
+export type Work = { bars: Bar[]; todo: Todo[] }
+
 /** Was der Mod zuletzt gelesen hat: die fertige Ansicht oder der Grund, warum es keine gibt. */
 export type Loaded = {
   view?: View
   start?: StartPage
+  work?: Work
   problem?: string
 }
 
 declare module 'claude-code' {
   interface PluginState {
-    'project-overview': { loaded: Shaped<Loaded | null>; root: string; tab: number; expanded: Record<string, boolean> }
+    'project-overview': { loaded: Shaped<Loaded | null>; root: string; tab: number; expanded: Record<string, boolean>; notice: string }
   }
 }

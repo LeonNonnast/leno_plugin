@@ -16,6 +16,12 @@ export interface TabContext {
   isOpen: (key: string, index: number) => boolean
   /** Klappt einen Eintrag auf oder zu. */
   toggle: (key: string, index: number) => void
+  /** Hängt Text an das Eingabefeld an, ohne abzuschicken. */
+  fill?: (text: string) => void
+  /** Nimmt eine Entscheidung an (`leno adr accept <id>`) und lädt danach neu. */
+  accept?: (id: string) => void
+  /** Ergebnis der letzten Aktion im Bereich, z. B. von „annehmen“. */
+  notice?: string
 }
 
 export interface Tab {

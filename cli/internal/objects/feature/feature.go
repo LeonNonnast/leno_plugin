@@ -37,6 +37,7 @@ func init() {
 		Convention: func(p string) bool { return objects.InDir(p, "docs/features", nil) },
 		ConfigKeys: []string{"features_dir"},
 		Read:       read,
+		Derive:     derive,
 		New:        &objects.NewSpec{Template: template, DirKey: "features_dir", NeedsTitle: true},
 	})
 }
@@ -69,6 +70,19 @@ type Fields struct {
 	Sections []Section   `json:"sections"`
 	Criteria []Criterion `json:"criteria"`
 	Cases    []Case      `json:"cases"`
+	// Progress: abgedeckte Kriterien; nil (null), solange kein Task ein
+	// Kriterium dieses Features nennt (Fortschritt unbekannt).
+	Progress *Progress `json:"progress"`
+	// Open: ungeklärte Vorschläge und offene Fachfragen.
+	Open []objects.OpenQuestion `json:"open"`
+}
+
+// Progress ist der Fortschritt eines Features (intent-workflow, AC-05):
+// Covered nennt die Kriterien, die ein erledigter Task über covers: abdeckt,
+// jedes einmal; Total zählt alle Kriterien des Features.
+type Progress struct {
+	Covered []string `json:"covered"`
+	Total   int      `json:"total"`
 }
 
 var (
@@ -131,6 +145,7 @@ func read(ctx *objects.Context, f objects.File) (*objects.Object, []objects.Find
 	if s, ok := d.Section(Cases); ok {
 		fields.Cases = cases(s)
 	}
+	fields.Open = objects.OpenQuestions(d)
 	return &objects.Object{ID: id, Title: title, Line: line, Fields: fields}, out
 }
 
@@ -251,4 +266,50 @@ func (f Fields) CriterionIDs() []string {
 		out[i] = c.ID
 	}
 	return out
+}
+
+// derive setzt den Fortschritt aus den Beziehungen covers und dem Status der
+// Tasks. Ein Kriterium zählt einmal, sobald ein erledigter Task es nennt;
+// Kriterien, die es nicht gibt, haben keine Beziehung und zählen nicht.
+func derive(ix *objects.Index) {
+	named := map[string]map[string]bool{}   // Feature → Kriterien, die irgendein Task nennt
+	covered := map[string]map[string]bool{} // Feature → Kriterien erledigter Tasks
+	for _, r := range ix.Relations {
+		if r.Kind != objects.Covers {
+			continue
+		}
+		feat, crit, ok1 := strings.Cut(r.To, "#")
+		from, task, ok2 := strings.Cut(r.From, "#")
+		if !ok1 || !ok2 {
+			continue
+		}
+		if named[feat] == nil {
+			named[feat], covered[feat] = map[string]bool{}, map[string]bool{}
+		}
+		named[feat][crit] = true
+		typ, id, _ := strings.Cut(from, ":")
+		o := ix.Get(typ, id)
+		if o == nil {
+			continue
+		}
+		if h, ok := o.Fields.(objects.TaskHolder); ok && h.TaskStatus(task) == "done" {
+			covered[feat][crit] = true
+		}
+	}
+	for _, o := range ix.OfType(Type) {
+		f, ok := o.Fields.(Fields)
+		if !ok || len(named[o.Key()]) == 0 {
+			continue
+		}
+		p := &Progress{Covered: []string{}, Total: len(f.Criteria)}
+		seen := map[string]bool{}
+		for _, c := range f.Criteria {
+			if covered[o.Key()][c.ID] && !seen[c.ID] {
+				seen[c.ID] = true
+				p.Covered = append(p.Covered, c.ID)
+			}
+		}
+		f.Progress = p
+		o.Fields = f
+	}
 }

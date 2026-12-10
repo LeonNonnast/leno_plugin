@@ -20,6 +20,10 @@ export interface Finding { path: string; line: number | null; kind: string; mess
 export interface Relation { kind: string; from: string; to: string }
 export interface Section { name: string; line: number; text: string }
 export interface Idea { text: string; problem: string; goal: string; line: number }
+/** Ungeklärter Vorschlag oder offene Fachfrage in einer Datei (Feature, ADR). */
+export interface OpenQuestion { line: number; text: string }
+/** Fortschritt eines Features: abgedeckte Kriterien und alle; null heißt unbekannt. */
+export interface Progress { covered: string[]; total: number }
 
 export interface Item {
   type: string
@@ -39,6 +43,10 @@ export interface Item {
   sections: Section[]
   /** Konzept: warum die Datei nicht ausgelesen werden konnte; sonst leer. */
   message: string
+  /** Feature: Fortschritt aus leno; null, solange kein Task ein Kriterium nennt. */
+  progress: Progress | null
+  /** Feature, ADR: ungeklärte Vorschläge. */
+  open: OpenQuestion[]
 }
 
 export interface Objects {
@@ -117,7 +125,16 @@ function itemOf(o: Obj): Item | undefined {
       line: num(s.line),
       text: typeof s.text === 'string' ? lines(s.text).join('\n') : '',
     })),
+    progress: progressOf(o.progress),
+    open: arr(o.open).filter(isObj).map(q => ({ line: num(q.line), text: str(q.text) })).filter(q => q.text),
   }
+}
+
+/** Fortschritt aus leno: nur mit ganzer Zahl `total` ab 0, sonst unbekannt (null). */
+function progressOf(v: unknown): Progress | null {
+  if (!isObj(v) || typeof v.total !== 'number' || !Number.isInteger(v.total) || v.total < 0) return null
+  const covered = [...new Set(arr(v.covered).map(str).filter(Boolean))]
+  return { covered: covered.slice(0, v.total), total: v.total }
 }
 
 /** Liest die Objektausgabe. Objekte ohne Typ oder Namen entfallen. */

@@ -45,6 +45,7 @@ Nicht dazu gehören: Ablehnen oder Umschreiben von ADRs aus der Übersicht, auto
 | ADR hat keine lesbare Statuszeile | „annehmen“ bricht ab, Datei bleibt unverändert, Meldung nennt die Zeile |
 | Eingabefeld enthält schon Text | Verweis wird angehängt, nichts wird überschrieben |
 | Liste ist leer | Hinweis „nichts zu erledigen“ |
+| Eintrag ohne Datei, z. B. Prüfmeldung zum ganzen Repo | Klick legt den Text des Eintrags in „…“ ins Eingabefeld, „bearbeiten“ „Bearbeite „…““ (Vorschlag, offen) |
 
 ## Verweise und offene Fachfragen
 - Arbeitsstand: [I-0006](../intents/I-0006-work-progress.md); hängt an [I-0001](../intents/I-0001-intent-workflow.md) T2 (`feature:` und `covers:`) und an [object-model](object-model.md).

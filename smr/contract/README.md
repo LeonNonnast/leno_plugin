@@ -8,7 +8,7 @@ Gleiche Dateien ergeben Zeichen für Zeichen dieselbe Ausgabe, auf jedem Rechner
 
 | Feld | Inhalt |
 | --- | --- |
-| `format` | `leno.objects/1`. Eine neue Fassung bekommt eine neue Nummer; ein Client, der sie nicht kennt, zeigt einen Hinweis statt Daten. |
+| `format` | `leno.objects/1`. Eine neue Fassung bekommt eine neue Nummer; ein Client, der sie nicht kennt, zeigt einen Hinweis statt Daten. Zusätzliche Felder ergeben keine neue Fassung, Clients übergehen Felder, die sie nicht kennen (Vorschlag, offen). |
 | `types` | Typen, die `leno` ausliest, z. B. `["adr", "concept", "feature", "intent"]`. Nur für sie gibt es Kennzahlen; ein Typ ohne Adapter fehlt hier und in `objects`. |
 | `counts` | Anzahl je Typ aus `types` und `findings` |
 | `objects[]` | die Objekte, siehe unten |
@@ -19,10 +19,15 @@ Jedes Objekt hat `type`, `id`, `title`, `path` (relativ zum Repo), `line` und, w
 
 | Typ | `id` | Weitere Felder |
 | --- | --- | --- |
-| `feature` | Dateiname ohne `.md` | `story` (erster Absatz von „Verhalten und Nutzen“), `concept` (Pfad des verlinkten Konzepts oder `null`), `sections[]` mit `name`, `line`; `criteria[]` mit `id`, `line`, `text`, `isProposal`; `cases[]` mit `situation`, `expected`, `line` |
-| `adr` | `ADR-0001` | `status`: Wortlaut ohne Zusatz in Klammern, z. B. `angenommen` |
+| `feature` | Dateiname ohne `.md` | `story` (erster Absatz von „Verhalten und Nutzen“), `concept` (Pfad des verlinkten Konzepts oder `null`), `sections[]` mit `name`, `line`; `criteria[]` mit `id`, `line`, `text`, `isProposal`; `cases[]` mit `situation`, `expected`, `line`; `progress` (siehe unten); `open[]` (siehe unten) |
+| `adr` | `ADR-0001` | `status`: Wortlaut ohne Zusatz in Klammern, z. B. `angenommen`; `open[]` (siehe unten) |
 | `concept` | Ordner relativ zum Repo, `.` im Stamm | `title` nach der Titelregel aus [overview-start](../../docs/features/overview-start.md); `folder`, `depth` (0 im Stamm), `kind` (aus dem Kopf oder `null`), `uses[]` (aus dem Kopf); `idea` mit `text`, `problem`, `goal` (leer, wenn der Teil fehlt) und `line` (Zeile von „Ziel“, sonst von „Problem“; 0, wenn beides fehlt); `sections[]` mit `name`, `line`, `text` (ohne Kommentare, Platzhalterzeilen der Vorlage wie `[Wohin soll es gehen?]` und Hervorhebungen, Zeilen bleiben erhalten; leer heißt: Abschnitt ist leer); `message`: warum die Datei nicht ausgelesen werden konnte (z. B. `Datei nicht lesbar.`, dann Titel aus dem Ordner, `line` 1, keine Abschnitte), sonst leer |
 | `intent` | `I-0001` | `status`, `kind` (feature, bugfix, refactoring, docs, patch), `feature` (Wortlaut aus `feature:` oder `null`), `tasks[]` mit `id`, `title`, `status`, `line` |
+
+### Fortschritt und offene Fragen
+
+- `progress` eines Features: `covered` (Kennungen der Kriterien, die ein erledigter Task über `covers:` abdeckt, jede einmal, in der Reihenfolge des Features) und `total` (Anzahl aller Kriterien). `null`, solange kein Task ein Kriterium des Features nennt: Der Fortschritt ist dann unbekannt, nicht 0. Nennt ein Task ein Kriterium, das es nicht gibt, zählt es nicht; dafür gibt es eine Meldung. Gezählt werden die Intents im ausgecheckten Stand: Die Tasks des aktuellen Branches zählen mit, auch wenn er noch nicht gemergt ist; Tasks, die nur auf anderen Branches stehen, sieht `leno` nicht (Vorschlag, offen; weicht vom Vorschlag in intent-workflow ab, dass ungemergte Tasks nicht zählen). Regel: [work-progress](../../docs/features/work-progress.md), maßgeblich [intent-workflow](../../docs/features/intent-workflow.md) AC-05.
+- `open[]` mit `line` und `text`: ungeklärte Vorschläge, je Zeile einmal. Erkennungsregel (Vorschlag, offen): jede Zeile mit dem Kennzeichen „(Vorschlag, offen“, das nicht als Zitat („…“, `"…"` oder in Backticks) dasteht, und jeder Listenpunkt „Offen: …“ im Abschnitt „Verweise und offene Fachfragen“. Kopf, Code-Blöcke und HTML-Kommentare zählen nicht.
 
 ## Beziehungen
 

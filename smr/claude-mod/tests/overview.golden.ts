@@ -24,7 +24,7 @@ export const OVERVIEW = {
       "key": "decisions",
       "label": "offene Entscheidungen",
       "labelOne": "offene Entscheidung",
-      "value": 0
+      "value": 1
     },
     {
       "key": "intents",
@@ -198,7 +198,7 @@ export const OVERVIEW = {
       "intent"
     ],
     "counts": {
-      "adr": 2,
+      "adr": 3,
       "concept": 4,
       "feature": 4,
       "intent": 3,
@@ -211,14 +211,30 @@ export const OVERVIEW = {
         "title": "CSV als Exportformat",
         "path": "docs/adr/ADR-0001-format.md",
         "line": 1,
-        "status": "angenommen"
+        "status": "angenommen",
+        "open": []
       },
       {
         "type": "adr",
         "id": "ADR-0002",
         "title": "Offene Frage",
         "path": "docs/adr/ADR-0002-open.md",
-        "line": 1
+        "line": 1,
+        "open": []
+      },
+      {
+        "type": "adr",
+        "id": "ADR-0003",
+        "title": "Vorgeschlagen",
+        "path": "docs/adr/ADR-0003-proposed.md",
+        "line": 1,
+        "status": "vorgeschlagen",
+        "open": [
+          {
+            "line": 11,
+            "text": "(Vorschlag, offen) Erst CSV, später JSON."
+          }
+        ]
       },
       {
         "type": "concept",
@@ -381,7 +397,9 @@ export const OVERVIEW = {
           }
         ],
         "criteria": [],
-        "cases": []
+        "cases": [],
+        "progress": null,
+        "open": []
       },
       {
         "type": "feature",
@@ -448,6 +466,19 @@ export const OVERVIEW = {
             "expected": "Wert bleibt | erhalten",
             "line": 26
           }
+        ],
+        "progress": {
+          "covered": [
+            "AC-01",
+            "AC-03"
+          ],
+          "total": 3
+        },
+        "open": [
+          {
+            "line": 18,
+            "text": "AC-02 (Vorschlag, offen – Format nicht entschieden): Auch JSON ist möglich,"
+          }
         ]
       },
       {
@@ -466,6 +497,10 @@ export const OVERVIEW = {
           {
             "name": "Akzeptanzkriterien",
             "line": 6
+          },
+          {
+            "name": "Verweise und offene Fachfragen",
+            "line": 11
           }
         ],
         "criteria": [
@@ -482,7 +517,14 @@ export const OVERVIEW = {
             "isProposal": false
           }
         ],
-        "cases": []
+        "cases": [],
+        "progress": null,
+        "open": [
+          {
+            "line": 12,
+            "text": "Offen: Sollen doppelte Kennungen zusammengeführt werden?"
+          }
+        ]
       },
       {
         "type": "feature",
@@ -510,7 +552,9 @@ export const OVERVIEW = {
             "isProposal": false
           }
         ],
-        "cases": []
+        "cases": [],
+        "progress": null,
+        "open": []
       },
       {
         "type": "intent",

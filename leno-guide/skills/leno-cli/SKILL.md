@@ -1,6 +1,6 @@
 ---
 name: leno-cli
-description: Leno Guide – Befehle der CLI leno, mit Anlass und Grund. Einziger Ort der Befehlsreferenz; andere Leno-Skills verweisen hierher. Verwenden, wenn eine Leno-Datei (Konzept, Feature, Intent, ADR) angelegt, die Objekte eines Repos samt Beziehungen gelesen, Angaben geprüft, die nächste Intent-ID gebraucht oder die Leno-Prüfung eingerichtet oder ausgeführt wird.
+description: Leno Guide – Befehle der CLI leno, mit Anlass und Grund. Einziger Ort der Befehlsreferenz; andere Leno-Skills verweisen hierher. Verwenden, wenn eine Leno-Datei (Konzept, Feature, Intent, ADR) angelegt, eine Entscheidung angenommen, die Objekte eines Repos samt Beziehungen gelesen, Angaben geprüft, die nächste Intent-ID gebraucht oder die Leno-Prüfung eingerichtet oder ausgeführt wird.
 ---
 
 # Befehle von leno
@@ -22,6 +22,7 @@ Alle Befehle wirken im Repo des aktuellen Ordners; `--root <ordner>` vor dem Bef
 | `leno validate [pfad]` | Nach dem Bearbeiten einer Leno-Datei, vor dem Commit: Sind die Angaben eindeutig auslesbar, stimmen Bezüge (Feature, Akzeptanzkriterien)? Mit Pfad nur für diese Datei oder diesen Ordner. | Je Befund eine Zeile `Datei:Zeile: Meldung`; Exit 1 nur bei Fehlern, Hinweise lassen Exit 0. |
 | `leno new <typ> --title "…"` | Eine neue Leno-Datei anlegen: `feature` (`--slug <englischer-slug>`), `intent` (`--type feature\|bugfix\|refactoring\|docs\|patch`), `adr`, `concept` (`--dir <ordner>` für ein Konzept in einem Unterordner). Gibt den Pfad aus; danach fachlich ausfüllen. | Immer die eine Vorlage des Typs, nie eine zweite Kopie. Intents und ADRs bekommen die nächste freie ID (Intents über alle Branches); `--id` legt sie fest. Eine vorhandene Datei wird nie überschrieben; `--dir` gilt nur für `concept`, bleibt im Repo und nie in versteckten Ordnern wie `.git`; Feature, Intent und ADR liegen immer in ihrem Ablageordner aus `leno.yaml`. |
 | `leno template <typ>` | Die Vorlage und damit das Schema eines Typs nachlesen, z. B. welche `##`-Abschnitte ein Feature hat. | Dieselbe Vorlage, nach der `leno new` anlegt und `leno validate` prüft. |
+| `leno adr accept <id>` | Eine vorgeschlagene Entscheidung annehmen, nachdem der Mensch zugestimmt hat, z. B. über „annehmen“ im Reiter „Arbeit“ des Mods. | Ändert nur den Wert der Statuszeile von „vorgeschlagen“ auf „angenommen“ (Zusatz in Klammern entfällt, das Datum bleibt) und prüft das ADR danach. Abgelehnte, ersetzte oder unlesbare Statuszeilen bricht es ab, die Datei bleibt unverändert. Ablehnen oder Umschreiben gibt es bewusst nicht. |
 | `leno intent status [--json]` | Stand aller Intents: Typ, Status, erledigte Tasks. | Liest dieselben Intents wie die Commit-Prüfung. |
 | `leno intent next-id` | Nächste freie Intent-ID, wenn ein Branch vor der Datei entsteht. | Zählt Arbeitsordner und alle lokalen und entfernten Branches; zwei parallele Intents bekommen keine gleiche ID. |
 | `leno setup` | Leno-Prüfung in einem Repo einrichten: `leno.yaml`, Intent-Ordner, commit-msg-Hook. Gefahrlos wiederholbar. | Der Hook ruft `leno check commit-msg`; dieselben Regeln lokal und in der CI. |

@@ -178,7 +178,7 @@ func TestConflictAndConfig(t *testing.T) {
 
 func TestFilter(t *testing.T) {
 	ix := objects.Scan(copyTree(t, filepath.Join("testdata", "repo"))).Filter("adr")
-	if len(ix.Objects) != 2 || len(ix.Types) != 1 {
+	if len(ix.Objects) != 3 || len(ix.Types) != 1 {
 		t.Fatalf("%+v", ix.Objects)
 	}
 	for _, f := range ix.Findings {

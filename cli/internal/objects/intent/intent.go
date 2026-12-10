@@ -191,6 +191,16 @@ func link(ix *objects.Index) ([]objects.Relation, []objects.Finding) {
 	return rels, out
 }
 
+// TaskStatus liefert den Status eines Tasks („“, wenn es ihn nicht gibt).
+func (f Fields) TaskStatus(id string) string {
+	for _, t := range f.Tasks {
+		if t.ID == id {
+			return t.Status
+		}
+	}
+	return ""
+}
+
 func hasCriterion(o *objects.Object, id string) bool {
 	c, ok := o.Fields.(objects.CriteriaHolder)
 	if !ok {

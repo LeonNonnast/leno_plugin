@@ -152,7 +152,7 @@ test('Modell: die echte Ausgabe von leno (Golden-Datei) ergibt Kennzahlen und Gr
   const o = parseObjects(JSON.stringify(GOLDEN)).objects!
   expect(o.items.length).toBe(GOLDEN.objects.length)
   const v = viewOf(o)
-  expect(v.kpis.map(k => `${k.value} ${k.label}`)).toEqual(['4 Vorhaben', '4 Features', '2 Entscheidungen', '2 offene Arbeit', '32 Prüfmeldungen'])
+  expect(v.kpis.map(k => `${k.value} ${k.label}`)).toEqual(['4 Vorhaben', '4 Features', '3 Entscheidungen', '2 offene Arbeit', '32 Prüfmeldungen'])
   expect(v.groups.map(g => g.key)).toEqual(['concepts', 'features', 'adrs', 'work', 'hints'])
   const export_ = v.groups.find(g => g.key === 'features')!.rows.find(r => r.key === 'feature:export')!
   expect(export_.note).toBe('3 Kriterien · dazu: I-0001 (in Arbeit)')
@@ -235,7 +235,7 @@ test('Reiter: 1 bis 5 wählen, Platzhalter „folgt“', async ($, on) => {
   expect(await ui.find({ type: 'Text', text: /^Die Architektur in zwei Ebenen folgt \(I-0007\)\.$/ })).toBeDefined()
   expect(await ui.find({ key: 'row-task:I-0002/T2' })).toBeUndefined()
   await ui.press({ key: 'tab-work' })
-  expect(await ui.find({ type: 'Text', text: /Arbeit und Fortschritt folgt \(I-0006\)/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^Konzept → Feature/ })).toBeDefined()
   await ui.press({ key: 'tab-files' })
   expect(await ui.find({ type: 'Text', text: /geänderten Dateien folgt \(I-0008\)/ })).toBeDefined()
   await ui.press({ key: 'tab-worktrees' })
@@ -345,7 +345,7 @@ test('Neu laden: ein Lauf zur Zeit, das jüngste Ergebnis gewinnt, Wurzel nur ei
 test('Startseite: Kennzahlen und Konzepte kommen aus der echten Ausgabe von leno overview', () => {
   const r = parseOverview(JSON.stringify(OVERVIEW))
   expect(r.start!.kpis.map(k => `${k.value} ${k.label}`)).toEqual([
-    '4 Vorhaben', '4 Features', '6 Akzeptanzkriterien', '0 offene Entscheidungen', '1 Intents in Arbeit', '2 offene Tasks', '32 Prüfmeldungen',
+    '4 Vorhaben', '4 Features', '6 Akzeptanzkriterien', '1 offene Entscheidungen', '1 Intents in Arbeit', '2 offene Tasks', '32 Prüfmeldungen',
   ])
   // Nach Ordnertiefe, bei gleicher Tiefe alphabetisch nach Ordner (AC-02); Titelregel aus leno (AC-08).
   expect(r.start!.concepts.map(c => `${c.title} (${c.place})`)).toEqual([
@@ -380,7 +380,7 @@ test('Startseite: Idee ohne Problem und Ziel nennt beides als fehlend; unzuläss
 test('Startseite: Kennzahl mit Wert 1 in der Einzahl', () => {
   const r = parseOverview(JSON.stringify(OVERVIEW))
   expect(r.start!.kpis.map(kpiText)).toEqual([
-    '4 Vorhaben', '4 Features', '6 Akzeptanzkriterien', '0 offene Entscheidungen', '1 Intent in Arbeit', '2 offene Tasks', '32 Prüfmeldungen',
+    '4 Vorhaben', '4 Features', '6 Akzeptanzkriterien', '1 offene Entscheidung', '1 Intent in Arbeit', '2 offene Tasks', '32 Prüfmeldungen',
   ])
   expect(kpiText({ key: 'decisions', label: 'offene Entscheidungen', value: 1 })).toBe('1 offene Entscheidungen')
 })

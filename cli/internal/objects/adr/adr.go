@@ -20,10 +20,40 @@ var template string
 const Type = "adr"
 
 var (
-	nameRE   = regexp.MustCompile(`^ADR-[0-9]+`)
-	titleRE  = regexp.MustCompile(`^(ADR-[0-9]+)\s*[–—:-]\s*(.*)$`)
-	statusRE = regexp.MustCompile(`^(?:Entscheidungsstatus|Status):\s*(.+)$`)
+	nameRE  = regexp.MustCompile(`^ADR-[0-9]+`)
+	titleRE = regexp.MustCompile(`^(ADR-[0-9]+)\s*[–—:-]\s*(.*)$`)
+	// lineRE zerlegt die Statuszeile: Anfang bis zum Wert, Wert, Rest ab „·“.
+	lineRE = regexp.MustCompile(`^(\s*(?:Entscheidungsstatus|Status):[ \t]*)([^·]*?)([ \t]*·.*)?$`)
+	// looseRE: Zeile, die eine Statuszeile sein will, aber nicht lesbar ist
+	// (z. B. ohne Doppelpunkt). Zählt nur, wenn es keine lesbare gibt.
+	looseRE = regexp.MustCompile(`^\s*(?:Entscheidungsstatus\b|Status\s*:)`)
 )
+
+// statusLine ist die eine Regel, nach der Leser und `leno adr accept` die
+// Statuszeile finden: die erste Zeile ab dem Inhalt (Index body-1), die mit
+// „Entscheidungsstatus:“ oder „Status:“ beginnt; Code-Blöcke und
+// HTML-Kommentare zählen nicht (objects.Prose). at ist ihr Index (-1: keine),
+// m die Zerlegung nach lineRE. Gibt es keine, ist near der Index der ersten
+// Zeile, die eine Statuszeile sein will (-1: keine). lines sind ohne BOM und
+// ohne „\r“.
+func statusLine(lines []string, body int) (at int, m []string, near int) {
+	near = -1
+	var prose objects.Prose
+	for i := body - 1; i >= 0 && i < len(lines); i++ {
+		if prose.Skip(lines[i]) {
+			continue
+		}
+		if m := lineRE.FindStringSubmatch(lines[i]); m != nil {
+			return i, m, -1
+		}
+		if near < 0 && looseRE.MatchString(lines[i]) {
+			near = i
+		}
+	}
+	return -1, nil, near
+}
+
+const expected = "erwartet „Entscheidungsstatus: vorgeschlagen · Datum: …“"
 
 func init() {
 	objects.Register(&objects.Adapter{
@@ -56,16 +86,25 @@ func read(_ *objects.Context, f objects.File) (*objects.Object, []objects.Findin
 		title, line = id, 1
 	}
 	status := ""
-	for i := d.Body - 1; i < len(d.Lines); i++ {
-		if m := statusRE.FindStringSubmatch(strings.TrimSpace(d.Lines[i])); m != nil {
-			status = Status(m[1])
-			break
+	at, m, near := statusLine(d.Lines, d.Body)
+	switch {
+	case at >= 0:
+		if status = Status(m[2]); status == "" {
+			out = append(out, objects.Finding{Path: f.Path, Line: at + 1, Kind: objects.Hint, Message: "Statuszeile ohne Wert (" + expected + ")."})
 		}
-	}
-	if status == "" {
+	case near >= 0:
+		out = append(out, objects.Finding{Path: f.Path, Line: near + 1, Kind: objects.Hint,
+			Message: "„" + strings.TrimSpace(d.Lines[near]) + "“ ist keine lesbare Statuszeile (" + expected + ")."})
+	default:
 		out = append(out, objects.Finding{Path: f.Path, Kind: objects.Hint, Message: "Status fehlt (Zeile „Entscheidungsstatus: …“)."})
 	}
-	return &objects.Object{ID: id, Title: title, Line: line, Status: status}, out
+	return &objects.Object{ID: id, Title: title, Line: line, Status: status, Fields: Fields{Open: objects.OpenQuestions(d)}}, out
+}
+
+// Fields sind die Angaben eines ADRs im Vertrag über Status hinaus.
+type Fields struct {
+	// Open: ungeklärte Vorschläge (Kennzeichen „(Vorschlag, offen)“).
+	Open []objects.OpenQuestion `json:"open"`
 }
 
 // Status liefert den Wortlaut des Status ohne Zusatz in Klammern und ohne

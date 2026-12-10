@@ -57,14 +57,14 @@ class Skills(unittest.TestCase):
     def test_commands_only_in_leno_cli(self):
         # Befehlsreferenz an einem Ort (Feature object-model, AC-11): andere Skills nennen
         # keine leno-Aufrufe und kein create.py, sondern verlinken leno-cli.
-        call = re.compile(r'`leno (new|objects|validate|template|intent|check|setup)\b|create\.py')
+        call = re.compile(r'`leno (new|objects|validate|template|intent|check|setup|adr)\b|create\.py')
         for path in SKILLS:
             if path.parent.name == 'leno-cli':
                 continue
             with self.subTest(skill=path.parent.name):
                 self.assertIsNone(call.search(path.read_text(encoding='utf-8')))
         cli = (ROOT / 'skills' / 'leno-cli' / 'SKILL.md').read_text(encoding='utf-8')
-        for cmd in ('objects', 'validate', 'new', 'template', 'intent status', 'intent next-id', 'setup', 'check commit-msg', 'check range'):
+        for cmd in ('objects', 'validate', 'new', 'template', 'intent status', 'intent next-id', 'setup', 'check commit-msg', 'check range', 'adr accept'):
             with self.subTest(cmd=cmd):
                 self.assertIn(f'`leno {cmd}', cli)
 
