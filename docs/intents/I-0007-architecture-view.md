@@ -15,7 +15,7 @@ tasks:
     title: Reiter „Architektur“ im Mod mit zwei Ebenen, nach Art gruppiert, öffnen und zurück
     duties: [test]
     covers: [AC-01, AC-02, AC-08]
-    status: open
+    status: done
   - id: T3
     title: kind und uses im Konzeptkopf und der Reiter beschrieben
     duties: ["docs:leno-guide/skills/leno-problem-value/SKILL.md", "docs:smr/README.md"]
@@ -29,4 +29,5 @@ Abhängigkeit: beginnt nach [I-0004](I-0004-object-model.md) und nach [I-0005](I
 
 ## Offene Arbeitsfragen
 - Woher kommen die Kinder einer CLI, und welche Beziehungen lassen sich aus Manifesten verlässlich ableiten? Kinder und Mod-Erkennung: [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md) (vorgeschlagen). Beziehungen aus Manifesten: `require` und lokale `replace` in `go.mod` auf das Modul einer anderen Komponente, in `package.json` Abhängigkeiten mit `file:`/`link:` auf deren Ordner oder mit deren Paketnamen; `plugin.json` liefert keine (Vorschlag, offen).
-- Der Adapter liest `kind:` und `uses:` selbst aus `CONCEPT.md`, solange der Konzept-Adapter aus [I-0005](I-0005-overview-start.md) fehlt; die Client-Konzepte mit `uses:` kommen mit I-0005 T1. Bis dahin zeigt die Architektur dieses Repos die Clients ohne Pfeil zur CLI und mit Hinweis „kein Konzept“; AC-08 ist an einem Beispiel-Repo wie diesem getestet (`cli/internal/objects/testdata/arch`).
+- Der Adapter liest `kind:` und `uses:` selbst aus `CONCEPT.md`, solange der Konzept-Adapter aus [I-0005](I-0005-overview-start.md) fehlt; die Client-Konzepte mit `uses:` kommen mit I-0005 T1. Bis dahin zeigt die Architektur dieses Repos die Clients ohne Pfeil zur CLI und mit Hinweis „kein Konzept“; AC-08 ist an einem Beispiel-Repo wie diesem getestet (`cli/internal/objects/testdata/arch`, im Mod über die Kopie `smr/claude-mod/tests/golden-arch.ts`). Die Namen stehen dort nach Ordner sortiert: „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“.
+- Backspace ist ein Tasten-Hook auf dem Bereich; das Testkit von Claude Code kann ihn nicht auslösen. Geprüft ist die Funktion dahinter (`archBack`) und der Knopf „zurück“ (Taste z), der dasselbe tut.

@@ -6,9 +6,9 @@
 // defensiv und baut daraus Kennzahlen und Gruppen. Die Oberflächen lesen keine Markdown-Dateien;
 // erkannt, ausgelesen und verknüpft wird nur in leno.
 
-import type { Group, Kpi, Row, Target, View } from '../types'
+import type { ArchComponent, ArchPart, Architecture, Group, Kpi, Row, Target, View } from '../types'
 
-export type { Group, Kpi, Row, Target, View }
+export type { ArchComponent, ArchPart, Architecture, Group, Kpi, Row, Target, View }
 
 /** Vertrag, den dieses Modell liest. */
 export const FORMAT = 'leno.objects/1'
@@ -17,6 +17,8 @@ export interface Task { id: string; title: string; status: string; line: number 
 export interface Criterion { id: string; line: number; text: string; isProposal: boolean }
 export interface Finding { path: string; line: number | null; kind: string; message: string }
 export interface Relation { kind: string; from: string; to: string }
+/** Kind einer Komponente (Vertrag: children[] einer component). */
+export interface Child { name: string; part: string; path: string; component: string }
 
 export interface Item {
   type: string
@@ -30,6 +32,10 @@ export interface Item {
   story: string
   criteria: Criterion[]
   tasks: Task[]
+  /** Komponente: Art (client, cli, plugin, other), umgebende Komponente (ID), Kinder. */
+  kind: string
+  parent: string
+  children: Child[]
 }
 
 export interface Objects {
@@ -111,6 +117,12 @@ export function parseObjects(text: string): ParseResult {
       story: str(o.story),
       criteria: arr(o.criteria).filter(isObj).map(c => ({ id: str(c.id), line: num(c.line), text: str(c.text), isProposal: c.isProposal === true })),
       tasks: arr(o.tasks).filter(isObj).map(t => ({ id: str(t.id), title: str(t.title), status: str(t.status), line: num(t.line) })),
+      kind: type === 'component' ? str(o.kind) : '',
+      parent: type === 'component' ? str(o.parent) : '',
+      children:
+        type === 'component'
+          ? arr(o.children).filter(isObj).map(c => ({ name: str(c.name), part: str(c.part), path: safePath(c.path), component: str(c.component) })).filter(c => c.name)
+          : [],
     })
   }
   const relations = arr(raw.relations).filter(isObj).map(r => ({ kind: str(r.kind), from: str(r.from), to: str(r.to) }))
@@ -283,7 +295,8 @@ export function viewOf(o: Objects): View {
     ...(hints.length ? [{ key: 'hints', title: 'Prüfmeldungen', rows: hints }] : []),
   ]
 
-  return { isPreview: o.isPreview, kpis: kpisOf(o), groups, status: statusOf(o) }
+  const architecture = architectureOf(o)
+  return { isPreview: o.isPreview, kpis: kpisOf(o), groups, status: statusOf(o), ...(architecture ? { architecture } : {}) }
 }
 
 /** Statuszeile: was in Arbeit oder Prüfung ist, sonst ein kurzer Hinweis. */
@@ -306,3 +319,195 @@ export function plainText(v: View): string {
     ...v.groups.flatMap(g => ['', g.title, ...g.rows.map(r => `${'  '.repeat(r.indent ?? 0)}${r.text}${r.note ? ` – ${r.note}` : ''}`)]),
   ].join('\n')
 }
+
+// ── Architektur in zwei Ebenen (Feature architecture-view) ────────────────────
+
+/** Gruppen der obersten Ebene in fester Reihenfolge; unbekannte Arten danach, alphabetisch. */
+const KIND_GROUP: Record<string, string> = { client: 'Clients', cli: 'CLI', plugin: 'Plugins', other: 'Sonstiges' }
+const KIND_ONE: Record<string, string> = { client: 'Client', cli: 'CLI', plugin: 'Plugin', other: 'Sonstiges' }
+const KIND_ORDER = ['client', 'cli', 'plugin']
+/** Teile einer Komponente: Name eines Teils und der Mehrzahl (für „CLI (Befehle)“). */
+const PART: Record<string, { one: string; many: string }> = {
+  component: { one: 'Komponente', many: 'Komponenten' },
+  command: { one: 'Befehl', many: 'Befehle' },
+  program: { one: 'Programm', many: 'Programme' },
+  package: { one: 'Paket', many: 'Pakete' },
+}
+const kindGroup = (k: string) => KIND_GROUP[k] ?? (k || 'Sonstiges')
+const kindOne = (k: string) => KIND_ONE[k] ?? (k || 'Sonstiges')
+const kindRank = (k: string) => {
+  const i = KIND_ORDER.indexOf(k)
+  return i >= 0 ? i : k === 'other' || !k ? 99 : 50
+}
+
+/** Komponenten mit Beziehungen, wie leno sie liefert; fehlt, wenn leno keine Komponenten ausliest. */
+export function architectureOf(o: Objects): Architecture | undefined {
+  if (!o.types.includes('component')) return undefined
+  const comps = o.items.filter(i => i.type === 'component')
+  const keys = new Set(comps.map(keyOf))
+  const uses = o.relations.filter(r => r.kind === 'uses' && keys.has(r.from) && keys.has(r.to))
+  const components: ArchComponent[] = comps.map(c => {
+    const key = keyOf(c)
+    const parts: ArchPart[] = c.children.map(ch => ({
+      name: ch.name,
+      part: ch.part,
+      ...(ch.component && keys.has(`component:${ch.component}`) ? { opens: `component:${ch.component}` } : {}),
+      ...(ch.path ? { target: { path: ch.path, line: 1 } } : {}),
+    }))
+    return {
+      key,
+      name: c.title,
+      kind: c.kind || 'other',
+      parent: c.parent && keys.has(`component:${c.parent}`) ? `component:${c.parent}` : '',
+      parts,
+      uses: [...new Set(uses.filter(r => r.from === key).map(r => r.to))],
+      ...(c.path ? { target: { path: c.path, line: c.line } } : {}),
+    }
+  })
+  return { components }
+}
+
+/** Ein Eintrag einer Ebene: öffnet eine Komponente (opens) oder ist ein Teil ohne weitere Teile. */
+export interface ArchEntry {
+  key: string
+  text: string
+  note: string
+  /** Komponente, die sich öffnen lässt (hat Teile). */
+  opens?: string
+  target?: Target
+}
+
+/** Ein Abschnitt der unteren Ebene. */
+export interface ArchSection { key: string; title: string; entries: ArchEntry[] }
+
+/** Genau zwei Ebenen: oben Gruppen mit Pfeilen bzw. die geöffnete Komponente, darunter ihre Teile. */
+export interface ArchLevel {
+  /** Geöffnete Komponente; leer auf der obersten Ebene. */
+  opened: string
+  /** Obere Ebene: je Zeile Gruppen mit Pfeil oder die geöffnete Komponente und ihre Beziehungen. */
+  upper: { key: string; text: string; target?: Target }[]
+  /** Untere Ebene. */
+  lower: ArchSection[]
+  /** Hinweis statt Inhalt, z. B. „keine Komponenten erkannt“. */
+  hint?: string
+}
+
+export const ARCH_NONE = 'Keine Komponenten erkannt. Eine Komponente ist ein Ordner mit CONCEPT.md oder einem Manifest (plugin.json, package.json, go.mod).'
+export const ARCH_UNKNOWN = 'leno liefert noch keine Komponenten. Bitte leno aktualisieren: im Ordner cli des Marketplace „go install ./cmd/leno“.'
+export const ARCH_NO_PARTS = 'keine Teile'
+
+const partsNote = (c: ArchComponent) => {
+  if (c.parts.length === 0) return ARCH_NO_PARTS
+  const kinds = [...new Set(c.parts.map(p => p.part))]
+  if (kinds.length === 1) {
+    const p = PART[kinds[0]!]
+    if (p) return `${c.parts.length} ${c.parts.length === 1 ? p.one : p.many}`
+  }
+  return `${c.parts.length} Teile`
+}
+
+/** Was in Klammern hinter einer Gruppe steht: die Namen, bei nur einer Komponente deren Teile. */
+const groupNote = (cs: ArchComponent[]) => {
+  if (cs.length !== 1) return cs.map(c => c.name).join(', ')
+  const c = cs[0]!
+  const kinds = [...new Set(c.parts.map(p => p.part))]
+  if (kinds.length === 1 && PART[kinds[0]!]) return PART[kinds[0]!]!.many
+  return c.name
+}
+
+function partEntries(c: ArchComponent, byKey: Map<string, ArchComponent>): ArchEntry[] {
+  return c.parts.map((p, n) => {
+    const sub = p.opens ? byKey.get(p.opens) : undefined
+    const note = sub ? `${kindOne(sub.kind)} · ${partsNote(sub)}` : (PART[p.part]?.one ?? p.part)
+    return {
+      key: `${c.key}#${n}`,
+      text: p.name,
+      note,
+      ...(sub && sub.parts.length > 0 ? { opens: sub.key } : {}),
+      ...(p.target ? { target: p.target } : {}),
+    }
+  })
+}
+
+/**
+ * Die Ebene zu einem Weg geöffneter Komponenten (zuletzt geöffnete zuletzt). Einträge, die es nicht
+ * mehr gibt, entfallen; bleibt keiner, gilt die oberste Ebene.
+ */
+export function archLevel(a: Architecture | undefined, path: readonly string[]): ArchLevel {
+  if (!a) return { opened: '', upper: [], lower: [], hint: ARCH_UNKNOWN }
+  const byKey = new Map(a.components.map(c => [c.key, c]))
+  const open = [...path].reverse().find(k => byKey.has(k))
+  if (open) return openedLevel(byKey.get(open)!, a, byKey)
+  if (a.components.length === 0) return { opened: '', upper: [], lower: [], hint: ARCH_NONE }
+
+  // Oben: alle Komponenten nach Art. Ein Ordner ohne eigene Art, der nur andere Komponenten
+  // umfasst (z. B. smr), ist Rahmen, keine eigene Gruppe (Vorschlag, offen).
+  const hasSub = new Set(a.components.map(c => c.parent).filter(Boolean))
+  const shown = a.components.filter(c => !(c.kind === 'other' && hasSub.has(c.key)))
+  const kinds = [...new Set(shown.map(c => c.kind))].sort((x, y) => kindRank(x) - kindRank(y) || x.localeCompare(y))
+  const groupOf = new Map(shown.map(c => [c.key, c.kind]))
+  const label = (k: string) => {
+    const cs = shown.filter(c => c.kind === k)
+    return `${kindGroup(k)} (${groupNote(cs)})`
+  }
+  const arrows: [string, string][] = []
+  for (const c of shown) {
+    for (const t of c.uses) {
+      const to = groupOf.get(t)
+      if (to === undefined || to === c.kind) continue
+      if (!arrows.some(([f, x]) => f === c.kind && x === to)) arrows.push([c.kind, to])
+    }
+  }
+  arrows.sort((x, y) => kindRank(x[0]) - kindRank(y[0]) || kindRank(x[1]) - kindRank(y[1]))
+  const inArrow = new Set(arrows.flat())
+  const upper = [
+    ...arrows.map(([f, t]) => ({ key: `arrow:${f}>${t}`, text: `${label(f)} → ${label(t)}` })),
+    ...kinds.filter(k => !inArrow.has(k)).map(k => ({ key: `group:${k}`, text: label(k) })),
+  ]
+  const lower: ArchSection[] = kinds.map(k => {
+    const cs = shown.filter(c => c.kind === k)
+    if (cs.length === 1) {
+      const c = cs[0]!
+      return { key: `group:${k}`, title: `${kindGroup(k)} · ${c.name}`, entries: partEntries(c, byKey) }
+    }
+    return {
+      key: `group:${k}`,
+      title: kindGroup(k),
+      entries: cs.map(c => ({
+        key: c.key,
+        text: c.name,
+        note: partsNote(c),
+        ...(c.parts.length > 0 ? { opens: c.key } : {}),
+        ...(c.target ? { target: c.target } : {}),
+      })),
+    }
+  })
+  return { opened: '', upper, lower }
+}
+
+function openedLevel(c: ArchComponent, a: Architecture, byKey: Map<string, ArchComponent>): ArchLevel {
+  const name = (k: string) => byKey.get(k)?.name ?? k
+  const usedBy = a.components.filter(x => x.uses.includes(c.key)).map(x => x.name)
+  const upper = [
+    { key: `open:${c.key}`, text: `${c.name} (${kindOne(c.kind)})`, ...(c.target ? { target: c.target } : {}) },
+    ...(c.uses.length ? [{ key: 'uses', text: `→ nutzt ${c.uses.map(name).join(', ')}` }] : []),
+    ...(usedBy.length ? [{ key: 'used-by', text: `← genutzt von ${usedBy.join(', ')}` }] : []),
+  ]
+  const entries = partEntries(c, byKey)
+  return {
+    opened: c.key,
+    upper,
+    lower: [{ key: 'parts', title: 'Teile', entries }],
+    ...(entries.length === 0 ? { hint: ARCH_NO_PARTS } : {}),
+  }
+}
+
+/** Weg nach dem Öffnen: nur Komponenten mit Teilen; sonst bleibt alles, wie es ist. */
+export function archOpen(a: Architecture | undefined, path: readonly string[], key: string): string[] {
+  const c = a?.components.find(x => x.key === key)
+  if (!c || c.parts.length === 0) return [...path]
+  return [...path, key]
+}
+
+/** Weg nach „zurück“: auf der obersten Ebene bleibt er leer. */
+export const archBack = (path: readonly string[]): string[] => path.slice(0, -1)

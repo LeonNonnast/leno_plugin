@@ -12,6 +12,8 @@ export interface TabContext {
   loaded: Loaded
   /** Legt einen Verweis auf Datei und Zeile ins Eingabefeld des Chats. */
   toChat: (t: Target) => void
+  /** Reiter Architektur: Weg der geöffneten Komponenten, öffnen und zurück. */
+  arch: { path: readonly string[]; open: (key: string) => void; back: () => void }
 }
 
 export interface Tab {

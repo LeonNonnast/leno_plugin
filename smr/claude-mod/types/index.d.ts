@@ -14,6 +14,25 @@ export type Group = { key: string; title: string; rows: Row[] }
 
 export type Kpi = { key: string; label: string; value: number }
 
+/** Teil einer Komponente: Unterkomponente (opens), Befehl, Programm oder Paket. */
+export type ArchPart = { name: string; part: string; opens?: string; target?: Target }
+
+/** Komponente für den Reiter „Architektur“; key ist component:<ordner>. */
+export type ArchComponent = {
+  key: string
+  name: string
+  /** client, cli, plugin, other */
+  kind: string
+  /** umgebende Komponente (key) oder leer */
+  parent: string
+  parts: ArchPart[]
+  /** Komponenten (key), die diese nutzt */
+  uses: string[]
+  target?: Target
+}
+
+export type Architecture = { components: ArchComponent[] }
+
 /** Fertig aufbereitete Übersicht, wie Mod und VS-Code-Ansicht sie zeigen. */
 export type View = {
   isPreview: boolean
@@ -21,6 +40,8 @@ export type View = {
   groups: Group[]
   /** Kurzfassung für die Statuszeile. */
   status: string
+  /** Komponenten für den Reiter „Architektur“; fehlt, wenn leno keine Komponenten ausliest. */
+  architecture?: Architecture
 }
 
 /** Was der Mod zuletzt gelesen hat: die fertige Ansicht oder der Grund, warum es keine gibt. */
@@ -31,6 +52,6 @@ export type Loaded = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'project-overview': { loaded: Shaped<Loaded | null>; root: string; tab: number }
+    'project-overview': { loaded: Shaped<Loaded | null>; root: string; tab: number; arch: string[] }
   }
 }

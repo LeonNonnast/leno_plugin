@@ -8,6 +8,8 @@ Als jemand, der ein Repo verstehen will, sehe ich seine Architektur immer in gen
 ### Darstellung
 Der Reiter „Architektur“ zeigt zwei Ebenen. Oben stehen die Komponenten des Repos, gruppiert nach ihrer Art (z. B. Clients, CLI, Plugins), mit Pfeilen für die Beziehungen zwischen den Gruppen; darunter je Gruppe ihre Komponenten. Besteht eine Gruppe aus nur einer Komponente, stehen darunter deren Kinder (z. B. CLI → Befehle).
 
+Ein Ordner ohne eigene Art, der nur andere Komponenten umfasst (z. B. `smr/` um Mod und VS-Code-Ansicht), ist Rahmen und bildet oben keine eigene Gruppe (Vorschlag, offen).
+
 Eine Komponente lässt sich auswählen und öffnen; sie steht dann oben, ihre Kinder darunter. Zurück geht es zur vorigen Ansicht. Tasten (Vorschlag, offen): Enter öffnet, Backspace geht zurück.
 
 ### Objekttyp Komponente (`component`)

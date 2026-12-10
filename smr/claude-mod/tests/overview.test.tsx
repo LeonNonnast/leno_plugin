@@ -5,11 +5,13 @@
 import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import { judgeLeno, num, parseObjects, safePath, statusOf, str, viewOf } from '../hooks/model'
+import { ARCH_NONE, ARCH_NO_PARTS, ARCH_UNKNOWN, archBack, archLevel, archOpen, judgeLeno, num, parseObjects, safePath, statusOf, str, viewOf } from '../hooks/model'
 import { TABS, stepTab } from '../hooks/tabs'
 // Echte Ausgabe von leno für das Beispiel-Repo der CLI. Kopie von cli/internal/objects/testdata/repo.golden.json,
 // weil der Mod nur Code aus seinem Ordner laden darf; TestModCopy in der CLI hält sie gleich.
 import { GOLDEN } from './golden'
+// Ausgabe von leno für ein Beispiel-Repo wie dieses (Clients, CLI, smr als Rahmen); Kopie von arch.golden.json.
+import { ARCH_GOLDEN } from './golden-arch'
 
 const ROOT = '/repo'
 
@@ -201,7 +203,8 @@ test('Reiter: 1 bis 5 wählen, Platzhalter „folgt“', async ($, on) => {
   await open($)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'tab-architecture' })
-  expect(await ui.find({ type: 'Text', text: /^Die Architektur in zwei Ebenen folgt \(I-0007\)\.$/ })).toBeDefined()
+  // DATA kennt keine Komponenten (leno ohne Adapter): Hinweis statt leerer Fläche.
+  expect(await ui.find({ type: 'Text', text: /leno liefert noch keine Komponenten/ })).toBeDefined()
   expect(await ui.find({ key: 'row-task:I-0002/T2' })).toBeUndefined()
   await ui.press({ key: 'tab-work' })
   expect(await ui.find({ type: 'Text', text: /Arbeit und Fortschritt folgt \(I-0006\)/ })).toBeDefined()
@@ -303,5 +306,120 @@ test('Neu laden: ein Lauf zur Zeit, das jüngste Ergebnis gewinnt, Wurzel nur ei
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /ADR-2 Neu/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /ADR-1 Alt/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+// ── Reiter Architektur (Feature architecture-view) ───────────────────────────
+
+const comp = (id: string, title: string, kind: string, children: object[] = [], parent: string | null = null) => ({
+  type: 'component', id, title, path: `${id}/CONCEPT.md`, line: 1, kind, kindFrom: 'concept', dir: id,
+  concept: `${id}/CONCEPT.md`, manifest: null, parent, children,
+})
+const cmd = (name: string) => ({ name, part: 'command', path: `cli/cmd/leno/cmd_${name}.go`, component: null })
+
+/** Clients (Mod mit einem Teil, VS-Code-Ansicht ohne Teile), CLI mit Befehlen, Kreis CLI → Mod. */
+const ARCH = {
+  ...DATA,
+  types: ['adr', 'component', 'feature', 'intent'],
+  objects: [
+    comp('cli', 'leno', 'cli', [cmd('objects'), cmd('validate')]),
+    comp('smr/claude-mod', 'Mod', 'client', [{ name: 'Teil', part: 'component', path: 'smr/claude-mod/part/CONCEPT.md', component: 'smr/claude-mod/part' }]),
+    comp('smr/claude-mod/part', 'Teil', 'other', [cmd('x')], 'smr/claude-mod'),
+    comp('smr/vscode', 'VS-Code-Ansicht', 'client'),
+  ],
+  relations: [
+    { kind: 'uses', from: 'component:cli', to: 'component:smr/claude-mod' },
+    { kind: 'uses', from: 'component:smr/claude-mod', to: 'component:cli' },
+    { kind: 'uses', from: 'component:smr/vscode', to: 'component:cli' },
+  ],
+  findings: [],
+}
+const archOf = (data: object) => viewOf(parseObjects(JSON.stringify(data)).objects!).architecture
+
+test('Architektur: in diesem Repo „Clients (…) → CLI (Befehle)“ (AC-08, Beispiel-Repo wie dieses)', () => {
+  const a = archOf(ARCH_GOLDEN)!
+  const level = archLevel(a, [])
+  // smr ist nur Rahmen um Mod und VS-Code-Ansicht und bildet keine eigene Gruppe.
+  expect(level.upper.map(u => u.text)).toEqual(['Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)'])
+  expect(level.lower.map(s => s.title)).toEqual(['Clients', 'CLI · CLI'])
+  expect(level.lower[1]!.entries.map(e => `${e.text}: ${e.note}`)).toEqual(['objects: Befehl', 'validate: Befehl'])
+  expect(level.lower[1]!.entries[0]!.target).toEqual({ path: 'cli/cmd/leno/cmd_objects.go', line: 1 })
+  expect(level.lower[0]!.entries.map(e => `${e.text}: ${e.note}`)).toEqual(['Mod: keine Teile', 'VS-Code-Ansicht: keine Teile'])
+})
+
+test('Architektur: immer genau zwei Ebenen, nach Art gruppiert, Kreis ohne Absturz (AC-01, AC-04)', () => {
+  const a = archOf(ARCH)!
+  const top = archLevel(a, [])
+  expect(top.upper.map(u => u.text)).toEqual([
+    'Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)',
+    'CLI (Befehle) → Clients (Mod, VS-Code-Ansicht)',
+    'Sonstiges (Befehle)',
+  ])
+  expect(top.lower.map(s => s.title)).toEqual(['Clients', 'CLI · leno', 'Sonstiges · Teil'])
+  expect(top.lower[0]!.entries.map(e => [e.text, e.note, e.opens ?? ''])).toEqual([
+    ['Mod', '1 Komponente', 'component:smr/claude-mod'],
+    ['VS-Code-Ansicht', ARCH_NO_PARTS, ''],
+  ])
+  for (const path of [[], ['component:smr/claude-mod'], ['component:smr/claude-mod', 'component:smr/claude-mod/part']]) {
+    const l = archLevel(a, path)
+    expect(l.upper.length > 0 && l.lower.length > 0).toBe(true)
+  }
+})
+
+test('Architektur: öffnen und zurück (AC-02); ohne Teile bleibt Öffnen wirkungslos', () => {
+  const a = archOf(ARCH)!
+  let path = archOpen(a, [], 'component:smr/claude-mod')
+  let l = archLevel(a, path)
+  expect(l.opened).toBe('component:smr/claude-mod')
+  expect(l.upper.map(u => u.text)).toEqual(['Mod (Client)', '→ nutzt leno', '← genutzt von leno'])
+  expect(l.upper[0]!.target).toEqual({ path: 'smr/claude-mod/CONCEPT.md', line: 1 })
+  expect(l.lower[0]!.entries.map(e => [e.text, e.note, e.opens ?? ''])).toEqual([['Teil', 'Sonstiges · 1 Befehl', 'component:smr/claude-mod/part']])
+  path = archOpen(a, path, 'component:smr/claude-mod/part')
+  expect(archLevel(a, path).upper[0]!.text).toBe('Teil (Sonstiges)')
+  path = archBack(path)
+  expect(archLevel(a, path).opened).toBe('component:smr/claude-mod')
+  path = archBack(path)
+  expect(archLevel(a, path).opened).toBe('')
+  // Oberste Ebene, zurück: bleibt.
+  expect(archBack(path)).toEqual([])
+  // Ohne Teile: nichts passiert.
+  expect(archOpen(a, [], 'component:smr/vscode')).toEqual([])
+  // Eine Komponente, die es nach dem Neu laden nicht mehr gibt, fällt weg.
+  expect(archLevel(a, ['component:weg']).opened).toBe('')
+})
+
+test('Architektur: keine Komponenten oder leno ohne Komponenten ergibt einen Hinweis', () => {
+  expect(archLevel(archOf({ ...ARCH, objects: [], relations: [] }), []).hint).toBe(ARCH_NONE)
+  expect(archLevel(archOf(DATA), []).hint).toBe(ARCH_UNKNOWN)
+  // Das Beispiel-Repo der CLI hat Konzept und Dateien, aber keine Komponente.
+  expect(archLevel(archOf(GOLDEN), []).hint).toBe(ARCH_NONE)
+})
+
+// Backspace ist ein ui.key-Hook auf dem Bereich; den kann das Testkit nicht auslösen (nur Tasten eines
+// Client). Er ruft dasselbe archBack wie „zurück“, das hier und im Modell geprüft ist.
+test('Reiter Architektur: öffnen per Klick, zurück mit „zurück“', async ($, on) => {
+  const { fills } = engine(on, { leno: [{ exitCode: 0, stdout: JSON.stringify(ARCH) }] })
+  await open($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-architecture' })
+  expect(await ui.find({ type: 'Text', text: /^Clients \(Mod, VS-Code-Ansicht\) → CLI \(Befehle\)$/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^CLI · leno$/ })).toBeDefined()
+  expect(await ui.find({ key: 'arch-back' })).toBeUndefined()
+  // Ohne Teile kein Knopf zum Öffnen.
+  expect(await ui.find({ type: 'Button', key: 'arch-component:smr/vscode' })).toBeUndefined()
+
+  await ui.press({ key: 'arch-component:smr/claude-mod' })
+  expect(await ui.find({ type: 'Text', text: /^Mod \(Client\)$/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^Teile$/ })).toBeDefined()
+  await ui.press({ key: 'arch-component:smr/claude-mod#0' })
+  expect(await ui.find({ type: 'Text', text: /^Teil \(Sonstiges\)$/ })).toBeDefined()
+
+  await ui.press({ key: 'arch-back' })
+  expect(await ui.find({ type: 'Text', text: /^Mod \(Client\)$/ })).toBeDefined()
+  await ui.press({ key: 'arch-up-open:component:smr/claude-mod' })
+  expect(fills).toEqual([' @file:smr/claude-mod/CONCEPT.md:1 '])
+  await ui.press({ key: 'arch-back' })
+  expect(await ui.find({ type: 'Text', text: /^Clients \(Mod, VS-Code-Ansicht\) → CLI \(Befehle\)$/ })).toBeDefined()
+  expect(await ui.find({ key: 'arch-back' })).toBeUndefined()
   await ui.unmount()
 })
