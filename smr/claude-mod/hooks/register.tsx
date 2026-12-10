@@ -25,6 +25,7 @@ import type { FilesState, Loaded, Place, ShowState, Target, TreeNode, WorkFilter
 import { judgeChangelog, nextChangelog } from './changelog'
 import { FILES_LIMIT, FILES_TIMEOUT_MS, FLASH_MS, SETTLE_MS, judgeFiles, nextFiles, relativeTo } from './files'
 import { inboxOf } from './inbox'
+import { judgeInboxNext } from './inbox-next'
 import type { FilesRun } from './files'
 import { LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded, judgeOverview, lenoMissing, lenoNotInPath, lenoOldFor, lenoOldWithOther, plainText, refOf, str, viewOf } from './model'
 import { TABS, stepTab, tabIndex } from './tabs'
@@ -50,6 +51,8 @@ const repoAtom = atom({ plugin: 'project-overview', key: 'repo' } as const, ALL)
 const repoSearchAtom = atom({ plugin: 'project-overview', key: 'repoSearch' } as const, '')
 /** Einträge und „Noch nicht im Changelog“ für den Reiter „Changelog“. */
 const changelogAtom = atom({ plugin: 'project-overview', key: 'changelog' } as const, null, { shape: 'changelog-1' })
+/** Reiter „Eingang“: nächster Schritt für noch nicht committete Einträge (leno note next). */
+const inboxNextAtom = atom({ plugin: 'project-overview', key: 'inboxNext' } as const, null, { shape: 'inbox-next-1' })
 /** Geänderte Dateien für den Reiter „Dateien“. */
 const filesAtom = atom({ plugin: 'project-overview', key: 'files' } as const, null, { shape: 'files-1' })
 /** Gewählter Reiter (Index in TABS). */
@@ -407,6 +410,43 @@ async function refreshChangelogOnce($: EngineInterface): Promise<void> {
   await update($, changelogAtom, prev => nextChangelog(prev, verdict))
 }
 
+// ── Eingang nach dem Erfassen (Feature inbox, AC-13) ─────────────────────────
+
+// Wie der Changelog: gelesen wird nur, solange der Reiter „Eingang“ offen ist, beim Wechsel dorthin,
+// nach jeder Antwort und mit r; ein Lauf zur Zeit, ein Ergebnis für das vorige Repo wird verworfen.
+let inboxNextInFlight: Promise<void> | undefined
+let isInboxNextWanted = false
+
+const isInboxTab = async ($: EngineInterface) => TABS[wrap(await read($, tabAtom))]?.key === 'inbox'
+
+function refreshInboxNext($: EngineInterface): Promise<void> {
+  if (inboxNextInFlight) {
+    isInboxNextWanted = true
+    return inboxNextInFlight
+  }
+  inboxNextInFlight = (async () => {
+    try {
+      do {
+        isInboxNextWanted = false
+        await refreshInboxNextOnce($)
+      } while (isInboxNextWanted)
+    } finally {
+      inboxNextInFlight = undefined
+    }
+  })()
+  return inboxNextInFlight
+}
+
+async function refreshInboxNextOnce($: EngineInterface): Promise<void> {
+  if (!(await isInboxTab($))) return
+  const mine = epoch
+  const where = await whereOf($)
+  if (where.isAll) return
+  const next = judgeInboxNext((await lenoRun($, ['note', 'next', '--json'], where.root, LENO_TIMEOUT_MS)).run)
+  if (mine !== epoch) return
+  await update($, inboxNextAtom, () => next)
+}
+
 // ── Mehrere Repos (Feature multi-repo) ────────────────────────────────────────
 
 // Repos des Arbeitsordners: ein Lauf zur Zeit, Ergebnisse also in der Reihenfolge der Läufe.
@@ -470,13 +510,14 @@ async function selectRepo($: EngineInterface, path: string): Promise<void> {
   await update($, loaded, () => null)
   await update($, filesAtom, () => null)
   await update($, changelogAtom, () => null)
+  await update($, inboxNextAtom, () => null)
   await update($, archAtom, () => [])
   await update($, expandedAtom, () => ({}))
   await update($, detailsAtom, () => ({}))
   await update($, workflowsAtom, () => null)
   await update($, builderAtom, () => EMPTY_BUILDER)
   await clearNotice($)
-  await Promise.all([refreshRepo($), refreshChangelog($).catch(() => undefined)])
+  await Promise.all([refreshRepo($), refreshChangelog($).catch(() => undefined), refreshInboxNext($).catch(() => undefined)])
   if (await isFlowsTab($)) await refreshWorkflows($)
 }
 
@@ -571,6 +612,7 @@ const selectTab = async ($: EngineInterface, n: number) => {
   await update($, tabAtom, () => wrap(n))
   // Der Changelog wird erst gelesen, wenn jemand den Reiter öffnet.
   void refreshChangelog($).catch(() => undefined)
+  void refreshInboxNext($).catch(() => undefined)
   if (TABS[wrap(n)]?.key === 'workflows') await refreshWorkflows($).catch(() => undefined)
 }
 
@@ -578,6 +620,7 @@ const selectTab = async ($: EngineInterface, n: number) => {
 async function reload($: EngineInterface): Promise<Loaded> {
   await clearNotice($)
   void refreshChangelog($).catch(() => undefined)
+  void refreshInboxNext($).catch(() => undefined)
   const now = await refreshAll($)
   await refreshDetails($)
   if (await isFlowsTab($)) await refreshWorkflows($).catch(() => undefined)
@@ -806,6 +849,7 @@ export const register: Register = on => {
         fill: text => void fillChat($, text),
         accept: id => void accept($, id).catch(() => undefined),
         changelog: tab.key === 'changelog' ? await read($, changelogAtom) : null,
+        inboxNext: tab.key === 'inbox' ? await read($, inboxNextAtom) : null,
         prefix,
         notice: await read($, noticeAtom),
         instruction: await read($, instructionAtom),

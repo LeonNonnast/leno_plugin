@@ -6,7 +6,7 @@
 import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import { ALL, ALL_HINT, SEARCH_FROM, WORKSPACE_OLD, chosenRepo, judgeWorkspace, missingNote, nextWorkspace, parseWorkspace, refIn, repoOptions, repoPath, sumTitle, workspaceText } from '../hooks/workspace'
+import { ALL, ALL_HINT, SEARCH_FROM, WORKSPACE_OLD, chosenRepo, instructionIn, judgeWorkspace, missingNote, nextWorkspace, parseWorkspace, refIn, repoOptions, repoPath, sumTitle, workspaceText } from '../hooks/workspace'
 import { LENO_ABSENT } from '../hooks/model'
 
 const WS = '/ws'
@@ -92,6 +92,9 @@ type Opts = {
   overview?: (cwd: string) => Promise<Answer> | Answer
   /** Antwort auf `leno changelog --json`, je Ordner; fehlt: leno ohne Antwort. */
   changelog?: (cwd: string) => Promise<Answer> | Answer
+  /** Antwort auf `leno note next --json` bzw. `leno adr accept <id> --json`, je Ordner; fehlt: leno ohne Antwort. */
+  noteNext?: (cwd: string) => Answer
+  accept?: (cwd: string) => Answer
 }
 
 /** Engine-Ersatz: Sitzung in /ws; leno antwortet je Ordner (cwd) anders. */
@@ -125,6 +128,8 @@ function engine(on: On, opts: Opts) {
     if (e.argv[1] === 'overview') return res(opts.overview ? await opts.overview(cwd) : { exitCode: 0, stdout: overview(name) })
     if (e.argv[1] === 'files') return res({ exitCode: 0, stdout: files(`${name}.md`) })
     if (e.argv[1] === 'changelog' && opts.changelog) return res(await opts.changelog(cwd))
+    if (e.argv[1] === 'note' && e.argv[2] === 'next' && opts.noteNext) return res(opts.noteNext(cwd))
+    if (e.argv[1] === 'adr' && e.argv[2] === 'accept' && opts.accept) return res(opts.accept(cwd))
     return { deny: 'spawn leno ENOENT' } // worktrees: hier nicht geprüft
   })
   on('prompt.read', () => ({ value: { text: box.text, cursor: box.text.length } }))
@@ -515,5 +520,51 @@ test('Arbeitsordner: schlägt ein späteres Lesen des Changelogs fehl, bleiben d
   await ui.unmount()
   ui = await mount($)
   expect(await ui.find({ key: 'stale' })).toBeUndefined()
+  await ui.unmount()
+})
+
+// ── Commit-Anweisungen im Arbeitsordner ───────────────────────────────────────
+
+const branchStep = (path: string, branch: string, done: string) => ({
+  kind: 'branch',
+  text: `Kein aktiver Intent auf der Basis „main“: Änderung an ${path} auf den kurzen Branch ${branch} bringen.`,
+  branch,
+  instruction: `${done}; die Änderung an ${path} gehört zu keinem Intent. Bringe nur diese Datei auf den kurzen Branch ${branch}.`,
+})
+
+test('Modell: Commit-Anweisung im Arbeitsordner nennt das Repo, im Repo selbst unverändert', () => {
+  expect(instructionIn('alpha/', 'Committe x.')).toBe('Im Repo alpha: Committe x.')
+  expect(instructionIn('', 'Committe x.')).toBe('Committe x.')
+})
+
+test('Arbeitsordner: Commit-Anweisungen aus Eingang und „annehmen“ nennen das gewählte Repo', async ($, on) => {
+  const note = 'docs/inbox/N-0001-x.md'
+  const noteNext = { format: 'leno.note-next/1', notes: [{ id: 'N-0001', path: note }], message: '', next: branchStep(note, 'docs/N-0001-inbox', 'Eingangseintrag N-0001 ist erfasst') }
+  const adr = 'docs/adr/ADR-0001.md'
+  const accepted = {
+    format: 'leno.adr-accept/1', id: 'ADR-0001', changed: true, path: adr, line: 3, from: 'vorgeschlagen', message: 'ADR-0001 angenommen.', findings: [],
+    next: branchStep(adr, 'docs/ADR-0001-accepted', 'Entscheidung ADR-0001 ist angenommen'),
+  }
+  const { fills } = engine(on, {
+    workspace: { exitCode: 0, stdout: workspace(TWO) },
+    // Ein leno, das den Eingang kennt (Typ note).
+    overview: cwd => ({ exitCode: 0, stdout: overview(cwd.split('/').pop() ?? '').replace('"types":["adr","intent"]', '"types":["adr","intent","note"]') }),
+    noteNext: () => ({ exitCode: 0, stdout: JSON.stringify(noteNext) }),
+    accept: () => ({ exitCode: 0, stdout: JSON.stringify(accepted) }),
+  })
+  await open($)
+  let ui = await mount($)
+  await ui.select({ key: 'repo', value: 'alpha' })
+  await ui.unmount()
+  ui = await mount($)
+  await ui.press({ key: 'tab-inbox' })
+  await ui.press({ key: 'inbox-commit-instruction' })
+  expect(fills.at(-1)).toBe(`Im Repo alpha: ${noteNext.next.instruction} `)
+  await ui.press({ key: 'tab-work' })
+  // „ohne Feature“ ist offen, weil I-0001 läuft.
+  await ui.press({ key: 'row-tree:none/questions/adr:ADR-0001' })
+  await ui.press({ key: 'accept-tree:none/questions/adr:ADR-0001' })
+  await ui.press({ key: 'commit-instruction' })
+  expect(fills.at(-1)).toBe(`Im Repo alpha: ${accepted.next.instruction} `)
   await ui.unmount()
 })

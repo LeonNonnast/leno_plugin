@@ -31,6 +31,9 @@ Nach [object-model](F-0007-object-model.md) und [add-object-type](../../.agents/
 
 Eingangseinträge zählen für die Leno-Prüfung wie Intents als Planungsdateien, damit man sie auch auf einem Branch mit Intent `planned` committen kann (Vorschlag, offen).
 
+### Nach dem Erfassen
+`leno note add` committet nie. Legt es den Eintrag im aktuellen Repo an, nennt es danach den nächsten Schritt nach derselben Regel wie `leno adr accept` ([feature-tree](F-0016-feature-tree.md), „Nach dem Annehmen“, Variante A): auf einem Branch mit aktivem Intent „committen mit `Task: I-xxxx/Tn`“; auf der Basis oder einem Branch ohne aktiven Intent die Anweisung, nur die Eingangsdatei auf einen kurzen Branch `docs/<kennung>-inbox` zu bringen, dort mit `Leno-Exempt: all – Eingangseintrag <kennung> erfasst, nur die Eingangsdatei, gehört zu keinem Intent` zu committen und in die Basis zu mergen. `leno note next [--json]` nennt denselben Schritt für alle Einträge im Eingang, die noch nicht committet sind; damit zeigt ihn der Mod im Reiter „Eingang“ samt Knopf **[Commit-Anweisung in den Chat]**, der die Anweisung ins Eingabefeld legt. Abgeschickt wird erst vom Menschen. Ein Eintrag zum Plugin, der im Marketplace-Repo oder unter `~/.leno/inbox/` landet, bekommt keinen solchen Schritt; er wird beim Abarbeiten dort committet.
+
 ### Feedback zum Plugin
 Bezieht sich ein Eintrag auf Leno selbst – einen Skill des Leno Guide, `leno` oder den Mod –, schreibt `leno` ihn nicht ins aktuelle Repo, sondern in den Eingang des Marketplace-Repos. Den Ort kennt `leno` aus `marketplace:` in der Nutzereinstellung `~/.leno/config.yaml` (Vorschlag, offen; später aus der [Installation](F-0004-installation.md), siehe offene Fachfragen). Gibt es keinen lokalen Klon, landet der Eintrag unter `~/.leno/inbox/`. Die Meldung nennt immer, wohin geschrieben wurde.
 
@@ -72,12 +75,16 @@ Nicht dazu gehören: Einträge aus fremden Systemen (Issues, E-Mails), Abstimmen
 - AC-09: Gepusht wird nur, wenn es einen Remote gibt und der Mensch zugestimmt hat; sonst bleibt es beim lokalen Commit, und die Abschlussmeldung sagt das.
 - AC-10: `leno objects --json` liefert Eingangseinträge als Typ `note`; die Tests des Mods zeigen Kennzahl und Reiter aus der echten Ausgabe von `leno` für dieses Repo.
 - AC-11: Feedback zum Plugin aus einem anderen Repo: `leno note add` schreibt im Marketplace-Repo bzw. unter `~/.leno/inbox/` nur die Datei und committet dort nicht; als Bezug nimmt es nur einen Skill, einen `leno`-Befehl oder den Mod an, und einen Text mit Pfad, Ordnernamen, Remote (Adresse, Eigentümer, Name) oder einem Pfad bzw. Dateinamen des Ausgangsrepos lehnt es mit Hinweis auf die Stelle ab, auch in anderer Schreibweise (Vorschlag, offen).
+- AC-12: Legt `leno note add` den Eintrag im aktuellen Repo an, nennt es danach den nächsten Schritt wie `leno adr accept`: auf einem Branch mit aktivem Intent die Zeile `Task: I-xxxx/Tn`, auf der Basis oder ohne aktiven Intent einen kurzen Branch `docs/<kennung>-inbox` mit begründetem `Leno-Exempt`; `leno note next --json` liefert diesen Schritt für alle noch nicht committeten Einträge. Es committet nie selbst.
+- AC-13: Liegen im Eingang noch nicht committete Einträge, zeigt der Reiter „Eingang“ den nächsten Schritt aus `leno` und ohne aktiven Intent den Knopf [Commit-Anweisung in den Chat], der die Anweisung ins Eingabefeld legt, ohne abzuschicken.
 
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |
 | --- | --- |
 | Ablage `docs/inbox/` fehlt | wird beim ersten Eintrag angelegt |
 | Klon des Marketplace-Repos hat offene Änderungen oder steht auf einem anderen Branch | Eintrag wird geschrieben; committet wird ohnehin nicht (siehe „Feedback zum Plugin“) |
+| Eintrag auf `main` erfasst, weitere offene Änderungen im Ordner | die Anweisung nennt nur die Eingangsdateien; andere Änderungen bleiben, wo sie sind |
+| Mehrere Einträge erfasst, keiner committet | ein Schritt für alle: kurzer Branch nach dem ersten und letzten Eintrag, z. B. `docs/N-0004-N-0006-inbox` |
 | Derselbe Text wird zweimal erfasst | zwei Einträge; abgeglichen wird beim Abarbeiten |
 | Bezug nennt etwas, das es nicht gibt | Eintrag entsteht; `leno validate` gibt einen Hinweis |
 | Eintrag aus einem geschäftlichen Repo zum Plugin | landet im Marketplace-Repo als Datei ohne Commit; enthält nur das Verhalten des Plugins, keine Projektinhalte |

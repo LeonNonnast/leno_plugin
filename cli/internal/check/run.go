@@ -64,18 +64,41 @@ func reader(g gitx.Repo, prefix string) func(string) (string, bool) {
 func none(string) (string, bool) { return "", false }
 
 // IndexSnapshot liest den Stand des entstehenden Commits aus dem Index.
+// Bei `git commit --amend` ersetzt der Commit HEAD: Geändert ist dann, was
+// sich gegenüber dem Vorgänger von HEAD unterscheidet, und HEAD zählt nicht
+// zur Vorgeschichte (Feature intent-workflow, AC-14).
 func IndexSnapshot(g gitx.Repo, cfg *intent.Config, message string) (*Snapshot, error) {
 	_, hasHead := g.Try("rev-parse", "--verify", "-q", "HEAD")
-	changed, err := g.Files("diff", "--cached", "--name-only", "-z", "--no-renames")
+	amend, known := false, true
+	if hasHead {
+		amend, known = Amend()
+	}
+	parent := "HEAD"
+	if amend {
+		parent = "HEAD^"
+		if _, ok := g.Try("rev-parse", "--verify", "-q", "HEAD^"); !ok {
+			parent = "" // Amend des ersten Commits: alles im Index ist neu.
+		}
+	}
+	var changed map[string]bool
+	var err error
+	switch {
+	case !hasHead:
+		changed, err = g.Files("diff", "--cached", "--name-only", "-z", "--no-renames")
+	case parent == "":
+		changed, err = g.Files("ls-files", "-z")
+	default:
+		changed, err = g.Files("diff", "--cached", "--name-only", "-z", "--no-renames", parent, "--")
+	}
 	if err != nil {
 		return nil, err
 	}
 	var hist []HistEntry
 	readPrev := none
-	if hasHead {
-		spec := "HEAD"
+	if hasHead && parent != "" {
+		spec := parent
 		if b := resolveBase(g, cfg); b != "" {
-			spec = b + "..HEAD"
+			spec = b + ".." + parent
 		}
 		revs, err := g.Must("rev-list", "--reverse", "--no-merges", spec)
 		if err != nil {
@@ -84,14 +107,20 @@ func IndexSnapshot(g gitx.Repo, cfg *intent.Config, message string) (*Snapshot, 
 		if hist, err = history(g, gitx.Lines(revs)); err != nil {
 			return nil, err
 		}
-		readPrev = reader(g, "HEAD:")
+		readPrev = reader(g, parent+":")
 	}
 	files, err := g.Files("ls-files", "-z")
 	if err != nil {
 		return nil, err
 	}
+	var headFiles map[string]bool
+	if hasHead && !known {
+		if headFiles, err = changedIn(g, "HEAD"); err != nil {
+			return nil, err
+		}
+	}
 	return &Snapshot{Changed: changed, Read: reader(g, ":"), ReadPrev: readPrev,
-		Files: files, Message: message, History: hist}, nil
+		Files: files, Message: message, History: hist, AmendUnknown: hasHead && !known, HeadFiles: headFiles}, nil
 }
 
 // CommitSnapshot liest den Stand eines bestehenden Commits.

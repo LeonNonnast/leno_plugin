@@ -149,6 +149,22 @@ export const CHANGELOG_SELF = {
           "intents": [
             "I-0016"
           ]
+        },
+        {
+          "text": "Nach dem Erfassen nennt `leno note add` den nächsten Schritt wie `leno adr accept`; `leno note next` und der Reiter „Eingang“ zeigen ihn für noch nicht committete Einträge, ohne aktiven Intent mit Knopf für die Commit-Anweisung (I-0017).",
+          "line": 24,
+          "section": "",
+          "intents": [
+            "I-0017"
+          ]
+        },
+        {
+          "text": "Nacharbeit an erledigten Intents über einen Folge-Intent (`leno intent new --followup`); die Commit-Prüfung nennt diesen Weg und prüft bei `git commit --amend` den ganzen Commit (I-0017).",
+          "line": 25,
+          "section": "",
+          "intents": [
+            "I-0017"
+          ]
         }
       ],
       "intents": [
@@ -167,36 +183,21 @@ export const CHANGELOG_SELF = {
         "I-0013",
         "I-0014",
         "I-0015",
-        "I-0016"
+        "I-0016",
+        "I-0017"
       ]
     }
   ],
   "pending": {
     "since": {
-      "hash": "f57643965760ed75222722f8cd8a6b91ef8e65c0",
-      "subject": "docs: leno install im Leno Guide nach dem Merge von main"
+      "hash": "d28805336a00f53e8c2f69155ea892d7f6dfda6f",
+      "subject": "merge: main (I-0016) in feature/I-0017-followups, leno-guide 0.6.0"
     },
-    "count": 1,
+    "count": 0,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
-    "groups": [
-      {
-        "intent": "I-0016",
-        "title": "Installation über leno",
-        "path": "docs/intents/I-0016-installation.md",
-        "line": 1,
-        "status": "done",
-        "isKnown": true,
-        "count": 1,
-        "commits": [
-          {
-            "hash": "5bdcc4ccaf0ec7a1dd88b6ced2790c888a7713a9",
-            "subject": "docs: I-0016 abgeschlossen, Testdaten des Mods neu erzeugt"
-          }
-        ]
-      }
-    ],
+    "groups": [],
     "notes": []
   },
   "findings": []

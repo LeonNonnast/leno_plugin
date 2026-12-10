@@ -395,3 +395,68 @@ func TestCheckJSON(t *testing.T) {
 		t.Fatalf("commit-msg: %d %s", code, out)
 	}
 }
+
+// Feature intent-workflow, AC-13: Folge-Intent zu einem erledigten Intent.
+func TestIntentNewFollowup(t *testing.T) {
+	r := withFeature(t)
+	r.write("docs/intents/I-0001-export.md", "---\nid: I-0001\ntype: feature\ntitle: Export\nstatus: done\nfeature: export\ntasks:\n  - id: T1\n    title: A\n    duties: []\n    status: done\n---\n\n## Bezug und Änderung\nX.\n")
+	r.write("docs/intents/I-0002-laeuft.md", "---\nid: I-0002\ntype: feature\ntitle: Läuft\nstatus: in_progress\ntasks:\n  - id: T1\n    title: A\n    duties: []\n    status: open\n---\n\n## Bezug und Änderung\nX.\n")
+	if code, err := r.commit("docs: Intents\n\nLeno-Exempt: all – Testaufbau", true); code != 0 {
+		t.Fatal(err)
+	}
+	// Abgelehnt, ohne etwas anzulegen: unbekannt und noch laufend.
+	before, _, _ := r.git("status", "--porcelain")
+	for _, c := range []struct{ id, want string }{
+		{"I-0099", "Den Intent „I-0099“ gibt es nicht"},
+		{"I-0002", "I-0002 ist noch in_progress, nicht erledigt"},
+	} {
+		code, _, errOut := r.leno("intent", "new", "Nacharbeit", "--followup", c.id)
+		if code != 1 || !strings.Contains(errOut, c.want) || r.branch() != "main" {
+			t.Errorf("%s: code=%d err=%q branch=%s", c.id, code, errOut, r.branch())
+		}
+	}
+	if out, _, _ := r.git("status", "--porcelain"); out != before {
+		t.Fatalf("etwas angelegt:\n%s", out)
+	}
+	code, out, errOut := r.leno("intent", "new", "Review-Befund", "--followup", "I-0001", "--type", "bugfix", "--json")
+	if code != 0 {
+		t.Fatalf("%d %s %s", code, out, errOut)
+	}
+	var c workflow.Created
+	if err := json.Unmarshal([]byte(out), &c); err != nil {
+		t.Fatal(err)
+	}
+	if c.ID != "I-0003" || c.Branch != "fix/I-0003-review-befund" || c.Followup == nil || *c.Followup != "I-0001" ||
+		c.Feature == nil || *c.Feature != "export" || !strings.Contains(c.Message, "Nacharbeit zu I-0001") {
+		t.Fatalf("%+v", c)
+	}
+	raw, _ := os.ReadFile(filepath.Join(r.path, c.File))
+	if !strings.Contains(string(raw), "## Bezug und Änderung\nNacharbeit zu [I-0001](I-0001-export.md) (done).\n") {
+		t.Errorf("Verweis fehlt:\n%s", raw)
+	}
+	if in, errs := intent.Parse(string(raw)); len(errs) > 0 || !in.Is("feature", "export") {
+		t.Errorf("%v\n%s", errs, raw)
+	}
+	// Der Folge-Intent lässt sich committen.
+	r.git("add", c.File)
+	if code, err := r.commit("docs: Folge-Intent planen", true); code != 0 {
+		t.Fatalf("Commit: %s", err)
+	}
+}
+
+// Feature intent-workflow, AC-12: Arbeit auf dem Branch eines erledigten
+// Intents wird abgelehnt; die Meldung nennt den Folge-Intent.
+func TestDoneIntentNamesFollowup(t *testing.T) {
+	r := newRepo(t, goFlavor)
+	r.git("switch", "-q", "-c", "feature/I-0001-x")
+	r.write("docs/intents/I-0001-x.md", feat("done", tk{"T1", "done", ""}))
+	if code, err := r.commit("docs: erledigt\n\nLeno-Exempt: all – Testaufbau", true); code != 0 {
+		t.Fatal(err)
+	}
+	r.write("src/a.go", "package a\n")
+	code, errOut := r.commit("fix: Nacharbeit\n\nTask: I-0001/T1", true)
+	if code == 0 || !strings.Contains(errOut, "LENO L1 · Intent I-0001 ist bereits done.") ||
+		!strings.Contains(errOut, "leno intent new --followup I-0001") {
+		t.Fatalf("code=%d %s", code, errOut)
+	}
+}

@@ -22,6 +22,12 @@ type Snapshot struct {
 	Files    map[string]bool
 	Message  string
 	History  []HistEntry
+	// AmendUnknown: Im commit-msg-Hook ließ sich nicht feststellen, ob der
+	// Commit mit --amend entsteht. HeadFiles sind dann die Dateien, die HEAD
+	// geändert hat; eine Meldung zu L3 nennt den Ausweg nur, wenn die Pflicht
+	// mit ihnen erfüllt wäre, der Commit also ein Amend sein könnte.
+	AmendUnknown bool
+	HeadFiles    map[string]bool
 }
 
 // HistEntry ist ein früherer Commit des Branches.
@@ -245,9 +251,13 @@ func Check(snap *Snapshot, branch string, cfg *intent.Config) ([]Finding, []stri
 
 	iid := BranchIntent(branch)
 	if iid == "" {
-		out = append(out, Finding{"L1", fmt.Sprintf("Branch „%s“ enthält keine Intent-ID.", branch),
-			"Auf einem Intent-Branch wie feature/I-0012-kurztitel arbeiten; freie ID: " +
-				"'leno intent next-id'. Begründete Ausnahme: 'Leno-Exempt: all – <grund>'."})
+		hint := "Auf einem Intent-Branch wie feature/I-0012-kurztitel arbeiten; freie ID: " +
+			"'leno intent next-id'. Begründete Ausnahme: 'Leno-Exempt: all – <grund>'."
+		// Nennt die Task-Zeile einen erledigten Intent, ist es Nacharbeit (intent-workflow, AC-12).
+		if closed := closedIntents(tasksIn(msg), snap, cfg); len(closed) > 0 {
+			hint = followupHint(closed[0].id, closed[0].status)
+		}
+		out = append(out, Finding{"L1", fmt.Sprintf("Branch „%s“ enthält keine Intent-ID.", branch), hint})
 		return out, notes
 	}
 	paths := IntentFiles(snap.Files, cfg, iid)
@@ -325,8 +335,7 @@ func Check(snap *Snapshot, branch string, cfg *intent.Config) ([]Finding, []stri
 			"Im selben Commit 'status: in_progress' setzen, sobald die Umsetzung beginnt."})
 	}
 	if (status == "done" || status == "cancelled") && prevStatus == status && len(others) > 0 {
-		out = append(out, Finding{"L1", fmt.Sprintf("Intent %s ist bereits %s.", iid, status),
-			"Für neue Arbeit einen neuen Intent anlegen oder den Status bewusst zurücksetzen."})
+		out = append(out, Finding{"L1", fmt.Sprintf("Intent %s ist bereits %s.", iid, status), followupHint(iid, status)})
 	}
 
 	// L2 – Task-Trailer
@@ -336,8 +345,11 @@ func Check(snap *Snapshot, branch string, cfg *intent.Config) ([]Finding, []stri
 		t, known := tasks[r.Task]
 		switch {
 		case r.Intent != iid:
-			out = append(out, Finding{"L2", fmt.Sprintf("Trailer Task: %s/%s gehört nicht zum Intent dieses Branches (%s).", r.Intent, r.Task, iid),
-				fmt.Sprintf("Trailer auf %s ändern oder auf dem Branch des anderen Intents arbeiten.", iid)})
+			hint := fmt.Sprintf("Trailer auf %s ändern oder auf dem Branch des anderen Intents arbeiten.", iid)
+			if closed := closedIntents([]taskRef{r}, snap, cfg); len(closed) > 0 {
+				hint = fmt.Sprintf("Trailer auf einen Task von %s ändern; ", iid) + followupHint(r.Intent, closed[0].status)
+			}
+			out = append(out, Finding{"L2", fmt.Sprintf("Trailer Task: %s/%s gehört nicht zum Intent dieses Branches (%s).", r.Intent, r.Task, iid), hint})
 		case !known:
 			out = append(out, Finding{"L2", fmt.Sprintf("Task %s/%s steht nicht in %s.", iid, r.Task, path),
 				"Task in der Intent-Datei ergänzen (IDs nie wiederverwenden) oder Trailer korrigieren."})
@@ -452,9 +464,13 @@ func Check(snap *Snapshot, branch string, cfg *intent.Config) ([]Finding, []stri
 				continue
 			}
 			if problem := dutyProblem(duty, files, snap, cfg); problem != "" {
-				out = append(out, Finding{"L3", fmt.Sprintf("Task %s/%s abgeschlossen, Pflicht %s: %s", iid, t.ID, duty, problem),
-					fmt.Sprintf("Pflicht im Rahmen des Tasks erfüllen (Commit mit 'Task: %s/%s'), ", iid, t.ID) +
-						fmt.Sprintf("Pflicht im Intent korrigieren oder 'Leno-Exempt: %s – <grund>'.", duty)})
+				hint := fmt.Sprintf("Pflicht im Rahmen des Tasks erfüllen (Commit mit 'Task: %s/%s'), ", iid, t.ID) +
+					fmt.Sprintf("Pflicht im Intent korrigieren oder 'Leno-Exempt: %s – <grund>'.", duty)
+				if snap.AmendUnknown && dutyProblem(duty, union(files, snap.HeadFiles), snap, cfg) == "" {
+					hint += " Bei 'git commit --amend' erkennt leno hier nicht, was der ursprüngliche Commit schon geändert hat; " +
+						"dann die Änderung als eigenen Commit mit der Task-Zeile machen."
+				}
+				out = append(out, Finding{"L3", fmt.Sprintf("Task %s/%s abgeschlossen, Pflicht %s: %s", iid, t.ID, duty, problem), hint})
 			}
 		}
 	}
@@ -491,6 +507,53 @@ func Check(snap *Snapshot, branch string, cfg *intent.Config) ([]Finding, []stri
 		}
 	}
 	return out, notes
+}
+
+// followupHint: nächster Schritt für Nacharbeit an einem erledigten oder
+// abgebrochenen Intent (Feature intent-workflow, AC-12, Vorschlag, offen).
+func followupHint(iid, status string) string {
+	return fmt.Sprintf("%s ist %s und bleibt es; Nacharbeit bekommt einen Folge-Intent: "+
+		"'leno intent new --followup %s --type bugfix \"Titel\"' (Typ nach Art der Nacharbeit, z. B. docs oder refactoring), "+
+		"dort committen und mergen. Notausgang nur mit Grund: 'Leno-Exempt: all – <grund>'.", iid, status, iid)
+}
+
+type closedIntent struct{ id, status string }
+
+// closedIntents liefert die Intents aus den Task-Zeilen, die im Stand des
+// Commits erledigt oder abgebrochen sind, in der Reihenfolge der Zeilen.
+func closedIntents(refs []taskRef, snap *Snapshot, cfg *intent.Config) []closedIntent {
+	var out []closedIntent
+	seen := map[string]bool{}
+	for _, r := range refs {
+		if seen[r.Intent] {
+			continue
+		}
+		seen[r.Intent] = true
+		paths := IntentFiles(snap.Files, cfg, r.Intent)
+		if len(paths) != 1 {
+			continue
+		}
+		text, _ := snap.Read(paths[0])
+		in, errs := intent.Parse(text)
+		if in == nil || len(errs) > 0 {
+			continue
+		}
+		if st := in.Str("status"); st == "done" || st == "cancelled" {
+			out = append(out, closedIntent{r.Intent, st})
+		}
+	}
+	return out
+}
+
+func union(a, b map[string]bool) map[string]bool {
+	out := make(map[string]bool, len(a)+len(b))
+	for f := range a {
+		out[f] = true
+	}
+	for f := range b {
+		out[f] = true
+	}
+	return out
 }
 
 func statusStr(v any) string {

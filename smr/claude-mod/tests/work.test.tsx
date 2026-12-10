@@ -329,13 +329,16 @@ test('Modell: Baum aus der echten Ausgabe von leno für dieses Repo (AC-14)', ()
     expect(groups).toEqual([CRITERIA, QUESTIONS, TASKS].filter(g => groups.includes(g)))
     expect(f.children.every(c => c.children.length > 0)).toBe(true)
   }
-  // F-0016 mit I-0015 unter „Tasks“; offen, solange I-0015 läuft (in Arbeit oder in Prüfung).
+  // F-0016 mit I-0015 unter „Tasks“; offen, solange ein Intent dort läuft (in Arbeit oder in Prüfung),
+  // auch einer, der nur Kriterien abdeckt (z. B. I-0017).
   const tree16 = find(tree, 'tree:feature:F-0016')!
   expect(tree16.text).toBe('F-0016 Arbeit als Baum je Feature')
   expect(find(tree, 'tree:feature:F-0016/tasks/intent:I-0015')?.children.length).toBeGreaterThan(1)
-  expect(tree16.isOpenAtStart).toBe(['in_progress', 'review'].includes(selfStatus('I-0015')))
+  const intents16 = find(tree, 'tree:feature:F-0016/tasks')!.children.map(n => n.key.replace(/^.*\/intent:/, ''))
+  expect(intents16).toContain('I-0015')
+  expect(tree16.isOpenAtStart).toBe(intents16.some(id => ['in_progress', 'review'].includes(selfStatus(id))))
   // F-0016 hat Kriterien und offene Fragen aus der Datei.
-  expect(find(tree, 'tree:feature:F-0016/criteria')!.children.length).toBe(14)
+  expect(find(tree, 'tree:feature:F-0016/criteria')!.children.length).toBe(15)
   expect(find(tree, 'tree:feature:F-0016/questions')!.children.some(n => n.kind === 'question' && /^Offen:/.test(n.text))).toBe(true)
   // I-0011 setzt F-0012 um und deckt Kriterien von F-0014 ab: dort mit Hinweis.
   expect(find(tree, 'tree:feature:F-0012/tasks/intent:I-0011')?.note).not.toMatch(COVERS_ONLY)

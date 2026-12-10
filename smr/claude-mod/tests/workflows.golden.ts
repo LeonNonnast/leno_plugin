@@ -288,10 +288,6 @@ export const WORKFLOWS = {
               "label": "N-0001 Den Ort des Marketplace-Repos für Feedback zum Plugin aus der Installation lese…"
             },
             {
-              "value": "N-0003",
-              "label": "N-0003 Beim Ergänzen einer Task-Zeile mit git commit --amend meldet L3 „keine Testdate…"
-            },
-            {
               "value": "N-0004",
               "label": "N-0004 Prüfen, ob Codex die Hooks des Plugins leno-guide lädt: Laut Doku liest Codex d…"
             }

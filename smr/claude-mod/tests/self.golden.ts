@@ -19,13 +19,13 @@ export const SELF = {
       "key": "criteria_done",
       "label": "erledigte Akzeptanzkriterien",
       "labelOne": "erledigtes Akzeptanzkriterium",
-      "value": 139
+      "value": 145
     },
     {
       "key": "criteria",
       "label": "Akzeptanzkriterien",
       "labelOne": "Akzeptanzkriterium",
-      "value": 140
+      "value": 146
     },
     {
       "key": "decisions",
@@ -55,7 +55,7 @@ export const SELF = {
       "key": "inbox",
       "label": "neue Einträge im Eingang",
       "labelOne": "neuer Eintrag im Eingang",
-      "value": 3
+      "value": 2
     }
   ],
   "concepts": [
@@ -356,7 +356,7 @@ export const SELF = {
       "component": 5,
       "concept": 5,
       "feature": 16,
-      "intent": 16,
+      "intent": 17,
       "note": 4,
       "findings": 0
     },
@@ -587,6 +587,22 @@ export const SELF = {
             "intents": [
               "I-0016"
             ]
+          },
+          {
+            "text": "Nach dem Erfassen nennt `leno note add` den nächsten Schritt wie `leno adr accept`; `leno note next` und der Reiter „Eingang“ zeigen ihn für noch nicht committete Einträge, ohne aktiven Intent mit Knopf für die Commit-Anweisung (I-0017).",
+            "line": 24,
+            "section": "",
+            "intents": [
+              "I-0017"
+            ]
+          },
+          {
+            "text": "Nacharbeit an erledigten Intents über einen Folge-Intent (`leno intent new --followup`); die Commit-Prüfung nennt diesen Weg und prüft bei `git commit --amend` den ganzen Commit (I-0017).",
+            "line": 25,
+            "section": "",
+            "intents": [
+              "I-0017"
+            ]
           }
         ],
         "intents": [
@@ -605,7 +621,8 @@ export const SELF = {
           "I-0013",
           "I-0014",
           "I-0015",
-          "I-0016"
+          "I-0016",
+          "I-0017"
         ]
       },
       {
@@ -1673,82 +1690,100 @@ export const SELF = {
           },
           {
             "name": "Akzeptanzkriterien",
-            "line": 36
+            "line": 39
           },
           {
             "name": "Grenzfälle und Fehlerfälle",
-            "line": 49
+            "line": 55
           },
           {
             "name": "Verweise und offene Fachfragen",
-            "line": 74
+            "line": 82
           }
         ],
         "criteria": [
           {
             "id": "AC-01",
-            "line": 37,
+            "line": 40,
             "text": "Ein Befehl legt einen Intent mit der nächsten freien ID, passendem Branch und Intent-Datei aus der Leno-Vorlage an; der neue Intent erscheint danach im Stand des Branches.",
             "isProposal": false
           },
           {
             "id": "AC-02",
-            "line": 38,
+            "line": 41,
             "text": "Wird ein Feature angegeben, nennt der neue Intent es; ein nicht existierendes oder mehrdeutiges Feature wird abgelehnt, ohne dass etwas angelegt wird.",
             "isProposal": false
           },
           {
             "id": "AC-03",
-            "line": 39,
+            "line": 42,
             "text": "Die Prüfung meldet jeden Verweis auf ein nicht existierendes Feature oder Akzeptanzkriterium mit Datei und Zeile.",
             "isProposal": false
           },
           {
             "id": "AC-04",
-            "line": 40,
+            "line": 43,
             "text": "Ein Befehl zeigt für den aktuellen Branch den aktiven Intent und seine offenen Tasks.",
             "isProposal": false
           },
           {
             "id": "AC-05",
-            "line": 41,
+            "line": 44,
             "text": "Für jedes Feature ist abrufbar, welche seiner Akzeptanzkriterien durch erledigte Tasks abgedeckt sind (z. B. „2 von 7“).",
             "isProposal": false
           },
           {
             "id": "AC-06",
-            "line": 42,
+            "line": 45,
             "text": "Ist kein Intent aktiv, wird eine Änderung an einer Datei, die keine Planungsdatei ist, vor dem Schreiben abgefangen; die Meldung nennt den Befehl zum Anlegen.",
             "isProposal": true
           },
           {
             "id": "AC-07",
-            "line": 43,
+            "line": 46,
             "text": "Änderungen an Planungsdateien sind ohne aktiven Intent möglich.",
             "isProposal": false
           },
           {
             "id": "AC-08",
-            "line": 44,
+            "line": 47,
             "text": "Die bestehenden Regeln L1–L4 und L6 gelten bei Commit und in der CI unverändert, ergänzt um AC-03.",
             "isProposal": false
           },
           {
             "id": "AC-09",
-            "line": 45,
+            "line": 48,
             "text": "Beim Sitzungsstart erscheint der Stand des Branches als Hinweis.",
             "isProposal": false
           },
           {
             "id": "AC-10",
-            "line": 46,
+            "line": 49,
             "text": "Jede genutzte Ausnahme (`Leno-Exempt`) ist im Stand sichtbar.",
             "isProposal": false
           },
           {
             "id": "AC-11",
-            "line": 47,
+            "line": 50,
             "text": "Jede Meldung nennt in Alltagssprache den nächsten Schritt; auf Wunsch liefert jeder Befehl dieselbe Auskunft maschinenlesbar.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-12",
+            "line": 51,
+            "text": "Arbeitet ein Commit auf dem Branch eines erledigten oder abgebrochenen Intents oder trägt er eine Task-Zeile zu einem solchen Intent, nennt die Ablehnung als nächsten Schritt einen Folge-Intent mit `leno intent new --followup <kennung>` und die begründete Ausnahme als Notausgang.",
+            "isProposal": true
+          },
+          {
+            "id": "AC-13",
+            "line": 52,
+            "text": "`leno intent new --followup <kennung>` legt einen Intent an, der im Abschnitt „Bezug und Änderung“ auf den erledigten Intent verweist und ohne `--feature` dessen Feature übernimmt; einen unbekannten oder noch nicht erledigten Intent lehnt es ab, ohne etwas anzulegen.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-14",
+            "line": 53,
+            "text": "Wird ein Commit mit `git commit --amend` ergänzt, zählt die Commit-Prüfung für die Pflichten eines Tasks alle Dateien des ganzen Commits, nicht nur die neu hinzugefügten; kann `leno` ein Amend nicht erkennen, nennt die Meldung zu L3 diesen Fall und den Ausweg.",
             "isProposal": false
           }
         ],
@@ -1756,107 +1791,117 @@ export const SELF = {
           {
             "situation": "`main` ohne Intent",
             "expected": "Stand meldet „kein Intent aktiv“; Änderungen außer Planungsdateien werden abgefangen (siehe AC-06)",
-            "line": 52
+            "line": 58
           },
           {
             "situation": "`mode: warn` in `leno.yaml`",
             "expected": "Sperre meldet nur und lässt die Änderung durch, wie die Commit-Prüfung (Vorschlag, offen)",
-            "line": 53
+            "line": 59
           },
           {
             "situation": "Intent ist `planned`",
             "expected": "gilt nicht als aktiv (Vorschlag, offen); nur Planungsdateien sind frei",
-            "line": 54
+            "line": 60
           },
           {
             "situation": "Branch ohne Intent-ID, detached HEAD",
             "expected": "gilt als „kein Intent aktiv“; Meldung nennt den Befehl zum Anlegen",
-            "line": 55
+            "line": 61
           },
           {
             "situation": "Branch fällt unter `exempt_branches`",
             "expected": "keine Sperre, keine Prüfung; im Stand als Ausnahme sichtbar",
-            "line": 56
+            "line": 62
           },
           {
             "situation": "Branch nennt einen Intent, den es nicht gibt",
             "expected": "Prüfung und Sperre melden den fehlenden Intent und den Befehl zum Anlegen",
-            "line": 57
+            "line": 63
           },
           {
             "situation": "Intent ist `done` oder `cancelled`",
-            "expected": "gilt nicht als aktiv; neue Änderungen brauchen einen neuen Intent",
-            "line": 58
+            "expected": "gilt nicht als aktiv; neue Änderungen brauchen einen neuen Intent, Nacharbeit einen Folge-Intent (`--followup`, Vorschlag, offen)",
+            "line": 64
+          },
+          {
+            "situation": "Folge-Intent zu einem Intent, der noch `in_progress` oder `review` ist",
+            "expected": "wird abgelehnt; die Meldung nennt den Branch des Intents, auf dem weitergearbeitet wird",
+            "line": 65
+          },
+          {
+            "situation": "`git commit --amend` ergänzt die Task-Zeile oder eine Datei",
+            "expected": "geprüft wird der ganze Commit gegen seinen Vorgänger, wie später in der CI",
+            "line": 66
           },
           {
             "situation": "Ausnahme per `Leno-Exempt`",
             "expected": "wird angenommen, aber im Stand sichtbar gemacht",
-            "line": 59
+            "line": 67
           },
           {
             "situation": "Änderung über die Shell statt über Datei-Werkzeuge",
             "expected": "der Hook greift nicht; Commit- und CI-Prüfung bleiben das Sicherheitsnetz",
-            "line": 60
+            "line": 68
           },
           {
             "situation": "`leno` fehlt oder bricht ab",
             "expected": "Hook meldet das verständlich und lässt die Änderung durch (Vorschlag, offen); Commit- und CI-Prüfung bleiben das Sicherheitsnetz",
-            "line": 61
+            "line": 69
           },
           {
             "situation": "Client ohne Hooks (z. B. Codex, ungeprüft)",
             "expected": "keine Sperre, kein Sitzungshinweis; Commit- und CI-Prüfung greifen",
-            "line": 62
+            "line": 70
           },
           {
             "situation": "Task nennt Akzeptanzkriterien, Intent nennt kein Feature",
             "expected": "Prüfung meldet den fehlenden Feature-Bezug",
-            "line": 63
+            "line": 71
           },
           {
             "situation": "Feature-Name passt zu mehreren Features (z. B. in mehreren Ablagen)",
             "expected": "wird abgelehnt mit Liste der Treffer",
-            "line": 64
+            "line": 72
           },
           {
             "situation": "Akzeptanzkriterium wird nach Abschluss entfernt oder umbenannt",
             "expected": "Prüfung meldet den verwaisten Verweis; der Fortschritt zählt es nicht mehr",
-            "line": 65
+            "line": 73
           },
           {
             "situation": "Tasks auf ungemergten Branches oder `cancelled`",
             "expected": "zählen nicht zum Fortschritt (Vorschlag, offen)",
-            "line": 66
+            "line": 74
           },
           {
             "situation": "Ein Akzeptanzkriterium durch mehrere Tasks abgedeckt",
             "expected": "zählt einmal, sobald einer davon erledigt ist (Vorschlag, offen)",
-            "line": 67
+            "line": 75
           },
           {
             "situation": "Anlegen, wenn der Branch schon existiert",
             "expected": "wird abgelehnt, nichts wird angelegt",
-            "line": 68
+            "line": 76
           },
           {
             "situation": "Anlegen mit ungesicherten Änderungen",
             "expected": "wird abgelehnt oder fragt nach; nichts geht verloren",
-            "line": 69
+            "line": 77
           },
           {
             "situation": "Anlegen ohne `leno.yaml`",
             "expected": "Standardablage gilt; Meldung nennt, wo der Intent liegt",
-            "line": 70
+            "line": 78
           },
           {
             "situation": "ID ist auf einem entfernten Branch schon vergeben",
             "expected": "nächste freie ID berücksichtigt alle bekannten Branches; Konflikt wird gemeldet",
-            "line": 71
+            "line": 79
           },
           {
             "situation": "Mehrere Ablagen im Repo (z. B. `docs/features/` im Stamm und in einem Unterordner)",
             "expected": "Features und Intents werden in allen Ablagen gefunden; doppelte IDs werden gemeldet",
-            "line": 72
+            "line": 80
           }
         ],
         "progress": {
@@ -1871,9 +1916,12 @@ export const SELF = {
             "AC-08",
             "AC-09",
             "AC-10",
-            "AC-11"
+            "AC-11",
+            "AC-12",
+            "AC-13",
+            "AC-14"
           ],
-          "total": 11
+          "total": 14
         },
         "open": [
           {
@@ -1881,59 +1929,71 @@ export const SELF = {
             "text": "**Aktiver Intent** (Vorschlag, offen): Der aktuelle Branch nennt die ID eines Intents, dessen Status `in_progress` oder `review` ist. Ein Intent mit `planned` erlaubt nur Planungsdateien, wie die bisherige Regel L1."
           },
           {
-            "line": 42,
+            "line": 32,
+            "text": "Nacharbeit an einem erledigten oder abgebrochenen Intent bekommt einen Folge-Intent (Vorschlag, offen). Die Regel steht nur im Skill leno-intent (`leno-guide/skills/leno-intent/SKILL.md`, Abschnitt „Nacharbeit an erledigten Intents“); hier stehen die Kriterien AC-12 und AC-13."
+          },
+          {
+            "line": 45,
             "text": "AC-06 (Vorschlag, offen – Sperren statt Warnen, mit `mode: warn` nur melden): Ist kein Intent aktiv, wird eine Änderung an einer Datei, die keine Planungsdatei ist, vor dem Schreiben abgefangen; die Meldung nennt den Befehl zum Anlegen."
           },
           {
-            "line": 53,
+            "line": 51,
+            "text": "AC-12 (Vorschlag, offen): Arbeitet ein Commit auf dem Branch eines erledigten oder abgebrochenen Intents oder trägt er eine Task-Zeile zu einem solchen Intent, nennt die Ablehnung als nächsten Schritt einen Folge-Intent mit `leno intent new --followup <kennung>` und die begründete Ausnahme als Notausgang."
+          },
+          {
+            "line": 59,
             "text": "| `mode: warn` in `leno.yaml` | Sperre meldet nur und lässt die Änderung durch, wie die Commit-Prüfung (Vorschlag, offen) |"
           },
           {
-            "line": 54,
+            "line": 60,
             "text": "| Intent ist `planned` | gilt nicht als aktiv (Vorschlag, offen); nur Planungsdateien sind frei |"
           },
           {
-            "line": 61,
+            "line": 69,
             "text": "| `leno` fehlt oder bricht ab | Hook meldet das verständlich und lässt die Änderung durch (Vorschlag, offen); Commit- und CI-Prüfung bleiben das Sicherheitsnetz |"
           },
           {
-            "line": 66,
+            "line": 74,
             "text": "| Tasks auf ungemergten Branches oder `cancelled` | zählen nicht zum Fortschritt (Vorschlag, offen) |"
           },
           {
-            "line": 67,
+            "line": 75,
             "text": "| Ein Akzeptanzkriterium durch mehrere Tasks abgedeckt | zählt einmal, sobald einer davon erledigt ist (Vorschlag, offen) |"
           },
           {
-            "line": 76,
+            "line": 84,
             "text": "Offen: Sperrt der Hook oder warnt er nur? Vorschlag, umgesetzt: Ohne aktiven Intent sperrt er (auf `main` wie auf jedem Branch), mit `mode: warn` meldet er nur; auf einem Branch mit aktivem Intent ist alles frei – Leon entscheidet."
           },
           {
-            "line": 77,
+            "line": 85,
             "text": "Offen: Definition „aktiver Intent“ (Vorschlag oben, so umgesetzt: `in_progress` oder `review`)."
           },
           {
-            "line": 78,
+            "line": 86,
             "text": "Offen: Welche Befehle meint AC-11 mit „jeder Befehl“? Vorschlag, umgesetzt: alle Befehle, die Auskunft geben (`intent new`, `current`, `guard`, `status`, `next-id`, `validate`, `check`), haben `--json`; die Hooks antworten ohnehin als JSON."
           },
           {
-            "line": 79,
+            "line": 87,
             "text": "Offen: Verhalten, wenn `leno` fehlt oder abbricht – Vorschlag, umgesetzt: warnen und durchlassen, weil Commit- und CI-Prüfung ohnehin greifen und ein kaputtes Werkzeug die Arbeit nicht anhalten soll – Leon entscheidet."
           },
           {
-            "line": 80,
+            "line": 88,
             "text": "Offen: Die Commit-Prüfung (L7) sucht Features nur in `features_dir`, `leno validate` auch über Kopf und Ablage-Konvention. Damit `leno intent new` keinen Intent anlegt, den die Commit-Prüfung ablehnt, nimmt es mit `--feature` nur Features aus `features_dir` an (Vorschlag, offen; betrifft AC-03 bei mehreren Ablagen)."
           },
           {
-            "line": 81,
+            "line": 89,
+            "text": "Offen: Nacharbeit an erledigten Intents über einen Folge-Intent statt Wiederöffnen oder Ausnahme (Vorschlag, offen; Regel und Gründe im Skill leno-intent, `leno-guide/skills/leno-intent/SKILL.md`). Ob der Verweis ein eigenes Feld im Kopf bekommt (z. B. `followup:`), ist offen; vorerst steht er als Link im Text – Leon entscheidet."
+          },
+          {
+            "line": 90,
             "text": "Offen: Mehrere Ablagen in einem Repo – wie werden sie benannt, und gilt eine ID-Folge für alle?"
           },
           {
-            "line": 82,
+            "line": 91,
             "text": "Offen: Wem gehört die Einrichtung im Zielprojekt (Hooks, CI, `leno.yaml`)? Vorschlag: Feature [Installation](F-0004-installation.md) oder eigenes Feature „Projekt einrichten“."
           },
           {
-            "line": 83,
+            "line": 92,
             "text": "Offen: endgültige Befehlsnamen; lädt Codex Hooks aus Plugins (ungeprüft, betrifft AC-06 und AC-09)?"
           }
         ]
@@ -3129,82 +3189,94 @@ export const SELF = {
           },
           {
             "name": "Akzeptanzkriterien",
-            "line": 63
+            "line": 66
           },
           {
             "name": "Grenzfälle und Fehlerfälle",
-            "line": 76
+            "line": 81
           },
           {
             "name": "Verweise und offene Fachfragen",
-            "line": 93
+            "line": 100
           }
         ],
         "criteria": [
           {
             "id": "AC-01",
-            "line": 64,
+            "line": 67,
             "text": "`leno note add --kind idee|feedback|fehler --about <ziel> \"Text\"` legt `docs/inbox/N-xxxx-<slug>.md` mit Kennung, Art, Herkunft Mensch, Bezug, Status „neu“, Datum und Text an und nennt den Pfad.",
             "isProposal": false
           },
           {
             "id": "AC-02",
-            "line": 65,
+            "line": 68,
             "text": "Mit `--from agent` steht als Herkunft der Agent.",
             "isProposal": false
           },
           {
             "id": "AC-03",
-            "line": 66,
+            "line": 69,
             "text": "`leno validate` meldet unbekannte Art oder Status, fehlenden Bezug, einen übernommenen oder erledigten Eintrag ohne Ergebnis, einen verworfenen Eintrag ohne Grund und ein `inbox_dir` außerhalb des Repos, jeweils mit Datei und Zeile; der Slug im Dateinamen besteht nur aus `a-z`, Ziffern und Bindestrichen.",
             "isProposal": false
           },
           {
             "id": "AC-04",
-            "line": 67,
+            "line": 70,
             "text": "Bezieht sich ein Eintrag auf einen Skill, `leno` oder den Mod, schreibt `leno` ihn in den Eingang des Marketplace-Repos (Ort aus `marketplace:` in `~/.leno/config.yaml`, Vorschlag, offen), ohne lokalen Klon nach `~/.leno/inbox/`; die Meldung nennt den Ort.",
             "isProposal": false
           },
           {
             "id": "AC-05",
-            "line": 68,
+            "line": 71,
             "text": "Der Skill leno-guide weist den Agenten an, Behinderungen durch einen Skill oder `leno` selbst mit `--from agent` zu erfassen und in seiner Abschlussmeldung zu nennen.",
             "isProposal": false
           },
           {
             "id": "AC-06",
-            "line": 69,
+            "line": 72,
             "text": "Die Startseite zeigt die Kennzahl „Eingang: n neu“; ein Klick darauf öffnet den Reiter „Eingang“.",
             "isProposal": false
           },
           {
             "id": "AC-07",
-            "line": 70,
+            "line": 73,
             "text": "Der Reiter „Eingang“ zeigt alle Einträge nach Status, neue zuerst, je mit Art, Herkunft, Bezug und Text; ein Klick legt einen Verweis ins Eingabefeld.",
             "isProposal": false
           },
           {
             "id": "AC-08",
-            "line": 71,
+            "line": 74,
             "text": "Im Workflow-Builder gibt es den Ablauf „Eingang abarbeiten“: je Eintrag Feature oder Intent anlegen, direkt korrigieren mit dem Standard-Abschluss oder verwerfen; danach steht der Status mit Ergebnis im Eintrag, bei einer Korrektur im selben Commit.",
             "isProposal": false
           },
           {
             "id": "AC-09",
-            "line": 72,
+            "line": 75,
             "text": "Gepusht wird nur, wenn es einen Remote gibt und der Mensch zugestimmt hat; sonst bleibt es beim lokalen Commit, und die Abschlussmeldung sagt das.",
             "isProposal": false
           },
           {
             "id": "AC-10",
-            "line": 73,
+            "line": 76,
             "text": "`leno objects --json` liefert Eingangseinträge als Typ `note`; die Tests des Mods zeigen Kennzahl und Reiter aus der echten Ausgabe von `leno` für dieses Repo.",
             "isProposal": false
           },
           {
             "id": "AC-11",
-            "line": 74,
+            "line": 77,
             "text": "Feedback zum Plugin aus einem anderen Repo: `leno note add` schreibt im Marketplace-Repo bzw. unter `~/.leno/inbox/` nur die Datei und committet dort nicht; als Bezug nimmt es nur einen Skill, einen `leno`-Befehl oder den Mod an, und einen Text mit Pfad, Ordnernamen, Remote (Adresse, Eigentümer, Name) oder einem Pfad bzw. Dateinamen des Ausgangsrepos lehnt es mit Hinweis auf die Stelle ab, auch in anderer Schreibweise (Vorschlag, offen).",
+            "isProposal": false
+          },
+          {
+            "id": "AC-12",
+            "line": 78,
+            "text": "Legt `leno note add` den Eintrag im aktuellen Repo an, nennt es danach den nächsten Schritt wie `leno adr accept`: auf einem Branch mit aktivem Intent die Zeile `Task: I-xxxx/Tn`, auf der Basis oder ohne aktiven Intent einen kurzen Branch `docs/<kennung>-inbox` mit begründetem `Leno-Exempt`; `leno note next --json` liefert diesen Schritt für alle noch nicht committeten Einträge. Es committet nie selbst.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-13",
+            "line": 79,
+            "text": "Liegen im Eingang noch nicht committete Einträge, zeigt der Reiter „Eingang“ den nächsten Schritt aus `leno` und ohne aktiven Intent den Knopf [Commit-Anweisung in den Chat], der die Anweisung ins Eingabefeld legt, ohne abzuschicken.",
             "isProposal": false
           }
         ],
@@ -3212,67 +3284,77 @@ export const SELF = {
           {
             "situation": "Ablage `docs/inbox/` fehlt",
             "expected": "wird beim ersten Eintrag angelegt",
-            "line": 79
+            "line": 84
           },
           {
             "situation": "Klon des Marketplace-Repos hat offene Änderungen oder steht auf einem anderen Branch",
             "expected": "Eintrag wird geschrieben; committet wird ohnehin nicht (siehe „Feedback zum Plugin“)",
-            "line": 80
+            "line": 85
+          },
+          {
+            "situation": "Eintrag auf `main` erfasst, weitere offene Änderungen im Ordner",
+            "expected": "die Anweisung nennt nur die Eingangsdateien; andere Änderungen bleiben, wo sie sind",
+            "line": 86
+          },
+          {
+            "situation": "Mehrere Einträge erfasst, keiner committet",
+            "expected": "ein Schritt für alle: kurzer Branch nach dem ersten und letzten Eintrag, z. B. `docs/N-0004-N-0006-inbox`",
+            "line": 87
           },
           {
             "situation": "Derselbe Text wird zweimal erfasst",
             "expected": "zwei Einträge; abgeglichen wird beim Abarbeiten",
-            "line": 81
+            "line": 88
           },
           {
             "situation": "Bezug nennt etwas, das es nicht gibt",
             "expected": "Eintrag entsteht; `leno validate` gibt einen Hinweis",
-            "line": 82
+            "line": 89
           },
           {
             "situation": "Eintrag aus einem geschäftlichen Repo zum Plugin",
             "expected": "landet im Marketplace-Repo als Datei ohne Commit; enthält nur das Verhalten des Plugins, keine Projektinhalte",
-            "line": 83
+            "line": 90
           },
           {
             "situation": "Eintrag zum Plugin aus einem geschäftlichen Repo nennt im Bezug oder Text einen Pfad, den Ordnernamen oder den Kundennamen, soweit er im Ordner oder Remote steht",
             "expected": "`leno note add` legt nichts an und nennt die Stelle (Vorschlag, offen); ein Kundenname, der nirgends im Repo steht, wird nicht erkannt",
-            "line": 84
+            "line": 91
           },
           {
             "situation": "`inbox_dir` oder `docs/inbox` ist ein Link aus dem Repo hinaus",
             "expected": "`leno note add` legt nichts an",
-            "line": 85
+            "line": 92
           },
           {
             "situation": "Zwei `leno note add` gleichzeitig (z. B. parallele Agenten)",
             "expected": "verschiedene Kennungen",
-            "line": 86
+            "line": 93
           },
           {
             "situation": "Text ergibt keinen Slug (nur Sonderzeichen) oder ist sehr lang",
             "expected": "Slug `eintrag` bzw. auf 40 Zeichen gekürzt; die Kennung hält den Namen eindeutig",
-            "line": 87
+            "line": 94
           },
           {
             "situation": "`inbox_dir` ist absolut oder enthält `..`",
             "expected": "`leno validate` meldet einen Fehler; `leno note add` legt nichts an",
-            "line": 88
+            "line": 95
           },
           {
             "situation": "Kein Remote",
             "expected": "Abarbeiten endet mit lokalem Commit bzw. `merge --no-ff`; kein Push",
-            "line": 89
+            "line": 96
           },
           {
             "situation": "Mensch lehnt Push ab",
             "expected": "lokaler Stand bleibt; Abschlussmeldung nennt, was noch nicht gepusht ist",
-            "line": 90
+            "line": 97
           },
           {
             "situation": "Arbeitsordner mit mehreren Repos, Auswahl „alle“",
             "expected": "Kennzahl als Summe; Reiter braucht ein gewähltes Repo ([multi-repo](F-0006-multi-repo.md))",
-            "line": 91
+            "line": 98
           }
         ],
         "progress": {
@@ -3287,9 +3369,11 @@ export const SELF = {
             "AC-08",
             "AC-09",
             "AC-10",
-            "AC-11"
+            "AC-11",
+            "AC-12",
+            "AC-13"
           ],
-          "total": 11
+          "total": 13
         },
         "open": [
           {
@@ -3301,35 +3385,35 @@ export const SELF = {
             "text": "Eingangseinträge zählen für die Leno-Prüfung wie Intents als Planungsdateien, damit man sie auch auf einem Branch mit Intent `planned` committen kann (Vorschlag, offen)."
           },
           {
-            "line": 35,
+            "line": 38,
             "text": "Bezieht sich ein Eintrag auf Leno selbst – einen Skill des Leno Guide, `leno` oder den Mod –, schreibt `leno` ihn nicht ins aktuelle Repo, sondern in den Eingang des Marketplace-Repos. Den Ort kennt `leno` aus `marketplace:` in der Nutzereinstellung `~/.leno/config.yaml` (Vorschlag, offen; später aus der [Installation](F-0004-installation.md), siehe offene Fachfragen). Gibt es keinen lokalen Klon, landet der Eintrag unter `~/.leno/inbox/`. Die Meldung nennt immer, wohin geschrieben wurde."
           },
           {
-            "line": 42,
+            "line": 45,
             "text": "**Text und Bezug:** Nennen sie den Pfad oder Ordnernamen des Ausgangsrepos, aus einem Remote die Adresse, einen eigenen Host, Eigentümer bzw. Organisation, Projekt oder Namen des Repos, einen Pfad, den es im Ausgangsrepo gibt, oder den Namen einer Datei, die Git dort verfolgt, legt `leno note add` nichts an und nennt die Stelle; der Text wird dann neu und allgemein formuliert. Verglichen wird ohne Rücksicht auf Groß- und Kleinschreibung, Umlaute und Trennzeichen (`Geheim_Repo` = `geheim-repo`). Pfade, die Leno selbst anlegt (`docs/inbox`, `leno.yaml` …), und bekannte Git-Hosts (`github.com` …) zählen nicht. Das ist eine Annäherung, keine vollständige Erkennung: Ein Kundenname, der weder im Ordner noch im Remote steht, oder ein umschriebener Inhalt kommt durch; dafür gilt die Anweisung im Skill (Vorschlag, offen)."
           },
           {
-            "line": 46,
+            "line": 49,
             "text": "Der Skill [leno-guide](../../leno-guide/skills/leno-guide/) weist den Agenten an: Behindert ihn ein Skill oder `leno` (unklare oder widersprüchliche Anweisung, fehlender Befehl, falsche oder unverständliche Meldung), erfasst er das selbst als `feedback` oder `fehler` mit `--from agent` und nennt es in seiner Abschlussmeldung. Höchstens ein Eintrag je Ursache und Sitzung (Vorschlag, offen). Fehler im Projekt des Nutzers gehören nicht hierher."
           },
           {
-            "line": 74,
+            "line": 77,
             "text": "AC-11: Feedback zum Plugin aus einem anderen Repo: `leno note add` schreibt im Marketplace-Repo bzw. unter `~/.leno/inbox/` nur die Datei und committet dort nicht; als Bezug nimmt es nur einen Skill, einen `leno`-Befehl oder den Mod an, und einen Text mit Pfad, Ordnernamen, Remote (Adresse, Eigentümer, Name) oder einem Pfad bzw. Dateinamen des Ausgangsrepos lehnt es mit Hinweis auf die Stelle ab, auch in anderer Schreibweise (Vorschlag, offen)."
           },
           {
-            "line": 84,
+            "line": 91,
             "text": "| Eintrag zum Plugin aus einem geschäftlichen Repo nennt im Bezug oder Text einen Pfad, den Ordnernamen oder den Kundennamen, soweit er im Ordner oder Remote steht | `leno note add` legt nichts an und nennt die Stelle (Vorschlag, offen); ein Kundenname, der nirgends im Repo steht, wird nicht erkannt |"
           },
           {
-            "line": 95,
+            "line": 102,
             "text": "Offen: Den Ort des Marketplace-Repos aus der [Installation](F-0004-installation.md) lesen statt aus `~/.leno/config.yaml`: Eintrag [N-0001](../inbox/N-0001-den-ort-des-marketplace-repos-fuer.md) im Eingang."
           },
           {
-            "line": 96,
+            "line": 103,
             "text": "Beantwortet: Einträge aus `~/.leno/inbox/` übernimmt der Ablauf [Eingang abarbeiten](../../leno-guide/workflows/inbox.md) (Schritt 1) mit neuer Kennung ins Marketplace-Repo (Vorschlag, offen)."
           },
           {
-            "line": 97,
+            "line": 104,
             "text": "Offen: Heißen Art und Status im Kopf deutsch (`idee`, `neu`) wie in der Befehlszeile? Vorschlag: ja, wie im Befehl."
           }
         ]
@@ -3768,11 +3852,11 @@ export const SELF = {
           },
           {
             "name": "Grenzfälle und Fehlerfälle",
-            "line": 78
+            "line": 79
           },
           {
             "name": "Verweise und offene Fachfragen",
-            "line": 93
+            "line": 94
           }
         ],
         "criteria": [
@@ -3859,63 +3943,69 @@ export const SELF = {
             "line": 76,
             "text": "Die Tests des Mods zeigen den Baum mit Gruppen, Filter und Details aus der echten Ausgabe von `leno` für dieses Repo.",
             "isProposal": false
+          },
+          {
+            "id": "AC-15",
+            "line": 77,
+            "text": "Die Testdaten des Mods aus `leno show` für dieses Repo hängen nicht von den gerade vorhandenen lokalen Branches ab: Sie entstehen ohne Branch-Liste, und dieselben Dateien ergeben dieselben Testdaten.",
+            "isProposal": false
           }
         ],
         "cases": [
           {
             "situation": "Feature ohne Kriterien",
             "expected": "Zeile ohne Balken mit Hinweis „keine Kriterien“ (work-progress), Gruppe „Kriterien“ entfällt; ohne Fragen und Intents gilt es nicht als erledigt und steht auch unter „Offen“",
-            "line": 81
+            "line": 82
           },
           {
             "situation": "Entscheidung, auf die mehrere Features verweisen",
             "expected": "steht bei jedem von ihnen; Annehmen wirkt überall",
-            "line": 82
+            "line": 83
           },
           {
             "situation": "Intent deckt Kriterien zweier Features ab",
             "expected": "steht unter beiden; beim fremden Feature mit dem Hinweis „deckt hier nur Kriterien ab“ (Vorschlag, offen)",
-            "line": 83
+            "line": 84
           },
           {
             "situation": "Filter „Offen“, aber nichts mehr offen",
             "expected": "Hinweis „nichts offen“ und wie man auf „Alle“ umschaltet",
-            "line": 84
+            "line": 85
           },
           {
             "situation": "`leno show` kennt die Kennung nicht",
             "expected": "Details zeigen „nicht gefunden“, Knöpfe außer [@ in den Chat] entfallen",
-            "line": 85
+            "line": 86
           },
           {
             "situation": "`leno` ist zu alt für `show`",
             "expected": "Details zeigen „leno ist zu alt“, der Baum selbst bleibt nutzbar",
-            "line": 86
+            "line": 87
           },
           {
             "situation": "Abschnitt einer Entscheidung fehlt oder ist leer",
             "expected": "steht als „nicht beschrieben“ da, statt zu fehlen",
-            "line": 87
+            "line": 88
           },
           {
             "situation": "Intent ohne Branch",
             "expected": "Details zeigen „kein Branch“",
-            "line": 88
+            "line": 89
           },
           {
             "situation": "Annehmen auf der Basis mit weiteren offenen Änderungen im Ordner",
             "expected": "die Anweisung nennt nur die ADR-Datei; andere Änderungen bleiben, wo sie sind",
-            "line": 89
+            "line": 90
           },
           {
             "situation": "Entscheidung ist schon angenommen",
             "expected": "kein [annehmen]; `leno adr accept` meldet „nichts geändert“ und keinen nächsten Schritt",
-            "line": 90
+            "line": 91
           },
           {
             "situation": "Arbeitsordner mit mehreren Repos, Auswahl „alle“",
             "expected": "Hinweis, dass ein Repo gewählt werden muss ([multi-repo](F-0006-multi-repo.md))",
-            "line": 91
+            "line": 92
           }
         ],
         "progress": {
@@ -3933,9 +4023,10 @@ export const SELF = {
             "AC-11",
             "AC-12",
             "AC-13",
-            "AC-14"
+            "AC-14",
+            "AC-15"
           ],
-          "total": 14
+          "total": 15
         },
         "open": [
           {
@@ -3959,15 +4050,15 @@ export const SELF = {
             "text": "`leno show <kennung> [--json]` liefert die Details einer Entscheidung (`ADR-…`), eines Intents (`I-…`) oder eines Features (`F-…`) nach festen Regeln: die Abschnitte nach ihren `##`-Überschriften aus der Vorlage des Typs, ohne Kommentare und Platzhalter, und die Angaben aus dem Kopf. Den Branch eines Intents ermittelt `leno` wie `leno intent current` aus den Branches, deren Name die Kennung nennt; gibt es keinen, steht „kein Branch“ da. Der Mod parst kein Markdown, er zeigt nur die Ausgabe. Er holt die Details einer Kennung beim ersten Aufklappen und behält sie; beim Neuladen holt er die schon gelesenen neu und zeigt bis dahin die alten (Vorschlag, offen). Die Form steht als eigener Vertrag `leno.show/1` in [smr/contract](../../smr/contract/README.md)."
           },
           {
-            "line": 83,
+            "line": 84,
             "text": "| Intent deckt Kriterien zweier Features ab | steht unter beiden; beim fremden Feature mit dem Hinweis „deckt hier nur Kriterien ab“ (Vorschlag, offen) |"
           },
           {
-            "line": 95,
+            "line": 96,
             "text": "Offen: Soll die Leno-Prüfung einen Commit, der nur die Statuszeile eines ADRs ändert, ohne Intent zulassen, wie heute einen Commit, der nur die Intent-Datei ändert? Dann entfiele die Ausnahme beim Annehmen auf der Basis. Vorschlag: vorerst nein, erst wenn sich solche Ausnahmen häufen ([leno-intent](../../leno-guide/skills/leno-intent/SKILL.md), „Ausnahmen häufen sich“)."
           },
           {
-            "line": 97,
+            "line": 98,
             "text": "Offen: Bleibt die Gruppe „Prüfmeldungen“ unter dem Baum, oder hängen Meldungen an dem Feature, dessen Datei sie nennen? Vorschlag: eigene Gruppe, weil viele Meldungen keine Feature-Datei nennen."
           }
         ]
@@ -4759,6 +4850,66 @@ export const SELF = {
         ]
       },
       {
+        "type": "intent",
+        "id": "I-0017",
+        "title": "Nacharbeiten an der Commit-Prüfung und am Eingang",
+        "path": "docs/intents/I-0017-followups.md",
+        "line": 1,
+        "status": "done",
+        "kind": "feature",
+        "feature": "F-0005",
+        "tasks": [
+          {
+            "id": "T1",
+            "title": "Planung – Intent I-0017, Kriterien in F-0005 (AC-12 bis AC-14), F-0013 (AC-12, AC-13) und F-0016 (AC-15)",
+            "status": "done",
+            "line": 9
+          },
+          {
+            "id": "T2",
+            "title": "leno note add nennt nach dem Erfassen den nächsten Schritt nach der Regel von adr accept (gemeinsamer Code); leno note next --json für alle noch nicht committeten Einträge",
+            "status": "done",
+            "line": 16
+          },
+          {
+            "id": "T3",
+            "title": "Reiter „Eingang“ zeigt den nächsten Schritt aus leno note next und den Knopf [Commit-Anweisung in den Chat]",
+            "status": "done",
+            "line": 21
+          },
+          {
+            "id": "T4",
+            "title": "Nacharbeit an erledigten Intents – Ablehnung nennt den Folge-Intent, leno intent new --followup, Regel im Skill leno-intent",
+            "status": "done",
+            "line": 26
+          },
+          {
+            "id": "T5",
+            "title": "L3 prüft bei git commit --amend den ganzen Commit (N-0003), Eingangseintrag erledigt",
+            "status": "done",
+            "line": 31
+          },
+          {
+            "id": "T6",
+            "title": "Testdaten des Mods aus leno show ohne Branch-Liste, unabhängig von lokalen Branches",
+            "status": "done",
+            "line": 36
+          },
+          {
+            "id": "T7",
+            "title": "Befehle und Verhalten in leno-cli, cli/README, smr/README beschrieben; Changelog; Eingang gesichtet",
+            "status": "done",
+            "line": 41
+          },
+          {
+            "id": "T8",
+            "title": "Review-Befunde – Links im Plugin, Version, Amend ohne /proc (Vorschlag A), letzte Amend-Angabe, Regel nur im Skill, Ablauf- und Stub-Tests, Commit-Anweisung mit Repo im Arbeitsordner",
+            "status": "done",
+            "line": 47
+          }
+        ]
+      },
+      {
         "type": "note",
         "id": "N-0001",
         "title": "Den Ort des Marketplace-Repos für Feedback zum Plugin aus der Installation lese…",
@@ -4792,13 +4943,13 @@ export const SELF = {
         "title": "Beim Ergänzen einer Task-Zeile mit git commit --amend meldet L3 „keine Testdate…",
         "path": "docs/inbox/N-0003-beim-ergaenzen-einer-task-zeile-mit-git.md",
         "line": 10,
-        "status": "neu",
+        "status": "erledigt",
         "kind": "feedback",
         "from": "agent",
         "about": "leno check commit-msg",
         "date": "2026-12-10",
         "text": "Beim Ergänzen einer Task-Zeile mit git commit --amend meldet L3 „keine Testdatei geändert“, obwohl der geänderte Commit Tests enthält; geprüft wird offenbar nur, was gerade neu gestaged ist. Ausweg war ein eigener Commit.",
-        "result": ""
+        "result": "fix: L3 prüft bei git commit --amend den ganzen Commit (N-0003), I-0017/T5"
       },
       {
         "type": "note",
@@ -5025,6 +5176,11 @@ export const SELF = {
         "kind": "references",
         "from": "changelog:2026-12-10",
         "to": "intent:I-0016"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0017"
       },
       {
         "kind": "uses",
@@ -5475,6 +5631,11 @@ export const SELF = {
         "kind": "references",
         "from": "feature:F-0013",
         "to": "feature:F-0015"
+      },
+      {
+        "kind": "references",
+        "from": "feature:F-0013",
+        "to": "feature:F-0016"
       },
       {
         "kind": "references",
@@ -6805,6 +6966,71 @@ export const SELF = {
         "kind": "covers",
         "from": "intent:I-0016#T4",
         "to": "feature:F-0004#AC-07"
+      },
+      {
+        "kind": "implements",
+        "from": "intent:I-0017",
+        "to": "feature:F-0005"
+      },
+      {
+        "kind": "references",
+        "from": "intent:I-0017",
+        "to": "intent:I-0014"
+      },
+      {
+        "kind": "references",
+        "from": "intent:I-0017",
+        "to": "intent:I-0015"
+      },
+      {
+        "kind": "references",
+        "from": "intent:I-0017",
+        "to": "note:N-0003"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0017#T2",
+        "to": "feature:F-0013#AC-12"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0017#T3",
+        "to": "feature:F-0013#AC-13"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0017#T4",
+        "to": "feature:F-0005#AC-12"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0017#T4",
+        "to": "feature:F-0005#AC-13"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0017#T5",
+        "to": "feature:F-0005#AC-14"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0017#T6",
+        "to": "feature:F-0016#AC-15"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0017#T8",
+        "to": "feature:F-0005#AC-14"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0017#T8",
+        "to": "feature:F-0013#AC-12"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0017#T8",
+        "to": "feature:F-0013#AC-13"
       },
       {
         "kind": "references",

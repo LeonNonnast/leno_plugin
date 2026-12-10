@@ -2,6 +2,7 @@ package workflow
 
 import (
 	"fmt"
+	"os"
 	"path"
 	"path/filepath"
 	"regexp"
@@ -12,6 +13,7 @@ import (
 	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
 	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
+	objintent "github.com/LeonNonnast/my-plugins/cli/internal/objects/intent"
 )
 
 // NewFormat ist die Kennung der JSON-Ausgabe von `leno intent new`.
@@ -24,6 +26,9 @@ type NewOptions struct {
 	Feature  string // Kennung (F-0003) oder Name des Features; leer: keines
 	Slug     string
 	NoBranch bool // nur die Datei anlegen, Branch vorschlagen
+	// Followup ist die Kennung eines erledigten oder abgebrochenen Intents,
+	// an dem der neue nacharbeitet (Feature intent-workflow, AC-13).
+	Followup string
 }
 
 // Created ist das Ergebnis von `leno intent new`.
@@ -34,6 +39,8 @@ type Created struct {
 	File    string  `json:"file"`
 	Branch  string  `json:"branch"`
 	Feature *string `json:"feature"`
+	// Followup ist der erledigte Intent, an dem der neue nacharbeitet, sonst null.
+	Followup *string `json:"followup"`
 	// BranchCreated: Der Branch wurde angelegt und ausgecheckt; sonst ist
 	// Branch nur ein Vorschlag.
 	BranchCreated bool `json:"branchCreated"`
@@ -96,6 +103,18 @@ func NewIntent(dir string, o NewOptions) (*Created, error) {
 		slug = objects.Slugify(o.Title)
 	}
 	c := &Created{Format: NewFormat}
+	var prior *objects.Object
+	if o.Followup != "" {
+		ix := objects.Scan(root)
+		if prior, err = followupOf(ix, o.Followup); err != nil {
+			return nil, err
+		}
+		c.Followup = &prior.ID
+		// Ohne --feature gilt das Feature des erledigten Intents.
+		if f, ok := prior.Fields.(objintent.Fields); ok && o.Feature == "" && f.Feature != nil && *f.Feature != "" {
+			o.Feature = *f.Feature
+		}
+	}
 	if o.Feature != "" {
 		id, err := ResolveFeature(objects.Scan(root), ctx.Config.FeaturesDir, o.Feature)
 		if err != nil {
@@ -160,6 +179,15 @@ func NewIntent(dir string, o NewOptions) (*Created, error) {
 		}
 		return nil, &Problem{err.Error() + " Nichts angelegt.", "Angaben korrigieren und erneut aufrufen."}
 	}
+	if prior != nil {
+		if err := linkFollowup(root, rel, prior); err != nil {
+			_ = os.Remove(filepath.Join(root, filepath.FromSlash(rel)))
+			if undo != nil {
+				undo()
+			}
+			return nil, err
+		}
+	}
 	c.OK, c.File = true, rel
 	if c.ID = id; c.ID == "" {
 		c.ID = idRE.FindString(filepath.Base(rel)) // ohne Git: ID aus dem Ordner
@@ -168,6 +196,9 @@ func NewIntent(dir string, o NewOptions) (*Created, error) {
 		c.Branch = prefix + "/" + c.ID + "-" + slug
 	}
 	c.Message = fmt.Sprintf("Intent %s angelegt: %s.", c.ID, rel)
+	if prior != nil {
+		c.Message = fmt.Sprintf("Intent %s angelegt: %s, Nacharbeit zu %s.", c.ID, rel, prior.ID)
+	}
 	switch {
 	case c.BranchCreated && c.From != "":
 		c.Message += fmt.Sprintf(" Branch %s ab %s angelegt und ausgecheckt.", c.Branch, c.From)
@@ -233,4 +264,43 @@ func ResolveFeature(ix *objects.Index, featuresDir, name string) (string, error)
 		msg += fmt.Sprintf(" Passend wären mehrere: %s.", strings.Join(similar, ", "))
 	}
 	return "", &Problem{msg, next}
+}
+
+// followupOf findet den Intent, an dem ein Folge-Intent nacharbeitet. Nur ein
+// erledigter oder abgebrochener Intent ist erlaubt; an einem laufenden wird
+// auf seinem Branch weitergearbeitet (Feature intent-workflow, AC-13).
+func followupOf(ix *objects.Index, id string) (*objects.Object, error) {
+	o := ix.Get("intent", strings.TrimSpace(id))
+	if o == nil {
+		return nil, &Problem{fmt.Sprintf("Den Intent „%s“ gibt es nicht; nichts angelegt.", id),
+			"Mit --followup die Kennung eines erledigten Intents angeben; alle Intents: leno intent status."}
+	}
+	if o.Status != "done" && o.Status != "cancelled" {
+		return nil, &Problem{fmt.Sprintf("%s ist noch %s, nicht erledigt; ein Folge-Intent ist nur für erledigte oder abgebrochene Intents da. Nichts angelegt.", o.ID, o.Status),
+			fmt.Sprintf("Auf dem Branch von %s weiterarbeiten (Branch, dessen Name %s nennt) und dort einen Task ergänzen.", o.ID, o.ID)}
+	}
+	return o, nil
+}
+
+// linkFollowup setzt in den Abschnitt „Bezug und Änderung“ der neuen
+// Intent-Datei rel den Verweis auf den erledigten Intent.
+func linkFollowup(root, rel string, prior *objects.Object) error {
+	full := filepath.Join(root, filepath.FromSlash(rel))
+	raw, err := os.ReadFile(full)
+	if err != nil {
+		return err
+	}
+	link, err := filepath.Rel(filepath.Dir(full), filepath.Join(root, filepath.FromSlash(prior.Path)))
+	if err != nil {
+		return err
+	}
+	line := fmt.Sprintf("Nacharbeit zu [%s](%s) (%s).\n\n", prior.ID, filepath.ToSlash(link), prior.Status)
+	text := string(raw)
+	head := "## Bezug und Änderung\n"
+	if i := strings.Index(text, head); i >= 0 {
+		text = text[:i+len(head)] + line + text[i+len(head):]
+	} else {
+		text = strings.TrimRight(text, "\n") + "\n\n" + head + line
+	}
+	return os.WriteFile(full, []byte(text), 0o644)
 }

@@ -17,6 +17,7 @@ import type { TreeNode } from '../../types'
 import { NOT_DESCRIBED, SHOW_LOADING, detailLines, questionLines } from '../show'
 import type { DetailLine } from '../show'
 import { CHAIN, NOTHING_OPEN_HINT, barOf, editOf, filterLine, filterSwitch, filterTree, nodeRef } from '../work'
+import { instructionIn } from '../workspace'
 import type { Tab, TabContext } from './tab'
 
 const NODE_TONE: Record<NonNullable<TreeNode['tone']>, { dimColor?: boolean; color?: string }> = {
@@ -159,7 +160,7 @@ export const work: Tab = {
           <Box marginTop={1} flexDirection="column">
             <Text wrap="wrap">{notice}</Text>
             {instruction && fill ? (
-              <Button key="commit-instruction" label="Commit-Anweisung in den Chat" plain onPress={() => fill(instruction)} />
+              <Button key="commit-instruction" label="Commit-Anweisung in den Chat" plain onPress={() => fill(instructionIn(c.prefix ?? '', instruction))} />
             ) : null}
           </Box>
         ) : null}

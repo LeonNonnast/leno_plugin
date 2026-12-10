@@ -6,6 +6,7 @@ import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
 import { INBOX_EMPTY, INBOX_OLD, inboxKpiText, inboxOf } from '../hooks/inbox'
+import { judgeInboxNext } from '../hooks/inbox-next'
 import { kpiText, parseOverview, plainText } from '../hooks/model'
 import { TABS, tabIndex } from '../hooks/tabs'
 import { kpiLine } from '../hooks/workspace'
@@ -23,9 +24,10 @@ const PANE = {
 
 const typed = { command: 'project-overview', args: '', origin: { kind: 'composer' as const }, presentation: { isFullscreen: true, columns: 160 } }
 
-/** Engine-Ersatz: `leno overview` antwortet mit `overview`; Dateien leer, Worktrees fehlen. */
-function engine(on: On, overview: unknown) {
+/** Engine-Ersatz: `leno overview` antwortet mit `overview`, `leno note next` mit `noteNext` (fehlt er: leno kennt den Befehl nicht); Dateien leer, Worktrees fehlen. */
+function engine(on: On, overview: unknown, noteNext?: unknown) {
   const box = { text: '' }
+  const runs: string[][] = []
   const res = (stdout: string) => ({ value: { exitCode: 0, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } })
   on('command.register', (_, e) => ({ value: { command: e.name } }))
   on('ui.open', () => ({ value: { isPlaced: true } as never }))
@@ -36,6 +38,12 @@ function engine(on: On, overview: unknown) {
     if (e.argv[0] === 'git') return res(`${ROOT}\n`)
     if (e.argv[1] === 'files') return res(JSON.stringify({ format: 'leno.files/1', isRepo: true, count: 0, files: [] }))
     if (e.argv[1] === 'overview') return res(JSON.stringify(overview))
+    if (e.argv[1] === 'note' && e.argv[2] === 'next') {
+      runs.push(e.argv)
+      return noteNext === undefined
+        ? { value: { exitCode: 2, stdout: '', stderr: 'leno: unbekannt', isStdoutTruncated: false, isStderrTruncated: false } }
+        : res(JSON.stringify(noteNext))
+    }
     return { deny: 'spawn leno ENOENT' }
   })
   on('prompt.read', () => ({ value: { text: box.text, cursor: box.text.length } }))
@@ -43,7 +51,7 @@ function engine(on: On, overview: unknown) {
     box.text += e.text
     return { isFilled: true }
   })
-  return { box }
+  return { box, runs }
 }
 
 async function open($: any) {
@@ -164,5 +172,77 @@ test('Reiter „Eingang“: leno ohne Eingang – Hinweis „zu alt“, Start oh
   expect(await ui.find({ key: 'kpi-inbox' })).toBeUndefined()
   await ui.press({ key: 'tab-inbox' })
   expect(await ui.find({ type: 'Text', text: INBOX_OLD })).toBeDefined()
+  await ui.unmount()
+})
+
+// ── Nach dem Erfassen (AC-12, AC-13) ──────────────────────────────────────────
+
+const EXEMPT = 'Leno-Exempt: all – Eingangseintrag N-0001 erfasst, nur die Eingangsdatei, gehört zu keinem Intent'
+const NOTE_PATH = 'docs/inbox/N-0001-export-schneller.md'
+/** Ausgabe von `leno note next --json` auf main nach `leno note add` (so von leno erzeugt). */
+const ON_BASE = {
+  format: 'leno.note-next/1',
+  notes: [{ id: 'N-0001', path: NOTE_PATH }],
+  message: 'Noch nicht committet: N-0001.',
+  next: {
+    kind: 'branch',
+    text: `Kein aktiver Intent auf der Basis „main“: Änderung an ${NOTE_PATH} auf den kurzen Branch docs/N-0001-inbox bringen, dort nur diese Datei mit „${EXEMPT}“ committen und in main mergen.`,
+    branch: 'docs/N-0001-inbox',
+    instruction: `Eingangseintrag N-0001 ist erfasst; die Änderung an ${NOTE_PATH} gehört zu keinem Intent. Bringe nur diese Datei von main aus auf den kurzen Branch docs/N-0001-inbox, committe sie dort mit der Zeile „${EXEMPT}“, merge den Branch in main und lösche ihn. Andere offene Änderungen im Ordner bleiben, wo sie sind; die Leno-Prüfung nicht umgehen.`,
+  },
+}
+const done = (o: unknown, exitCode = 0) => ({ kind: 'done' as const, exitCode, stdout: JSON.stringify(o), stderr: '', isTruncated: false })
+
+test('Modell: leno note next – Schritt mit Commit-Anweisung nur, wenn alles zu den Einträgen passt (AC-13)', () => {
+  const next = judgeInboxNext(done(ON_BASE))!
+  expect(next.ids).toEqual(['N-0001'])
+  expect(next.text).toBe(ON_BASE.next.text)
+  expect(next.instruction).toBe(ON_BASE.next.instruction)
+  // Mit aktivem Intent: Schritt ohne Knopf.
+  const onIntent = judgeInboxNext(done({ ...ON_BASE, next: { kind: 'commit', text: `Änderung an ${NOTE_PATH} committen mit der Zeile 'Task: I-0001/T1'.`, branch: '', instruction: '' } }))!
+  expect(onIntent.text).toMatch(/Task: I-0001\/T1/)
+  expect(onIntent.instruction).toBeUndefined()
+  // Unpassendes: fremder Branch, Pfad mit .., Kennung ohne N-, Anweisung ohne den Pfad → kein Knopf.
+  expect(judgeInboxNext(done({ ...ON_BASE, next: { ...ON_BASE.next, branch: 'main' } }))!.instruction).toBeUndefined()
+  expect(judgeInboxNext(done({ ...ON_BASE, notes: [{ id: 'N-0001', path: '../x.md' }] }))!.instruction).toBeUndefined()
+  expect(judgeInboxNext(done({ ...ON_BASE, notes: [{ id: 'X', path: NOTE_PATH }] }))!.instruction).toBeUndefined()
+  expect(judgeInboxNext(done({ ...ON_BASE, next: { ...ON_BASE.next, instruction: 'Committe alles.' } }))!.instruction).toBeUndefined()
+  // Nichts anstehend, leno zu alt, kein JSON, anderes Format: kein Schritt.
+  expect(judgeInboxNext(done({ format: 'leno.note-next/1', notes: [], message: '', next: null }))).toBeNull()
+  expect(judgeInboxNext(done({}, 2))).toBeNull()
+  expect(judgeInboxNext({ kind: 'done', exitCode: 0, stdout: 'x', stderr: '', isTruncated: false })).toBeNull()
+  expect(judgeInboxNext(done({ ...ON_BASE, format: 'leno.note-next/2' }))).toBeNull()
+  expect(judgeInboxNext({ kind: 'absent' })).toBeNull()
+})
+
+test('Reiter „Eingang“: nicht committeter Eintrag – Schritt aus leno und Knopf legt die Anweisung ins Eingabefeld, ohne abzuschicken (AC-13)', async ($, on) => {
+  const { box, runs } = engine(on, SELF, ON_BASE)
+  const ui = await open($)
+  expect(runs).toEqual([]) // gelesen wird erst im Reiter „Eingang“
+  await ui.press({ key: 'tab-inbox' })
+  expect(runs).toContainEqual(['leno', 'note', 'next', '--json'])
+  expect(await ui.find({ type: 'Text', text: `Noch nicht committet: N-0001. Weiter: ${ON_BASE.next.text}` })).toBeDefined()
+  await ui.press({ key: 'inbox-commit-instruction' })
+  expect(box.text).toBe(`${ON_BASE.next.instruction} `)
+  await ui.unmount()
+})
+
+test('Reiter „Eingang“: mit aktivem Intent nur der Schritt, kein Knopf', async ($, on) => {
+  const commit = { ...ON_BASE, next: { kind: 'commit', text: `Änderung an ${NOTE_PATH} committen mit der Zeile 'Task: I-0001/T1'.`, branch: '', instruction: '' } }
+  engine(on, SELF, commit)
+  const ui = await open($)
+  await ui.press({ key: 'tab-inbox' })
+  expect(await ui.find({ type: 'Text', text: /Weiter: Änderung an .* 'Task: I-0001\/T1'\.$/ })).toBeDefined()
+  expect(await ui.find({ key: 'inbox-commit-instruction' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('Reiter „Eingang“: leno kennt „note next“ nicht – kein Schritt, Liste bleibt', async ($, on) => {
+  engine(on, SELF)
+  const ui = await open($)
+  await ui.press({ key: 'tab-inbox' })
+  expect(await ui.find({ type: 'Text', text: /Weiter:/ })).toBeUndefined()
+  expect(await ui.find({ key: 'inbox-commit-instruction' })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /^Neu \(\d+\)$/ })).toBeDefined()
   await ui.unmount()
 })
