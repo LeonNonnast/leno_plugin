@@ -7,6 +7,7 @@ import type { On } from 'claude-code'
 
 import { ARCH_NONE, ARCH_NO_PARTS, ARCH_UNKNOWN, LENO_MISSING, NO_CONCEPT, archBack, archLevel, archOpen, cardOf, isExpanded, judgeLeno, judgeOverview, kpiText, num, parseObjects, parseOverview, safePath, statusOf, str, viewOf } from '../hooks/model'
 import { TABS, stepTab } from '../hooks/tabs'
+import { NOT_CLICKABLE, activeKpi, ago, headOf, judgeWorktrees, parseWorktrees, safeDir, worktreeGroups } from '../hooks/worktrees'
 // Echte Ausgabe von leno für das Beispiel-Repo der CLI. Kopie von cli/internal/objects/testdata/repo.golden.json,
 // weil der Mod nur Code aus seinem Ordner laden darf; TestModCopy in der CLI hält sie gleich.
 import { GOLDEN } from './golden'
@@ -96,11 +97,11 @@ type Answer = { exitCode: number; stdout: string; isStdoutTruncated?: boolean }
 type Leno = Answer | 'absent' | 'timeout' | (() => Promise<Answer>)
 
 /** Engine-Ersatz: leno antwortet je Aufruf wie angegeben. */
-function engine(on: On, opts: { leno?: Leno[] }) {
+function engine(on: On, opts: { leno?: Leno[]; worktrees?: Leno }) {
   const box = { text: 'Schau dir an' }
   const fills: string[] = []
   const statuses: (string | undefined)[] = []
-  const calls = { git: 0, leno: 0 }
+  const calls = { git: 0, leno: 0, worktrees: 0 }
   const res = (r: Answer) => ({ value: { exitCode: r.exitCode, stdout: r.stdout, stderr: '', isStdoutTruncated: r.isStdoutTruncated ?? false, isStderrTruncated: false } })
   on('command.register', (_, e) => ({ value: { command: e.name } }))
   on('ui.open', () => ({ value: { isPlaced: true } as never }))
@@ -117,6 +118,13 @@ function engine(on: On, opts: { leno?: Leno[] }) {
     }
     // Den Reiter „Dateien“ prüft files.test.tsx; hier liefert leno files nur eine leere Liste.
     if (e.argv[1] === 'files') return res({ exitCode: 0, stdout: '{"format":"leno.files/1","isRepo":true,"count":0,"files":[]}' })
+    if (e.argv[1] === 'worktrees') {
+      calls.worktrees++
+      const w = opts.worktrees ?? 'absent'
+      if (w === 'absent') return { deny: 'spawn leno ENOENT' }
+      if (w === 'timeout') return { deny: 'leno is still running after the timeout' }
+      return res(typeof w === 'function' ? await w() : w)
+    }
     const answers = opts.leno ?? ['absent']
     const a = answers[Math.min(calls.leno++, answers.length - 1)]!
     // `{ deny }` lässt den Aufruf ablehnen, wie die Engine es bei fehlendem Programm oder Frist tut.
@@ -246,7 +254,8 @@ test('Reiter: 1 bis 5 wählen, Platzhalter „folgt“, Dateien ohne Änderungen
   await ui.press({ key: 'tab-files' })
   expect(await ui.find({ type: 'Text', text: /keine Änderungen/ })).toBeDefined()
   await ui.press({ key: 'tab-worktrees' })
-  expect(await ui.find({ type: 'Text', text: /Worktrees folgt \(I-0009\)/ })).toBeDefined()
+  // Ohne `leno worktrees` sagt der Reiter, wie leno eingerichtet wird.
+  expect(await ui.find({ type: 'Text', text: /leno worktrees/ })).toBeDefined()
   await ui.press({ key: 'tab-start' })
   expect(await ui.find({ key: 'row-task:I-0002/T2' })).toBeDefined()
   await ui.unmount()
@@ -615,5 +624,165 @@ test('Reiter Architektur: öffnen per Klick, zurück mit „zurück“', async (
   await ui.press({ key: 'arch-back' })
   expect(await ui.find({ type: 'Text', text: /^Clients \(Mod, VS-Code-Ansicht\) → CLI \(Befehle\)$/ })).toBeDefined()
   expect(await ui.find({ key: 'arch-back' })).toBeUndefined()
+  await ui.unmount()
+})
+
+// ── Worktrees ─────────────────────────────────────────────────────────────────
+
+const NOW = Date.parse('2026-01-03T10:00:00Z')
+
+/** Ausgabe von `leno worktrees --json` (leno.worktrees/1) mit je einem Worktree je Zustand. */
+const TREES = {
+  format: 'leno.worktrees/1',
+  base: 'main',
+  baseFound: true,
+  activeHours: 24,
+  counts: { active: 2, dormant: 1, done: 1 },
+  worktrees: [
+    {
+      path: '/work/repo', name: 'repo', isMain: true, isMissing: false, branch: 'main', head: 'a1', ahead: 0, behind: 0, changedFiles: 0,
+      lastCommit: { hash: 'a1', subject: 'Start', time: '2026-01-03T07:00:00Z' }, intent: null, intentStatus: null, isMerged: false,
+      state: 'active', reason: 'Commit in den letzten 24 Stunden',
+    },
+    {
+      path: '/work/repo-I-0009', name: 'repo-I-0009', isMain: false, isMissing: false, branch: 'feature/I-0009-worktrees-view', head: 'b2',
+      ahead: 3, behind: 1, changedFiles: 2, lastCommit: { hash: 'b2', subject: 'Reiter', time: '2026-01-03T09:30:00Z' },
+      intent: 'I-0009', intentStatus: 'in_progress', isMerged: false, state: 'active', reason: 'offene Änderungen',
+    },
+    {
+      path: '/work/repo-alt', name: 'repo-alt', isMain: false, isMissing: true, branch: null, head: 'c3', ahead: null, behind: null,
+      changedFiles: null, lastCommit: { hash: 'c3', subject: 'Alt', time: '2025-12-20T10:00:00Z' }, intent: null, intentStatus: null,
+      isMerged: false, state: 'dormant', reason: 'keine offenen Änderungen und kein Commit in den letzten 24 Stunden',
+    },
+    {
+      path: '/work/repo I-0002', name: 'repo I-0002', isMain: false, isMissing: false, branch: 'feature/I-0002-x', head: 'd4', ahead: 0, behind: 5,
+      changedFiles: 1, lastCommit: null, intent: 'I-0002', intentStatus: 'done', isMerged: false, state: 'done',
+      reason: 'Intent I-0002 ist erledigt, aber 1 offene Datei',
+    },
+    { path: '/x', name: 'kaputt', state: 'unbekannt' },
+  ],
+  findings: [],
+}
+const trees = (patch: object = {}) => JSON.stringify({ ...TREES, ...patch })
+
+test('Worktrees-Modell: Kopfzeile, Gruppen nach Zustand, Kennzahl der aktiven', () => {
+  const l = parseWorktrees(trees()).list!
+  expect(l.worktrees.map(w => w.name)).toEqual(['repo', 'repo-I-0009', 'repo-alt', 'repo I-0002'])
+  expect(headOf(l)).toBe('Basis main · 2 aktiv, 1 ruhend, 1 erledigt')
+  expect(activeKpi(l)).toEqual({ key: 'worktrees', label: 'aktive Worktrees', value: 2 })
+  const g = worktreeGroups(l, NOW)
+  expect(g.map(x => x.title)).toEqual(['Aktiv', 'Ruhend', 'Erledigt'])
+  expect(g[0]!.rows.map(r => r.text)).toEqual(['main (Haupt-Worktree)', 'feature/I-0009-worktrees-view'])
+  expect(g[0]!.rows[1]!.note).toBe('3 vor, 1 zurück · 2 offene Dateien · vor 30 Minuten: Reiter · offene Änderungen')
+  // Losgelöster HEAD und fehlender Ordner.
+  expect(g[1]!.rows[0]!.text).toBe('kein Branch (repo-alt)')
+  expect(g[1]!.rows[0]!.tone).toBe('warning')
+  expect(g[1]!.rows[0]!.note).toMatch(/^Ordner fehlt · Abstand unbekannt · vor 14 Tagen: Alt/)
+  // Erledigt mit Hinweis auf offene Dateien; Ordner mit Leerzeichen ist kein Klickziel.
+  expect(g[2]!.rows[0]!.note).toMatch(/erledigt, aber 1 offene Datei · /)
+  expect(g[2]!.rows[0]!.note.endsWith(NOT_CLICKABLE)).toBe(true)
+  expect(g[0]!.rows[1]!.note).not.toContain(NOT_CLICKABLE)
+  expect(g[2]!.rows[0]!.dir).toBeUndefined()
+  expect(g[0]!.rows[1]!.dir).toBe('/work/repo-I-0009')
+})
+
+test('Worktrees-Modell: fehlende Basis, nur absolute Ordner als Klickziel, Zeitangaben', () => {
+  const l = parseWorktrees(trees({ baseFound: false, findings: [{ kind: 'hint', message: 'Basis-Branch „develop“ (base_branch in leno.yaml) gibt es nicht.' }] })).list!
+  expect(l.baseFound).toBe(false)
+  expect(l.findings).toEqual(['Basis-Branch „develop“ (base_branch in leno.yaml) gibt es nicht.'])
+  for (const bad of ['relativ/pfad', '/a/../b', '/a b', '/a\nb', '~/x', '', 3]) expect(safeDir(bad)).toBe('')
+  expect(safeDir('/home/x/repo-I-0009')).toBe('/home/x/repo-I-0009')
+  expect(safeDir('C:/x')).toBe('C:/x')
+  expect(ago('2026-01-03T09:59:50Z', NOW)).toBe('gerade eben')
+  expect(ago('2026-01-03T09:00:00Z', NOW)).toBe('vor 1 Stunde')
+  expect(ago('kaputt', NOW)).toBe('')
+})
+
+test('Worktrees-Modell: losgelöste Worktrees mit verworfenem Ordner bleiben unterscheidbar, Schlüssel eindeutig', () => {
+  const same = { name: 'repo', isMain: false, isMissing: false, branch: null, head: 'e5', ahead: 0, behind: 0, changedFiles: 0, lastCommit: null, state: 'dormant', reason: '' }
+  const l = parseWorktrees(trees({ worktrees: [{ ...same, path: '/a b/repo' }, { ...same, path: '/c d/repo' }] })).list!
+  const rows = worktreeGroups(l, NOW)[0]!.rows
+  expect(rows.map(r => r.text)).toEqual(['kein Branch (repo)', 'kein Branch (repo)'])
+  expect(new Set(rows.map(r => r.key)).size).toBe(2)
+})
+
+test('Worktrees-Modell: Antwort von leno beurteilen', () => {
+  expect(judgeWorktrees({ kind: 'absent' }).problem).toMatch(/leno worktrees/)
+  expect(judgeWorktrees({ kind: 'done', exitCode: 2, stdout: '', isTruncated: false }).problem).toMatch(/zu alt/)
+  expect(judgeWorktrees({ kind: 'timeout' }).problem).toMatch(/keine Antwort/)
+  expect(judgeWorktrees({ kind: 'done', exitCode: 1, stdout: '', isTruncated: false }).problem).toMatch(/Fehler 1/)
+  expect(judgeWorktrees({ kind: 'done', exitCode: 0, stdout: 'x', isTruncated: false }).problem).toMatch(/kein gültiges JSON/)
+  expect(judgeWorktrees({ kind: 'done', exitCode: 0, stdout: trees({ format: 'leno.worktrees/2' }), isTruncated: false }).problem).toMatch(/neuere Fassung/)
+  expect(judgeWorktrees({ kind: 'done', exitCode: 0, stdout: trees(), isTruncated: true }).problem).toMatch(/zu groß/)
+  expect(judgeWorktrees({ kind: 'done', exitCode: 0, stdout: trees(), isTruncated: false }).list?.worktrees.length).toBe(4)
+})
+
+test('Reiter Worktrees: Gruppen, Klick legt Verweis auf den Worktree ins Eingabefeld, Kennzahl auf Start', async ($, on) => {
+  const { fills, calls } = engine(on, { leno: [{ exitCode: 0, stdout: overview() }], worktrees: { exitCode: 0, stdout: trees() } })
+  await open($)
+  expect(calls.worktrees > 0).toBe(true)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /aktive Worktrees/ })).toBeDefined()
+  await ui.press({ key: 'tab-worktrees' })
+  expect(await ui.find({ type: 'Text', text: /Basis main · 2 aktiv, 1 ruhend, 1 erledigt/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /feature\/I-0009-worktrees-view/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^Erledigt$/ })).toBeDefined()
+  await ui.press({ key: 'row-worktree:/work/repo-I-0009' })
+  expect(fills).toEqual([' @worktree:/work/repo-I-0009 '])
+  // Ordner mit Leerzeichen: sichtbar, aber nicht klickbar.
+  expect(await ui.find({ type: 'Text', text: /feature\/I-0002-x/ })).toBeDefined()
+  expect(await ui.find({ type: 'Button', key: 'row-worktree:repo I-0002' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('Reiter Worktrees: leno ohne „worktrees“ – Hinweis im Reiter, Start ohne Kennzahl', async ($, on) => {
+  engine(on, { leno: [{ exitCode: 0, stdout: overview() }], worktrees: { exitCode: 2, stdout: '' } })
+  await open($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /aktive Worktrees/ })).toBeUndefined()
+  expect(await ui.find({ key: 'row-task:I-0002/T2' })).toBeDefined()
+  await ui.press({ key: 'tab-worktrees' })
+  expect(await ui.find({ type: 'Text', text: /„leno worktrees“\. leno fehlt hier oder ist zu alt/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('Objekte erscheinen, ohne auf langsame Worktrees zu warten; die Worktrees kommen nach', async ($, on) => {
+  let release: () => void = () => undefined
+  const gate = new Promise<void>(r => {
+    release = r
+  })
+  engine(on, {
+    leno: [{ exitCode: 0, stdout: overview() }],
+    worktrees: async () => {
+      await gate
+      return { exitCode: 0, stdout: trees() }
+    },
+  })
+  await $.session.start({ cwd: `${ROOT}/cli`, surface: 'terminal', isInteractive: true })
+  await new Promise(r => setTimeout(r, 20))
+  let ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ key: 'row-task:I-0002/T2' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /aktive Worktrees/ })).toBeUndefined()
+  await ui.press({ key: 'tab-worktrees' })
+  expect(await ui.find({ type: 'Text', text: /werden noch gelesen/ })).toBeDefined()
+  await ui.unmount()
+  release()
+  await $.command.run(typed)
+  ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /Basis main · 2 aktiv/ })).toBeDefined()
+  await ui.press({ key: 'tab-start' })
+  expect(await ui.find({ type: 'Text', text: /aktive Worktrees/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('Scheitert nur „leno objects“, bleibt der Reiter Worktrees erreichbar', async ($, on) => {
+  const { fills } = engine(on, { leno: [{ exitCode: 1, stdout: '' }], worktrees: { exitCode: 0, stdout: trees() } })
+  await open($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /beendet mit Fehler 1/ })).toBeDefined()
+  await ui.press({ key: 'tab-worktrees' })
+  expect(await ui.find({ type: 'Text', text: /Basis main · 2 aktiv, 1 ruhend, 1 erledigt/ })).toBeDefined()
+  await ui.press({ key: 'row-worktree:/work/repo-I-0009' })
+  expect(fills).toEqual([' @worktree:/work/repo-I-0009 '])
   await ui.unmount()
 })

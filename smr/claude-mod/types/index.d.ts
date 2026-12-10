@@ -102,12 +102,44 @@ export type Todo = {
 /** Inhalt des Reiters „Arbeit“. */
 export type Work = { bars: Bar[]; todo: Todo[] }
 
+/** Ein Worktree aus `leno worktrees --json` (Vertrag leno.worktrees/1), geprüft. */
+export type Worktree = {
+  /** Absoluter Ordner; leer, wenn er als Klickziel unzulässig ist. */
+  path: string
+  /** leno hat einen Ordner geliefert, er taugt aber nicht als Klickziel (z. B. Leerzeichen). */
+  isPathRejected: boolean
+  name: string
+  isMain: boolean
+  isMissing: boolean
+  branch: string | null
+  ahead: number | null
+  behind: number | null
+  changedFiles: number | null
+  lastCommit: { subject: string; time: string } | null
+  state: 'active' | 'dormant' | 'done'
+  reason: string
+}
+
+export type WorktreeList = {
+  base: string
+  baseFound: boolean
+  worktrees: Worktree[]
+  findings: string[]
+}
+
+/** Reiter „Worktrees“: die Liste oder der Grund, warum es keine gibt. */
+export type Worktrees = {
+  list?: WorktreeList
+  problem?: string
+}
+
 /** Was der Mod zuletzt gelesen hat: die fertige Ansicht oder der Grund, warum es keine gibt. */
 export type Loaded = {
   view?: View
   start?: StartPage
   work?: Work
   problem?: string
+  worktrees?: Worktrees
 }
 
 /** Art einer Änderung nach leno.files/1. */

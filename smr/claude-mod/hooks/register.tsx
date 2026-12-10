@@ -1,7 +1,8 @@
 // Mod „Projektübersicht“: zeigt neben dem Chat, was im Repo ansteht, in Reitern (Start, Architektur,
 // Arbeit, Dateien, Worktrees). Die Daten kommen aus `leno overview --json` (Kennzahlen, Konzepte
-// und alle Objekte in einem Aufruf), die geänderten Dateien aus `leno files --json`; fehlt leno oder
-// ist es zu alt, steht ein Hinweis da. Der Mod liest keine Markdown-Dateien.
+// und alle Objekte in einem Aufruf), `leno worktrees --json` und für die geänderten Dateien aus
+// `leno files --json`; fehlt leno oder ist es zu alt, steht ein Hinweis da. Der Mod liest keine
+// Markdown-Dateien.
 //
 // Jeder Reiter steht in hooks/tabs/<name>.tsx; hier liegen Laden, Reiterleiste und Tasten
 // (← und → blättern, 1 bis 5 wählen, r lädt neu; im Reiter Architektur Backspace zurück). Neu
@@ -18,11 +19,12 @@ import { LENO_MISSING, LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded,
 import type { LenoRun } from './model'
 import { TABS, stepTab } from './tabs'
 import { ADR_ID, workOf } from './work'
+import { activeKpi, judgeWorktrees, worktreeRef, worktreesOf } from './worktrees'
 
 const PANE = 'project-overview'
 const TITLE = 'Projektübersicht'
 
-const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-5' })
+const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-6' })
 /** Wurzel des Repos, einmal je Sitzung ermittelt. */
 const rootAtom = atom({ plugin: 'project-overview', key: 'root' } as const, '')
 /** Geänderte Dateien für den Reiter „Dateien“. */
@@ -60,10 +62,10 @@ function rootOf($: EngineInterface): Promise<string> {
   return asking
 }
 
-async function runLeno($: EngineInterface, root: string): Promise<LenoRun> {
+async function runLeno($: EngineInterface, root: string, command: 'overview' | 'worktrees'): Promise<LenoRun> {
   const started = Date.now()
   try {
-    const r = await $.process.run(['leno', 'overview', '--json'], { cwd: root, timeoutMs: LENO_TIMEOUT_MS })
+    const r = await $.process.run(['leno', command, '--json'], { cwd: root, timeoutMs: LENO_TIMEOUT_MS })
     return { kind: 'done', exitCode: r.exitCode, stdout: r.stdout, isTruncated: r.isStdoutTruncated }
   } catch (err) {
     // Abgelehnt heißt: startet nicht (leno fehlt) oder läuft noch nach der Frist.
@@ -73,15 +75,49 @@ async function runLeno($: EngineInterface, root: string): Promise<LenoRun> {
   }
 }
 
-/** Liest die Startseite aus leno und liefert die fertige Ansicht oder den Grund, warum es keine gibt. */
-async function load($: EngineInterface): Promise<Loaded> {
-  const verdict = judgeOverview(await runLeno($, await rootOf($)))
-  // Kennzahlen kommen aus leno (overview), nicht aus der eigenen Zählung.
+/**
+ * Fügt Objekte und Worktrees zur fertigen Ansicht oder zum Grund, warum es keine gibt. Die Worktrees
+ * haben ihren eigenen Hinweis; die Kennzahl „aktive Worktrees“ kommt nur dazu, wenn leno sie
+ * geliefert hat.
+ */
+function compose(objects: LenoRun | undefined, worktrees: Loaded['worktrees']): Loaded {
+  if (!objects) return { problem: 'Lese die Projektübersicht …', worktrees }
+  const verdict = judgeOverview(objects)
+  // Kennzahlen kommen aus leno (overview), nicht aus der eigenen Zählung; „aktive Worktrees“ aus leno worktrees.
   if ('start' in verdict) {
-    return { view: { ...viewOf(verdict.objects), kpis: verdict.start.kpis }, start: verdict.start, work: workOf(verdict.objects) }
+    const view = { ...viewOf(verdict.objects), kpis: [...verdict.start.kpis] }
+    if (worktrees?.list) view.kpis.push(activeKpi(worktrees.list))
+    return { view, start: verdict.start, work: workOf(verdict.objects), worktrees }
   }
-  if ('problem' in verdict) return { problem: verdict.problem }
-  return { problem: LENO_MISSING }
+  if ('problem' in verdict) return { problem: verdict.problem, worktrees }
+  return { problem: LENO_MISSING, worktrees }
+}
+
+/**
+ * Liest Startseite (mit allen Objekten) und Worktrees aus leno, beide gleichzeitig und unabhängig: Was zuerst fertig ist,
+ * erscheint zuerst (`publish`), bis dahin bleibt der vorige Stand der Worktrees stehen. So wartet
+ * die Übersicht nicht auf langsame Worktrees und umgekehrt.
+ */
+async function load($: EngineInterface, publish: (l: Loaded) => Promise<void>): Promise<Loaded> {
+  const root = await rootOf($)
+  let objects: LenoRun | undefined
+  let worktrees = (await read($, loaded))?.worktrees
+  // Nacheinander schreiben, jeweils den neuesten Stand: Ein früher gebautes Ergebnis überschreibt
+  // nie ein späteres.
+  let chain = Promise.resolve()
+  const show = () => (chain = chain.then(() => publish(compose(objects, worktrees))))
+  await Promise.all([
+    runLeno($, root, 'overview').then(r => {
+      objects = r
+      return show()
+    }),
+    runLeno($, root, 'worktrees').then(r => {
+      worktrees = worktreesOf(judgeWorktrees(r))
+      return objects ? show() : undefined
+    }),
+  ])
+  await chain
+  return compose(objects, worktrees)
 }
 
 // Neu laden nur einmal gleichzeitig: Wer während eines Laufs fragt, bekommt einen weiteren Lauf
@@ -100,11 +136,16 @@ function refresh($: EngineInterface): Promise<Loaded> {
     do {
       isWanted = false
       const mine = ++generation
-      now = await load($).catch(() => ({ problem: NO_DATA }))
-      if (mine === generation) {
-        await update($, loaded, () => now)
-        $.ui.status(now.view?.status)
+      const publish = async (l: Loaded) => {
+        if (mine !== generation) return
+        await update($, loaded, () => l)
+        $.ui.status(l.view?.status)
       }
+      now = await load($, publish).catch(async () => {
+        const failed = { problem: NO_DATA }
+        await publish(failed)
+        return failed
+      })
     } while (isWanted)
     return now
   }
@@ -299,7 +340,8 @@ export const register: Register = on => {
     const now = await read($, loaded)
     if (!now) return <Text dimColor>Lese die Projektübersicht …</Text>
     const v = now.view
-    if (!v) {
+    // Ohne Objektansicht bleibt der Reiter Worktrees erreichbar, wenn seine Liste da ist.
+    if (!v && (e.props.placement === 'widget' || !now.worktrees?.list)) {
       return (
         <Box flexDirection="column">
           <Text color="warning" wrap="wrap">{now.problem ?? NO_DATA}</Text>
@@ -307,7 +349,7 @@ export const register: Register = on => {
         </Box>
       )
     }
-    if (e.props.placement === 'widget') return <Text wrap="truncate-end">{v.status}</Text>
+    if (v && e.props.placement === 'widget') return <Text wrap="truncate-end">{v.status}</Text>
 
     const at = wrap(await read($, tabAtom))
     const tab = TABS[at]!
@@ -319,22 +361,27 @@ export const register: Register = on => {
             <Button key={`tab-${t.key}`} label={t.label} hotkey={String(n + 1)} plain dimColor={n !== at} onPress={() => selectTab($, n)} />
           ))}
         </Box>
-        {tab.render({
-          ui,
-          loaded: now,
-          files: tab.key === 'files' ? await read($, filesAtom) : null,
-          toChat: t => void toChat($, t),
-          isOpen: (key, index) => isExpanded(chosen, key, index),
-          toggle: (key, index) => void update($, expandedAtom, m => ({ ...m, [key]: !isExpanded(m, key, index) })),
-          fill: text => void fillChat($, text),
-          accept: id => void accept($, id).catch(() => undefined),
-          notice: await read($, noticeAtom),
-          arch: {
-            path: await read($, archAtom),
-            open: key => void update($, archAtom, p => archOpen(v.architecture, p, key)),
-            back: () => void update($, archAtom, p => archBack(v.architecture, p)),
-          },
-        })}
+        {v || tab.withoutView ? (
+          tab.render({
+            ui,
+            loaded: now,
+            files: tab.key === 'files' ? await read($, filesAtom) : null,
+            toChat: t => void toChat($, t),
+            toChatWorktree: dir => void fillChat($, worktreeRef(dir)),
+            isOpen: (key, index) => isExpanded(chosen, key, index),
+            toggle: (key, index) => void update($, expandedAtom, m => ({ ...m, [key]: !isExpanded(m, key, index) })),
+            fill: text => void fillChat($, text),
+            accept: id => void accept($, id).catch(() => undefined),
+            notice: await read($, noticeAtom),
+            arch: {
+              path: await read($, archAtom),
+              open: key => void update($, archAtom, p => archOpen(v?.architecture, p, key)),
+              back: () => void update($, archAtom, p => archBack(v?.architecture, p)),
+            },
+          })
+        ) : (
+          <Text color="warning" wrap="wrap">{now.problem ?? NO_DATA}</Text>
+        )}
         <Box flexDirection="row" gap={2} marginTop={1}>
           <Text dimColor>← → oder 1–5 wechseln den Reiter.</Text>
           <Button key="reload" label="Neu laden" hotkey="r" plain dimColor onPress={() => reload($)} />

@@ -1,10 +1,10 @@
 # smr – das Projekt sichtbar machen
 
-smr zeigt, was in einem Repo ansteht: die Vorhaben (`CONCEPT.md`), Features, Entscheidungen (ADRs), die laufende Arbeit aus den Intents und die Architektur aus den Komponenten. Worum es geht, steht im [Konzept](CONCEPT.md). Erkannt und ausgelesen wird nur in `leno`; die Oberflächen zeigen die Ausgabe von `leno overview --json` bzw. `leno objects --json` an ([Verträge](contract/README.md)).
+smr zeigt, was in einem Repo ansteht: die Vorhaben (`CONCEPT.md`), Features, Entscheidungen (ADRs), die laufende Arbeit aus den Intents und die Architektur aus den Komponenten. Worum es geht, steht im [Konzept](CONCEPT.md). Erkannt und ausgelesen wird nur in `leno`; die Oberflächen zeigen die Ausgabe von `leno overview --json` bzw. `leno objects --json` an, der Mod für die Reiter Dateien und Worktrees zusätzlich `leno files --json` und `leno worktrees --json` ([Verträge](contract/README.md)).
 
 | Ordner | Inhalt |
 | --- | --- |
-| `contract/` | Form der Ausgaben von `leno`: Objekte und Startseite ([leno.objects/1, leno.overview/1](contract/README.md)), geänderte Dateien ([leno.files/1](contract/files.md)) |
+| `contract/` | Form der Ausgaben von `leno`: Objekte und Startseite ([leno.objects/1, leno.overview/1](contract/README.md)), geänderte Dateien ([leno.files/1](contract/files.md)), Worktrees ([leno.worktrees/1](contract/README.md#vertrag-lenoworktrees1)) |
 | `claude-mod/` | Mod für Claude Code: Bereich „Projektübersicht“ mit Reitern neben dem Chat und Statuszeile |
 | `vscode/` | VS-Code-Ansicht „Projektübersicht“ im Explorer |
 
@@ -16,15 +16,15 @@ Beide Oberflächen brauchen `leno` im `PATH` ([Bauen](../cli/README.md)), z. B. 
 claude --plugin-dir smr/claude-mod
 ```
 
-Im Chat `/project-overview` eingeben. Der Bereich hat fünf Reiter: Start, Architektur, Arbeit, Dateien, Worktrees; ← und → blättern, 1 bis 5 wählen direkt, r lädt neu. Worktrees sagt, mit welchem Intent sein Inhalt folgt.
+Im Chat `/project-overview` eingeben. Der Bereich hat fünf Reiter: Start, Architektur, Arbeit, Dateien, Worktrees; ← und → blättern, 1 bis 5 wählen direkt, r lädt neu.
 
 ### Startseite
 
 Der Reiter Start ist die Startseite ([overview-start](../docs/features/overview-start.md)) und beantwortet beim Wiedereinstieg: Wie steht es um das Projekt, und worum geht es in seinen Vorhaben?
 
-- **Kennzahlen** oben: Vorhaben, Features, Akzeptanzkriterien, offene Entscheidungen, Intents in Arbeit, offene Tasks und Prüfmeldungen. Geänderte Dateien und Worktrees kommen mit ihren Reitern hinzu; bis dahin fehlen sie, statt 0 zu zeigen.
+- **Kennzahlen** oben: Vorhaben, Features, Akzeptanzkriterien, offene Entscheidungen, Intents in Arbeit, offene Tasks, Prüfmeldungen und aktive Worktrees. Geänderte Dateien fehlen als Kennzahl noch, statt 0 zu zeigen.
 - **Vorhaben** darunter: jedes Konzept des Repos mit seinem Titel, das oberste zuerst, dann nach Ordner. Ein Klick klappt ein Vorhaben auf oder zu; beim Öffnen ist nur das oberste aufgeklappt. Aufgeklappt stehen da: **Idee** (das Problem und das Ziel in einem Satz), **Vision**, **Mission** und **Strategie**. Fehlt etwas davon, steht dort ein kurzer Hinweis, und `leno` zählt es als Prüfmeldung.
-- Darunter vorerst Features, Entscheidungen, offene Arbeit und Prüfmeldungen, bis die Reiter Arbeit, Dateien und Worktrees sie übernehmen.
+- Darunter vorerst Features, Entscheidungen, offene Arbeit und Prüfmeldungen.
 
 Der Titel eines Vorhabens ist die erste Überschrift seines Konzepts ohne „– Konzept“; heißt sie nur „Konzept“, steht der Ordner da, im Stamm der Name des Repos. Wer dort etwa „Gesamtvorhaben“ sehen will, schreibt `# Gesamtvorhaben – Konzept`. Ein neues Vorhaben entsteht mit `leno new concept` ([Befehle](../leno-guide/skills/leno-cli/SKILL.md)). Dieselbe Startseite als Text: `leno overview`. Ein Klick auf einen Abschnitt oder eine Zeile legt einen Verweis wie `@file:docs/intents/I-0002-project-overview.md:12` ins Eingabefeld, sodass du direkt dazu weiterfragen kannst. Die Statuszeile nennt den Intent in Arbeit und wie viele seiner Schritte erledigt sind.
 
@@ -46,6 +46,10 @@ Was zählt und was als ungeklärter Vorschlag gilt, rechnet `leno` aus ([Vertrag
 ### Dateien
 
 Dateien zeigt, welche Dateien im Repo gerade neu (`+`), geändert (`M`), gelöscht (`−`) oder umbenannt (`R`) sind, mit der Gesamtzahl oben; Quelle ist `leno files --json`, also `git status`. Was sich gerade geändert hat, leuchtet etwa zwei Sekunden auf.
+
+### Worktrees
+
+Worktrees zeigt, was in jedem Worktree des Repos läuft: oben die Basis (`base_branch` aus `leno.yaml`, sonst `main`) und wie viele Worktrees aktiv, ruhend und erledigt sind, darunter je Zustand eine Gruppe. Jede Zeile nennt den Branch, wie viele Commits er vor und hinter der Basis liegt, die offenen Dateien, den letzten Commit und warum er so eingestuft ist. Aktiv heißt: offene Änderungen oder ein Commit in den letzten 24 Stunden; erledigt heißt: gemergt oder sein Intent steht auf `done`; sonst ruhend. Ein fehlender Ordner ist markiert. Ein Klick legt einen Verweis wie `@worktree:/pfad/zum/worktree` ins Eingabefeld; ein Worktree mit Leerzeichen im Ordnerpfad ist vorerst nicht klickbar, die Zeile sagt das. Fehlt die Übersicht der Objekte, bleibt der Reiter Worktrees trotzdem erreichbar. Start zählt die aktiven Worktrees als Kennzahl.
 
 Live mitlesen: Der Bereich liest nach jeder Antwort im Chat neu, den Reiter Dateien zusätzlich kurz nachdem der Agent eine Datei geschrieben hat (Edit, Write); du musst dafür nichts tun. Änderungen über die Shell erscheinen spätestens nach der Antwort oder mit r. Wer am Mod selbst arbeitet, startet Claude Code mit `--plugin-dir smr/claude-mod` aus dem Worktree, in dem er arbeitet; Änderungen am Mod lädt Claude Code dann am Ende jeder Antwort neu.
 

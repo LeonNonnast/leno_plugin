@@ -8,7 +8,7 @@ import type { FilesState, Loaded, Target } from '../../types'
 export interface TabContext {
   /** Elemente der Oberfläche, auf der gezeichnet wird. */
   ui: ElementTable
-  /** Was zuletzt aus leno gelesen wurde (immer mit Ansicht, sonst zeichnet register.tsx den Hinweis). */
+  /** Was zuletzt aus leno gelesen wurde (mit Ansicht, außer bei Reitern mit `withoutView`). */
   loaded: Loaded
   /** Was zuletzt aus `leno files` gelesen wurde (null, solange noch nichts da ist). */
   files: FilesState | null
@@ -26,11 +26,15 @@ export interface TabContext {
   notice?: string
   /** Reiter Architektur: Weg der geöffneten Komponenten, öffnen und zurück. */
   arch: { path: readonly string[]; open: (key: string) => void; back: () => void }
+  /** Legt einen Verweis auf den Ordner eines Worktrees ins Eingabefeld des Chats. */
+  toChatWorktree: (dir: string) => void
 }
 
 export interface Tab {
   key: string
   label: string
+  /** Zeichnet auch ohne Objektansicht, z. B. wenn nur `leno objects` scheitert. */
+  withoutView?: boolean
   render: (c: TabContext) => RenderElement
 }
 
