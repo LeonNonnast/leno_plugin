@@ -237,14 +237,15 @@ func TestPreviewChangesNothing(t *testing.T) {
 	if w.calls() != 0 {
 		t.Fatalf("Vorschau hat geändert: %v %v", w.clients["claude"].calls, w.clients["codex"].calls)
 	}
-	if r.Applied || !r.OK || client(r, "claude").State != Changes || r.Next != "leno install --yes" {
+	// Der nächste Schritt wiederholt --from, sonst fände er den Marketplace nicht.
+	if r.Applied || !r.OK || client(r, "claude").State != Changes || r.Next != "leno install --from "+shellQuote(mp)+" --yes" {
 		t.Fatalf("Vorschau: %+v", r)
 	}
 	if got := plugin(client(r, "claude"), "guide").Action; got != DoInstall {
 		t.Fatalf("guide: %s", got)
 	}
 	text := r.Text()
-	for _, want := range []string{"Marketplace: wird eingetragen", "guide: wird installiert (1.0.0)", "Vorschau – nichts geändert.", "→ Weiter: leno install --yes"} {
+	for _, want := range []string{"Marketplace: wird eingetragen", "guide: wird installiert (1.0.0)", "Vorschau – nichts geändert.", "→ Weiter: leno install --from " + shellQuote(mp) + " --yes"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("Text ohne %q:\n%s", want, text)
 		}
@@ -448,7 +449,7 @@ func TestUninstall(t *testing.T) {
 	run(t, w, Install, mp, true)
 	before := w.calls()
 	r := run(t, w, Uninstall, mp, false)
-	if w.calls() != before || r.Next != "leno uninstall --yes" {
+	if w.calls() != before || r.Next != "leno uninstall --from "+shellQuote(mp)+" --yes" {
 		t.Fatalf("Vorschau hat geändert oder falscher Schritt: %s", r.Next)
 	}
 	r = run(t, w, Uninstall, mp, true)
@@ -560,6 +561,18 @@ func TestUninstallByName(t *testing.T) {
 	if !strings.HasPrefix(r.Text(), "Marketplace my-plugins (nur der Name, ohne Ordner)") {
 		t.Errorf("%s", r.Text())
 	}
+	if r.Next != "" {
+		t.Errorf("nach dem Entfernen noch ein Schritt: %s", r.Next)
+	}
+	r, err = Run(Options{Command: Uninstall, Name: "my-plugins", Clients: []string{"claude"}}, w.env())
+	if err != nil || r.Next != "" {
+		t.Fatalf("%v %+v", err, r)
+	}
+	w.clients["claude"].markets["my-plugins"] = mp
+	r, err = Run(Options{Command: Uninstall, Name: "my-plugins", Clients: []string{"claude"}}, w.env())
+	if err != nil || r.Next != "leno uninstall --name my-plugins --client claude --yes" {
+		t.Fatalf("Folgeaufruf ohne --name/--client: %v %+v", err, r)
+	}
 	if _, err := Run(Options{Command: Uninstall, Name: "../x"}, w.env()); err == nil {
 		t.Error("unzulässiger Name angenommen")
 	}
@@ -596,7 +609,7 @@ func TestDoctorConflict(t *testing.T) {
 		t.Fatalf("--from für eine Git-Quelle: %s", r.Next)
 	}
 	r = run(t, w, Install, mp, false)
-	if strings.Contains(r.Next, "--from") || !strings.Contains(r.Next, "leno uninstall --client claude --name my-plugins --yes") {
+	if strings.Contains(r.Next, "LeonNonnast/my-plugins") || r.Next != "zuerst leno uninstall --client claude --name my-plugins --yes, dann leno install --from "+shellQuote(mp)+" --yes" {
 		t.Fatalf("%s", r.Next)
 	}
 }

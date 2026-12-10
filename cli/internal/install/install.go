@@ -3,6 +3,7 @@ package install
 import (
 	"errors"
 	"fmt"
+	"path/filepath"
 	"sort"
 	"strings"
 )
@@ -61,6 +62,7 @@ type Report struct {
 	Message     string         `json:"message"`
 	Next        string         `json:"next"`
 	end         string         // Schlusssatz für den Text
+	args        string         // Optionen, die ein Folgeaufruf wiederholen muss (--from, --name, --client)
 }
 
 // ClientReport ist der Stand eines Clients.
@@ -128,7 +130,7 @@ func Run(o Options, env Env) (*Report, error) {
 		}
 		return nil, err
 	}
-	r := &Report{Format: Format, Command: o.Command, Applied: o.Apply && o.Command != Doctor, Marketplace: mp, Clients: []ClientReport{}}
+	r := &Report{Format: Format, Command: o.Command, Applied: o.Apply && o.Command != Doctor, Marketplace: mp, Clients: []ClientReport{}, args: followArgs(mp, o.Clients)}
 	for _, c := range Clients {
 		if !wanted(o.Clients, c.ID) {
 			continue
@@ -137,6 +139,22 @@ func Run(o Options, env Env) (*Report, error) {
 	}
 	r.summarize()
 	return r, nil
+}
+
+// followArgs nennt die Optionen, die ein vorgeschlagener Folgeaufruf
+// braucht, damit er denselben Marketplace und dieselben Clients trifft.
+func followArgs(mp *Marketplace, clients []string) string {
+	var a string
+	switch {
+	case mp.From == "name":
+		a = " --name " + mp.Name
+	case mp.From == "option" && filepath.IsAbs(mp.Path):
+		a = " --from " + shellQuote(mp.Path)
+	}
+	if len(clients) > 0 {
+		a += " --client " + strings.Join(clients, ",")
+	}
+	return a
 }
 
 // registered nennt die in den Clients eingetragenen Marketplaces, damit

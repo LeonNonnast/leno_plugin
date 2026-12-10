@@ -67,6 +67,9 @@ func runInstall(cmd, dir string, args []string, stdout, stderr io.Writer) int {
 		}
 		return usageError(stderr, fmt.Sprintf("unbekannte Option %q", args[i]))
 	}
+	if o.From != "" && o.Name != "" {
+		return usageError(stderr, "--from und --name schließen sich aus")
+	}
 	root, err := repoRoot(dir)
 	if err != nil {
 		return abort(stderr, err)

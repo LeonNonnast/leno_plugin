@@ -128,6 +128,7 @@ func TestInstallUsage(t *testing.T) {
 		{"doctor", "--yes"},
 		{"uninstall", "--bogus"},
 		{"install", "--name", "my-plugins"},
+		{"uninstall", "--from", "/tmp", "--name", "my-plugins"},
 	} {
 		if code, _, _ := call(args...); code != 2 {
 			t.Errorf("%v: code=%d, erwartet 2", args, code)

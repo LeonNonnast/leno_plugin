@@ -46,12 +46,12 @@ func (r *Report) summarize() {
 	switch {
 	case r.Command == Doctor && changes:
 		end = "Nicht alles ist aktuell."
-		r.Next = "leno install zeigt, was sich ändern würde; leno install --yes führt es aus"
+		r.Next = "leno install" + r.args + " zeigt, was sich ändern würde; leno install" + r.args + " --yes führt es aus"
 	case r.Command == Doctor:
 		end = "Das ist der Stand."
 	case changes:
 		end = "Vorschau – nichts geändert."
-		r.Next = "leno " + r.Command + " --yes"
+		r.Next = "leno " + r.Command + r.args + " --yes"
 	case r.Applied && r.did():
 		end = "Fertig."
 	case r.Command == Uninstall:
@@ -66,7 +66,7 @@ func (r *Report) summarize() {
 		}
 	}
 	if problems && r.Next == "" {
-		r.Next = "die genannte Ursache beheben und leno " + r.Command + " erneut aufrufen"
+		r.Next = "die genannte Ursache beheben und leno " + r.Command + r.args + " erneut aufrufen"
 	}
 	r.end = end
 	r.Message = strings.Join(append(parts, end), " ")
@@ -98,9 +98,9 @@ func (r *Report) conflictNext(c ClientReport) string {
 		return "leno doctor --client " + c.Client + " zeigt nur diesen Client"
 	}
 	if alt != "" {
-		return alt + " nimmt den eingetragenen Ort; oder zuerst " + remove + ", dann leno install --yes"
+		return alt + " nimmt den eingetragenen Ort; oder zuerst " + remove + ", dann leno install" + r.args + " --yes"
 	}
-	return "zuerst " + remove + ", dann leno install --yes"
+	return "zuerst " + remove + ", dann leno install" + r.args + " --yes"
 }
 
 // shellQuote setzt s in einfache Anführungszeichen.
