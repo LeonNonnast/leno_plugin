@@ -2,7 +2,7 @@
 id: I-0007
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Architektur in zwei Ebenen"
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: review          # planned | in_progress | review | done | cancelled
 feature: architecture-view
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -19,7 +19,7 @@ tasks:
   - id: T3
     title: kind und uses im Konzeptkopf und der Reiter beschrieben
     duties: ["docs:leno-guide/skills/leno-problem-value/SKILL.md", "docs:smr/README.md"]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
