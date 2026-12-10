@@ -50,11 +50,10 @@ tasks:
   - id: T7
     title: CI-Workflow mit leno check range angelegt, seine Befehle lokal grün
     duties: ["file:.github/workflows/ci.yml", "file:docs/features/F-0002-docs-layout.md"]
-    covers: [AC-06]
     status: done
   - id: T8
-    title: CI-Workflow auf GitHub einmal grün gelaufen, ein Pull Request mit Commit ohne Task-Trailer schlägt fehl
-    duties: []
+    title: CI-Workflow auf GitHub einmal grün gelaufen, ein Pull Request mit Commit ohne Task-Trailer schlägt fehl; Links zu beiden Läufen stehen unter „Offene Arbeitsfragen“
+    duties: ["file:docs/intents/I-0003-docs-layout.md"]
     covers: [AC-06]
     status: open
 ---
@@ -68,4 +67,4 @@ Zusätzlich legt dieser Intent die Planung der folgenden Features an, ohne Code 
 
 ## Offene Arbeitsfragen
 - T7: Der Workflow [ci.yml](../../.github/workflows/ci.yml) baut `leno` aus dem Repo, führt die Prüfbefehle aus [AGENTS.md](../../AGENTS.md#prüfen) aus und prüft bei Pull Requests alle Commits mit `leno check range` (Branch `feature/I-0003-ci`). Lokal ausgeführt wurden seine Befehle in einem frischen Klon, nicht der Workflow selbst.
-- T8: Der Workflow läuft erst, wenn das Repo auf GitHub liegt; bis dahin prüft nur der lokale Hook, und T8 bleibt offen. Welcher Dienst prüft, falls das Repo nicht auf GitHub landet, und wie `leno` außerhalb dieses Repos in eine CI kommt ([installation](../features/F-0004-installation.md)), bleibt offen.
+- T8: Der Workflow läuft erst, wenn das Repo auf GitHub liegt; bis dahin prüft nur der lokale Hook, und T8 bleibt offen. Nachweis beim Abschluss hier: Link zum ersten grünen Lauf und zum Lauf des Negativ-PR (Commit ohne Task-Trailer), der fehlschlägt. Welcher Dienst prüft, falls das Repo nicht auf GitHub landet, und wie `leno` außerhalb dieses Repos in eine CI kommt ([installation](../features/F-0004-installation.md)), bleibt offen.

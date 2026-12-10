@@ -75,8 +75,8 @@ jobs:
 
       # Mod-Tests brauchen nur das Programm claude, keine Anmeldung und keine Geheimnisse.
       # 2.1.341 statt stable 2.1.332: Der Mod nutzt das Ereignis ui.key, das 2.1.332
-      # noch nicht kennt (dort schlagen validate und 93 von 165 Tests fehl).
-      # Ohne Installationsskripte (--ignore-scripts) fehlt das Programm selbst.
+      # noch nicht kennt (validate und Tests schlagen dort fehl). Kein --ignore-scripts:
+      # Das Programm claude kommt erst über das Installationsskript.
       - name: Mod prüfen (claude plugin validate/test)
         run: |
           npm install --global --no-audit --no-fund @anthropic-ai/claude-code@2.1.341

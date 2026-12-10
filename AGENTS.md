@@ -43,7 +43,7 @@ claude plugin validate smr/claude-mod && claude plugin test smr/claude-mod
 (cd smr/vscode && npm test)
 ```
 
-Diese Befehle (vorher `npm ci` statt einer vorhandenen Installation) und bei Pull Requests `leno check range` führt der CI-Workflow [ci.yml](.github/workflows/ci.yml) aus, sobald das Repo auf GitHub liegt.
+Diese Befehle und bei Pull Requests `leno check range` führt der CI-Workflow [ci.yml](.github/workflows/ci.yml) aus; wie er die Werkzeuge installiert, steht dort.
 
 ## Arbeitsweise
 
