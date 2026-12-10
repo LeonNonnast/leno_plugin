@@ -49,11 +49,11 @@ Die eigene Liste unter dem Baum entfällt: Entscheidungen, offene Tasks und unge
 ### Nach dem Annehmen
 Heute ändert „annehmen“ die ADR-Datei dort, wo der Mod läuft, auch auf `main`, und committet nicht. Auf `main` lässt die Leno-Prüfung danach keinen Commit ohne Intent zu; die Änderung bleibt offen liegen, bis jemand sie von Hand auf einen Branch bringt.
 
-Festgelegt (Vorschlag, offen):
+Festgelegt (entschieden von Leon am 2026-12-10, Variante A: `leno` committet nie selbst, der Mod legt die Commit-Anweisung in den Chat):
 
 - `leno adr accept` ändert weiter nur die Statuszeile (work-progress AC-04) und committet nie selbst. Danach nennt es den nächsten Schritt, im Text und mit `--json` als Feld `next`; dieselbe Zuordnung des Branches wie `leno intent current`.
-- **Auf einem Branch mit aktivem Intent:** Vorschlag „committen mit `Task: I-xxxx/Tn`“; `Tn` ist der Task in Arbeit, gibt es keinen oder mehrere, steht „Task wählen“ mit den offenen Tasks da.
-- **Auf der Basis (`base_branch`) oder einem Branch ohne aktiven Intent:** Vorschlag, die Änderung auf einen kurzen Branch `docs/<adr-kennung>-accepted` zu bringen, dort nur die ADR-Datei mit `Leno-Exempt: all – Entscheidung <kennung> angenommen, nur die Statuszeile, gehört zu keinem Intent` zu committen und in die Basis zu mergen. Der Mod zeigt dazu den Knopf **[Commit-Anweisung in den Chat]**, der genau diese Anweisung ins Eingabefeld legt; abgeschickt wird erst von mir.
+- **Auf einem Branch mit aktivem Intent:** Hinweis „committen mit `Task: I-xxxx/Tn`“; `Tn` ist der Task in Arbeit, gibt es keinen oder mehrere, steht „Task wählen“ mit den offenen Tasks da.
+- **Auf der Basis (`base_branch`) oder einem Branch ohne aktiven Intent:** Hinweis, die Änderung auf einen kurzen Branch `docs/<adr-kennung>-accepted` zu bringen, dort nur die ADR-Datei mit `Leno-Exempt: all – Entscheidung <kennung> angenommen, nur die Statuszeile, gehört zu keinem Intent` zu committen und in die Basis zu mergen. Der Mod zeigt dazu den Knopf **[Commit-Anweisung in den Chat]**, der genau diese Anweisung ins Eingabefeld legt; abgeschickt wird erst von mir.
 
 Gründe: Ein Branch-Wechsel durch `leno` mitten in einer laufenden Sitzung kann die Arbeit eines Agenten im selben Ordner stören; Commits und Merges bleiben deshalb dort, wo auch sonst entschieden wird, beim Menschen oder Agenten im Chat. Die Leno-Prüfung bleibt unverändert und wird nicht umgangen: Die Ausnahme steht begründet im Commit. Der Text der Anweisung kommt aus `leno`, damit Mod und Kommandozeile dasselbe sagen.
 
@@ -93,5 +93,5 @@ Nicht dazu gehören: Suche im Baum, Ablehnen oder Umschreiben von Entscheidungen
 ## Verweise und offene Fachfragen
 - Arbeitsstand: [I-0015](../intents/I-0015-feature-tree.md). Ändert [nested-overview](F-0014-nested-overview.md) AC-03 und [work-progress](F-0009-work-progress.md) AC-02 und AC-03; Annehmen und Bearbeiten bleiben wie in work-progress AC-04 bis AC-06.
 - Offen: Soll die Leno-Prüfung einen Commit, der nur die Statuszeile eines ADRs ändert, ohne Intent zulassen, wie heute einen Commit, der nur die Intent-Datei ändert? Dann entfiele die Ausnahme beim Annehmen auf der Basis. Vorschlag: vorerst nein, erst wenn sich solche Ausnahmen häufen ([leno-intent](../../leno-guide/skills/leno-intent/SKILL.md), „Ausnahmen häufen sich“).
-- Offen: Soll `leno adr accept --commit` den kurzen Branch selbst anlegen und committen, ohne den Ordner umzuschalten? Vorschlag: nein, siehe Gründe unter „Nach dem Annehmen“.
+- Entschieden (Leon, 2026-12-10, Variante A): `leno adr accept` legt keinen Branch an und committet nicht, auch nicht mit `--commit`; siehe Gründe unter „Nach dem Annehmen“.
 - Offen: Bleibt die Gruppe „Prüfmeldungen“ unter dem Baum, oder hängen Meldungen an dem Feature, dessen Datei sie nennen? Vorschlag: eigene Gruppe, weil viele Meldungen keine Feature-Datei nennen.

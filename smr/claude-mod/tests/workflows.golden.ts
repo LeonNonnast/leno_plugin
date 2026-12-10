@@ -136,10 +136,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0011",
               "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
-            },
-            {
-              "value": "I-0015",
-              "label": "I-0015 Arbeit als Baum je Feature · in Prüfung"
             }
           ],
           "hint": ""
@@ -407,10 +403,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0011",
               "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
-            },
-            {
-              "value": "I-0015",
-              "label": "I-0015 Arbeit als Baum je Feature · in Prüfung"
             }
           ],
           "hint": ""
@@ -482,10 +474,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0011",
               "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
-            },
-            {
-              "value": "I-0015",
-              "label": "I-0015 Arbeit als Baum je Feature · in Prüfung"
             }
           ],
           "hint": ""
@@ -548,10 +536,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0011",
               "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
-            },
-            {
-              "value": "I-0015",
-              "label": "I-0015 Arbeit als Baum je Feature · in Prüfung"
             }
           ],
           "hint": ""

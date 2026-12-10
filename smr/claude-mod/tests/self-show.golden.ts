@@ -44,7 +44,7 @@ export const SELF_SHOW: Record<string, unknown> = {
     "title": "Arbeit als Baum je Feature",
     "path": "docs/intents/I-0015-feature-tree.md",
     "line": 1,
-    "status": "review",
+    "status": "done",
     "sections": [
       {
         "name": "Bezug und Änderung",

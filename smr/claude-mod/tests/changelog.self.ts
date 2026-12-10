@@ -128,18 +128,119 @@ export const CHANGELOG_SELF = {
     }
   ],
   "pending": {
-    "since": null,
-    "count": 72,
+    "since": {
+      "hash": "fc12359e01318d2a7d5f5bf404060f16ba24ec91",
+      "subject": "chore: I-0012 erledigt, Eintrag im Changelog"
+    },
+    "count": 30,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
     "groups": [
       {
+        "intent": "I-0014",
+        "title": "Eingang für Ideen und Feedback",
+        "path": "docs/intents/I-0014-inbox.md",
+        "line": 1,
+        "status": "done",
+        "isKnown": true,
+        "count": 10,
+        "commits": [
+          {
+            "hash": "443656f019079a73ea6f3b08eb87ac5ae2df7abf",
+            "subject": "chore: I-0014 erledigt"
+          },
+          {
+            "hash": "59d9cb6037946cf9ce29bc9dcbbd5896732305ca",
+            "subject": "fix: zweites Review zu I-0014 – Pfade mit Zeilenangabe, Testdaten des Mods"
+          },
+          {
+            "hash": "70727057afc235b1650b39548c0ecbb4ef83b256",
+            "subject": "fix: Review zu I-0014 – Eingang abgesichert, Kennzahl einheitlich, Ablauf präzisiert"
+          },
+          {
+            "hash": "3e8bc81f0a35ebea6ea989fd47a577a242c5d4ba",
+            "subject": "chore: I-0014 zur Prüfung, Testdaten des Mods aktualisiert"
+          },
+          {
+            "hash": "5450532ad76c9c4a1f6b8aa6b53664de35023535",
+            "subject": "docs: Eingang in leno-cli, smr und Planungsdateien beschrieben"
+          },
+          {
+            "hash": "b9bf5e1bcd4eb04883899b11bb84d7660b0ebbe3",
+            "subject": "feat: Ablauf „Eingang abarbeiten“ im Workflow-Builder"
+          },
+          {
+            "hash": "3090af66e6e0d38f2b8856e738ab0db6b2c6b0cb",
+            "subject": "feat: Kennzahl „Eingang: n neu“ und Reiter „Eingang“ im Mod"
+          },
+          {
+            "hash": "c2a4735694cb45b731fdabb95088c86f1e6db79d",
+            "subject": "feat: Skill leno-guide mit Anweisung, Behinderungen selbst zu erfassen"
+          },
+          {
+            "hash": "e06cb51255032177ab43cd4de59b3e22d40b8cdf",
+            "subject": "test: Feedback zum Plugin landet im Klon des Marketplace-Repos"
+          },
+          {
+            "hash": "b292a3e4afca203cbf1d1863a8c38dc43cad87be",
+            "subject": "feat: Objekttyp Eingangseintrag und leno note add"
+          }
+        ]
+      },
+      {
+        "intent": "I-0013",
+        "title": "Workflow-Builder",
+        "path": "docs/intents/I-0013-workflow-builder.md",
+        "line": 1,
+        "status": "done",
+        "isKnown": true,
+        "count": 9,
+        "commits": [
+          {
+            "hash": "4e467a13bd201a27218ebf7587e19bc3a89dcccc",
+            "subject": "chore: I-0013 erledigt"
+          },
+          {
+            "hash": "9e1d5f0a840b7fbfbe916149a6857181da725401",
+            "subject": "fix: zweites Review zu I-0013 – Hinweis ohne offene Tasks, Art bei „Offenes bearbeiten“"
+          },
+          {
+            "hash": "b599f4e26d04a76ef660f4f18cc8c2fd83327f11",
+            "subject": "fix: Review-Befunde zu I-0013 behoben"
+          },
+          {
+            "hash": "247ce0ea72e74ceda11892ef6a6bea14c7c4a293",
+            "subject": "chore: I-0013 zur Prüfung"
+          },
+          {
+            "hash": "854955ebbe8528c1b7448b89a2386f35be442fce",
+            "subject": "docs: Abläufe in leno-cli, smr, Vertrag und Feature beschrieben"
+          },
+          {
+            "hash": "07ac04b8682e641d89d7e53a43da4356e3bb8300",
+            "subject": "feat: Reiter „Abläufe“ im Mod"
+          },
+          {
+            "hash": "bf09946f088acc6266e6db86dd8ac43ceb89689d",
+            "subject": "feat: leno workflows, leno workflow render und leno skills"
+          },
+          {
+            "hash": "08b2ca448a3ed27883634e434b81acab614cb027",
+            "subject": "feat: Start-Abläufe und Leitplanken im Leno Guide"
+          },
+          {
+            "hash": "a73f52e726c63de2b6981b2a7877a489eeb6abad",
+            "subject": "docs: ADR-0007 Format und Ort der Ablauf-Vorlagen vorgeschlagen"
+          }
+        ]
+      },
+      {
         "intent": "I-0015",
         "title": "Arbeit als Baum je Feature",
         "path": "docs/intents/I-0015-feature-tree.md",
         "line": 1,
-        "status": "review",
+        "status": "done",
         "isKnown": true,
         "count": 11,
         "commits": [
@@ -188,387 +289,9 @@ export const CHANGELOG_SELF = {
             "subject": "docs: Planung angelegt – Arbeit als Baum je Feature (F-0016, I-0015)"
           }
         ]
-      },
-      {
-        "intent": "I-0011",
-        "title": "Feature-IDs und verschachtelte Übersicht",
-        "path": "docs/intents/I-0011-feature-ids.md",
-        "line": 1,
-        "status": "review",
-        "isKnown": true,
-        "count": 9,
-        "commits": [
-          {
-            "hash": "a106590b356959edc545889c1dbc41b9d500a536",
-            "subject": "fix: Review-Befunde zu I-0011 behoben"
-          },
-          {
-            "hash": "1d4a41a04a6349e1b3d3c22a0126b0024b599e8a",
-            "subject": "chore: I-0011 zur Prüfung"
-          },
-          {
-            "hash": "494a12dd4f126f6c309a4cbe05ec057338572b5c",
-            "subject": "docs: Kennung, Baum und Suche nach leno in Skills und Beschreibungen"
-          },
-          {
-            "hash": "54ac59733d0e27c0c08af02438af495eb4b09f4e",
-            "subject": "feat: Reiter Arbeit als Baum, leno auch aus ~/go/bin, Kennzahl geänderte Dateien"
-          },
-          {
-            "hash": "332f6f77f961c0eb01a1540e6e5ef60602662262",
-            "subject": "docs: Repo mit leno migrate feature-ids auf Feature-Kennungen umgestellt"
-          },
-          {
-            "hash": "c7c7d7c60712aed16c0dc48830bc094c2fe3f6e9",
-            "subject": "feat: Feature-Kennungen in leno – lesen, prüfen, vergeben, umstellen"
-          },
-          {
-            "hash": "5fd9394ae0a947bed2fb4230e9d5ff77913512ae",
-            "subject": "Review Planung: Übergang für feature:, eine Regel für Task-Zeilen, Pflicht changelog als Bestand"
-          },
-          {
-            "hash": "7e22f54a79efa75686fec2e1b28033855e6b6f9f",
-            "subject": "Review Planung: Eingang, Workflow-Builder, Changelog und Feature-IDs geschärft"
-          },
-          {
-            "hash": "bd0463c47ca8a6b46b8f7f2ae237548cca6f010d",
-            "subject": "Planung: Feature-IDs, verschachtelte Übersicht, Changelog, Workflow-Builder, Eingang"
-          }
-        ]
-      },
-      {
-        "intent": "I-0001",
-        "title": "Arbeiten mit Intents über leno",
-        "path": "docs/intents/I-0001-intent-workflow.md",
-        "line": 1,
-        "status": "in_progress",
-        "isKnown": true,
-        "count": 10,
-        "commits": [
-          {
-            "hash": "39665ba9ba5e708ae71b61214802a0f3e15ffb8f",
-            "subject": "fix: Intent-IDs in parallelen Worktrees, Hooks blockieren nicht bei Exit 2"
-          },
-          {
-            "hash": "9e099a3c2a7068a5e4bf5460c7ea22ca1186796d",
-            "subject": "fix: Review-Befunde zu I-0001 behoben"
-          },
-          {
-            "hash": "8da286187e94d8fa9fb58a5f7dec22cb69dda281",
-            "subject": "docs: Skills und README beschreiben das Arbeiten mit Intents über leno"
-          },
-          {
-            "hash": "7e280b904f1f26e2acc9b800d6b90749ed7bc105",
-            "subject": "feat: leno check commit-msg und range liefern auf Wunsch JSON"
-          },
-          {
-            "hash": "d10ceeea9b538cda34d837ab60036912bb86d6ad",
-            "subject": "feat: Agenten-Hooks im Plugin leno-guide für Sitzungshinweis und Sperre"
-          },
-          {
-            "hash": "eba68f42c6db4ee8d5fc2e31076279465056190e",
-            "subject": "feat: leno intent new, current, guard und L7 in der Commit-Prüfung"
-          },
-          {
-            "hash": "f546a9501270876bcbb3e76d95353b92ee5805f6",
-            "subject": "feat: Intent-Vorlage und Schema kennen feature: und covers:"
-          },
-          {
-            "hash": "0af562631dcca11eebd3dbdfaea69275a1a5527e",
-            "subject": "docs: Entscheidungen zu Sperre, aktivem Intent und fehlendem leno als Vorschlag"
-          },
-          {
-            "hash": "58da7170436ebd55c6dab137ecd73f359d7d6e1a",
-            "subject": "feat: Prüflogik für Intents in der Go-CLI leno"
-          },
-          {
-            "hash": "d3681965814e8a4585b1f322eaa8ac9a9f39ac5a",
-            "subject": "docs: Planung I-0001 – Arbeiten mit Intents über leno"
-          }
-        ]
-      },
-      {
-        "intent": "I-0010",
-        "title": "Mehrere Repos in einem Arbeitsordner",
-        "path": "docs/intents/I-0010-multi-repo.md",
-        "line": 1,
-        "status": "done",
-        "isKnown": true,
-        "count": 5,
-        "commits": [
-          {
-            "hash": "df33aaa7de3c4fdf13cd7380b7958a1502cf943a",
-            "subject": "Review I-0010: Repo-Liste robust, Worktrees nur einmal in der Summe"
-          },
-          {
-            "hash": "5e9e7679ebedb11c3a8dc47d2cc86d2e5ca8ea7a",
-            "subject": "Mod: Repos und gewähltes Repo nach dem ersten Lesen gleichzeitig lesen"
-          },
-          {
-            "hash": "4c0f6544ba567f8b97928f1abaf5d3de1d5c595d",
-            "subject": "Doku: mehrere Repos in einem Arbeitsordner"
-          },
-          {
-            "hash": "02c5c4d4c3505ad09cdeae87a68cee9bef9f7e46",
-            "subject": "Mod: Auswahl der Repos oben rechts, gilt für alle Reiter"
-          },
-          {
-            "hash": "fbffc119ad64b274811562679a4ece1ffaf9b2bb",
-            "subject": "leno overview --workspace: Übersicht je Repo und als Summe"
-          }
-        ]
-      },
-      {
-        "intent": "I-0007",
-        "title": "Architektur in zwei Ebenen",
-        "path": "docs/intents/I-0007-architecture-view.md",
-        "line": 1,
-        "status": "in_progress",
-        "isKnown": true,
-        "count": 4,
-        "commits": [
-          {
-            "hash": "20d7c77850fd1e1b7381cb87a891b1887e3fade0",
-            "subject": "fix: Review-Befunde zu I-0007 (Rahmen, Klickziele, Hooks-Pfade, Filter, AC-08)"
-          },
-          {
-            "hash": "c84d5749a09cb1a36dca7237c94f56f8bd78ea0c",
-            "subject": "docs: kind und uses im Konzeptkopf, Reiter Architektur beschrieben"
-          },
-          {
-            "hash": "5bc46cecc38c66339cdc8ea26f222d8e3c5c142b",
-            "subject": "feat: Reiter Architektur im Mod mit zwei Ebenen"
-          },
-          {
-            "hash": "e0d3d83fbcffb5b925c4db57359f227eeb4d1209",
-            "subject": "feat: Objekttyp Komponente mit Art, Kindern und Beziehungen"
-          }
-        ]
-      },
-      {
-        "intent": "I-0005",
-        "title": "Startseite der Projektübersicht",
-        "path": "docs/intents/I-0005-overview-start.md",
-        "line": 1,
-        "status": "done",
-        "isKnown": true,
-        "count": 6,
-        "commits": [
-          {
-            "hash": "c4136c98337e90b1a37c05e1395fbe2bee9ca646",
-            "subject": "fix: Review-Befunde zu I-0005 (Idee, leere Abschnitte, Titel, unlesbares Konzept, Kennzahlen)"
-          },
-          {
-            "hash": "0d8bb778db8ab75b7587008ebf4bba192f941da0",
-            "subject": "docs: Startseite in der Beschreibung von smr erklärt"
-          },
-          {
-            "hash": "44bf76533d9ad4dd80fd69372f199b44cc73c045",
-            "subject": "feat: Startseite im Mod mit Kennzahlen und aufklappbaren Vorhaben"
-          },
-          {
-            "hash": "f8ce9ede54ae90f0f66645ffc7d470454f34f130",
-            "subject": "feat: leno overview liefert Kennzahlen und Konzepte in einem Aufruf"
-          },
-          {
-            "hash": "b5c5225c0d5e9a27234c86724f3fcec9865454e8",
-            "subject": "feat: Objekttyp Konzept vollständig (Erkennen, Auslesen, Prüfen)"
-          },
-          {
-            "hash": "a0e90109bb0d8f48e64fdf29308017db9e5e6316",
-            "subject": "docs: Konzepte für smr, Mod und VS-Code-Ansicht"
-          }
-        ]
-      },
-      {
-        "intent": "I-0006",
-        "title": "Arbeit und Fortschritt",
-        "path": "docs/intents/I-0006-work-progress.md",
-        "line": 1,
-        "status": "done",
-        "isKnown": true,
-        "count": 6,
-        "commits": [
-          {
-            "hash": "98897a2e9bf7d5fd9c24c3e3a88c225040390bcd",
-            "subject": "fix: Statuszeile im ADR außerhalb von Code-Blöcken und Kommentaren"
-          },
-          {
-            "hash": "f0160e6e3c5e9a79ff125921608f18463438d4f4",
-            "subject": "fix: Review-Befunde zu I-0006 (Statuszeile, Zitate, Meldung, Begriffe, Einträge ohne Datei)"
-          },
-          {
-            "hash": "72822091af9820c5150a2ecb20d70af19e7c3e1f",
-            "subject": "docs: Reiter „Arbeit“ in der Beschreibung von smr erklärt"
-          },
-          {
-            "hash": "ad73e38dd9a90c33746d71baebf57c0f468187c5",
-            "subject": "feat: Reiter „Arbeit“ mit Fortschritt, Liste „Zu erledigen“, annehmen und bearbeiten"
-          },
-          {
-            "hash": "6e15b0091d62ff5366063ff83aeb64cc75592701",
-            "subject": "feat: Fortschritt je Feature und offene Vorschläge in leno objects"
-          },
-          {
-            "hash": "64a81b987f9f6197da8185db357f59888a2d130a",
-            "subject": "feat: leno adr accept nimmt eine Entscheidung an und prüft danach"
-          }
-        ]
-      },
-      {
-        "intent": "I-0008",
-        "title": "Geänderte Dateien live",
-        "path": "docs/intents/I-0008-files-view.md",
-        "line": 1,
-        "status": "done",
-        "isKnown": true,
-        "count": 5,
-        "commits": [
-          {
-            "hash": "d5c280aca9292a6cbc79f8e82112e63068ffa9ac",
-            "subject": "fix: leno files fasst doppelte Pfade in linearer Zeit zusammen"
-          },
-          {
-            "hash": "4f205f1bb039509fb86b51a890fceb4a9d0627d9",
-            "subject": "fix: Review-Befunde zu I-0008 (Sperren, doppelte Pfade, Wurzel, Ordner)"
-          },
-          {
-            "hash": "895b2ca0863ee0015e7d70df5279326850213660",
-            "subject": "docs: Reiter „Dateien“ in smr erklärt; I-0008 zur Prüfung"
-          },
-          {
-            "hash": "fa797cb8e25d855386d2addfbb757e3c48e1cc76",
-            "subject": "feat: Reiter „Dateien“ zeigt geänderte Dateien live"
-          },
-          {
-            "hash": "a9857d05f21524fc30f2ea3c9e0f4f75dfff4831",
-            "subject": "feat: leno files liefert die geänderten Dateien aus git status"
-          }
-        ]
-      },
-      {
-        "intent": "I-0009",
-        "title": "Worktrees im Blick",
-        "path": "docs/intents/I-0009-worktrees-view.md",
-        "line": 1,
-        "status": "done",
-        "isKnown": true,
-        "count": 4,
-        "commits": [
-          {
-            "hash": "ff06727d2d2f61602ee0691329191a9eed16d708",
-            "subject": "fix: Review-Befunde zu I-0009 (Sperren, Steuerzeichen, Haupt-Worktree, Laden im Mod)"
-          },
-          {
-            "hash": "feed69fbfd43e8340825c2ac8807a48087cb3a33",
-            "subject": "docs: Reiter „Worktrees“ in smr erklärt, offene Fachfragen im Feature"
-          },
-          {
-            "hash": "7fc11dbed87a02957d839f7077c86414788e6bd9",
-            "subject": "feat: Reiter „Worktrees“ im Mod und Kennzahl aktiver Worktrees"
-          },
-          {
-            "hash": "7c462aecb98372c11f5ffdb08a5cb5c4aeceebec",
-            "subject": "feat: leno worktrees zeigt Worktrees mit Abstand zur Basis und Zustand"
-          }
-        ]
-      },
-      {
-        "intent": "I-0004",
-        "title": "Objektmodell und Befehle der CLI",
-        "path": "docs/intents/I-0004-object-model.md",
-        "line": 1,
-        "status": "in_progress",
-        "isKnown": true,
-        "count": 5,
-        "commits": [
-          {
-            "hash": "5324f821aa1c53e477a863faff44c8072c92dbd7",
-            "subject": "fix: leno new --dir nur für Konzepte"
-          },
-          {
-            "hash": "87324311632e355481bd97d1218160b8d8980dcb",
-            "subject": "fix: Review-Befunde zu I-0004 (Titel im Kopf, Eingaben, Filter, Begriffe)"
-          },
-          {
-            "hash": "1ec8d02b9ac44d34454463866dd83c8727a6c6c4",
-            "subject": "feat: leno new ersetzt create.py; Skill leno-cli als Befehlsreferenz"
-          },
-          {
-            "hash": "d29adfe5dce2422b1ce23acbbe06944dd23824cf",
-            "subject": "feat: Mod liest leno objects, Reiter als Gerüst; Vertrag leno.objects/1"
-          },
-          {
-            "hash": "8741309f58fc3cc8954066cb26d7d88921a01035",
-            "subject": "feat: Objektmodell in leno – objects, validate, new"
-          }
-        ]
-      },
-      {
-        "intent": "I-0003",
-        "title": "Eine Ablage für Dokumente",
-        "path": "docs/intents/I-0003-docs-layout.md",
-        "line": 1,
-        "status": "in_progress",
-        "isKnown": true,
-        "count": 1,
-        "commits": [
-          {
-            "hash": "fa38ac64dd02184bcb3b3abbfec7fc8820041067",
-            "subject": "feat: eine Ablage unter docs/, Planung I-0003 bis I-0010"
-          }
-        ]
-      },
-      {
-        "intent": "I-0002",
-        "title": "Projektübersicht sichtbar machen",
-        "path": "docs/intents/I-0002-project-overview.md",
-        "line": 1,
-        "status": "done",
-        "isKnown": true,
-        "count": 1,
-        "commits": [
-          {
-            "hash": "8f99c59dc6f83a52fb00625fee1bb53d210cda7f",
-            "subject": "feat: Projektübersicht als Claude-Code-Mod und VS-Code-Ansicht"
-          }
-        ]
-      },
-      {
-        "intent": null,
-        "title": "ohne Intent",
-        "path": null,
-        "line": 0,
-        "status": null,
-        "isKnown": false,
-        "count": 5,
-        "commits": [
-          {
-            "hash": "5f734c31ade6513ebdd15cd7188f5223a605c4a7",
-            "subject": "chore: I-0001 zur Prüfung"
-          },
-          {
-            "hash": "e74dc2a17edea40439e3f401b278e374682ed1fe",
-            "subject": "chore: I-0005 zur Prüfung"
-          },
-          {
-            "hash": "995bd0805edc7d352f958d9994ab96e6408613c1",
-            "subject": "chore: I-0005 beginnt"
-          },
-          {
-            "hash": "36b0fae11da2ca1a3a0e09416c0625c541f2c410",
-            "subject": "feat: leno-intent und leno-setup übernommen"
-          },
-          {
-            "hash": "3a2fe08b9b4a03fb19290cf87c88d941ae653c03",
-            "subject": "chore: Grundgerüst my_plugins"
-          }
-        ]
       }
     ],
-    "notes": [
-      "CHANGELOG.md ist noch in keinem Commit: Gezählt wird seit Beginn."
-    ]
+    "notes": []
   },
   "findings": []
 }

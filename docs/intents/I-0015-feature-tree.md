@@ -2,7 +2,7 @@
 id: I-0015
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Arbeit als Baum je Feature'
-status: review          # planned | in_progress | review | done | cancelled
+status: done            # planned | in_progress | review | done | cancelled
 feature: F-0016
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:

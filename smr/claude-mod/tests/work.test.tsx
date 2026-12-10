@@ -450,17 +450,15 @@ test('Reiter Arbeit zeigt den Baum aus der echten Ausgabe für dieses Repo (AC-1
   // Auf- oder zugeklappt wie im Modell, je nach Stand des Repos.
   const sign = (key: string) => (find(tree, key)!.isOpenAtStart ? '▾' : '▸')
   expect((await ui.find({ key: 'toggle-tree:feature:F-0016' }))?.text).toBe(sign('tree:feature:F-0016'))
-  if (find(tree, 'tree:feature:F-0016')!.isOpenAtStart) await ui.press({ key: 'toggle-tree:feature:F-0016' })
-  await ui.press({ key: 'toggle-tree:feature:F-0016' })
-  expect((await ui.find({ key: 'toggle-tree:feature:F-0016' }))?.text).toBe('▾')
+  if (!find(tree, 'tree:feature:F-0016')!.isOpenAtStart) await ui.press({ key: 'toggle-tree:feature:F-0016' })
+  expect((await ui.find({ key: 'toggle-tree:feature:F-0016/tasks' }))?.text).toBe(sign('tree:feature:F-0016/tasks'))
   if (!find(tree, 'tree:feature:F-0016/tasks')!.isOpenAtStart) await ui.press({ key: 'toggle-tree:feature:F-0016/tasks' })
-  expect((await ui.find({ key: 'toggle-tree:feature:F-0016/tasks' }))?.text).toBe('▾')
   expect(await ui.find({ key: 'row-tree:feature:F-0016/tasks/intent:I-0015' })).toBeDefined()
   // Alles aufklappen: keine zwei Zeilen mit demselben Schlüssel (geteilte Entscheidungen und Intents).
   const openAll = async (ns: TreeNode[]) => {
     for (const n of ns) {
       if (!n.children.length) continue
-      if (!n.isOpenAtStart) await ui.press({ key: `toggle-${n.key}` })
+      if ((await ui.find({ key: `toggle-${n.key}` }))?.text === '▸') await ui.press({ key: `toggle-${n.key}` })
       await openAll(n.children)
     }
   }
@@ -970,6 +968,7 @@ test('Details aus der echten Ausgabe von leno für dieses Repo: Entscheidung und
   const real = Object.fromEntries(Object.entries(SELF_SHOW).map(([id, o]) => [id, answer(o as object)]))
   engine(on, { objects: [JSON.stringify(SELF.objects)], show: real })
   const ui = await openWork($)
+  await ui.press({ key: 'filter' }) // „Alle“: auch Erledigtes, damit es nicht am Stand der Arbeit hängt
   const tree = treeOf(parseOverview(JSON.stringify(SELF)).objects!)
   // ADR-0003 beim ersten Feature, das darauf verweist.
   const adr = allKeys(tree).find(k => k.endsWith('/questions/adr:ADR-0003'))!
@@ -981,6 +980,8 @@ test('Details aus der echten Ausgabe von leno für dieses Repo: Entscheidung und
   expect(await ui.find({ type: 'Text', text: /^- C – Rangfolge aus Kopf/ })).toBeDefined()
   expect(await ui.find({ key: `ref-${adr}` })).toBeDefined()
   // I-0015 unter F-0016: Stand, Branch und Tasks.
+  if (!find(tree, 'tree:feature:F-0016')!.isOpenAtStart) await ui.press({ key: 'toggle-tree:feature:F-0016' })
+  if (!find(tree, 'tree:feature:F-0016/tasks')!.isOpenAtStart) await ui.press({ key: 'toggle-tree:feature:F-0016/tasks' })
   await ui.press({ key: 'row-tree:feature:F-0016/tasks/intent:I-0015' })
   expect(await ui.find({ type: 'Text', text: /^Stand: .* von 8 Tasks erledigt$/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /^Branch: / })).toBeDefined()

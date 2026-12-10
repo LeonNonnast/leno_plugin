@@ -37,7 +37,7 @@ export const SELF = {
       "key": "intents",
       "label": "Intents in Arbeit",
       "labelOne": "Intent in Arbeit",
-      "value": 6
+      "value": 5
     },
     {
       "key": "tasks",
@@ -3825,20 +3825,12 @@ export const SELF = {
             "text": "`leno show <kennung> [--json]` liefert die Details einer Entscheidung (`ADR-…`), eines Intents (`I-…`) oder eines Features (`F-…`) nach festen Regeln: die Abschnitte nach ihren `##`-Überschriften aus der Vorlage des Typs, ohne Kommentare und Platzhalter, und die Angaben aus dem Kopf. Den Branch eines Intents ermittelt `leno` wie `leno intent current` aus den Branches, deren Name die Kennung nennt; gibt es keinen, steht „kein Branch“ da. Der Mod parst kein Markdown, er zeigt nur die Ausgabe. Er holt die Details einer Kennung beim ersten Aufklappen und behält sie; beim Neuladen holt er die schon gelesenen neu und zeigt bis dahin die alten (Vorschlag, offen). Die Form steht als eigener Vertrag `leno.show/1` in [smr/contract](../../smr/contract/README.md)."
           },
           {
-            "line": 52,
-            "text": "Festgelegt (Vorschlag, offen):"
-          },
-          {
             "line": 83,
             "text": "| Intent deckt Kriterien zweier Features ab | steht unter beiden; beim fremden Feature mit dem Hinweis „deckt hier nur Kriterien ab“ (Vorschlag, offen) |"
           },
           {
             "line": 95,
             "text": "Offen: Soll die Leno-Prüfung einen Commit, der nur die Statuszeile eines ADRs ändert, ohne Intent zulassen, wie heute einen Commit, der nur die Intent-Datei ändert? Dann entfiele die Ausnahme beim Annehmen auf der Basis. Vorschlag: vorerst nein, erst wenn sich solche Ausnahmen häufen ([leno-intent](../../leno-guide/skills/leno-intent/SKILL.md), „Ausnahmen häufen sich“)."
-          },
-          {
-            "line": 96,
-            "text": "Offen: Soll `leno adr accept --commit` den kurzen Branch selbst anlegen und committen, ohne den Ordner umzuschalten? Vorschlag: nein, siehe Gründe unter „Nach dem Annehmen“."
           },
           {
             "line": 97,
@@ -4530,7 +4522,7 @@ export const SELF = {
         "title": "Arbeit als Baum je Feature",
         "path": "docs/intents/I-0015-feature-tree.md",
         "line": 1,
-        "status": "review",
+        "status": "done",
         "kind": "feature",
         "feature": "F-0016",
         "tasks": [
