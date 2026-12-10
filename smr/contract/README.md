@@ -147,7 +147,7 @@ Der Mod nutzt `path` nur als Klickziel, wenn er absolut ist (`/…` oder Laufwer
 | `message` | Grund, wenn `found` `false` ist; sonst leer |
 | `type`, `id`, `title`, `path`, `line`, `status` | wie in `leno.objects/2`; `id` großgeschrieben, auch wenn die Eingabe klein war |
 | `sections[]` | `name`, `line`, `text`: zuerst die `##`-Abschnitte der Vorlage des Typs in ihrer Reihenfolge (Projektvorlage aus `leno.yaml` vor der eingebauten), dann weitere `##`-Abschnitte der Datei in ihrer Reihenfolge. `text` ohne Kommentare, Platzhalterzeilen der Vorlage und Hervorhebungen, Links als ihr Text, mehrere Leerzeilen als eine; leer heißt: Abschnitt ist leer oder fehlt. Fehlt er in der Datei, ist `line` 0. |
-| `intent` | nur beim Intent, sonst `null`: `kind`, `feature` (Wortlaut oder `null`), `branches[]`, `done` (erledigte Tasks), `total` (alle Tasks), `tasks[]` mit `id`, `title`, `status`, `line`, `covers[]`, `duties[]` |
+| `intent` | nur beim Intent, sonst `null`: `kind`, `feature` (Wortlaut oder `null`), `branches[]`, `done` (erledigte Tasks), `total` (alle Tasks außer abgebrochenen, wie der Baum im Mod zählt), `tasks[]` mit `id`, `title`, `status`, `line`, `covers[]`, `duties[]` |
 
 `branches[]` sind die lokalen Branches, deren Name die Kennung des Intents nennt, nach derselben Regel wie die Commit-Prüfung und `leno intent current` (`feature/I-0001-x` ja, `I-00011` nein), sortiert; leer heißt „kein Branch“, ebenso ohne Git. Die Oberflächen zeigen einen fehlenden oder leeren Abschnitt als „nicht beschrieben“ und sichern Texte wie oben ab.
 
@@ -162,6 +162,6 @@ Der Mod nutzt `path` nur als Klickziel, wenn er absolut ist (`/…` oder Laufwer
 | `changed` | `false`, wenn die Entscheidung schon angenommen war oder abgebrochen wurde |
 | `message` | was geschah, in Alltagssprache, bei einem Abbruch der Grund |
 | `findings[]` | Prüfmeldungen zur Datei danach, Felder wie in `leno.objects/2` |
-| `next` | nächster Schritt oder `null`, wenn nichts geändert wurde: `kind` (`commit`: auf diesem Branch committen, mit aktivem Intent samt Task oder auf einem ausgenommenen Branch; `branch`: kurzer Branch mit begründeter Ausnahme; `none`: kein Git-Repository), `text` (eine Zeile), `branch` (bei `branch` der Name `docs/<kennung>-accepted`, sonst leer), `instruction` (bei `branch` die Anweisung für den Chat, sonst leer) |
+| `next` | nächster Schritt oder `null`, wenn nichts geändert wurde: `kind` (`commit`: auf diesem Branch committen, mit aktivem Intent samt Task oder auf einem ausgenommenen Branch; `branch`: kurzer Branch mit begründeter Ausnahme; `none`: kein Git-Repository; `unknown`: Stand des Branches nicht ermittelt, etwa bei unlesbarer `leno.yaml`, der Text nennt den Grund), `text` (eine Zeile), `branch` (bei `branch` der Name `docs/<kennung>-accepted`, sonst leer), `instruction` (bei `branch` die Anweisung für den Chat, sonst leer) |
 
 Den Branch ordnet `leno` wie `leno intent current` zu. Auf der Basis oder ohne aktiven Intent nennt `instruction` nur die ADR-Datei und die Zeile `Leno-Exempt: all – Entscheidung <kennung> angenommen, nur die Statuszeile, gehört zu keinem Intent`; andere offene Änderungen bleiben, wo sie sind. Der Mod legt die Anweisung über den Knopf „Commit-Anweisung in den Chat“ ins Eingabefeld, abgeschickt wird erst vom Menschen.

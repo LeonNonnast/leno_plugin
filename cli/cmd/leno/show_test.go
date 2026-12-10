@@ -85,6 +85,10 @@ tasks:
     title: Zweiter Schritt
     duties: []
     status: in_progress
+  - id: T3
+    title: Verworfen
+    duties: []
+    status: cancelled
 ---
 
 ## Bezug und Änderung
@@ -155,7 +159,7 @@ func TestShowIntentWithTasksAndBranches(t *testing.T) {
 		t.Fatalf("%s", raw)
 	}
 	in := s.Intent
-	if in.Kind != "feature" || in.Feature == nil || *in.Feature != "F-0001" || in.Done != 1 || in.Total != 2 || len(in.Tasks) != 2 {
+	if in.Kind != "feature" || in.Feature == nil || *in.Feature != "F-0001" || in.Done != 1 || in.Total != 2 || len(in.Tasks) != 3 {
 		t.Fatalf("Intent: %s", raw)
 	}
 	t1 := in.Tasks[0]
@@ -173,6 +177,16 @@ func TestShowIntentWithTasksAndBranches(t *testing.T) {
 		!strings.Contains(out, "deckt AC-01 · Pflichten: test, docs:README.md") {
 		t.Errorf("Text:\n%s", out)
 	}
+	// Abgebrochene Tasks zählen nicht mit (wie im Baum des Mods), stehen aber in der Liste.
+	if !strings.Contains(out, "T3   abgebrochen") {
+		t.Errorf("abgebrochener Task fehlt:\n%s", out)
+	}
+	// Statuswörter wie im Mod: review heißt „in Prüfung“.
+	write(t, dir, "docs/intents/I-0004-export.md", strings.Replace(showIntent, "status: in_progress\nfeature", "status: review\nfeature", 1))
+	if _, out, _ = call("--root", dir, "show", "I-0004"); !strings.Contains(out, "I-0004 – Export bauen (in Prüfung)") || !strings.Contains(out, "Stand: in Prüfung, 1 von 2") {
+		t.Errorf("Statuswort:\n%s", out)
+	}
+	write(t, dir, "docs/intents/I-0004-export.md", showIntent)
 	// Mit Git: Branches, deren Name die Kennung nennt, sortiert; I-00041 zählt nicht.
 	gitIn(t, dir, "init", "-q", "-b", "main")
 	gitIn(t, dir, "add", ".")

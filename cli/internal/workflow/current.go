@@ -106,10 +106,11 @@ var ErrNoRepo = fmt.Errorf("Kein Git-Repository – hier gibt es keinen Stand ei
 
 var statusWords = map[string]string{
 	"open": "offen", "in_progress": "in Arbeit", "done": "erledigt", "cancelled": "abgebrochen",
-	"planned": "geplant", "review": "im Review",
+	"planned": "geplant", "review": "in Prüfung",
 }
 
-// Word liefert einen Status in Alltagssprache.
+// Word liefert einen Status in Alltagssprache; die einzige Wortliste der
+// CLI (leno intent current, leno show), gleichlautend mit dem Mod.
 func Word(status string) string {
 	if w, ok := statusWords[status]; ok {
 		return w
@@ -275,7 +276,7 @@ func (st *State) read(rel, iid string) {
 		}
 	case "review":
 		st.State, st.Active = Active, true
-		st.Message = fmt.Sprintf("%s ist im Review; %s.", name, progress)
+		st.Message = fmt.Sprintf("%s ist in Prüfung; %s.", name, progress)
 		st.Next = "Befunde als Commits zu einem Task oder als neuer Task; danach status: done."
 	case "planned":
 		st.State = Planned

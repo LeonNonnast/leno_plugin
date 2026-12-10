@@ -24,6 +24,7 @@ import (
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects/concept"
 	objintent "github.com/LeonNonnast/my-plugins/cli/internal/objects/intent"
 	"github.com/LeonNonnast/my-plugins/cli/internal/pytext"
+	"github.com/LeonNonnast/my-plugins/cli/internal/workflow"
 	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
 )
 
@@ -55,8 +56,9 @@ type Intent struct {
 	// Commit-Prüfung und `leno intent current`), sortiert; leer: kein Branch.
 	Branches []string `json:"branches"`
 	Done     int      `json:"done"`
-	Total    int      `json:"total"`
-	Tasks    []Task   `json:"tasks"`
+	// Total zählt alle Tasks außer den abgebrochenen.
+	Total int    `json:"total"`
+	Tasks []Task `json:"tasks"`
 }
 
 // Details ist die Ausgabe von `leno show`.
@@ -193,9 +195,14 @@ func intentOf(root string, o *objects.Object) *Intent {
 			task.Line = 1
 		}
 		in.Tasks = append(in.Tasks, task)
-		in.Total++
-		if status == "done" {
+		// Abgebrochene Tasks zählen nicht mit, wie im Baum des Mods.
+		switch status {
+		case "cancelled":
+		case "done":
+			in.Total++
 			in.Done++
+		default:
+			in.Total++
 		}
 	}
 	return in
@@ -231,18 +238,6 @@ func (d *Details) JSON(w io.Writer) error {
 	return err
 }
 
-var statusWords = map[string]string{
-	"open": "offen", "in_progress": "in Arbeit", "done": "erledigt", "cancelled": "abgebrochen",
-	"planned": "geplant", "review": "im Review",
-}
-
-func word(s string) string {
-	if w, ok := statusWords[s]; ok {
-		return w
-	}
-	return s
-}
-
 // Text schreibt die Details lesbar; Steuerzeichen sind entfernt.
 func (d *Details) Text(w io.Writer) {
 	c := objects.Clean
@@ -252,7 +247,7 @@ func (d *Details) Text(w io.Writer) {
 	}
 	head := fmt.Sprintf("%s – %s", d.ID, d.Title)
 	if d.Status != "" {
-		head += fmt.Sprintf(" (%s)", word(d.Status))
+		head += fmt.Sprintf(" (%s)", workflow.Word(d.Status))
 	}
 	fmt.Fprintln(w, c(head))
 	fmt.Fprintln(w, c(d.Path))
@@ -262,9 +257,9 @@ func (d *Details) Text(w io.Writer) {
 			branch = strings.Join(in.Branches, ", ")
 		}
 		fmt.Fprintf(w, "Branch: %s\n", c(branch))
-		fmt.Fprintf(w, "Stand: %s, %d von %d Tasks erledigt\n", c(word(d.Status)), in.Done, in.Total)
+		fmt.Fprintf(w, "Stand: %s, %d von %d Tasks erledigt\n", c(workflow.Word(d.Status)), in.Done, in.Total)
 		for _, t := range in.Tasks {
-			line := fmt.Sprintf("  %-4s %-11s %s", t.ID, word(t.Status), t.Title)
+			line := fmt.Sprintf("  %-4s %-11s %s", t.ID, workflow.Word(t.Status), t.Title)
 			if len(t.Covers) > 0 {
 				line += " · deckt " + strings.Join(t.Covers, ", ")
 			}

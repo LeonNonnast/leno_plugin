@@ -1,8 +1,11 @@
 package workflow
 
 import (
+	"errors"
 	"fmt"
 	"strings"
+
+	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
 )
 
 // Arten des nächsten Schritts nach dem Annehmen einer Entscheidung.
@@ -10,6 +13,9 @@ const (
 	StepCommit = "commit" // auf diesem Branch committen (aktiver Intent oder ausgenommen)
 	StepBranch = "branch" // kurzer Branch mit begründeter Ausnahme
 	StepNone   = "none"   // nichts zu committen (kein Git-Repository)
+	// StepUnknown: Stand des Branches nicht ermittelt (z. B. leno.yaml nicht
+	// lesbar); der Text nennt den Grund.
+	StepUnknown = "unknown"
 )
 
 // Step ist der nächste Schritt nach `leno adr accept` (Feature
@@ -39,8 +45,12 @@ func AcceptedExempt(id string) string {
 // `leno intent current` zu.
 func AfterAccept(dir, id, rel string) Step {
 	st, err := current(dir, false)
-	if err != nil {
+	if errors.Is(err, ErrNoRepo) {
 		return Step{Kind: StepNone, Text: "Kein Git-Repository: Die Änderung an " + rel + " bleibt, wie sie ist; es gibt nichts zu committen."}
+	}
+	if err != nil {
+		return Step{Kind: StepUnknown, Text: objects.Clean(fmt.Sprintf(
+			"Stand des Branches nicht ermittelt (%v): Änderung an %s von Hand committen, ohne die Leno-Prüfung zu umgehen.", err, rel))}
 	}
 	if st.State == Active && st.Intent != nil {
 		return Step{Kind: StepCommit, Text: commitText(st, rel)}

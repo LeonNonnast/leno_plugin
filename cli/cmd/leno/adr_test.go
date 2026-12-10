@@ -321,3 +321,41 @@ func TestAdrAcceptWithoutGit(t *testing.T) {
 		t.Errorf("code=%d %s", code, raw)
 	}
 }
+
+func TestAdrAcceptOtherBranchStates(t *testing.T) {
+	cases := []struct {
+		name  string
+		setup func(t *testing.T, dir string)
+		kind  string
+		want  string
+	}{
+		{"ausgenommener Branch", func(t *testing.T, dir string) {
+			write(t, dir, "leno.yaml", strings.Replace(intent.DefaultConfigText, "exempt_branches: []", "exempt_branches: [release/*]", 1))
+			gitIn(t, dir, "commit", "-q", "-am", "ausnahme")
+			gitIn(t, dir, "switch", "-q", "-c", "release/1")
+		}, "commit", "der Branch ist ausgenommen (exempt_branches)"},
+		{"ohne leno.yaml", func(t *testing.T, dir string) {
+			gitIn(t, dir, "rm", "-q", "leno.yaml")
+			gitIn(t, dir, "commit", "-q", "-m", "ohne")
+		}, "commit", "ohne leno.yaml gibt es keine Commit-Prüfung"},
+		{"losgelöster Stand", func(t *testing.T, dir string) {
+			gitIn(t, dir, "switch", "-q", "--detach")
+		}, "branch", "Kein aktiver Intent im losgelösten Stand"},
+		{"leno.yaml nicht lesbar", func(t *testing.T, dir string) {
+			write(t, dir, "leno.yaml", "- a\n- b\n")
+		}, "unknown", "Stand des Branches nicht ermittelt (leno.yaml muss aus Schlüssel/Wert-Paaren bestehen.): Änderung an docs/adr/ADR-0003-detect.md von Hand committen"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			dir := acceptGitRepo(t, "  - id: T1\n    title: A\n    status: open\n")
+			c.setup(t, dir)
+			_, a, raw := acceptRun(t, dir, "ADR-0003")
+			if a.Next == nil || a.Next.Kind != c.kind || !strings.Contains(a.Next.Text, c.want) {
+				t.Fatalf("%s", raw)
+			}
+			if c.kind != "branch" && (a.Next.Instruction != "" || a.Next.Branch != "") {
+				t.Errorf("Anweisung oder Branch gesetzt: %s", raw)
+			}
+		})
+	}
+}
