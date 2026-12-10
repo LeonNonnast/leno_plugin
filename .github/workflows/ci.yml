@@ -1,0 +1,90 @@
+# Prüft jeden Pull Request und jeden Push auf main mit denselben Befehlen wie
+# AGENTS.md, Abschnitt „Prüfen“, und bei Pull Requests alle Commits mit
+# `leno check range` (I-0003, T7; Skill leno-cli, Abschnitt „CI“).
+# Läuft erst, wenn das Repo auf GitHub liegt.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    name: Prüfen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # Ganze Historie: leno check range braucht die Basis und alle Commits.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: cli/go.mod
+          cache: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: leno bauen
+        working-directory: cli
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          go build -o "$RUNNER_TEMP/bin/leno" ./cmd/leno
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Python-Tests (leno-guide)
+        working-directory: leno-guide
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 -m unittest discover tests
+
+      - name: Go prüfen (gofmt, vet, test)
+        working-directory: cli
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "Nicht mit gofmt formatiert:"
+            echo "$unformatted"
+            exit 1
+          fi
+          go vet ./...
+          go test ./...
+
+      - name: leno validate
+        run: leno validate
+
+      # Den Branch liest leno selbst aus GITHUB_HEAD_REF; die Basis kommt über env,
+      # nie per ${{ }} direkt in die Befehlszeile.
+      - name: leno check range (Pull Request)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: leno check range "origin/$BASE_REF..HEAD"
+
+      # Mod-Tests brauchen nur das Programm claude, keine Anmeldung und keine Geheimnisse.
+      # 2.1.341 statt stable 2.1.332: Der Mod nutzt das Ereignis ui.key, das 2.1.332
+      # noch nicht kennt (validate und Tests schlagen dort fehl). Kein --ignore-scripts:
+      # Das Programm claude kommt erst über das Installationsskript.
+      - name: Mod prüfen (claude plugin validate/test)
+        run: |
+          npm install --global --no-audit --no-fund @anthropic-ai/claude-code@2.1.341
+          claude plugin validate smr/claude-mod
+          claude plugin test smr/claude-mod
+
+      - name: VS-Code-Erweiterung testen
+        working-directory: smr/vscode
+        run: |
+          npm ci --no-audit --no-fund
+          npm test

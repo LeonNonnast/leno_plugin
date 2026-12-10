@@ -119,15 +119,11 @@ export const WORKFLOWS = {
           "options": [
             {
               "value": "I-0001",
-              "label": "I-0001 Arbeiten mit Intents über leno · in Arbeit"
+              "label": "I-0001 Arbeiten mit Intents über leno · in Prüfung"
             },
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
-            },
-            {
-              "value": "I-0007",
-              "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
             },
             {
               "value": "I-0017",
@@ -146,16 +142,8 @@ export const WORKFLOWS = {
           "default": "",
           "options": [
             {
-              "value": "I-0001/T8",
-              "label": "I-0001/T8 Plugin leno-guide bekommt Manifest und Eintrag im Marketplace, damit Sperre und Sitzungshinweis in Claude Code wirken"
-            },
-            {
-              "value": "I-0003/T7",
-              "label": "I-0003/T7 CI-Workflow prüft jeden Pull Request mit leno check range"
-            },
-            {
-              "value": "I-0007/T4",
-              "label": "I-0007/T4 In diesem Repo „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“; braucht die Client-Konzepte mit uses aus I-0005 T1"
+              "value": "I-0003/T8",
+              "label": "I-0003/T8 CI-Workflow auf GitHub einmal grün gelaufen, ein Pull Request mit Commit ohne Task-Trailer schlägt fehl; Links zu beiden Läufen stehen unter „Offene Arbeitsfragen“"
             }
           ],
           "hint": ""
@@ -302,6 +290,10 @@ export const WORKFLOWS = {
             {
               "value": "N-0001",
               "label": "N-0001 Den Ort des Marketplace-Repos für Feedback zum Plugin aus der Installation lese…"
+            },
+            {
+              "value": "N-0004",
+              "label": "N-0004 Prüfen, ob Codex die Hooks des Plugins leno-guide lädt: Laut Doku liest Codex d…"
             }
           ],
           "hint": ""
@@ -378,15 +370,11 @@ export const WORKFLOWS = {
           "options": [
             {
               "value": "I-0001",
-              "label": "I-0001 Arbeiten mit Intents über leno · in Arbeit"
+              "label": "I-0001 Arbeiten mit Intents über leno · in Prüfung"
             },
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
-            },
-            {
-              "value": "I-0007",
-              "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
             },
             {
               "value": "I-0017",
@@ -445,15 +433,11 @@ export const WORKFLOWS = {
           "options": [
             {
               "value": "I-0001",
-              "label": "I-0001 Arbeiten mit Intents über leno · in Arbeit"
+              "label": "I-0001 Arbeiten mit Intents über leno · in Prüfung"
             },
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
-            },
-            {
-              "value": "I-0007",
-              "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
             },
             {
               "value": "I-0017",
@@ -503,15 +487,11 @@ export const WORKFLOWS = {
           "options": [
             {
               "value": "I-0001",
-              "label": "I-0001 Arbeiten mit Intents über leno · in Arbeit"
+              "label": "I-0001 Arbeiten mit Intents über leno · in Prüfung"
             },
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
-            },
-            {
-              "value": "I-0007",
-              "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
             },
             {
               "value": "I-0017",
@@ -610,7 +590,7 @@ export const SKILLS = {
     },
     {
       "name": "leno-guide",
-      "description": "Leno Guide – Einstieg in Haltung und Vorgehen: welcher Blickwinkel-Skill wann gilt, und dass der Agent selbst festhält, wenn ihn ein Leno-Skill, leno oder der Mod behindert (Eingang für Ideen und Feedback). Verwenden zu Beginn der Arbeit in einem Repo mit Leno, wenn unklar ist, welcher Leno-Skill passt, wenn eine Anweisung eines Leno-Skills unklar oder widersprüchlich ist, ein leno-Befehl fehlt, eine Meldung von leno falsch oder unverständlich ist, oder wenn eine Idee oder ein Feedback festgehalten werden soll.",
+      "description": "Leno Guide – Einstieg in Haltung und Vorgehen: die Leno-Fragen (Nutzen, Kern, kleinster Stand), der Ablauf Konzept → Feature → Intent → Task, welcher Blickwinkel-Skill wann gilt, und dass der Agent selbst festhält, wenn ihn ein Leno-Skill, leno oder der Mod behindert (Eingang für Ideen und Feedback). Verwenden zu Beginn der Arbeit in einem Repo mit Leno, wenn ein Vorhaben oder Artefakt neu entsteht oder wesentlich erweitert wird, wenn unklar ist, welcher Leno-Skill passt, wenn eine Anweisung eines Leno-Skills unklar oder widersprüchlich ist, ein leno-Befehl fehlt, eine Meldung von leno falsch oder unverständlich ist, oder wenn eine Idee oder ein Feedback festgehalten werden soll.",
       "origin": "plugin",
       "plugin": "leno-guide",
       "path": "leno-guide/skills/leno-guide/SKILL.md"

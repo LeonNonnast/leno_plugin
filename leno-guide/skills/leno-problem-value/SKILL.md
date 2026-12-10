@@ -36,7 +36,7 @@ Daraus entstehen Ausbaustufen, Anforderungen, Aufgaben und Entscheidungen; sie s
 
 ## Kopf des Konzepts: `kind` und `uses`
 
-Ein Ordner mit `CONCEPT.md` oder Manifest ist eine Komponente in der Architektur; wie sie erkannt wird, regelt [architecture-view](../../../docs/features/F-0001-architecture-view.md). Was sich aus dem Manifest ableiten lässt, steht nicht im Konzept. Nur was sich nicht ableiten lässt, kommt in den YAML-Kopf über dem Titel – am Objekt, nicht im Text:
+Ein Ordner mit `CONCEPT.md` oder Manifest ist eine Komponente in der Architektur; wie sie erkannt wird, regelt architecture-view (im Repo my-plugins: `docs/features/F-0001-architecture-view.md`). Was sich aus dem Manifest ableiten lässt, steht nicht im Konzept. Nur was sich nicht ableiten lässt, kommt in den YAML-Kopf über dem Titel – am Objekt, nicht im Text:
 
 - `kind:` die Art, wenn kein Manifest sie ergibt: `client`, `cli`, `plugin` oder `other` (Vorschlag, offen).
 - `uses:` die Komponenten, die dieser Teil nutzt, ohne dass ein Manifest es sagt, z. B. ein Client, der die CLI aufruft: Ordner relativ zum Repo als Liste, etwa `uses: [cli]` (Vorschlag, offen).

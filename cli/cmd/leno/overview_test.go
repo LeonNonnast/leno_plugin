@@ -44,7 +44,7 @@ func TestOverviewShowsClientConceptsInThisRepo(t *testing.T) {
 	for _, c := range d.Concepts {
 		got[c.Path] = c.Title
 	}
-	for p, title := range map[string]string{"smr/CONCEPT.md": "smr", "smr/claude-mod/CONCEPT.md": "Client Mod", "smr/vscode/CONCEPT.md": "Client VS Code", "cli/CONCEPT.md": "leno – Marketplace-CLI"} {
+	for p, title := range map[string]string{"smr/CONCEPT.md": "smr", "smr/claude-mod/CONCEPT.md": "Mod", "smr/vscode/CONCEPT.md": "VS-Code-Ansicht", "cli/CONCEPT.md": "leno – Marketplace-CLI"} {
 		if got[p] != title {
 			t.Errorf("%s: %q, erwartet %q", p, got[p], title)
 		}

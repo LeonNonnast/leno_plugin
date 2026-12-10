@@ -1,17 +1,39 @@
 ---
 name: leno-guide
-description: Leno Guide – Einstieg in Haltung und Vorgehen: welcher Blickwinkel-Skill wann gilt, und dass der Agent selbst festhält, wenn ihn ein Leno-Skill, leno oder der Mod behindert (Eingang für Ideen und Feedback). Verwenden zu Beginn der Arbeit in einem Repo mit Leno, wenn unklar ist, welcher Leno-Skill passt, wenn eine Anweisung eines Leno-Skills unklar oder widersprüchlich ist, ein leno-Befehl fehlt, eine Meldung von leno falsch oder unverständlich ist, oder wenn eine Idee oder ein Feedback festgehalten werden soll.
+description: Leno Guide – Einstieg in Haltung und Vorgehen: die Leno-Fragen (Nutzen, Kern, kleinster Stand), der Ablauf Konzept → Feature → Intent → Task, welcher Blickwinkel-Skill wann gilt, und dass der Agent selbst festhält, wenn ihn ein Leno-Skill, leno oder der Mod behindert (Eingang für Ideen und Feedback). Verwenden zu Beginn der Arbeit in einem Repo mit Leno, wenn ein Vorhaben oder Artefakt neu entsteht oder wesentlich erweitert wird, wenn unklar ist, welcher Leno-Skill passt, wenn eine Anweisung eines Leno-Skills unklar oder widersprüchlich ist, ein leno-Befehl fehlt, eine Meldung von leno falsch oder unverständlich ist, oder wenn eine Idee oder ein Feedback festgehalten werden soll.
 ---
 
 # Leno Guide
 
 ## Haltung
 
-**Erst verstehen, dann umsetzen.** Vor dem Wie stehen Nutzen, Kern und kleinster erster Stand. Die Blickwinkel unten stellen die Fragen dazu zur richtigen Zeit; Vision und Richtung stehen im [Konzept](../../../CONCEPT.md).
+**Erst verstehen, dann umsetzen.** Vor dem Wie stehen Nutzen, Kern und kleinster erster Stand. Die Blickwinkel unten stellen die Fragen dazu zur richtigen Zeit; Vision und Richtung des Leno Guide stehen im Konzept (im Repo my-plugins: `CONCEPT.md`).
 
-**Eine Information, ein Ort.** Jede Angabe steht genau einmal, dort, wo sie gilt; alles andere verlinkt sie. Befehle beschreibt nur [leno-cli](../leno-cli/SKILL.md).
+**Eine Information, ein Ort.** Jede Angabe steht genau einmal, dort, wo sie gilt; alles andere verlinkt sie. Welche Frage in welches Dokument gehört, steht in [session-start.md](references/session-start.md); Befehle beschreibt nur [leno-cli](../leno-cli/SKILL.md).
 
-**Aus der Nutzung lernen.** Was beim Arbeiten auffällt – eine Idee, ein Haken –, geht nicht verloren, sondern landet im Eingang und wird später abgearbeitet ([Eingang für Ideen und Feedback](../../../docs/features/F-0013-inbox.md)).
+**Aus der Nutzung lernen.** Was beim Arbeiten auffällt – eine Idee, ein Haken –, geht nicht verloren, sondern landet im Eingang und wird später abgearbeitet (Abschnitt „Wenn Leno selbst dich behindert“ unten, Befehl in [leno-cli](../leno-cli/SKILL.md)).
+
+## Leno-Fragen
+
+Bevor etwas entsteht, beantworten Mensch und Agent gemeinsam:
+
+- **Nutzen:** Für wen lösen wir welches Problem, und was wird danach besser?
+- **Kern:** Welcher durchgängige Ablauf stiftet diesen Nutzen, und was lassen wir weg?
+- **Kleinster Stand:** Was ist der kleinste erste Stand, an dem wir den Nutzen sehen und lernen?
+
+Nur so viel klären, wie die Aufgabe braucht: Bekanntes nutzen, Fragen dosieren, Annahmen kennzeichnen. Eine kleine konkrete Änderung braucht keine Produktplanung.
+
+## Vorgehen
+
+Konzept → Feature → Intent → Task. Jeder Schritt hat seinen Ort und seinen Blickwinkel; vorhandene Ablagen des Projekts gehen vor.
+
+1. **Einordnen.** Projektanweisungen, vorhandene Dokumente und den Auftrag lesen; den Stand des Projekts liefert `leno` ([leno-cli](../leno-cli/SKILL.md)), nicht die eigene Auslegung.
+2. **Konzept:** Problem, Ziel und Nutzen eines Vorhabens, nur wenn sie fehlen oder sich ändern (`leno-problem-value`).
+3. **Feature:** beobachtbares Verhalten mit Akzeptanzkriterien und Grenzfällen (`leno-core-function`).
+4. **Intent und Tasks:** Sobald umgesetzt wird, klammert ein Intent die Änderung auf einem Branch; reviewbare Tasks nennen Pflichten und die Kriterien, die sie abdecken; jeder Commit nennt seinen Task (`leno-intent`).
+5. **Abschließen:** Tasks und Intent-Status pflegen, Prüfung von `leno` grün, Review durch jemanden, der nicht umgesetzt hat.
+
+Je Schritt die ein bis zwei Blickwinkel aus der Tabelle heranziehen, die jetzt am meisten bringen, und ihre `SKILL.md` lesen. Installation des Plugins: [README](../../README.md).
 
 ## Blickwinkel
 

@@ -24,7 +24,7 @@ Mod erkennen:
 - **E – Feld `types` in `plugin.json`:** heute nur beim Mod gesetzt. Nachteil: kein fester Bestandteil des Formats, Bedeutung nicht gesichert.
 
 ## Entscheidung und Gründe
-Vorgeschlagen sind **C** und **D** (Vorschlag, offen; noch nicht von Leon entschieden). Gründe: Beide lesen nur Dateien, die es ohnehin gibt, und liefern auf jedem Rechner dasselbe. C folgt einer Konvention, die dieses Repo schon festgelegt hat; folgt eine CLI ihr nicht, erscheint ihr Programm als Kind. D trifft den Mod dieses Repos und jedes Plugin, das Module für Oberflächen lädt.
+Entschieden sind **C** und **D** (Leon, 2026-12-10). Gründe: Beide lesen nur Dateien, die es ohnehin gibt, und liefern auf jedem Rechner dasselbe. C folgt einer Konvention, die dieses Repo schon festgelegt hat; folgt eine CLI ihr nicht, erscheint ihr Programm als Kind. D trifft den Mod dieses Repos und jedes Plugin, das Module für Oberflächen lädt.
 
 ## Folgen und Neubewertung
 - Umgesetzt im Adapter `cli/internal/objects/component/`; die Form der Ausgabe steht im [Vertrag](../../smr/contract/README.md).

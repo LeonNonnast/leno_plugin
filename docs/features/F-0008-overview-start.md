@@ -12,7 +12,7 @@ Als jemand, der in Claude Code an einem Repo arbeitet, sehe ich beim Öffnen der
 Oben eine Reihe Kennzahlen: Vorhaben, Features mit erledigten und gesamten Akzeptanzkriterien, offene Entscheidungen (ADRs mit Status „vorgeschlagen“), laufende Intents, offene Tasks, Prüfmeldungen, geänderte Dateien und aktive Worktrees. Die Werte für Fortschritt, Dateien und Worktrees liefern [work-progress](F-0009-work-progress.md), [files-view](F-0003-files-view.md) und [worktrees-view](F-0010-worktrees-view.md); bis diese umgesetzt sind, fehlt die Kennzahl, statt 0 zu zeigen.
 
 ### Konzepte
-Darunter alle Konzepte mit ihrem Titel (Regel unter „Objekttyp Konzept“), z. B. „Gesamtvorhaben“, „CLI“, „Client VS Code“, „Client Mod“. Sortiert nach Ordnertiefe, bei gleicher Tiefe alphabetisch nach Ordner. Je Konzept:
+Darunter alle Konzepte mit ihrem Titel (Regel unter „Objekttyp Konzept“), z. B. „Gesamtvorhaben“, „CLI“, „Mod“, „VS-Code-Ansicht“. Sortiert nach Ordnertiefe, bei gleicher Tiefe alphabetisch nach Ordner. Je Konzept:
 
 - **Idee:** Problem und Ziel in einem Satz,
 - **Vision**, **Mission**, **Strategie** aus den gleichnamigen Abschnitten.

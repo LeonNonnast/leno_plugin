@@ -19,13 +19,13 @@ export const SELF = {
       "key": "criteria_done",
       "label": "erledigte Akzeptanzkriterien",
       "labelOne": "erledigtes Akzeptanzkriterium",
-      "value": 135
+      "value": 138
     },
     {
       "key": "criteria",
       "label": "Akzeptanzkriterien",
       "labelOne": "Akzeptanzkriterium",
-      "value": 145
+      "value": 146
     },
     {
       "key": "decisions",
@@ -37,13 +37,13 @@ export const SELF = {
       "key": "intents",
       "label": "Intents in Arbeit",
       "labelOne": "Intent in Arbeit",
-      "value": 4
+      "value": 3
     },
     {
       "key": "tasks",
       "label": "offene Tasks",
       "labelOne": "offener Task",
-      "value": 3
+      "value": 1
     },
     {
       "key": "findings",
@@ -55,7 +55,7 @@ export const SELF = {
       "key": "inbox",
       "label": "neue Einträge im Eingang",
       "labelOne": "neuer Eintrag im Eingang",
-      "value": 1
+      "value": 2
     }
   ],
   "concepts": [
@@ -227,12 +227,12 @@ export const SELF = {
     {
       "type": "concept",
       "id": "smr/claude-mod",
-      "title": "Client Mod",
+      "title": "Mod",
       "path": "smr/claude-mod/CONCEPT.md",
-      "line": 5,
+      "line": 4,
       "folder": "smr/claude-mod",
       "depth": 2,
-      "kind": "client",
+      "kind": null,
       "uses": [
         "cli"
       ],
@@ -240,42 +240,42 @@ export const SELF = {
         "text": "Kontext wechseln kostet. → Überblick und Rückfrage ohne Wechsel: Die Übersicht steht neben dem Chat und bleibt nach jeder Antwort aktuell.",
         "problem": "Kontext wechseln kostet.",
         "goal": "Überblick und Rückfrage ohne Wechsel: Die Übersicht steht neben dem Chat und bleibt nach jeder Antwort aktuell.",
-        "line": 22
+        "line": 21
       },
       "sections": [
         {
           "name": "Vision",
-          "line": 9,
+          "line": 8,
           "text": "Neben dem Chat steht immer das aktuelle Bild des Projekts, und jede Stelle daraus ist einen Klick vom Gespräch entfernt."
         },
         {
           "name": "Mission",
-          "line": 13,
+          "line": 12,
           "text": "Wir zeigen die Projektübersicht dort, wo mit dem Agenten in der Kommandozeile gearbeitet wird, und bringen ihre Stellen direkt in den Chat."
         },
         {
           "name": "Problem",
-          "line": 17,
+          "line": 16,
           "text": "- Kontext wechseln kostet. Wer im Chat arbeitet, muss für den Überblick in Dateien oder einen Editor wechseln.\n- Verweise tippen ist mühsam. Will man den Agenten nach einer Stelle fragen, sucht man Datei und Zeile selbst heraus."
         },
         {
           "name": "Ziel",
-          "line": 22,
+          "line": 21,
           "text": "Überblick und Rückfrage ohne Wechsel: Die Übersicht steht neben dem Chat und bleibt nach jeder Antwort aktuell."
         },
         {
           "name": "Lösungsansatz",
-          "line": 26,
+          "line": 25,
           "text": "1. Übersicht neben dem Chat mit Startseite und weiteren Reitern.\n2. Klick in den Chat: ein Verweis auf die Stelle landet im Eingabefeld.\n3. Statuszeile: was gerade in Arbeit ist."
         },
         {
           "name": "Nutzen und Mehrwert",
-          "line": 32,
+          "line": 31,
           "text": "- Wiedereinstieg in einer neuen Sitzung ohne Suchen.\n- Präzise Fragen an den Agenten mit einem Klick."
         },
         {
           "name": "Strategie",
-          "line": 37,
+          "line": 36,
           "text": "- Nur anzeigen, was leno liefert. Keine eigene Auswertung.\n- Nach jeder Antwort neu lesen, damit das Bild Schritt hält.\n- Verständliche Hinweise statt leerer Flächen, wenn etwas fehlt."
         }
       ],
@@ -284,7 +284,7 @@ export const SELF = {
     {
       "type": "concept",
       "id": "smr/vscode",
-      "title": "Client VS Code",
+      "title": "VS-Code-Ansicht",
       "path": "smr/vscode/CONCEPT.md",
       "line": 4,
       "folder": "smr/vscode",
@@ -353,11 +353,11 @@ export const SELF = {
     "counts": {
       "adr": 7,
       "changelog": 1,
-      "component": 4,
+      "component": 5,
       "concept": 5,
       "feature": 16,
       "intent": 16,
-      "note": 3,
+      "note": 4,
       "findings": 0
     },
     "objects": [
@@ -423,12 +423,7 @@ export const SELF = {
         "path": "docs/adr/ADR-0006-cli-children-and-mod-detection.md",
         "line": 1,
         "status": "angenommen",
-        "open": [
-          {
-            "line": 27,
-            "text": "Vorgeschlagen sind **C** und **D** (Vorschlag, offen; noch nicht von Leon entschieden). Gründe: Beide lesen nur Dateien, die es ohnehin gibt, und liefern auf jedem Rechner dasselbe. C folgt einer Konvention, die dieses Repo schon festgelegt hat; folgt eine CLI ihr nicht, erscheint ihr Programm als Kind. D trifft den Mod dieses Repos und jedes Plugin, das Module für Oberflächen lädt."
-          }
-        ]
+        "open": []
       },
       {
         "type": "adr",
@@ -466,8 +461,16 @@ export const SELF = {
             ]
           },
           {
-            "text": "Projektübersicht als Mod für Claude Code und als Ansicht in VS Code (I-0002).",
+            "text": "Plugin Leno Guide über den Marketplace installierbar, für Claude Code mit Sitzungshinweis und Sperre ohne aktiven Intent, für Codex mit den Skills (I-0001).",
             "line": 8,
+            "section": "",
+            "intents": [
+              "I-0001"
+            ]
+          },
+          {
+            "text": "Projektübersicht als Mod für Claude Code und als Ansicht in VS Code (I-0002).",
+            "line": 9,
             "section": "",
             "intents": [
               "I-0002"
@@ -475,7 +478,7 @@ export const SELF = {
           },
           {
             "text": "Eine Ablage für alle Dokumente unter `docs/` (I-0003).",
-            "line": 9,
+            "line": 10,
             "section": "",
             "intents": [
               "I-0003"
@@ -483,7 +486,7 @@ export const SELF = {
           },
           {
             "text": "Objektmodell der CLI: `leno objects`, `leno validate` und `leno new` für Konzepte, Features, Intents und Entscheidungen (I-0004).",
-            "line": 10,
+            "line": 11,
             "section": "",
             "intents": [
               "I-0004"
@@ -491,7 +494,7 @@ export const SELF = {
           },
           {
             "text": "Startseite mit Kennzahlen und allen Vorhaben (I-0005).",
-            "line": 11,
+            "line": 12,
             "section": "",
             "intents": [
               "I-0005"
@@ -499,7 +502,7 @@ export const SELF = {
           },
           {
             "text": "Reiter „Arbeit“ mit dem Fortschritt je Feature und der Liste „Zu erledigen“ (I-0006).",
-            "line": 12,
+            "line": 13,
             "section": "",
             "intents": [
               "I-0006"
@@ -507,7 +510,7 @@ export const SELF = {
           },
           {
             "text": "Reiter „Architektur“ zeigt die Teile des Repos in zwei Ebenen (I-0007).",
-            "line": 13,
+            "line": 14,
             "section": "",
             "intents": [
               "I-0007"
@@ -515,7 +518,7 @@ export const SELF = {
           },
           {
             "text": "Reiter „Dateien“ zeigt live, welche Dateien der Agent ändert (I-0008).",
-            "line": 14,
+            "line": 15,
             "section": "",
             "intents": [
               "I-0008"
@@ -523,7 +526,7 @@ export const SELF = {
           },
           {
             "text": "Reiter „Worktrees“ zeigt jeden Worktree mit Abstand zur Basis und Zustand (I-0009).",
-            "line": 15,
+            "line": 16,
             "section": "",
             "intents": [
               "I-0009"
@@ -531,7 +534,7 @@ export const SELF = {
           },
           {
             "text": "Mehrere Repos in einem Arbeitsordner, mit Auswahl oben rechts (I-0010).",
-            "line": 16,
+            "line": 17,
             "section": "",
             "intents": [
               "I-0010"
@@ -539,7 +542,7 @@ export const SELF = {
           },
           {
             "text": "Features mit Kennung (`F-0001`) und ein Baum Feature → Intent → Task im Reiter „Arbeit“ (I-0011).",
-            "line": 17,
+            "line": 18,
             "section": "",
             "intents": [
               "I-0011"
@@ -547,7 +550,7 @@ export const SELF = {
           },
           {
             "text": "Reiter „Changelog“ zeigt die Einträge aus `CHANGELOG.md` und was noch fehlt; `leno changelog` liefert dasselbe (I-0012).",
-            "line": 18,
+            "line": 19,
             "section": "",
             "intents": [
               "I-0012"
@@ -555,7 +558,7 @@ export const SELF = {
           },
           {
             "text": "Reiter „Abläufe“ setzt einen Auftrag an den Agenten Schritt für Schritt zusammen; `leno workflows`, `leno workflow render` und `leno skills` liefern dasselbe (I-0013).",
-            "line": 19,
+            "line": 20,
             "section": "",
             "intents": [
               "I-0013"
@@ -563,7 +566,7 @@ export const SELF = {
           },
           {
             "text": "Eingang für Ideen, Feedback und Fehler: `leno note add` hält sie fest, der Reiter „Eingang“ zeigt sie nach Status (I-0014).",
-            "line": 20,
+            "line": 21,
             "section": "",
             "intents": [
               "I-0014"
@@ -571,7 +574,7 @@ export const SELF = {
           },
           {
             "text": "Reiter „Arbeit“ als Baum je Feature mit Kriterien, Fragen und Entscheidungen und Tasks, Filter „Offen“/„Alle“ und Details per Klick aus `leno show`; nach „annehmen“ nennt `leno adr accept` den nächsten Schritt und committet nie selbst (I-0015).",
-            "line": 21,
+            "line": 22,
             "section": "",
             "intents": [
               "I-0015"
@@ -579,7 +582,7 @@ export const SELF = {
           },
           {
             "text": "Nach dem Erfassen nennt `leno note add` den nächsten Schritt wie `leno adr accept`; `leno note next` und der Reiter „Eingang“ zeigen ihn für noch nicht committete Einträge, ohne aktiven Intent mit Knopf für die Commit-Anweisung (I-0017).",
-            "line": 22,
+            "line": 23,
             "section": "",
             "intents": [
               "I-0017"
@@ -587,7 +590,7 @@ export const SELF = {
           },
           {
             "text": "Nacharbeit an erledigten Intents über einen Folge-Intent (`leno intent new --followup`); die Commit-Prüfung nennt diesen Weg und prüft bei `git commit --amend` den ganzen Commit (I-0017).",
-            "line": 23,
+            "line": 24,
             "section": "",
             "intents": [
               "I-0017"
@@ -726,6 +729,20 @@ export const SELF = {
       },
       {
         "type": "component",
+        "id": "leno-guide",
+        "title": "leno-guide",
+        "path": "leno-guide/.claude-plugin/plugin.json",
+        "line": 1,
+        "kind": "plugin",
+        "kindFrom": "manifest",
+        "dir": "leno-guide",
+        "concept": null,
+        "manifest": "leno-guide/.claude-plugin/plugin.json",
+        "parent": null,
+        "children": []
+      },
+      {
+        "type": "component",
         "id": "smr",
         "title": "smr",
         "path": "smr/CONCEPT.md",
@@ -738,13 +755,13 @@ export const SELF = {
         "parent": null,
         "children": [
           {
-            "name": "Client Mod",
+            "name": "Mod",
             "part": "component",
             "path": "smr/claude-mod/CONCEPT.md",
             "component": "smr/claude-mod"
           },
           {
-            "name": "Client VS Code",
+            "name": "VS-Code-Ansicht",
             "part": "component",
             "path": "smr/vscode/CONCEPT.md",
             "component": "smr/vscode"
@@ -754,9 +771,9 @@ export const SELF = {
       {
         "type": "component",
         "id": "smr/claude-mod",
-        "title": "Client Mod",
+        "title": "Mod",
         "path": "smr/claude-mod/CONCEPT.md",
-        "line": 5,
+        "line": 4,
         "kind": "client",
         "kindFrom": "manifest",
         "dir": "smr/claude-mod",
@@ -768,7 +785,7 @@ export const SELF = {
       {
         "type": "component",
         "id": "smr/vscode",
-        "title": "Client VS Code",
+        "title": "VS-Code-Ansicht",
         "path": "smr/vscode/CONCEPT.md",
         "line": 4,
         "kind": "client",
@@ -947,12 +964,12 @@ export const SELF = {
       {
         "type": "concept",
         "id": "smr/claude-mod",
-        "title": "Client Mod",
+        "title": "Mod",
         "path": "smr/claude-mod/CONCEPT.md",
-        "line": 5,
+        "line": 4,
         "folder": "smr/claude-mod",
         "depth": 2,
-        "kind": "client",
+        "kind": null,
         "uses": [
           "cli"
         ],
@@ -960,42 +977,42 @@ export const SELF = {
           "text": "Kontext wechseln kostet. → Überblick und Rückfrage ohne Wechsel: Die Übersicht steht neben dem Chat und bleibt nach jeder Antwort aktuell.",
           "problem": "Kontext wechseln kostet.",
           "goal": "Überblick und Rückfrage ohne Wechsel: Die Übersicht steht neben dem Chat und bleibt nach jeder Antwort aktuell.",
-          "line": 22
+          "line": 21
         },
         "sections": [
           {
             "name": "Vision",
-            "line": 9,
+            "line": 8,
             "text": "Neben dem Chat steht immer das aktuelle Bild des Projekts, und jede Stelle daraus ist einen Klick vom Gespräch entfernt."
           },
           {
             "name": "Mission",
-            "line": 13,
+            "line": 12,
             "text": "Wir zeigen die Projektübersicht dort, wo mit dem Agenten in der Kommandozeile gearbeitet wird, und bringen ihre Stellen direkt in den Chat."
           },
           {
             "name": "Problem",
-            "line": 17,
+            "line": 16,
             "text": "- Kontext wechseln kostet. Wer im Chat arbeitet, muss für den Überblick in Dateien oder einen Editor wechseln.\n- Verweise tippen ist mühsam. Will man den Agenten nach einer Stelle fragen, sucht man Datei und Zeile selbst heraus."
           },
           {
             "name": "Ziel",
-            "line": 22,
+            "line": 21,
             "text": "Überblick und Rückfrage ohne Wechsel: Die Übersicht steht neben dem Chat und bleibt nach jeder Antwort aktuell."
           },
           {
             "name": "Lösungsansatz",
-            "line": 26,
+            "line": 25,
             "text": "1. Übersicht neben dem Chat mit Startseite und weiteren Reitern.\n2. Klick in den Chat: ein Verweis auf die Stelle landet im Eingabefeld.\n3. Statuszeile: was gerade in Arbeit ist."
           },
           {
             "name": "Nutzen und Mehrwert",
-            "line": 32,
+            "line": 31,
             "text": "- Wiedereinstieg in einer neuen Sitzung ohne Suchen.\n- Präzise Fragen an den Agenten mit einem Klick."
           },
           {
             "name": "Strategie",
-            "line": 37,
+            "line": 36,
             "text": "- Nur anzeigen, was leno liefert. Keine eigene Auswertung.\n- Nach jeder Antwort neu lesen, damit das Bild Schritt hält.\n- Verständliche Hinweise statt leerer Flächen, wenn etwas fehlt."
           }
         ],
@@ -1004,7 +1021,7 @@ export const SELF = {
       {
         "type": "concept",
         "id": "smr/vscode",
-        "title": "Client VS Code",
+        "title": "VS-Code-Ansicht",
         "path": "smr/vscode/CONCEPT.md",
         "line": 4,
         "folder": "smr/vscode",
@@ -1194,7 +1211,8 @@ export const SELF = {
             "AC-04",
             "AC-05",
             "AC-06",
-            "AC-07"
+            "AC-07",
+            "AC-08"
           ],
           "total": 8
         },
@@ -1208,15 +1226,7 @@ export const SELF = {
             "text": "Eine Komponente lässt sich auswählen und öffnen; sie steht dann oben, ihre Kinder darunter. Zurück geht es zur vorigen Ansicht. Tasten (Vorschlag, offen): Enter öffnet, Backspace geht zurück."
           },
           {
-            "line": 62,
-            "text": "Offen: Woran ist „Hooks für eine Oberfläche“ in `plugin.json` verlässlich erkennbar? Vorschlag in [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md): Die Hooks-Datei des Plugins nennt `modules` (Vorschlag, offen)."
-          },
-          {
             "line": 63,
-            "text": "Offen: Kinder einer CLI – aus dem Code der Befehle oder aus `leno help`? Vorschlag in [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md): je Befehl eine Datei `cmd/<programm>/cmd_<name>.go` (Vorschlag, offen)."
-          },
-          {
-            "line": 64,
             "text": "Offen: genaue Form von `uses:` und `kind:` im Konzeptkopf. Vorschlag, offen: `kind:` ist eine von `client`, `cli`, `plugin`, `other`; `uses:` ist eine Liste von Ordnern relativ zum Repo (z. B. `uses: [cli]`), ersatzweise relativ zum Ordner des Konzepts oder der eindeutige Name einer Komponente."
           }
         ]
@@ -1245,11 +1255,11 @@ export const SELF = {
           },
           {
             "name": "Grenzfälle und Fehlerfälle",
-            "line": 25
+            "line": 26
           },
           {
             "name": "Verweise und offene Fachfragen",
-            "line": 34
+            "line": 36
           }
         ],
         "criteria": [
@@ -1282,33 +1292,44 @@ export const SELF = {
             "line": 23,
             "text": "Ein Commit ohne passenden Task-Trailer wird bei eingerichtetem Hook abgelehnt; die Meldung nennt den nächsten Schritt.",
             "isProposal": false
+          },
+          {
+            "id": "AC-06",
+            "line": 24,
+            "text": "Ein Pull Request mit einem Commit ohne passenden Task-Trailer schlägt im CI-Workflow fehl, auch wenn der Commit lokal mit `--no-verify` entstand.",
+            "isProposal": false
           }
         ],
         "cases": [
           {
             "situation": "`leno` fehlt auf einem Rechner",
             "expected": "Der Hook lehnt jeden Commit mit dem Hinweis ab, `leno` zu installieren oder einmalig `git commit --no-verify` zu nutzen",
-            "line": 28
-          },
-          {
-            "situation": "Commit mit `--no-verify`",
-            "expected": "Bleibt ungeprüft, solange es keine CI gibt; nachprüfen lässt er sich mit `leno check range main..HEAD`",
             "line": 29
           },
           {
-            "situation": "Es gibt keine CI",
-            "expected": "Geprüft wird nur lokal über den Hook; ein CI-Workflow mit `leno check range` ist geplant ([I-0003](../intents/I-0003-docs-layout.md), T7)",
+            "situation": "Commit mit `--no-verify`",
+            "expected": "Lokal ungeprüft; im Pull Request prüft ihn der CI-Workflow mit `leno check range`. Von Hand nachprüfen lässt er sich mit `leno check range main..HEAD`",
             "line": 30
+          },
+          {
+            "situation": "Das Repo liegt noch nicht auf GitHub",
+            "expected": "Der CI-Workflow [ci.yml](../../.github/workflows/ci.yml) läuft erst mit GitHub-Remote; bis dahin prüft nur der lokale Hook",
+            "line": 31
+          },
+          {
+            "situation": "Push direkt auf `main` ohne Pull Request",
+            "expected": "Der Workflow führt die Prüfbefehle aus, aber kein `leno check range`; die Commit-Prüfung bleibt beim lokalen Hook",
+            "line": 32
           },
           {
             "situation": "Ein Teil des Repos braucht eigene Entscheidungen",
             "expected": "Sie liegen trotzdem in `docs/adr/`; der Bezug steht im ADR",
-            "line": 31
+            "line": 33
           },
           {
             "situation": "Neuer Repo-Teil mit Konzept",
             "expected": "`CONCEPT.md` in seinem Ordner, ADRs, Features und Intents in `docs/`",
-            "line": 32
+            "line": 34
           }
         ],
         "progress": {
@@ -1319,7 +1340,7 @@ export const SELF = {
             "AC-04",
             "AC-05"
           ],
-          "total": 5
+          "total": 6
         },
         "open": []
       },
@@ -1806,8 +1827,10 @@ export const SELF = {
             "AC-03",
             "AC-04",
             "AC-05",
+            "AC-06",
             "AC-07",
             "AC-08",
+            "AC-09",
             "AC-10",
             "AC-11",
             "AC-12",
@@ -3962,7 +3985,7 @@ export const SELF = {
         "title": "Arbeiten mit Intents über leno",
         "path": "docs/intents/I-0001-intent-workflow.md",
         "line": 1,
-        "status": "in_progress",
+        "status": "review",
         "kind": "feature",
         "feature": "F-0005",
         "tasks": [
@@ -4011,7 +4034,7 @@ export const SELF = {
           {
             "id": "T8",
             "title": "Plugin leno-guide bekommt Manifest und Eintrag im Marketplace, damit Sperre und Sitzungshinweis in Claude Code wirken",
-            "status": "open",
+            "status": "done",
             "line": 41
           }
         ]
@@ -4106,9 +4129,15 @@ export const SELF = {
           },
           {
             "id": "T7",
-            "title": "CI-Workflow prüft jeden Pull Request mit leno check range",
-            "status": "open",
+            "title": "CI-Workflow mit leno check range angelegt, seine Befehle lokal grün",
+            "status": "done",
             "line": 50
+          },
+          {
+            "id": "T8",
+            "title": "CI-Workflow auf GitHub einmal grün gelaufen, ein Pull Request mit Commit ohne Task-Trailer schlägt fehl; Links zu beiden Läufen stehen unter „Offene Arbeitsfragen“",
+            "status": "open",
+            "line": 54
           }
         ]
       },
@@ -4280,7 +4309,7 @@ export const SELF = {
         "title": "Architektur in zwei Ebenen",
         "path": "docs/intents/I-0007-architecture-view.md",
         "line": 1,
-        "status": "in_progress",
+        "status": "done",
         "kind": "feature",
         "feature": "F-0001",
         "tasks": [
@@ -4305,7 +4334,7 @@ export const SELF = {
           {
             "id": "T4",
             "title": "In diesem Repo „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“; braucht die Client-Konzepte mit uses aus I-0005 T1",
-            "status": "open",
+            "status": "done",
             "line": 23
           }
         ]
@@ -4789,6 +4818,20 @@ export const SELF = {
         "date": "2026-12-10",
         "text": "Beim Ergänzen einer Task-Zeile mit git commit --amend meldet L3 „keine Testdatei geändert“, obwohl der geänderte Commit Tests enthält; geprüft wird offenbar nur, was gerade neu gestaged ist. Ausweg war ein eigener Commit.",
         "result": "fix: L3 prüft bei git commit --amend den ganzen Commit (N-0003), I-0017/T5"
+      },
+      {
+        "type": "note",
+        "id": "N-0004",
+        "title": "Prüfen, ob Codex die Hooks des Plugins leno-guide lädt: Laut Doku liest Codex d…",
+        "path": "docs/inbox/N-0004-pruefen-ob-codex-die-hooks-des-plugins.md",
+        "line": 10,
+        "status": "neu",
+        "kind": "idee",
+        "from": "mensch",
+        "about": "I-0001",
+        "date": "2026-12-10",
+        "text": "Prüfen, ob Codex die Hooks des Plugins leno-guide lädt: Laut Doku liest Codex dieselbe hooks/hooks.json, nachdem sie unter /hooks bestätigt wurde. Erwartet: Sitzungshinweis läuft; die Sperre vor dem Schreiben bleibt vermutlich stumm, weil apply_patch keinen file_path liefert und der Matcher nur Edit, Write, MultiEdit und NotebookEdit kennt. Ergebnis in F-0005 (offene Fachfragen) und im README des Plugins festhalten.",
+        "result": ""
       }
     ],
     "relations": [
@@ -5583,6 +5626,11 @@ export const SELF = {
         "to": "intent:I-0006"
       },
       {
+        "kind": "references",
+        "from": "intent:I-0001",
+        "to": "note:N-0004"
+      },
+      {
         "kind": "covers",
         "from": "intent:I-0001#T3",
         "to": "feature:F-0005#AC-01"
@@ -5791,6 +5839,11 @@ export const SELF = {
         "kind": "covers",
         "from": "intent:I-0003#T5",
         "to": "feature:F-0002#AC-05"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0003#T8",
+        "to": "feature:F-0002#AC-06"
       },
       {
         "kind": "implements",
@@ -6076,11 +6129,6 @@ export const SELF = {
         "kind": "references",
         "from": "intent:I-0007",
         "to": "intent:I-0005"
-      },
-      {
-        "kind": "references",
-        "from": "intent:I-0007",
-        "to": "intent:I-0011"
       },
       {
         "kind": "covers",
@@ -6776,6 +6824,11 @@ export const SELF = {
         "kind": "references",
         "from": "note:N-0002",
         "to": "feature:F-0013"
+      },
+      {
+        "kind": "references",
+        "from": "note:N-0004",
+        "to": "intent:I-0001"
       }
     ],
     "findings": []

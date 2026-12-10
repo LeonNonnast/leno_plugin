@@ -4,9 +4,14 @@
     "name": "Leon Nonnast"
   },
   "metadata": {
-    "description": "Plugins von Leon Nonnast. Bisher: Projektübersicht (smr), die zeigt, was in einem Repo ansteht."
+    "description": "Plugins von Leon Nonnast: Leno Guide (Haltung und Vorgehen für Agenten) und Projektübersicht (smr), die zeigt, was in einem Repo ansteht."
   },
   "plugins": [
+    {
+      "name": "leno-guide",
+      "source": "./leno-guide",
+      "description": "Haltung und Vorgehen für Agenten: Konzept → Feature → Intent → Task, Befehle von leno und Hooks für Sitzungshinweis und Sperre ohne aktiven Intent."
+    },
     {
       "name": "project-overview",
       "source": "./smr/claude-mod",
