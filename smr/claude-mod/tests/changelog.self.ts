@@ -173,10 +173,10 @@ export const CHANGELOG_SELF = {
   ],
   "pending": {
     "since": {
-      "hash": "0d325f94ae2f8da7aeab834ebeb4e63fe1ea0b51",
-      "subject": "docs: I-0001 T8 erledigt, Intent in Prüfung"
+      "hash": "f57643965760ed75222722f8cd8a6b91ef8e65c0",
+      "subject": "docs: leno install im Leno Guide nach dem Merge von main"
     },
-    "count": 19,
+    "count": 1,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
@@ -188,116 +188,11 @@ export const CHANGELOG_SELF = {
         "line": 1,
         "status": "done",
         "isKnown": true,
-        "count": 6,
+        "count": 1,
         "commits": [
           {
-            "hash": "c1d5a5408d19e06345bacadc8d14caabff110d09",
-            "subject": "fix: nächster Schritt wiederholt --from, --name und --client"
-          },
-          {
-            "hash": "47bd62f294c412d999bf22d66b3c971ae2916cde",
-            "subject": "docs: Grenzfälle der Installation und Befehle nach dem Review ergänzt"
-          },
-          {
-            "hash": "37731883a14afa2ae92787bbed999c807192ae41",
-            "subject": "fix: Review-Befunde zu leno install, doctor und uninstall"
-          },
-          {
-            "hash": "ce1618294ced2b3e9bdd075cd0863b53b85f98d9",
-            "subject": "docs: leno install, doctor und uninstall im Skill leno-cli und in cli/README"
-          },
-          {
-            "hash": "6feb280f450600c798404e07f54cea3e3d21c872",
-            "subject": "feat: leno install, doctor und uninstall für Claude Code und Codex"
-          },
-          {
-            "hash": "df9016de95624df565a419571ea6978e9c793f02",
-            "subject": "docs: Intent I-0016 und offene Fachfragen der Installation geklärt"
-          }
-        ]
-      },
-      {
-        "intent": "I-0001",
-        "title": "Arbeiten mit Intents über leno",
-        "path": "docs/intents/I-0001-intent-workflow.md",
-        "line": 1,
-        "status": "review",
-        "isKnown": true,
-        "count": 5,
-        "commits": [
-          {
-            "hash": "bd869bef7260092d3df320416fc9f1199078da83",
-            "subject": "test: Mod-Tests hängen nicht mehr am Stand von I-0001"
-          },
-          {
-            "hash": "37a805896a9f52ea5bbf133513469d81998e21b7",
-            "subject": "test: Testdaten des Mods nach dem Merge von I-0001 neu erzeugt"
-          },
-          {
-            "hash": "c384c57d0ce1b48f18eb62ff442531073d6067e7",
-            "subject": "fix: leno-cli verlinkt das CI-Beispiel nicht mehr aus dem Plugin hinaus"
-          },
-          {
-            "hash": "7d311825060a766114babf915fc8b6b7db7e4ecf",
-            "subject": "fix: Plugin leno-guide verlinkt nur in sich, Version 0.4.0"
-          },
-          {
-            "hash": "e0922a2e3eb0e473f831b1260e39de588b61e57d",
-            "subject": "fix: Hooks finden leno wie der Mod und melden ein Fehlen nur beim Start"
-          }
-        ]
-      },
-      {
-        "intent": "I-0003",
-        "title": "Eine Ablage für Dokumente",
-        "path": "docs/intents/I-0003-docs-layout.md",
-        "line": 1,
-        "status": "in_progress",
-        "isKnown": true,
-        "count": 4,
-        "commits": [
-          {
-            "hash": "f976b361f9ef3f4bda5197211d342e6d118b403a",
-            "subject": "test: Testdaten des Mods nach dem Merge von I-0003 neu erzeugt"
-          },
-          {
-            "hash": "a06c41e230399178a6fd7a3fea861582ae9c7b21",
-            "subject": "fix: Re-Review-Befunde zum CI-Workflow behoben"
-          },
-          {
-            "hash": "490298690a280eab35aa2f4bcc1a3d818317ff20",
-            "subject": "fix: Review-Befunde zum CI-Workflow behoben"
-          },
-          {
-            "hash": "465202974e8c6914f87779e35e3df47a4f778ec5",
-            "subject": "ci: GitHub-Actions-Workflow prüft Pull Requests mit leno check range"
-          }
-        ]
-      },
-      {
-        "intent": "I-0007",
-        "title": "Architektur in zwei Ebenen",
-        "path": "docs/intents/I-0007-architecture-view.md",
-        "line": 1,
-        "status": "done",
-        "isKnown": true,
-        "count": 4,
-        "commits": [
-          {
-            "hash": "48732b79e9ccec845ec30ca2265bc904e490f0df",
-            "subject": "test: Testdaten des Mods nach dem Merge von I-0007 neu erzeugt"
-          },
-          {
-            "hash": "d13376260d0bd951e66a2d19f4e861771f7fd889",
-            "subject": "docs: I-0007 abgeschlossen"
-          },
-          {
-            "hash": "bf706aaabee500e3209273332cc60a2a3b097ee1",
-            "subject": "fix: Review-Befunde zu I-0007 T4 behoben"
-          },
-          {
-            "hash": "b0f2fb810d8c6746dd44d51a8c530c972301a23d",
-            "subject": "feat: Architektur zeigt „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“"
+            "hash": "5bdcc4ccaf0ec7a1dd88b6ced2790c888a7713a9",
+            "subject": "docs: I-0016 abgeschlossen, Testdaten des Mods neu erzeugt"
           }
         ]
       }
