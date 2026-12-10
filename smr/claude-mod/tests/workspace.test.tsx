@@ -6,13 +6,13 @@
 import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import { ALL, ALL_HINT, SEARCH_FROM, WORKSPACE_MISSING, chosenRepo, judgeWorkspace, missingNote, parseWorkspace, refIn, repoOptions, repoPath, workspaceText } from '../hooks/workspace'
+import { ALL, ALL_HINT, SEARCH_FROM, WORKSPACE_MISSING, chosenRepo, judgeWorkspace, missingNote, nextWorkspace, parseWorkspace, refIn, repoOptions, repoPath, sumTitle, workspaceText } from '../hooks/workspace'
 
 const WS = '/ws'
 
 const kpi = (key: string, label: string, value: number, labelOne?: string) => ({ key, label, ...(labelOne ? { labelOne } : {}), value })
 
-type Repo = { name: string; path?: string; message?: string; kpis?: object[] }
+type Repo = { name: string; path?: string; message?: string; kpis?: object[]; worktreeOf?: string }
 /** Ausgabe von `leno overview --workspace --json` (leno.workspace/1). */
 function workspace(repos: Repo[], extra: object = {}) {
   return JSON.stringify({
@@ -22,7 +22,7 @@ function workspace(repos: Repo[], extra: object = {}) {
     message: '',
     kpis: [kpi('concepts', 'Vorhaben', 3), kpi('features', 'Features', 5, 'Feature')],
     missing: repos.filter(r => r.message).map(r => r.name),
-    repos: repos.map(r => ({ name: r.name, path: r.path ?? r.name, message: r.message ?? '', kpis: r.kpis ?? [], concepts: [] })),
+    repos: repos.map(r => ({ name: r.name, path: r.path ?? r.name, message: r.message ?? '', worktreeOf: r.worktreeOf ?? '', kpis: r.kpis ?? [] })),
     ...extra,
   })
 }
@@ -64,8 +64,8 @@ const typed = { command: 'project-overview', args: '', origin: { kind: 'composer
 
 type Answer = { exitCode: number; stdout: string }
 type Opts = {
-  /** Antwort auf `leno overview --workspace --json`; fehlt: leno ohne diese Option (Exit 2). */
-  workspace?: Answer | 'absent'
+  /** Antwort auf `leno overview --workspace --json`; fehlt: leno ohne diese Option (Exit 2). Änderbar im Test. */
+  workspace?: Answer | 'absent' | 'timeout'
   /** git rev-parse findet ein Repo. */
   isRepo?: boolean
   /** Übersicht eines Repos, je Ordner; Standard: overview(<ordner>). */
@@ -96,6 +96,7 @@ function engine(on: On, opts: Opts) {
     if (e.argv[0] === 'git') return res(opts.isRepo ? { exitCode: 0, stdout: `${WS}\n` } : { exitCode: 128, stdout: '' })
     if (argv === 'leno overview --workspace --json') {
       const w = opts.workspace ?? { exitCode: 2, stdout: '' }
+      if (w === 'timeout') return { deny: 'process timed out' }
       return w === 'absent' ? { deny: 'spawn leno ENOENT' } : res(w)
     }
     const name = cwd.split('/').pop() ?? ''
@@ -158,6 +159,26 @@ test('Modell: Auswahl mit Suche, gewähltes Repo bleibt drin; Verweise mit dem R
   expect(missingNote(info)).toBe('Ohne gamma: dieses Repo hat keine lesbare Übersicht.')
   expect(workspaceText(info)).toMatch(/^Summe über 3 Repos: 3 Vorhaben · 5 Features\nOhne gamma/)
   expect(workspaceText(info)).toMatch(/\ngamma: kaputt$/)
+})
+
+test('Modell: ein späterer Fehler ersetzt die gelesene Liste nicht, nur ohne Liste gilt er', () => {
+  const good = parseWorkspace(workspace(TWO))
+  const failed = judgeWorkspace({ kind: 'timeout' })
+  const kept = nextWorkspace(good, failed)
+  expect(kept.info).toBe(good.info)
+  expect(kept.problem).toMatch(/keine Antwort .* zuletzt gelesene Liste/)
+  expect(nextWorkspace(null, failed)).toBe(failed)
+  expect(nextWorkspace(kept, good)).toBe(good)
+  // Ist der Ordner inzwischen selbst ein Repo ({}), gilt das neue Ergebnis.
+  expect(nextWorkspace(good, {})).toEqual({})
+})
+
+test('Modell: weitere Worktrees eines Repos stehen in der Liste, aber nicht in der Summe', () => {
+  const info = parseWorkspace(workspace([...TWO, { name: 'alpha-x', worktreeOf: 'alpha' }, { name: 'alpha-y', worktreeOf: 'alpha' }])).info!
+  expect(info.repos.map(r => r.worktreeOf)).toEqual(['', '', 'alpha', 'alpha'])
+  expect(sumTitle(info)).toBe('Summe über 2 Repos (ohne 2 weitere Worktrees)')
+  expect(sumTitle(parseWorkspace(workspace(TWO)).info!)).toBe('Summe über 2 Repos')
+  expect(workspaceText(info)).toMatch(/\nalpha-x: .*Worktree von alpha, nicht in der Summe/)
 })
 
 // ── Im Bereich ────────────────────────────────────────────────────────────────
@@ -287,6 +308,43 @@ test('Arbeitsordner: Ergebnis für das vorige Repo kommt zu spät und wird verwo
   ui = await mount($)
   expect(await ui.find({ type: 'Text', text: /Entscheidung beta/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /Entscheidung alpha/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('Arbeitsordner: schlägt ein späteres Lesen der Repos fehl, bleiben Auswahl und gewähltes Repo', async ($, on) => {
+  const opts: Opts = { workspace: { exitCode: 0, stdout: workspace(TWO) } }
+  const { runs } = engine(on, opts)
+  await open($)
+  let ui = await mount($)
+  await ui.select({ key: 'repo', value: 'alpha' })
+  await ui.unmount()
+  // Nach einer Antwort braucht leno zu lange.
+  opts.workspace = 'timeout'
+  ui = await mount($)
+  await ui.press({ key: 'reload' })
+  await ui.unmount()
+  expect(runs.filter(r => r.endsWith('--workspace --json')).length).toBeGreaterThan(1)
+  ui = await mount($)
+  expect((await ui.find({ key: 'repo' }))?.props.value).toBe('alpha')
+  expect(await ui.find({ type: 'Text', text: /Entscheidung alpha/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /keine Antwort in der erwarteten Zeit.*zuletzt gelesene Liste/ })).toBeDefined()
+  // Klappt es wieder, verschwindet der Hinweis.
+  opts.workspace = { exitCode: 0, stdout: workspace(TWO) }
+  await ui.press({ key: 'reload' })
+  await ui.unmount()
+  ui = await mount($)
+  expect(await ui.find({ type: 'Text', text: /zuletzt gelesene Liste/ })).toBeUndefined()
+  expect((await ui.find({ key: 'repo' }))?.props.value).toBe('alpha')
+  await ui.unmount()
+})
+
+test('Arbeitsordner: ein weiterer Worktree steht mit Hinweis da und zählt nicht in der Summe', async ($, on) => {
+  engine(on, { workspace: { exitCode: 0, stdout: workspace([...TWO, { name: 'alpha-x', worktreeOf: 'alpha' }]) } })
+  await open($)
+  const ui = await mount($)
+  expect(await ui.find({ type: 'Text', text: 'Summe über 2 Repos (ohne 1 weiteren Worktree)' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Worktree von alpha, nicht in der Summe/ })).toBeDefined()
+  expect(await ui.find({ key: 'repo-alpha-x' })).toBeDefined()
   await ui.unmount()
 })
 

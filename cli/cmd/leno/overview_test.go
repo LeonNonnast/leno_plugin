@@ -121,3 +121,21 @@ func TestOverviewWorkspace(t *testing.T) {
 		t.Errorf("code=%d %s", code, errOut)
 	}
 }
+
+// Ohne git liest `leno overview --workspace` den Ordner trotzdem: Die Suche
+// nach Repos braucht git nicht; ein Ordner mit `.git` gilt als Repo.
+func TestOverviewWorkspaceWithoutGit(t *testing.T) {
+	ws := filepath.Join(t.TempDir(), "ws")
+	repo := filepath.Join(ws, "one")
+	os.MkdirAll(filepath.Join(repo, ".git"), 0o755)
+	os.WriteFile(filepath.Join(repo, "CONCEPT.md"), []byte("# one – Konzept\n"), 0o644)
+	t.Setenv("PATH", t.TempDir())
+	code, out, errOut := call("--root", ws, "overview", "--workspace", "--json")
+	if code != 0 || !strings.Contains(out, `"isWorkspace": true`) || !strings.Contains(out, `"path": "one"`) {
+		t.Errorf("Arbeitsordner: code=%d err=%q\n%s", code, errOut, out)
+	}
+	code, out, errOut = call("--root", repo, "overview", "--workspace", "--json")
+	if code != 0 || !strings.Contains(out, `"isWorkspace": false`) || !strings.Contains(out, `"path": "."`) {
+		t.Errorf("Repo: code=%d err=%q\n%s", code, errOut, out)
+	}
+}

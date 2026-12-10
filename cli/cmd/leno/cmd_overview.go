@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 
 	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
@@ -49,10 +51,15 @@ func runOverview(dir string, args []string, stdout, stderr io.Writer) int {
 
 // runWorkspace liefert die Übersicht je Repo und als Summe (Feature
 // multi-repo). Ist der Ordner selbst ein Repo, gibt es genau dieses (AC-04).
+// Fehlt git oder startet es nicht, entscheidet `.git` im Ordner selbst; die
+// Suche nach Repos braucht git nicht.
 func runWorkspace(dir string, asJSON bool, stdout, stderr io.Writer) int {
 	root, err := gitx.Root(dir)
 	if err != nil {
-		return abort(stderr, err)
+		root = ""
+		if _, statErr := os.Lstat(filepath.Join(dir, ".git")); statErr == nil {
+			root, _ = filepath.Abs(dir)
+		}
 	}
 	var w *workspace.Workspace
 	if root != "" {
@@ -63,6 +70,7 @@ func runWorkspace(dir string, asJSON bool, stdout, stderr io.Writer) int {
 	if err != nil {
 		return abort(stderr, err)
 	}
+	w.Details(stderr)
 	if asJSON {
 		if err := w.JSON(stdout); err != nil {
 			return abort(stderr, err)

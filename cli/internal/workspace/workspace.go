@@ -7,6 +7,7 @@ package workspace
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -31,6 +32,11 @@ type Repo struct {
 	Path     string // relativ zum Arbeitsordner mit `/`; "." für den Ordner selbst
 	Overview *overview.Overview
 	Message  string // warum es keine Übersicht gibt; sonst leer
+	Detail   string // technische Ursache zu Message, nur für stderr
+	// WorktreeOf ist der Name des Repos im selben Arbeitsordner, zu dem
+	// dieser Ordner als weiterer Worktree gehört; sonst leer. Solche Repos
+	// zählen nicht in der Summe, damit kein Projekt doppelt zählt.
+	WorktreeOf string
 }
 
 // Workspace ist die Übersicht über alle Repos.
@@ -38,22 +44,76 @@ type Workspace struct {
 	Name        string // letzter Teil des Arbeitsordners
 	IsWorkspace bool   // false: der Ordner ist selbst ein Repo
 	Repos       []Repo
-	Kpis        []overview.Kpi // Summe über die Repos mit Übersicht
-	Missing     []string       // Repos, die in der Summe fehlen
+	Kpis        []overview.Kpi // Summe über die Repos mit Übersicht, ohne weitere Worktrees
+	Missing     []string       // Repos, die in der Summe fehlen, weil sie keine Übersicht haben
 	Message     string         // Hinweis zum ganzen Ordner, z. B. NoRepos
 }
 
-// build liest die Startseite eines Repos; im Test ersetzbar.
-var build = func(root string) (o *overview.Overview, err error) {
+// Broken meldet, dass das Auslesen eines Repos abgebrochen ist. Error()
+// ist für Menschen; die technische Ursache steht in Cause.
+type Broken struct{ Cause string }
+
+func (b *Broken) Error() string { return "Auslesen ist abgebrochen; bitte melden." }
+
+// scan liest die Startseite eines Repos; im Test ersetzbar.
+var scan = func(root string) *overview.Overview { return overview.Build(objects.Scan(root)) }
+
+// build liest die Startseite eines Repos. Bricht das Auslesen ab, wird
+// daraus ein Broken statt eines Absturzes des ganzen Aufrufs.
+func build(root string) (o *overview.Overview, err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			o, err = nil, fmt.Errorf("Auslesen abgebrochen: %v", r)
+			o, err = nil, &Broken{Cause: fmt.Sprint(r)}
 		}
 	}()
 	if _, err := os.ReadDir(root); err != nil {
 		return nil, fmt.Errorf("Ordner nicht lesbar")
 	}
-	return overview.Build(objects.Scan(root)), nil
+	return scan(root), nil
+}
+
+// mainOf liefert für einen weiteren (verknüpften) Worktree den Ordner des
+// Haupt-Worktrees, sonst "". Erkannt ohne git: `.git` ist eine Datei mit
+// `gitdir: <ordner>`, und dieser Ordner enthält `commondir` (so legt git
+// Worktrees an; Submodule haben keins). Der Haupt-Worktree ist der Ordner
+// über dem gemeinsamen `.git`.
+func mainOf(repo string) string {
+	b, err := os.ReadFile(filepath.Join(repo, ".git"))
+	if err != nil {
+		return ""
+	}
+	line := strings.TrimSpace(strings.SplitN(string(b), "\n", 2)[0])
+	if !strings.HasPrefix(line, "gitdir:") {
+		return ""
+	}
+	gitdir := strings.TrimSpace(strings.TrimPrefix(line, "gitdir:"))
+	if !filepath.IsAbs(gitdir) {
+		gitdir = filepath.Join(repo, gitdir)
+	}
+	c, err := os.ReadFile(filepath.Join(gitdir, "commondir"))
+	if err != nil {
+		return ""
+	}
+	common := strings.TrimSpace(string(c))
+	if !filepath.IsAbs(common) {
+		common = filepath.Join(gitdir, common)
+	}
+	common = filepath.Clean(common)
+	if filepath.Base(common) != ".git" {
+		return "" // Bare-Repo: kein Haupt-Worktree
+	}
+	return filepath.Dir(common)
+}
+
+// sameDir sagt, ob a und b derselbe Ordner sind, auch über Verweise.
+func sameDir(a, b string) bool {
+	if ra, err := filepath.EvalSymlinks(a); err == nil {
+		a = ra
+	}
+	if rb, err := filepath.EvalSymlinks(b); err == nil {
+		b = rb
+	}
+	return filepath.Clean(a) == filepath.Clean(b)
 }
 
 // Find liefert die Repos unter dir: direkte Unterordner mit `.git` (Ordner
@@ -90,11 +150,23 @@ func Read(dir string) (*Workspace, error) {
 		return nil, err
 	}
 	w := &Workspace{Name: filepath.Base(abs), IsWorkspace: true}
+	isRepo := map[string]bool{}
+	for _, n := range names {
+		isRepo[n] = true
+	}
 	for _, n := range names {
 		r := Repo{Name: n, Path: n}
+		// Weiterer Worktree eines Repos, das selbst hier liegt (Vorschlag, offen).
+		if m := mainOf(filepath.Join(abs, n)); m != "" && sameDir(filepath.Dir(m), abs) && isRepo[filepath.Base(m)] && filepath.Base(m) != n {
+			r.WorktreeOf = filepath.Base(m)
+		}
 		o, err := build(filepath.Join(abs, n))
 		if err != nil {
 			r.Message = "Keine lesbare Übersicht: " + err.Error()
+			var b *Broken
+			if errors.As(err, &b) {
+				r.Detail = b.Cause
+			}
 		} else {
 			r.Overview = o
 		}
@@ -121,11 +193,16 @@ func Single(root string) (*Workspace, error) {
 }
 
 // sum zählt die Kennzahlen der Repos mit Übersicht zusammen, in der
-// Reihenfolge ihres ersten Auftretens (AC-03).
+// Reihenfolge ihres ersten Auftretens (AC-03). Weitere Worktrees eines Repos
+// im selben Ordner zählen nicht, sonst stünde dasselbe Projekt mehrfach in
+// der Summe.
 func (w *Workspace) sum() {
 	at := map[string]int{}
 	w.Kpis, w.Missing = nil, nil
 	for _, r := range w.Repos {
+		if r.WorktreeOf != "" {
+			continue
+		}
 		if r.Overview == nil {
 			w.Missing = append(w.Missing, r.Name)
 			continue
@@ -142,27 +219,23 @@ func (w *Workspace) sum() {
 }
 
 type repoJSON struct {
-	Name     string            `json:"name"`
-	Path     string            `json:"path"`
-	Message  string            `json:"message"`
-	Kpis     []overview.Kpi    `json:"kpis"`
-	Concepts []*objects.Object `json:"concepts"`
+	Name       string         `json:"name"`
+	Path       string         `json:"path"`
+	Message    string         `json:"message"`
+	WorktreeOf string         `json:"worktreeOf"`
+	Kpis       []overview.Kpi `json:"kpis"`
 }
 
 // JSON schreibt die Übersicht im Vertrag leno.workspace/1. Je Repo stehen
-// Kennzahlen und Konzepte wie in leno.overview/1, aber ohne `objects`: Die
-// Objekte eines Repos liefert `leno overview --json` in dessen Ordner.
+// nur die Kennzahlen wie in leno.overview/1, damit die Ausgabe auch bei
+// vielen Repos klein bleibt: Konzepte und Objekte eines Repos liefert
+// `leno overview --json` in dessen Ordner.
 func (w *Workspace) JSON(out io.Writer) error {
 	repos := make([]repoJSON, 0, len(w.Repos))
 	for _, r := range w.Repos {
-		j := repoJSON{Name: r.Name, Path: r.Path, Message: r.Message, Kpis: []overview.Kpi{}, Concepts: []*objects.Object{}}
-		if r.Overview != nil {
-			if r.Overview.Kpis != nil {
-				j.Kpis = r.Overview.Kpis
-			}
-			if r.Overview.Concepts != nil {
-				j.Concepts = r.Overview.Concepts
-			}
+		j := repoJSON{Name: r.Name, Path: r.Path, Message: r.Message, WorktreeOf: r.WorktreeOf, Kpis: []overview.Kpi{}}
+		if r.Overview != nil && r.Overview.Kpis != nil {
+			j.Kpis = r.Overview.Kpis
 		}
 		repos = append(repos, j)
 	}
@@ -220,15 +293,32 @@ func (w *Workspace) Text(out io.Writer) {
 	fmt.Fprintf(out, "Arbeitsordner %s · %d %s\n", objects.Clean(w.Name), n, word)
 	fmt.Fprintf(out, "Summe: %s\n", kpiLine(w.Kpis))
 	if len(w.Missing) > 0 {
-		fmt.Fprintf(out, "Ohne %s: keine lesbare Übersicht\n", strings.Join(w.Missing, ", "))
+		names := make([]string, len(w.Missing))
+		for i, m := range w.Missing {
+			names[i] = objects.Clean(m)
+		}
+		fmt.Fprintf(out, "Ohne %s: keine lesbare Übersicht\n", strings.Join(names, ", "))
 	}
 	fmt.Fprintln(out)
 	for _, r := range w.Repos {
 		fmt.Fprintf(out, "%s\n", objects.Clean(r.Name))
+		if r.WorktreeOf != "" {
+			fmt.Fprintf(out, "  Worktree von %s, nicht in der Summe\n", objects.Clean(r.WorktreeOf))
+		}
 		if r.Overview == nil {
 			fmt.Fprintf(out, "  %s\n", objects.Clean(r.Message))
 			continue
 		}
 		fmt.Fprintf(out, "  %s\n", kpiLine(r.Overview.Kpis))
+	}
+}
+
+// Details schreibt die technischen Ursachen abgebrochener Repos, z. B. nach
+// stderr; leer, wenn es keine gibt.
+func (w *Workspace) Details(out io.Writer) {
+	for _, r := range w.Repos {
+		if r.Detail != "" {
+			fmt.Fprintf(out, "leno overview --workspace: %s: %s\n", objects.Clean(r.Name), objects.Clean(r.Detail))
+		}
 	}
 }

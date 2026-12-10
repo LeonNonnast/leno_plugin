@@ -70,7 +70,7 @@ export function parseWorkspace(text: string): WorkspaceState {
     let path = repoPath(r.path)
     if (seen.has(path)) path = ''
     if (path) seen.add(path)
-    repos.push({ name, path, kpis: kpisFrom(r.kpis), problem: str(r.message) })
+    repos.push({ name, path, kpis: kpisFrom(r.kpis), problem: str(r.message), worktreeOf: str(r.worktreeOf) })
   }
   return {
     info: {
@@ -93,6 +93,15 @@ export function judgeWorkspace(r: LenoRun): WorkspaceState {
   if (r.isTruncated) return problem('Ausgabe zu groß')
   const parsed = parseWorkspace(r.stdout)
   return parsed.problem ? problem(parsed.problem) : parsed
+}
+
+/**
+ * Neuer Stand nach einem Lesen: Schlägt es fehl, nachdem es schon eine Liste gab, bleibt diese samt
+ * Auswahl stehen, und der Fehler erscheint nur als Hinweis.
+ */
+export function nextWorkspace(prev: WorkspaceState | null | undefined, next: WorkspaceState): WorkspaceState {
+  if (!next.problem || !prev?.info) return next
+  return { info: prev.info, problem: `${next.problem} Gezeigt wird die zuletzt gelesene Liste.` }
 }
 
 /** Gibt es eine Auswahl? Nur in einem Arbeitsordner mit mindestens einem Repo. */
@@ -125,6 +134,20 @@ export function repoOptions(info: WorkspaceInfo, sel: string, search: string): {
   return [{ value: ALL, label: ALL_LABEL }, ...info.repos.filter(r => r.path && fits(r)).map(r => ({ value: r.path, label: r.name }))]
 }
 
+/**
+ * Worüber die Summe geht, z. B. „Summe über 3 Repos“; weitere Worktrees eines Repos zählen nicht
+ * mit, sonst stünde dasselbe Projekt mehrfach darin.
+ */
+export function sumTitle(info: WorkspaceInfo): string {
+  const extra = info.repos.filter(r => r.worktreeOf).length
+  const n = info.repos.length - extra
+  const base = `Summe über ${n} ${n === 1 ? 'Repo' : 'Repos'}`
+  return extra ? `${base} (ohne ${extra} ${extra === 1 ? 'weiteren Worktree' : 'weitere Worktrees'})` : base
+}
+
+/** Zusatz zu einem Repo, das ein weiterer Worktree ist. */
+export const worktreeNote = (r: RepoEntry) => (r.worktreeOf ? `Worktree von ${r.worktreeOf}, nicht in der Summe` : '')
+
 /** Kennzahlen als Zeile, z. B. „4 Vorhaben · 2 Features“. */
 export const kpiLine = (kpis: readonly Kpi[]) => kpis.map(kpiText).join(' · ')
 
@@ -138,9 +161,9 @@ export function missingNote(info: WorkspaceInfo): string {
 export function workspaceText(info: WorkspaceInfo): string {
   const note = missingNote(info)
   return [
-    `Summe über ${info.repos.length} Repos: ${kpiLine(info.kpis)}`,
+    `${sumTitle(info)}: ${kpiLine(info.kpis)}`,
     ...(note ? [note] : []),
     '',
-    ...info.repos.map(r => `${r.name}: ${r.problem || kpiLine(r.kpis)}`),
+    ...info.repos.map(r => `${r.name}: ${[r.problem || kpiLine(r.kpis), worktreeNote(r)].filter(Boolean).join(' · ')}`),
   ].join('\n')
 }

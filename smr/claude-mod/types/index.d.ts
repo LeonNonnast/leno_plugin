@@ -141,6 +141,8 @@ export type RepoEntry = {
   kpis: Kpi[]
   /** Warum es keine Übersicht gibt; sonst leer. */
   problem: string
+  /** Name des Repos, zu dem dieser Ordner als weiterer Worktree gehört; dann nicht in der Summe. Sonst leer. */
+  worktreeOf: string
 }
 
 /** Ein Arbeitsordner mit seinen Repos und der Summe der Kennzahlen. */
@@ -154,7 +156,10 @@ export type WorkspaceInfo = {
   message: string
 }
 
-/** Was der Mod über den Arbeitsordner weiß: Repos, nichts (kein Arbeitsordner) oder ein Hinweis. */
+/**
+ * Was der Mod über den Arbeitsordner weiß: Repos, nichts (kein Arbeitsordner) oder ein Hinweis.
+ * Beides zugleich, wenn ein späteres Lesen fehlschlug: Dann gilt die zuletzt gelesene Liste weiter.
+ */
 export type WorkspaceState = { info?: WorkspaceInfo; problem?: string }
 
 /** Wo die Sitzung läuft: Wurzel des Repos oder, ohne Git, der Arbeitsordner. */

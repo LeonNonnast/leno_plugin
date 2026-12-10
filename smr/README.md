@@ -57,6 +57,8 @@ Liegen mehrere Repos in einem Arbeitsordner, der selbst kein Repo ist (z. B. `~/
 
 - **Ein Repo gewählt:** Alle Reiter zeigen dieses Repo, genau wie in einer Sitzung, die im Repo selbst läuft. Verweise tragen den Ordner des Repos davor, z. B. `@file:alpha/docs/intents/I-0001.md:9`, damit sie vom Arbeitsordner aus stimmen.
 - **„alle“:** Start zeigt die Summe der Kennzahlen und darunter jedes Repo mit seinen Kennzahlen; ein Klick auf ein Repo wählt es. Ein Repo ohne lesbare Übersicht steht mit seiner Meldung da, und über der Liste steht, dass es in der Summe fehlt. Die übrigen Reiter sagen, dass sie ein Repo brauchen, und „aktive Worktrees“ fehlt in der Summe (Vorschlag, offen).
+- Liegen weitere Worktrees eines Repos im selben Arbeitsordner (z. B. `projekt` und `projekt-I-0010`), stehen sie mit „Worktree von projekt“ in der Liste und sind wählbar, zählen aber nicht in der Summe (Vorschlag, offen).
+- Klappt ein späteres Lesen der Repos nicht (z. B. weil `leno` bei sehr vielen Repos zu lange braucht), bleiben Liste und Auswahl stehen, und ein Hinweis nennt den Grund.
 - Ab zehn Repos steht über der Auswahl ein Suchfeld, das die Liste nach dem Namen filtert. Ein Repo, dessen Ordnername Leerzeichen oder ungewöhnliche Zeichen enthält, erscheint bei „alle“, ist aber nicht wählbar (Vorschlag, offen).
 - Die Auswahl gilt für die ganze Sitzung, auch wenn der Bereich zu- und wieder aufgeht; eine neue Sitzung beginnt bei „alle“ (Vorschlag, offen).
 

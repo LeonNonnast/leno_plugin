@@ -26,7 +26,7 @@ import { TABS, stepTab } from './tabs'
 import { allRepos, repoPicker } from './tabs/all'
 import { ADR_ID, workOf } from './work'
 import { activeKpi, judgeWorktrees, worktreeRef, worktreesOf } from './worktrees'
-import { ALL, allStatus, chosenRepo, hasChoice, judgeWorkspace, prefixOf, refIn, repoDir, workspaceText } from './workspace'
+import { ALL, allStatus, chosenRepo, hasChoice, judgeWorkspace, nextWorkspace, prefixOf, refIn, repoDir, workspaceText } from './workspace'
 
 const PANE = 'project-overview'
 const TITLE = 'Projektübersicht'
@@ -157,7 +157,10 @@ async function load($: EngineInterface, publish: (l: Loaded) => Promise<void>): 
 }
 
 // Neu laden nur einmal gleichzeitig: Wer während eines Laufs fragt, bekommt einen weiteren Lauf
-// danach; geschrieben wird nur das Ergebnis der jüngsten Generation.
+// danach; geschrieben wird nur das Ergebnis der jüngsten Generation (ein Repowechsel zählt sie
+// hoch). Ein Lauf gilt als beendet im selben Schritt, in dem er zum letzten Mal prüft, ob noch
+// jemand gefragt hat (finally in der Schleifenfunktion); so geht keine Frage dazwischen verloren.
+// Dasselbe Muster gilt für die Dateien und die Repos des Arbeitsordners.
 let generation = 0
 let inFlight: Promise<Loaded> | undefined
 let isWanted = false
@@ -167,34 +170,42 @@ function refresh($: EngineInterface): Promise<Loaded> {
     isWanted = true
     return inFlight
   }
-  const run = async (): Promise<Loaded> => {
+  inFlight = refreshRuns($)
+  return inFlight
+}
+
+async function refreshRuns($: EngineInterface): Promise<Loaded> {
+  try {
     let now: Loaded
     do {
       isWanted = false
-      const mine = ++generation
-      const publish = async (l: Loaded) => {
-        if (mine !== generation) return
-        await update($, loaded, () => l)
-        const ws = l.isAll ? await read($, workspaceAtom) : null
-        $.ui.status(l.view?.status ?? (hasChoice(ws) ? allStatus(ws.info) : undefined))
-      }
-      now = await load($, publish)
-        .then(async l => {
-          if (l.isAll) await publish(l)
-          return l
-        })
-        .catch(async () => {
-          const failed = { problem: NO_DATA }
-          await publish(failed)
-          return failed
-        })
+      now = await refreshOnce($)
     } while (isWanted)
     return now
-  }
-  inFlight = run().finally(() => {
+  } finally {
+    // Läuft erst nach dem ersten await, also nachdem inFlight gesetzt ist.
     inFlight = undefined
-  })
-  return inFlight
+  }
+}
+
+async function refreshOnce($: EngineInterface): Promise<Loaded> {
+  const mine = ++generation
+  const publish = async (l: Loaded) => {
+    if (mine !== generation) return
+    await update($, loaded, () => l)
+    const ws = l.isAll ? await read($, workspaceAtom) : null
+    $.ui.status(l.view?.status ?? (hasChoice(ws) ? allStatus(ws.info) : undefined))
+  }
+  return load($, publish)
+    .then(async l => {
+      if (l.isAll) await publish(l)
+      return l
+    })
+    .catch(async () => {
+      const failed = { problem: NO_DATA }
+      await publish(failed)
+      return failed
+    })
 }
 
 // ── Geänderte Dateien ─────────────────────────────────────────────────────────
@@ -232,28 +243,35 @@ function refreshFiles($: EngineInterface): Promise<void> {
     isFilesWanted = true
     return filesInFlight
   }
-  const run = async () => {
+  filesInFlight = refreshFilesRuns($)
+  return filesInFlight
+}
+
+async function refreshFilesRuns($: EngineInterface): Promise<void> {
+  try {
     do {
       isFilesWanted = false
-      const mine = epoch
-      const where = await whereOf($)
-      // Bei „alle“ zeigt der Reiter Dateien nur einen Hinweis.
-      if (where.isAll) continue
-      const wrote = [...touched]
-      touched.clear()
-      const verdict = await runFiles($, where.root)
-        .then(judgeFiles)
-        .catch(() => ({ problem: 'Die geänderten Dateien ließen sich nicht lesen.' }))
-      if (mine !== epoch) continue
-      let now: FilesState | undefined
-      await update($, filesAtom, prev => (now = nextFiles(prev, verdict, wrote)))
-      if (now?.flash.length) unflashLater($)
+      await refreshFilesOnce($)
     } while (isFilesWanted)
-  }
-  filesInFlight = run().finally(() => {
+  } finally {
     filesInFlight = undefined
-  })
-  return filesInFlight
+  }
+}
+
+async function refreshFilesOnce($: EngineInterface): Promise<void> {
+  const mine = epoch
+  const where = await whereOf($)
+  // Bei „alle“ zeigt der Reiter Dateien nur einen Hinweis.
+  if (where.isAll) return
+  const wrote = [...touched]
+  touched.clear()
+  const verdict = await runFiles($, where.root)
+    .then(judgeFiles)
+    .catch(() => ({ problem: 'Die geänderten Dateien ließen sich nicht lesen.' }))
+  if (mine !== epoch) return
+  let now: FilesState | undefined
+  await update($, filesAtom, prev => (now = nextFiles(prev, verdict, wrote)))
+  if (now?.flash.length) unflashLater($)
 }
 
 /** Nach FLASH_MS hört das Aufleuchten auf; ein neues Aufleuchten startet die Frist neu. */
@@ -286,12 +304,37 @@ function afterWrite($: EngineInterface, path: string): void {
 
 // ── Mehrere Repos (Feature multi-repo) ────────────────────────────────────────
 
+// Repos des Arbeitsordners: ein Lauf zur Zeit, Ergebnisse also in der Reihenfolge der Läufe.
+let wsInFlight: Promise<void> | undefined
+let isWsWanted = false
+
 /** Liest die Repos des Arbeitsordners; im Repo selbst nichts (AC-04). */
-async function refreshWorkspace($: EngineInterface): Promise<void> {
+function refreshWorkspace($: EngineInterface): Promise<void> {
+  if (wsInFlight) {
+    isWsWanted = true
+    return wsInFlight
+  }
+  wsInFlight = refreshWorkspaceRuns($)
+  return wsInFlight
+}
+
+async function refreshWorkspaceRuns($: EngineInterface): Promise<void> {
+  try {
+    do {
+      isWsWanted = false
+      await refreshWorkspaceOnce($)
+    } while (isWsWanted)
+  } finally {
+    wsInFlight = undefined
+  }
+}
+
+/** Schlägt ein späterer Lauf fehl, bleiben Liste und Auswahl stehen; der Fehler wird ein Hinweis. */
+async function refreshWorkspaceOnce($: EngineInterface): Promise<void> {
   const place = await placeOf($)
   if (place.isRepo) return
   const ws = judgeWorkspace(await runLeno($, place.root, 'workspace'))
-  await update($, workspaceAtom, () => ws)
+  await update($, workspaceAtom, prev => nextWorkspace(prev, ws))
 }
 
 /** Liest Übersicht und Dateien des gezeigten Repos neu. */

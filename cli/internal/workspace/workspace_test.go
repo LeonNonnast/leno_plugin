@@ -8,7 +8,6 @@ package workspace
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"flag"
 	"io/fs"
 	"os"
@@ -117,13 +116,12 @@ func TestSumOverRepos(t *testing.T) {
 
 func TestRepoWithoutOverviewIsListedAndMissingFromSum(t *testing.T) {
 	ws := fixture(t)
-	old := build
-	defer func() { build = old }()
-	build = func(root string) (*overview.Overview, error) {
-		if filepath.Base(root) == "alpha" {
-			return nil, errors.New("Ordner nicht lesbar")
-		}
-		return old(root)
+	os.RemoveAll(filepath.Join(ws, "alpha"))
+	os.MkdirAll(filepath.Join(ws, "alpha", ".git"), 0o755)
+	os.Chmod(filepath.Join(ws, "alpha"), 0o311) // betretbar, aber nicht lesbar
+	defer os.Chmod(filepath.Join(ws, "alpha"), 0o755)
+	if _, err := os.ReadDir(filepath.Join(ws, "alpha")); err == nil {
+		t.Skip("Ordner bleibt lesbar (z. B. als root)")
 	}
 	w, err := Read(ws)
 	if err != nil {
@@ -149,36 +147,90 @@ func TestRepoWithoutOverviewIsListedAndMissingFromSum(t *testing.T) {
 		Repos   []struct {
 			Name, Message string
 			Kpis          []any `json:"kpis"`
-			Concepts      []any `json:"concepts"`
 		} `json:"repos"`
 	}
-	if json.Unmarshal(b.Bytes(), &d) != nil || d.Repos[0].Kpis == nil || len(d.Repos[0].Kpis) != 0 || d.Repos[0].Concepts == nil || d.Missing[0] != "alpha" {
+	if json.Unmarshal(b.Bytes(), &d) != nil || d.Repos[0].Kpis == nil || len(d.Repos[0].Kpis) != 0 || d.Missing[0] != "alpha" {
 		t.Errorf("%s", b.String())
 	}
 }
 
 func TestPanicInRepoBecomesMessage(t *testing.T) {
 	ws := fixture(t)
-	old := build
-	defer func() { build = old }()
-	build = func(root string) (o *overview.Overview, err error) {
-		defer func() {
-			if r := recover(); r != nil {
-				o, err = nil, errors.New("Auslesen abgebrochen")
-			}
-		}()
+	old := scan
+	defer func() { scan = old }()
+	scan = func(root string) *overview.Overview {
 		if filepath.Base(root) == "beta" {
-			panic("kaputt")
+			var a []int
+			_ = a[3] // runtime error: index out of range
 		}
 		return old(root)
 	}
 	w, _ := Read(ws)
-	if w.Repos[1].Overview != nil || !strings.Contains(w.Repos[1].Message, "Auslesen abgebrochen") {
-		t.Errorf("%+v", w.Repos[1])
+	r := w.Repos[1]
+	// Für Menschen eine feste Meldung, die Ursache nur auf stderr.
+	if r.Overview != nil || r.Message != "Keine lesbare Übersicht: Auslesen ist abgebrochen; bitte melden." || !strings.Contains(r.Detail, "index out of range") {
+		t.Errorf("%+v", r)
+	}
+	var out, errOut bytes.Buffer
+	w.Text(&out)
+	w.JSON(&out)
+	w.Details(&errOut)
+	if strings.Contains(out.String(), "runtime error") || !strings.Contains(errOut.String(), "beta: runtime error") {
+		t.Errorf("stdout:\n%s\nstderr:\n%s", out.String(), errOut.String())
 	}
 	// Der echte Leser meldet einen fehlenden Ordner als Fehler statt abzubrechen.
-	if _, err := old(filepath.Join(ws, "fehlt")); err == nil {
+	if _, err := build(filepath.Join(ws, "fehlt")); err == nil {
 		t.Error("fehlender Ordner ohne Fehler")
+	}
+}
+
+func TestMissingNamesAreCleaned(t *testing.T) {
+	w := &Workspace{Name: "ws", IsWorkspace: true, Repos: []Repo{{Name: "a\x1b[31m", Path: "x", Message: "kaputt"}}}
+	w.sum()
+	var b bytes.Buffer
+	w.Text(&b)
+	if strings.Contains(b.String(), "\x1b") {
+		t.Errorf("Steuerzeichen in der Ausgabe: %q", b.String())
+	}
+}
+
+// Ein weiterer Worktree eines Repos im selben Ordner erscheint, zählt aber
+// nicht in der Summe; ein Submodul-Ordner (gitdir ohne commondir) und ein
+// Worktree eines Repos von anderswo zählen normal.
+func TestLinkedWorktreeCountsOnce(t *testing.T) {
+	ws := fixture(t)
+	main := filepath.Join(ws, "alpha")
+	gitdir := filepath.Join(main, ".git", "worktrees", "alpha-x")
+	write(t, filepath.Join(gitdir, "commondir"), "../..\n")
+	copyDir(t, filepath.Join("..", "objects", "testdata", "repo"), filepath.Join(ws, "alpha-x"))
+	write(t, filepath.Join(ws, "alpha-x", ".git"), "gitdir: "+gitdir+"\n")
+	// Relativer gitdir wie bei `git worktree add --relative-paths`.
+	rel := filepath.Join(main, ".git", "worktrees", "alpha-y")
+	write(t, filepath.Join(rel, "commondir"), "../..\n")
+	write(t, filepath.Join(ws, "alpha-y", ".git"), "gitdir: ../alpha/.git/worktrees/alpha-y\n")
+	// Worktree eines Repos, das nicht in diesem Ordner liegt.
+	other := filepath.Join(t.TempDir(), "elsewhere", ".git", "worktrees", "gamma")
+	write(t, filepath.Join(other, "commondir"), "../..\n")
+	write(t, filepath.Join(ws, "gamma", ".git"), "gitdir: "+other+"\n")
+
+	w, err := Read(ws)
+	if err != nil {
+		t.Fatal(err)
+	}
+	of := map[string]string{}
+	for _, r := range w.Repos {
+		of[r.Name] = r.WorktreeOf
+	}
+	if !reflect.DeepEqual(of, map[string]string{"alpha": "", "alpha-x": "alpha", "alpha-y": "alpha", "beta": "", "gamma": ""}) {
+		t.Fatalf("WorktreeOf = %v", of)
+	}
+	if got := kpis(w); got["concepts"] != 4+1 || got["features"] != 4+1 {
+		t.Errorf("Summe zählt Worktrees mit: %v", got)
+	}
+	var b bytes.Buffer
+	w.Text(&b)
+	if !strings.Contains(b.String(), "alpha-x\n  Worktree von alpha, nicht in der Summe") {
+		t.Errorf("%s", b.String())
 	}
 }
 

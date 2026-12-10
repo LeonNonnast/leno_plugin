@@ -6,7 +6,7 @@ import type { ElementTable, RenderElement } from 'claude-code'
 
 import type { WorkspaceInfo } from '../../types'
 import { kpiLabel } from '../model'
-import { ALL_HINT, SEARCH_FROM, kpiLine, missingNote, repoOptions } from '../workspace'
+import { ALL_HINT, SEARCH_FROM, kpiLine, missingNote, repoOptions, sumTitle, worktreeNote } from '../workspace'
 
 /** Auswahl der Repos und „alle“; ab SEARCH_FROM Repos mit Suchfeld darüber. */
 export function repoPicker(
@@ -35,7 +35,7 @@ export function allRepos(ui: ElementTable, info: WorkspaceInfo, tab: string, cho
   const note = missingNote(info)
   return (
     <Box flexDirection="column">
-      <Text dimColor>{`Summe über ${info.repos.length} ${info.repos.length === 1 ? 'Repo' : 'Repos'}`}</Text>
+      <Text dimColor>{sumTitle(info)}</Text>
       <Box flexDirection="row" gap={2} flexWrap="wrap" marginBottom={1}>
         {info.kpis.map(k => (
           <Text key={`kpi-${k.key}`}>
@@ -55,6 +55,7 @@ export function allRepos(ui: ElementTable, info: WorkspaceInfo, tab: string, cho
             <Text wrap="truncate-end">
               <Text bold>{`  ${r.name}`}</Text>
               {r.problem ? <Text color="warning">{`  ${r.problem}`}</Text> : <Text dimColor>{`  ${kpiLine(r.kpis)}`}</Text>}
+              {r.worktreeOf ? <Text dimColor>{`  · ${worktreeNote(r)}`}</Text> : null}
             </Text>
           )
           const path = r.path
