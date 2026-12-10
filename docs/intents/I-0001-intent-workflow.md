@@ -37,7 +37,7 @@ tasks:
   - id: T7
     title: Nutzung in README und Skills beschrieben; leno-setup beschreibt die Einrichtung über leno statt über leno_check.py (zusammen mit I-0004 T11)
     duties: ["docs:cli/README.md", "docs:leno-guide/skills/leno-intent/SKILL.md", "docs:leno-guide/skills/leno-setup/SKILL.md"]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
@@ -49,3 +49,5 @@ Setzt das Feature [Arbeiten mit Intents über leno](../features/intent-workflow.
 - Versionsbindung je Repo (offen, siehe [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md)): Wie legt ein Repo fest, welche `leno`-Version prüft?
 - Aus Leons Ideensammlung vom 2026-12-10 (Punkt 7) gehören hierher: `feature:` und `covers:` in Vorlage und Schema (T2; ausgewertet für den Fortschrittsbalken wird schon seit [I-0006](I-0006-work-progress.md)), Intent in einem Schritt anlegen (T3) und Skills auf `leno` statt Python umstellen (T7, für leno-setup zusammen mit [I-0004](I-0004-object-model.md) T11).
 - Mehrere Ablagen: In diesem Repo gibt es seit [I-0003](I-0003-docs-layout.md) nur noch `docs/`; für andere Repos bleibt die Frage im Feature offen.
+- Umgesetzt als Vorschlag, offen: `leno intent new` zweigt vom aktuellen Stand ab (nicht von `base_branch`) und lehnt ungesicherte Änderungen an bekannten Dateien ab; neue, noch nicht erfasste Dateien gehen mit. Die Commit-Prüfung (L7) sucht Features nur in `features_dir`.
+- Folgt: Python-Prüfung (`leno-setup/scripts/leno_check.py`, `leno_common.py`) samt Tests entfernen, sobald kein Repo sie mehr nutzt ([ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md)); Manifest des Plugins leno-guide, damit die Hooks wirksam werden; prüfen, ob Codex Hooks aus Plugins lädt.

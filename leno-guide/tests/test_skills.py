@@ -40,9 +40,16 @@ class Skills(unittest.TestCase):
                     self.assertTrue((path.parent / ref).is_file())
             self.assertNotIn('PLUGIN_ROOT', text)
 
-    def test_script_references_are_checked(self):
+    def test_setup_uses_leno_not_python(self):
+        # leno-setup beschreibt die Einrichtung über leno (ADR-0004, I-0001 T7) und
+        # verweist für Aufrufe auf leno-cli; die Python-Prüfung nennt es nur beim Umstieg.
         text = (ROOT / 'skills' / 'leno-setup' / 'SKILL.md').read_text(encoding='utf-8')
-        self.assertIn('scripts/leno_check.py', text)
+        self.assertNotIn('python3', text)
+        self.assertNotIn('scripts/leno_check.py', text)
+        self.assertIn('../leno-cli/SKILL.md', text)
+        for name in ('leno-intent', 'leno-setup'):
+            with self.subTest(skill=name):
+                self.assertNotIn('python3', (ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8'))
 
     def test_markdown_links_resolve(self):
         # Relative Links in Skills und Referenzen zeigen auf vorhandene Dateien.
@@ -64,7 +71,8 @@ class Skills(unittest.TestCase):
             with self.subTest(skill=path.parent.name):
                 self.assertIsNone(call.search(path.read_text(encoding='utf-8')))
         cli = (ROOT / 'skills' / 'leno-cli' / 'SKILL.md').read_text(encoding='utf-8')
-        for cmd in ('objects', 'validate', 'new', 'template', 'intent status', 'intent next-id', 'setup', 'check commit-msg', 'check range', 'adr accept'):
+        for cmd in ('objects', 'validate', 'new', 'template', 'intent status', 'intent next-id', 'intent new', 'intent current',
+                    'intent guard', 'intent hook', 'setup', 'check commit-msg', 'check range', 'adr accept'):
             with self.subTest(cmd=cmd):
                 self.assertIn(f'`leno {cmd}', cli)
 

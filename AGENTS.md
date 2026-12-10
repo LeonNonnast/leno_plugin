@@ -12,7 +12,7 @@ Hier werden die Projekte `leno-guide` und `show_me_repo` ohne Git-Historie zusam
 | --- | --- |
 | `leno-guide/` | Plugin für Haltung und Vorgehen (Manifest folgt); `hooks/hooks.json` hält die Agenten-Hooks (Stand beim Sitzungsstart, Sperre vor dem Schreiben ohne aktiven Intent), wirksam erst mit dem Manifest und der Installation des Plugins |
 | `leno-guide/skills/<name>/` | ein Skill: `SKILL.md`, dazu `references/`, `scripts/`; die Befehle von `leno` beschreibt nur [leno-cli](leno-guide/skills/leno-cli/SKILL.md) |
-| `leno-guide/skills/leno-guide/` | vorerst nur gemeinsame Werkzeuge (`scripts/`, `references/`); `scripts/leno_common.py` hält die Bausteine der Python-Prüfung `leno-setup/scripts/leno_check.py`; die `SKILL.md` folgt |
+| `leno-guide/skills/leno-guide/` | vorerst nur gemeinsame Werkzeuge (`scripts/`, `references/`); `scripts/leno_common.py` hält die Bausteine der Python-Prüfung `leno-setup/scripts/leno_check.py` (eingefroren, abgelöst durch `leno`, Entfernen offen); die `SKILL.md` folgt |
 | `leno-guide/tests/` | Tests der Skripte |
 | `docs/` | Ablage für das ganze Repo: `adr/` (Entscheidungen), `features/` (Features bzw. User Stories mit Akzeptanzkriterien, eine Datei je Feature, [Schema](leno-guide/skills/leno-core-function/SKILL.md)), `intents/` (Intents); Pfade in [leno.yaml](leno.yaml). Konzepte bleiben als `CONCEPT.md` bei ihrem Ordner |
 | `cli/` | Marketplace-CLI `leno` (Go) mit eigenem [CONCEPT.md](cli/CONCEPT.md) und [README](cli/README.md); je Befehl eine Datei `cmd/leno/cmd_<name>.go`, je Objekttyp ein Adapter mit Vorlage unter `internal/objects/<typ>/` |
