@@ -5911,11 +5911,6 @@ export const SELF = {
         "to": "intent:I-0005"
       },
       {
-        "kind": "references",
-        "from": "intent:I-0007",
-        "to": "intent:I-0011"
-      },
-      {
         "kind": "covers",
         "from": "intent:I-0007#T1",
         "to": "feature:F-0001#AC-03"
