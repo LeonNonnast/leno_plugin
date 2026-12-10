@@ -22,11 +22,11 @@ Vor dem Schreiben mit der Person klären:
 Der Reihe nach abhaken:
 
 - [ ] **Feature und Intent** in `docs/`: Feature nach [leno-core-function](../../../leno-guide/skills/leno-core-function/SKILL.md) mit einem `###`-Abschnitt „Objekttyp … (`<typ-id>`)“ unter „Umfang und Grenzen“ (Erkennen, Auslesen, Prüfen, Erzeugen, Darstellen), dazu ein Intent nach [leno-intent](../../../leno-guide/skills/leno-intent/SKILL.md).
-- [ ] **CLI-Adapter** (Ort `cli/internal/objects/<typ>/`: Vorschlag, offen): Erkennen, Auslesen, Prüfen, Erzeugen; in der Registry eingetragen.
+- [ ] **CLI-Adapter** unter `cli/internal/objects/<typ>/`: ein `objects.Adapter` mit Erkennen (`Configured`, `Convention`), Auslesen (`Read`), Prüfen (Meldungen aus `Read`, Bezüge in `Link`) und Erzeugen (`New` mit `template.md` per `go:embed`); eingebunden mit einer Zeile in `cli/internal/objects/all/all.go`. Vorbild: `feature/`.
 - [ ] **Datenvertrag** in [smr/contract](../../../smr/contract/README.md): Felder des Typs ergänzt.
-- [ ] **Leno-Skill:** wann und warum das Objekt entsteht und was hineingehört. Befehle nicht nennen, sondern auf den Skill `leno-cli` verlinken (folgt mit [I-0004](../../../docs/intents/I-0004-object-model.md)).
-- [ ] **Darstellung im Mod** (`smr/claude-mod/`).
-- [ ] **Tests** für Adapter (mit Golden-Ausgabe) und Darstellung.
+- [ ] **Leno-Skill:** wann und warum das Objekt entsteht und was hineingehört. Befehle nicht nennen, sondern auf den Skill [leno-cli](../../../leno-guide/skills/leno-cli/SKILL.md) verlinken.
+- [ ] **Darstellung im Mod** (`smr/claude-mod/`): im Modell (`hooks/model.ts`) und im passenden Reiter (`hooks/tabs/<reiter>.tsx`).
+- [ ] **Tests** für Adapter (Fall im Beispiel-Repo `cli/internal/objects/testdata/`, Golden-Ausgabe neu schreiben) und Darstellung.
 - [ ] **Review** durch einen separaten Subagenten, der nicht an der Umsetzung beteiligt war.
 
 ## Regeln

@@ -1,0 +1,217 @@
+// Package intent ist der Objekttyp Intent (`intent`). Ausgelesen wird, was
+// Index und Darstellung brauchen: Ort, Titel, Status, Tasks und die
+// Beziehungen Intent → Feature (feature:) und Task → Akzeptanzkriterium
+// (covers:). Das Schema des Intents prüft internal/intent.
+package intent
+
+import (
+	_ "embed"
+	"errors"
+	"fmt"
+	"path"
+	"regexp"
+	"strings"
+
+	lenointent "github.com/LeonNonnast/my-plugins/cli/internal/intent"
+	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
+	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
+)
+
+//go:embed template.md
+var template string
+
+// Type ist die Typ-ID.
+const Type = "intent"
+
+var (
+	nameRE    = regexp.MustCompile(`^I-[0-9]+.*\.md$`)
+	taskRE    = regexp.MustCompile(`^\s*-\s+id:\s*["']?(T[0-9]+)`)
+	coversRE  = regexp.MustCompile(`^\s+covers\s*:`)
+	featureRE = regexp.MustCompile(`^feature\s*:`)
+)
+
+func init() {
+	objects.Register(&objects.Adapter{
+		Type:       Type,
+		Label:      "Intents",
+		Configured: func(c *lenointent.Config, p string) bool { return objects.InDir(p, c.IntentsDir, nameRE) },
+		Convention: func(p string) bool { return objects.InDir(p, "docs/intents", nameRE) },
+		ConfigKeys: []string{"intents_dir"},
+		Read:       read,
+		Link:       link,
+		New: &objects.NewSpec{Template: template, DirKey: "intents_dir", Prefix: "I", NeedsTitle: true,
+			NextID: lenointent.NextFree, Check: check},
+	})
+}
+
+// Task ist ein Task mit Fundstelle.
+type Task struct {
+	ID     string `json:"id"`
+	Title  string `json:"title"`
+	Status string `json:"status"`
+	Line   int    `json:"line"`
+}
+
+// Fields sind die Angaben eines Intents im Vertrag.
+type Fields struct {
+	Kind    string  `json:"kind"`    // feature, bugfix, refactoring, docs, patch
+	Feature *string `json:"feature"` // Wortlaut aus feature:, auch wenn es das Feature nicht gibt
+	Tasks   []Task  `json:"tasks"`
+
+	featureLine int
+	covers      []cover
+}
+
+type cover struct {
+	task, criterion string
+	line            int
+}
+
+func read(_ *objects.Context, f objects.File) (*objects.Object, []objects.Finding) {
+	in, errs := lenointent.Parse(f.Text)
+	var out []objects.Finding
+	for _, e := range errs {
+		out = append(out, objects.Finding{Path: f.Path, Line: 1, Kind: objects.Error, Message: e})
+	}
+	if in == nil {
+		return nil, out
+	}
+	lines := strings.Split(f.Text, "\n")
+	taskLine := map[string]int{}
+	coversLine := map[string]int{}
+	fields := Fields{Kind: in.Str("type"), Tasks: []Task{}}
+	cur := ""
+	for i, l := range lines {
+		if i > 0 && strings.TrimRight(l, " \t") == "---" {
+			break
+		}
+		if m := taskRE.FindStringSubmatch(l); m != nil {
+			cur = m[1]
+			if _, ok := taskLine[cur]; !ok {
+				taskLine[cur] = i + 1
+			}
+		} else if coversRE.MatchString(l) && cur != "" {
+			coversLine[cur] = i + 1
+		} else if featureRE.MatchString(l) {
+			fields.featureLine = i + 1
+		}
+	}
+	if v := in.Get("feature"); v != nil {
+		if s := strings.TrimSpace(yamlsubset.Str(v)); s != "" {
+			fields.Feature = &s
+		}
+	}
+	for _, t := range in.Tasks {
+		fields.Tasks = append(fields.Tasks, Task{ID: t.ID, Title: yamlsubset.Str(t.Title), Status: yamlsubset.Str(t.Status), Line: line(taskLine[t.ID])})
+	}
+	// covers: liest internal/intent nicht mit; hier aus dem Kopf.
+	if fm, err := yamlsubset.Frontmatter(f.Text); err == nil {
+		if raw, ok := fm.Get("tasks").([]any); ok {
+			for _, r := range raw {
+				t, ok := r.(*yamlsubset.Map)
+				if !ok {
+					continue
+				}
+				id := yamlsubset.Str(t.Get("id"))
+				v := t.Get("covers")
+				if v == nil {
+					continue
+				}
+				list, ok := v.([]any)
+				if !ok {
+					list = []any{v}
+				}
+				for _, c := range list {
+					fields.covers = append(fields.covers, cover{task: id, criterion: strings.TrimSpace(yamlsubset.Str(c)), line: line(coversLine[id])})
+				}
+			}
+		}
+	}
+	id := in.Str("id")
+	if id == "" || in.Get("id") == nil {
+		id = strings.TrimSuffix(path.Base(f.Path), ".md")
+		if m := regexp.MustCompile(`^I-[0-9]+`).FindString(id); m != "" {
+			id = m
+		}
+	}
+	title := yamlsubset.Str(in.Get("title"))
+	if in.Get("title") == nil || title == "" {
+		title = id
+	}
+	status := ""
+	if s, ok := in.Get("status").(string); ok {
+		status = s
+	}
+	return &objects.Object{ID: id, Title: title, Line: 1, Status: status, Fields: fields}, out
+}
+
+func line(n int) int {
+	if n < 1 {
+		return 1
+	}
+	return n
+}
+
+// link verbindet Intents mit Features und Tasks mit Akzeptanzkriterien.
+// Fehlt das Ziel, gibt es eine Meldung und keinen Bezug im Index.
+func link(ix *objects.Index) ([]objects.Relation, []objects.Finding) {
+	var rels []objects.Relation
+	var out []objects.Finding
+	_, hasFeatures := objects.Lookup("feature")
+	for _, o := range ix.OfType(Type) {
+		f, ok := o.Fields.(Fields)
+		if !ok {
+			continue
+		}
+		var target *objects.Object
+		if f.Feature != nil && hasFeatures {
+			target = ix.Get("feature", *f.Feature)
+			if target == nil {
+				out = append(out, objects.Finding{Path: o.Path, Line: line(f.featureLine), Kind: objects.Error,
+					Message: fmt.Sprintf("Feature „%s“ gibt es nicht.", *f.Feature)})
+			} else {
+				rels = append(rels, objects.Relation{Kind: objects.Implements, From: o.Key(), To: target.Key()})
+			}
+		}
+		for _, c := range f.covers {
+			switch {
+			case f.Feature == nil:
+				out = append(out, objects.Finding{Path: o.Path, Line: c.line, Kind: objects.Error,
+					Message: fmt.Sprintf("Task %s nennt %s, der Intent aber kein Feature (feature:).", c.task, c.criterion)})
+			case target == nil:
+				// schon gemeldet: Feature fehlt
+			case !hasCriterion(target, c.criterion):
+				out = append(out, objects.Finding{Path: o.Path, Line: c.line, Kind: objects.Error,
+					Message: fmt.Sprintf("Task %s nennt %s; das gibt es im Feature „%s“ nicht.", c.task, c.criterion, target.ID)})
+			default:
+				rels = append(rels, objects.Relation{Kind: objects.Covers, From: o.Key() + "#" + c.task, To: target.Key() + "#" + c.criterion})
+			}
+		}
+	}
+	return rels, out
+}
+
+func hasCriterion(o *objects.Object, id string) bool {
+	c, ok := o.Fields.(objects.CriteriaHolder)
+	if !ok {
+		return false
+	}
+	for _, x := range c.CriterionIDs() {
+		if x == id {
+			return true
+		}
+	}
+	return false
+}
+
+// check prüft einen erzeugten Intent: gültig und status: planned.
+func check(text string) error {
+	in, errs := lenointent.Parse(text)
+	if len(errs) > 0 {
+		return errors.New("Die Intent-Vorlage ergibt keinen gültigen Intent: " + strings.Join(errs, "; "))
+	}
+	if !in.Is("status", "planned") {
+		return errors.New("Die Intent-Vorlage muss mit status: planned beginnen.")
+	}
+	return nil
+}

@@ -11,12 +11,12 @@ Hier werden die Projekte `leno-guide` und `show_me_repo` ohne Git-Historie zusam
 | Ordner | Inhalt |
 | --- | --- |
 | `leno-guide/` | Plugin für Haltung und Vorgehen (Manifest folgt) |
-| `leno-guide/skills/<name>/` | ein Skill: `SKILL.md`, dazu `references/`, `templates/`, `scripts/` |
-| `leno-guide/skills/leno-guide/` | vorerst nur gemeinsame Werkzeuge (`scripts/`, `references/`); `scripts/leno_common.py` ist die einzige Quelle der Bausteine, die `create.py` und `leno-setup/scripts/leno_check.py` teilen; die `SKILL.md` folgt |
+| `leno-guide/skills/<name>/` | ein Skill: `SKILL.md`, dazu `references/`, `scripts/`; die Befehle von `leno` beschreibt nur [leno-cli](leno-guide/skills/leno-cli/SKILL.md) |
+| `leno-guide/skills/leno-guide/` | vorerst nur gemeinsame Werkzeuge (`scripts/`, `references/`); `scripts/leno_common.py` hält die Bausteine der Python-Prüfung `leno-setup/scripts/leno_check.py`; die `SKILL.md` folgt |
 | `leno-guide/tests/` | Tests der Skripte |
 | `docs/` | Ablage für das ganze Repo: `adr/` (Entscheidungen), `features/` (Features bzw. User Stories mit Akzeptanzkriterien, eine Datei je Feature, [Schema](leno-guide/skills/leno-core-function/SKILL.md)), `intents/` (Intents); Pfade in [leno.yaml](leno.yaml). Konzepte bleiben als `CONCEPT.md` bei ihrem Ordner |
-| `cli/` | Marketplace-CLI `leno` (Go) mit eigenem [CONCEPT.md](cli/CONCEPT.md) und [README](cli/README.md) |
-| `smr/` | Plugin, das ein Projekt sichtbar macht ([README](smr/README.md)): `contract/` (Datenvertrag und Vorschau), `claude-mod/` (Mod für Claude Code), `vscode/` (Ansicht im Explorer); erkannt wird nur in `leno`, die Oberflächen lesen keine Markdown-Dateien |
+| `cli/` | Marketplace-CLI `leno` (Go) mit eigenem [CONCEPT.md](cli/CONCEPT.md) und [README](cli/README.md); je Befehl eine Datei `cmd/leno/cmd_<name>.go`, je Objekttyp ein Adapter mit Vorlage unter `internal/objects/<typ>/` |
+| `smr/` | Plugin, das ein Projekt sichtbar macht ([README](smr/README.md)): `contract/` (Vertrag der Ausgabe von `leno objects`), `claude-mod/` (Mod für Claude Code, ein Reiter je Datei unter `hooks/tabs/`), `vscode/` (Ansicht im Explorer); erkannt wird nur in `leno`, die Oberflächen lesen keine Markdown-Dateien |
 | `.claude-plugin/marketplace.json` | Marketplace für Claude Code; nennt bisher nur den Mod aus `smr/claude-mod` |
 | `.agents/skills/` | Skills für die Arbeit an diesem Repo; `.claude/skills` ist ein Symlink darauf, damit Claude Code sie findet |
 
@@ -30,14 +30,13 @@ Wie Objekttypen erkannt, ausgelesen, geprüft, erzeugt und dargestellt werden, b
 - Was ins Konzept gehört, regelt [leno-problem-value](leno-guide/skills/leno-problem-value/SKILL.md).
 - Skripte nutzen nur die Python-Standardbibliothek, ab Python 3.9; Go-Code (`cli/`) nur die Go-Standardbibliothek.
 - Skills funktionieren in Claude Code und Codex: SKILL.md-Format, keine Claude-spezifischen Variablen in Skills. Hooks sind ein Zusatz, kein Muss.
-- Neue Leno-Dateien mit `leno-guide/skills/leno-guide/scripts/create.py <typ>` anlegen ([Aufrufe](leno-guide/skills/leno-guide/references/file-tools.md)).
+- Neue Leno-Dateien mit `leno new <typ>` anlegen, danach `leno validate` ([leno-cli](leno-guide/skills/leno-cli/SKILL.md)).
 
 ## Prüfen
 
 ```bash
 (cd leno-guide && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover tests)
 (cd cli && test -z "$(gofmt -l .)" && go vet ./... && go test ./...)
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s smr/contract/tests
 claude plugin validate smr/claude-mod && claude plugin test smr/claude-mod
 (cd smr/vscode && npm test)
 ```

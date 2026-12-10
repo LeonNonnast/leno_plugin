@@ -2,39 +2,44 @@
 // Erlaubt sind nur relative Imports und Typ-Imports (ein Test prüft das). Die Datei liegt im
 // Mod-Ordner, weil der Plugin-Cache von Claude Code nur diesen Ordner mitnimmt.
 //
-// Liest die Objektausgabe (smr/contract/README.md) defensiv und baut daraus Kennzahlen und
-// Gruppen. Die Oberflächen lesen keine Markdown-Dateien; erkannt und ausgelesen wird nur in leno.
+// Liest die Ausgabe von `leno objects --json` (Vertrag leno.objects/1, smr/contract/README.md)
+// defensiv und baut daraus Kennzahlen und Gruppen. Die Oberflächen lesen keine Markdown-Dateien;
+// erkannt, ausgelesen und verknüpft wird nur in leno.
 
 import type { Group, Kpi, Row, Target, View } from '../types'
 
 export type { Group, Kpi, Row, Target, View }
 
-export type ObjectType = 'concept' | 'feature' | 'adr' | 'intent'
+/** Vertrag, den dieses Modell liest. */
+export const FORMAT = 'leno.objects/1'
 
 export interface Task { id: string; title: string; status: string; line: number }
 export interface Criterion { id: string; line: number; text: string; isProposal: boolean }
 export interface Finding { path: string; line: number | null; kind: string; message: string }
+export interface Relation { kind: string; from: string; to: string }
 
 export interface Item {
-  type: ObjectType
+  type: string
   id: string
   title: string
   /** Relativer, geprüfter Pfad; leer, wenn der gelieferte Pfad unzulässig war (dann kein Klickziel). */
   path: string
   line: number
-  summary: string
   status: string
-  tasks: Task[]
+  /** Feature: erster Absatz von „Verhalten und Nutzen“. */
+  story: string
   criteria: Criterion[]
-  progress: { covered: number; total: number; isKnown: boolean }
-  intents: string[]
-  feature: string | null
+  tasks: Task[]
 }
 
 export interface Objects {
-  isPreview: boolean
+  /** Typen, die leno ausliest; nur für sie gibt es Kennzahlen. */
+  types: string[]
   items: Item[]
+  relations: Relation[]
   findings: Finding[]
+  /** Nur für die Vorschau der VS-Code-Ansicht (previewOf). */
+  isPreview: boolean
 }
 
 export interface ParseResult {
@@ -62,8 +67,6 @@ export function num(v: unknown): number {
   return typeof v === 'number' && Number.isInteger(v) && v >= 1 ? v : 1
 }
 
-const count = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : 0)
-
 /**
  * Pfad als Klickziel: nur relativ zum Repo, ohne `..`, ohne führendes `/`, `\` oder `~`, ohne
  * Laufwerk oder Doppelpunkt, ohne Leerraum und Steuerzeichen. Sonst leer (kein Ziel).
@@ -75,9 +78,9 @@ export function safePath(v: unknown): string {
   return v
 }
 
-const TYPES: readonly ObjectType[] = ['concept', 'feature', 'adr', 'intent']
+const TYPE_ID = /^[a-z][a-z0-9-]*$/
 
-/** Liest die Objektausgabe. Unbekannte Typen und Objekte ohne Namen entfallen. */
+/** Liest die Objektausgabe. Objekte ohne Typ oder Namen entfallen. */
 export function parseObjects(text: string): ParseResult {
   let raw: unknown
   try {
@@ -85,38 +88,40 @@ export function parseObjects(text: string): ParseResult {
   } catch {
     return { problem: 'Die Übersicht ließ sich nicht lesen.' }
   }
-  if (!isObj(raw) || typeof raw.format !== 'string' || !raw.format.startsWith('leno-objects/')) {
-    return { problem: 'Die Daten haben ein unbekanntes Format.' }
+  if (!isObj(raw) || typeof raw.format !== 'string') return { problem: 'Die Daten haben ein unbekanntes Format.' }
+  if (raw.format !== FORMAT) {
+    // Neuere Fassung des Vertrags: lieber ein Hinweis als falsche Daten.
+    return raw.format.startsWith('leno.objects/')
+      ? { problem: `leno liefert eine neuere Fassung der Daten (${str(raw.format)}), die diese Ansicht noch nicht kennt. Bitte die Ansicht aktualisieren.` }
+      : { problem: 'Die Daten haben ein unbekanntes Format.' }
   }
   const items: Item[] = []
   for (const o of arr(raw.objects)) {
     if (!isObj(o)) continue
-    const type = str(o.type) as ObjectType
+    const type = str(o.type)
     const id = str(o.id) || str(o.title)
-    if (!TYPES.includes(type) || !id) continue
-    const p = isObj(o.progress) ? o.progress : {}
+    if (!TYPE_ID.test(type) || !id) continue
     items.push({
       type,
       id,
       title: str(o.title) || id,
       path: safePath(o.path),
       line: num(o.line),
-      summary: str(o.summary),
       status: str(o.status),
-      tasks: arr(o.tasks).filter(isObj).map(t => ({ id: str(t.id), title: str(t.title), status: str(t.status), line: num(t.line) })),
+      story: str(o.story),
       criteria: arr(o.criteria).filter(isObj).map(c => ({ id: str(c.id), line: num(c.line), text: str(c.text), isProposal: c.isProposal === true })),
-      progress: { covered: count(p.covered), total: count(p.total), isKnown: p.isKnown === true },
-      intents: arr(o.intents).map(str).filter(Boolean),
-      feature: safePath(o.feature) || null,
+      tasks: arr(o.tasks).filter(isObj).map(t => ({ id: str(t.id), title: str(t.title), status: str(t.status), line: num(t.line) })),
     })
   }
+  const relations = arr(raw.relations).filter(isObj).map(r => ({ kind: str(r.kind), from: str(r.from), to: str(r.to) }))
   const findings = arr(raw.findings).filter(isObj).map(f => ({
     path: safePath(f.path),
     line: typeof f.line === 'number' ? num(f.line) : null,
     kind: str(f.kind),
     message: str(f.message),
   }))
-  return { objects: { isPreview: raw.isPreview === true, items, findings } }
+  const types = arr(raw.types).map(str).filter(t => TYPE_ID.test(t))
+  return { objects: { types, items, relations, findings, isPreview: false } }
 }
 
 // ── Antwort von leno beurteilen ───────────────────────────────────────────────
@@ -137,9 +142,13 @@ export const LENO_TIMEOUT_MS = 10000
 
 export const LENO_PROBLEM = 'leno hat keine lesbare Übersicht geliefert'
 
+/** Fehlt leno oder kennt es `objects` noch nicht. */
+export const LENO_MISSING =
+  'Für die Übersicht braucht es leno mit dem Befehl „leno objects“. leno fehlt hier oder ist zu alt. Einrichten: im Ordner cli des Marketplace „go install ./cmd/leno“, danach neu laden.'
+
 /**
- * Fehlt leno oder kennt es `objects` noch nicht, gilt die Vorschau. Antwortet leno, aber nicht
- * brauchbar, wird das sichtbar gemeldet und nicht still durch die Vorschau ersetzt.
+ * Fehlt leno oder kennt es `objects` noch nicht: `fallback`. Antwortet leno, aber nicht
+ * brauchbar, wird das mit Grund gemeldet.
  */
 export function judgeLeno(r: LenoRun): LenoVerdict {
   const problem = (why: string) => ({ problem: `${LENO_PROBLEM} (${why}).` })
@@ -150,18 +159,21 @@ export function judgeLeno(r: LenoRun): LenoVerdict {
   if (r.isTruncated) return problem('Ausgabe zu groß')
   const parsed = parseObjects(r.stdout)
   if (parsed.objects) return { objects: parsed.objects }
-  return problem(parsed.problem === 'Die Übersicht ließ sich nicht lesen.' ? 'kein gültiges JSON' : 'unbekanntes Format')
+  if (parsed.problem === 'Die Übersicht ließ sich nicht lesen.') return problem('kein gültiges JSON')
+  if (parsed.problem === 'Die Daten haben ein unbekanntes Format.') return problem('unbekanntes Format')
+  return { problem: parsed.problem ?? LENO_PROBLEM }
 }
 
+// Übergang: Die VS-Code-Ansicht liest noch eine Vorschau-Datei, wenn leno fehlt (smr/vscode/src/load.ts).
+// Die Datei gibt es nicht mehr; ohne sie zeigt die Ansicht NO_DATA. Entfällt, wenn die Ansicht umgestellt wird.
+export const PREVIEW_PATH = 'smr/contract/objects.preview.json'
 /** Vorschau-Datei: immer als Vorschau gekennzeichnet. */
 export function previewOf(text: string): ParseResult {
   const r = parseObjects(text)
   return r.objects ? { objects: { ...r.objects, isPreview: true } } : { problem: 'Die Vorschau ließ sich nicht lesen.' }
 }
 
-export const PREVIEW_PATH = 'smr/contract/objects.preview.json'
 export const NO_DATA = 'Hier gibt es noch keine Übersicht. Sie entsteht, sobald leno die Objekte des Repos liefert.'
-export const PREVIEW_NOTE = 'Vorschau: Diese Daten stammen noch nicht von leno, sondern aus einer vorab erzeugten Datei. Echte Daten folgen, sobald leno sie liefert.'
 
 // ── Anzeige ───────────────────────────────────────────────────────────────────
 
@@ -182,42 +194,48 @@ export const isRunning = (i: Item) => i.type === 'intent' && (i.status === 'in_p
 export const isOpenIntent = (i: Item) => i.type === 'intent' && (i.status === 'planned' || isRunning(i))
 const isOpenTask = (t: Task) => t.status === 'open' || t.status === 'in_progress'
 
+/**
+ * Kennzahlen je Typ: nur für Typen, die leno ausliest (sonst keine Kennzahl statt 0). Für Intents
+ * zählt die offene Arbeit, nicht alle Intents (Feature object-model, AC-10).
+ */
+const KPI: { type: string; label: string; count: (o: Objects) => number }[] = [
+  { type: 'concept', label: 'Vorhaben', count: o => o.items.filter(i => i.type === 'concept').length },
+  { type: 'feature', label: 'Features', count: o => o.items.filter(i => i.type === 'feature').length },
+  { type: 'adr', label: 'Entscheidungen', count: o => o.items.filter(i => i.type === 'adr').length },
+  { type: 'intent', label: 'offene Arbeit', count: o => o.items.filter(isOpenIntent).length },
+]
+
 export function kpisOf(o: Objects): Kpi[] {
-  const n = (t: ObjectType) => o.items.filter(i => i.type === t).length
   return [
-    { key: 'concept', label: 'Vorhaben', value: n('concept') },
-    { key: 'feature', label: 'Features', value: n('feature') },
-    { key: 'adr', label: 'Entscheidungen', value: n('adr') },
-    { key: 'intent', label: 'offene Arbeit', value: o.items.filter(isOpenIntent).length },
-    { key: 'findings', label: 'Hinweise', value: o.findings.length },
+    ...KPI.filter(k => o.types.includes(k.type)).map(k => ({ key: k.type, label: k.label, value: k.count(o) })),
+    { key: 'findings', label: 'Prüfmeldungen', value: o.findings.length },
   ]
 }
 
 const done = (i: Item) => i.tasks.filter(t => t.status === 'done').length
 const counted = (i: Item) => i.tasks.filter(t => t.status !== 'cancelled').length
+const keyOf = (i: Item) => `${i.type}:${i.id}`
 
 export function viewOf(o: Objects): View {
-  const by = (t: ObjectType) => o.items.filter(i => i.type === t)
+  const by = (t: string) => o.items.filter(i => i.type === t)
   const at = (i: Item, line = i.line): { target?: Target } => (i.path ? { target: { path: i.path, line } } : {})
-  const statusById = new Map(by('intent').map(i => [i.id, i.status]))
+  const byKey = new Map(o.items.map(i => [keyOf(i), i]))
 
   const concepts: Row[] = by('concept').map(c => ({
     key: `concept:${c.id}`,
     text: c.title,
-    note: c.summary || 'Ziel noch nicht beschrieben',
+    note: c.story || 'Ziel noch nicht beschrieben',
     ...at(c),
   }))
 
   const features: Row[] = by('feature').map(f => {
-    const progress = f.progress.isKnown
-      ? `${f.progress.covered} von ${f.progress.total} Kriterien erledigt`
-      : `${f.progress.total} Kriterien · Fortschritt noch unbekannt`
-    const linked = f.intents.map(id => {
-      const s = statusById.get(id)
-      return s ? `${id} (${intentStatus(s)})` : id
-    })
+    const linked = o.relations
+      .filter(r => r.kind === 'implements' && r.to === keyOf(f))
+      .map(r => byKey.get(r.from))
+      .filter((i): i is Item => !!i && isOpenIntent(i))
+      .map(i => `${i.id} (${intentStatus(i.status)})`)
     const more = linked.length ? ` · dazu: ${linked.join(', ')}` : ''
-    return { key: `feature:${f.id}`, text: f.title, note: progress + more, ...at(f) }
+    return { key: `feature:${f.id}`, text: f.title, note: `${f.criteria.length} Kriterien${more}`, ...at(f) }
   })
 
   const adrs: Row[] = by('adr').map(a => ({
@@ -256,12 +274,13 @@ export function viewOf(o: Objects): View {
     ...(f.path ? { target: { path: f.path, line: f.line ?? 1 } } : {}),
   }))
 
+  const has = (t: string) => o.types.includes(t)
   const groups: Group[] = [
-    { key: 'concepts', title: 'Vorhaben', rows: concepts },
-    { key: 'features', title: 'Features', rows: features },
-    { key: 'adrs', title: 'Entscheidungen', rows: adrs },
-    { key: 'work', title: 'Offene Arbeit', rows: work },
-    ...(hints.length ? [{ key: 'hints', title: 'Hinweise', rows: hints }] : []),
+    ...(has('concept') ? [{ key: 'concepts', title: 'Vorhaben', rows: concepts }] : []),
+    ...(has('feature') ? [{ key: 'features', title: 'Features', rows: features }] : []),
+    ...(has('adr') ? [{ key: 'adrs', title: 'Entscheidungen', rows: adrs }] : []),
+    ...(has('intent') ? [{ key: 'work', title: 'Offene Arbeit', rows: work }] : []),
+    ...(hints.length ? [{ key: 'hints', title: 'Prüfmeldungen', rows: hints }] : []),
   ]
 
   return { isPreview: o.isPreview, kpis: kpisOf(o), groups, status: statusOf(o) }
@@ -283,7 +302,6 @@ export const refOf = (t: Target) => `@file:${t.path}:${t.line}`
 /** Die Übersicht als reiner Text, für Oberflächen ohne Bereich. */
 export function plainText(v: View): string {
   return [
-    ...(v.isPreview ? [PREVIEW_NOTE] : []),
     v.kpis.map(k => `${k.value} ${k.label}`).join(' · '),
     ...v.groups.flatMap(g => ['', g.title, ...g.rows.map(r => `${'  '.repeat(r.indent ?? 0)}${r.text}${r.note ? ` – ${r.note}` : ''}`)]),
   ].join('\n')

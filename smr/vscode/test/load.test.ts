@@ -6,7 +6,7 @@ import type { LenoRun } from '../../claude-mod/hooks/model'
 import { classifyExec, isRelevant, load } from '../src/load'
 import type { Deps } from '../src/load'
 
-const DATA = JSON.stringify({ format: 'leno-objects/0', objects: [{ type: 'adr', id: 'ADR-1', title: 'A', path: 'a.md', line: 1 }] })
+const DATA = JSON.stringify({ format: 'leno.objects/1', types: ['adr'], objects: [{ type: 'adr', id: 'ADR-1', title: 'A', path: 'a.md', line: 1 }] })
 
 function fake(leno: LenoRun, preview?: string): Deps & { calls: string[] } {
   const calls: string[] = []

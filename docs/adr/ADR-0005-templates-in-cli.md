@@ -6,7 +6,7 @@ Entscheidungsstatus: angenommen (von Leon entschieden) · Datum: 2026-12-10
 
 Wo leben die Vorlagen für Leno-Dateien, und welches Werkzeug legt neue Dateien an?
 
-Heute legt [create.py](../../leno-guide/skills/leno-guide/scripts/create.py) Konzept, Feature und Intent aus den Vorlagen der Skills an (`templates/` je Skill, [Aufrufe](../../leno-guide/skills/leno-guide/references/file-tools.md)). Die Prüfung ist nach [ADR-0004](ADR-0004-intent-logic-in-cli.md) bereits in `leno`; offen blieb dort die Folgefrage, ob auch das Erzeugen in die CLI gehört. Das Feature [object-model](../features/object-model.md) gibt jedem Objekttyp die Funktion „Erzeugen“ und sieht dafür `leno new <typ>` vor.
+Heute legt `create.py` (damals unter `leno-guide/skills/leno-guide/scripts/`, mit [I-0004](../intents/I-0004-object-model.md) entfernt) Konzept, Feature und Intent aus den Vorlagen der Skills an (`templates/` je Skill, [Aufrufe](../../leno-guide/skills/leno-guide/references/file-tools.md)). Die Prüfung ist nach [ADR-0004](ADR-0004-intent-logic-in-cli.md) bereits in `leno`; offen blieb dort die Folgefrage, ob auch das Erzeugen in die CLI gehört. Das Feature [object-model](../features/object-model.md) gibt jedem Objekttyp die Funktion „Erzeugen“ und sieht dafür `leno new <typ>` vor.
 
 ## Erwogene Alternativen
 

@@ -2,7 +2,7 @@
 
 Einzige Quelle für YAML-Teilmenge (parse_yaml, frontmatter), Standardwerte
 (DEFAULTS), Intent-Typen und -Status, parse_intent und die gemeinsame VERSION.
-Genutzt von leno-guide/scripts/create.py und leno-setup/scripts/leno_check.py.
+Genutzt von leno-setup/scripts/leno_check.py.
 `leno_check.py install` kopiert diese Datei zusammen mit leno_check.py nach
 .leno/ im Zielprojekt; VERSION gilt für beide Dateien.
 """

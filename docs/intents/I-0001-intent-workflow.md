@@ -12,7 +12,7 @@ tasks:
     status: in_progress
   - id: T2
     title: Intent-Vorlage und Schema kennen Feature-Bezug und abgedeckte Akzeptanzkriterien
-    duties: ["file:leno-guide/skills/leno-intent/templates/intent.md", test]
+    duties: ["file:cli/internal/objects/intent/template.md", test]
     status: open
   - id: T3
     title: Intent in einem Schritt anlegen, Verweise auf Features und Akzeptanzkriterien geprüft

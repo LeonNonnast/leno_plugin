@@ -7,9 +7,9 @@ feature: object-model
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
   - id: T1
-    title: Datenvertrag der Objektausgabe als Entwurf mit Vorschau-Daten aus diesem Repo
+    title: Datenvertrag der Objektausgabe als Entwurf mit Vorschau-Daten aus diesem Repo – abgelöst durch I-0004 T8 (Vertrag leno.objects/1, Vorschau entfallen)
     duties: ["file:smr/contract/README.md"]
-    status: in_progress
+    status: cancelled
   - id: T2
     title: Claude-Code-Mod zeigt die Projektübersicht mit Kennzahlen und Klick in den Chat
     duties: [test]
@@ -30,9 +30,9 @@ tasks:
 ---
 
 ## Bezug und Änderung
-Setzt die Darstellung aus dem Feature [Objektmodell und Befehle der CLI](../features/object-model.md) vorab mit Vorschau-Daten um: die Übersicht mit Kennzahlen im Mod, Klick führt in den Chat (Grundlage für AC-10, dessen Datenquelle `leno` mit [I-0004](I-0004-object-model.md) folgt), und AC-12 (Klick in VS Code öffnet die Datei). Den Fortschritt je Feature liefert [Arbeiten mit Intents über leno](../features/intent-workflow.md), AC-05.
+Setzt die Darstellung aus dem Feature [Objektmodell und Befehle der CLI](../features/object-model.md) um: die Übersicht mit Kennzahlen im Mod, Klick führt in den Chat (Grundlage für AC-10), und AC-12 (Klick in VS Code öffnet die Datei). Den Fortschritt je Feature liefert [Arbeiten mit Intents über leno](../features/intent-workflow.md), AC-05.
 
-Bis [I-0004](I-0004-object-model.md) die echte Ausgabe von `leno` liefert (früher T4 hier), lesen beide Oberflächen eine von Hand erzeugte Vorschau (`smr/contract/objects.preview.json`) und zeigen das sichtbar an. Die Oberflächen lesen keine Markdown-Dateien selbst.
+Die Objekte liefert seit [I-0004](I-0004-object-model.md) `leno objects --json` (Vertrag [leno.objects/1](../../smr/contract/README.md)); die von Hand erzeugte Vorschau und T1 sind damit entfallen. Die Oberflächen lesen keine Markdown-Dateien selbst.
 
 ## Offene Arbeitsfragen
 - Die Objektausgabe aus `leno` (früher T4) übernimmt [I-0004](I-0004-object-model.md).

@@ -37,14 +37,8 @@ Daraus entstehen Ausbaustufen, Anforderungen, Aufgaben und Entscheidungen; sie s
 ## Referenzen und Vorlagen
 
 - Quellen: `references/sources.md`
-- Vorlage: `templates/concept.md`, im Projekt als `CONCEPT.md` – Vision, Mission, Problem, Ziel, Lösungsansatz, Nutzen, Strategie
+- Vorlage: in `leno` eingebettet, im Projekt als `CONCEPT.md` – Vision, Mission, Problem, Ziel, Lösungsansatz, Nutzen, Strategie
 
 ## Dateien anlegen
 
-Aufruf (Skriptpfad relativ zu diesem Skill; aus der Projektwurzel auflösen):
-
-```bash
-python3 ../leno-guide/scripts/create.py concept --title "Projektname"
-```
-
-Gemeinsame Aufrufregeln, Projektüberschreibungen und Optionen: `../leno-guide/references/file-tools.md`.
+Ein Konzept entsteht aus der Vorlage über `leno`, auch für ein Vorhaben in einem Unterordner; Aufruf im Skill [leno-cli](../leno-cli/SKILL.md).

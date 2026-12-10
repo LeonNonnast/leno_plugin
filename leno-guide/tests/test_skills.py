@@ -9,7 +9,7 @@ SKILLS = sorted((ROOT / 'skills').glob('*/SKILL.md'))
 COMMON = ROOT / 'skills' / 'leno-guide' / 'scripts' / 'leno_common.py'
 
 # Skills, die bereits in dieses Plugin übernommen sind. Bei jeder Übernahme ergänzen.
-MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup'}
+MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli'}
 # Verweise auf Dateien, die erst mit einem noch fehlenden Skill kommen. Nur hier eintragen,
 # was wirklich folgt; jeder andere fehlende Verweis lässt den Test scheitern.
 PENDING_REFS = {'../leno-guide/references/session-start.md'}  # folgt mit der SKILL.md von leno-guide
@@ -43,7 +43,30 @@ class Skills(unittest.TestCase):
     def test_script_references_are_checked(self):
         text = (ROOT / 'skills' / 'leno-setup' / 'SKILL.md').read_text(encoding='utf-8')
         self.assertIn('scripts/leno_check.py', text)
-        self.assertIn('../leno-guide/scripts/create.py', text)
+
+    def test_markdown_links_resolve(self):
+        # Relative Links in Skills und Referenzen zeigen auf vorhandene Dateien.
+        for path in sorted((ROOT / 'skills').glob('**/*.md')):
+            text = path.read_text(encoding='utf-8')
+            for ref in re.findall(r'\]\(([^)#\s]+)(?:#[^)]*)?\)', text):
+                if '://' in ref:
+                    continue
+                with self.subTest(file=str(path.relative_to(ROOT)), ref=ref):
+                    self.assertTrue((path.parent / ref).exists())
+
+    def test_commands_only_in_leno_cli(self):
+        # Befehlsreferenz an einem Ort (Feature object-model, AC-11): andere Skills nennen
+        # keine leno-Aufrufe und kein create.py, sondern verlinken leno-cli.
+        call = re.compile(r'`leno (new|objects|validate|template|intent|check|setup)\b|create\.py')
+        for path in SKILLS:
+            if path.parent.name == 'leno-cli':
+                continue
+            with self.subTest(skill=path.parent.name):
+                self.assertIsNone(call.search(path.read_text(encoding='utf-8')))
+        cli = (ROOT / 'skills' / 'leno-cli' / 'SKILL.md').read_text(encoding='utf-8')
+        for cmd in ('objects', 'validate', 'new', 'template', 'intent status', 'intent next-id', 'setup', 'check commit-msg', 'check range'):
+            with self.subTest(cmd=cmd):
+                self.assertIn(f'`leno {cmd}', cli)
 
     def test_pending_refs_are_still_missing(self):
         # Sobald eine ausstehende Datei existiert, gehört sie aus PENDING_REFS entfernt.
@@ -58,15 +81,6 @@ class Skills(unittest.TestCase):
         for name in re.findall(r'^\| `(leno-[a-z-]+)` \|', text, re.M):
             with self.subTest(skill=name):
                 self.assertTrue((ROOT / 'skills' / name / 'SKILL.md').is_file())
-
-    def test_intent_template_is_valid(self):
-        sys.path.insert(0, str(COMMON.parent))
-        import leno_common
-        text = (ROOT / 'skills' / 'leno-intent' / 'templates' / 'intent.md').read_text(encoding='utf-8')
-        text = text.replace('{{id}}', 'I-0001').replace('{{type}}', 'feature').replace('{{title_yaml}}', '"Test"')
-        data, errors = leno_common.parse_intent(text, 'intent.md')
-        self.assertEqual(errors, [])
-        self.assertEqual(data['tasks'][0]['duties'], [])
 
     def test_shared_parts_exist_only_in_leno_common(self):
         script = (ROOT / 'skills' / 'leno-setup' / 'scripts' / 'leno_check.py').read_text(encoding='utf-8')

@@ -1,23 +1,26 @@
-// Mod „Projektübersicht“: zeigt neben dem Chat, was im Repo ansteht. Die Daten kommen aus
-// `leno objects --json`; fehlt leno oder kennt es den Befehl noch nicht, aus der Vorschau
-// smr/contract/objects.preview.json (sichtbar als „Vorschau“). Antwortet leno unbrauchbar,
-// steht das als Hinweis da. Der Mod liest keine Markdown-Dateien.
+// Mod „Projektübersicht“: zeigt neben dem Chat, was im Repo ansteht, in Reitern (Start, Architektur,
+// Arbeit, Dateien, Worktrees). Die Daten kommen aus `leno objects --json`; fehlt leno oder ist es
+// zu alt, steht ein Hinweis da. Der Mod liest keine Markdown-Dateien.
+//
+// Jeder Reiter steht in hooks/tabs/<name>.tsx; hier liegen Laden, Reiterleiste und Tasten
+// (← und → blättern, 1 bis 5 wählen, r lädt neu).
 
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Loaded, Row, Target } from '../types'
-import { LENO_TIMEOUT_MS, NO_DATA, PREVIEW_NOTE, PREVIEW_PATH, judgeLeno, plainText, previewOf, refOf, viewOf } from './model'
+import type { Loaded, Target } from '../types'
+import { LENO_MISSING, LENO_TIMEOUT_MS, NO_DATA, judgeLeno, plainText, refOf, viewOf } from './model'
 import type { LenoRun } from './model'
+import { TABS, stepTab } from './tabs'
 
 const PANE = 'project-overview'
 const TITLE = 'Projektübersicht'
 
-const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-2' })
+const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-3' })
 /** Wurzel des Repos, einmal je Sitzung ermittelt. */
 const rootAtom = atom({ plugin: 'project-overview', key: 'root' } as const, '')
-
-const joinPath = (a: string, b: string) => `${a.replace(/\/+$/, '')}/${b}`
+/** Gewählter Reiter (Index in TABS). */
+const tabAtom = atom({ plugin: 'project-overview', key: 'tab' } as const, 0)
 
 /** Wurzel des Git-Repos des Arbeitsordners (ohne Git der Arbeitsordner); nur beim ersten Mal gefragt. */
 async function rootOf($: EngineInterface): Promise<string> {
@@ -43,16 +46,12 @@ async function runLeno($: EngineInterface, root: string): Promise<LenoRun> {
   }
 }
 
-/** Liest die Objekte: zuerst leno, sonst die Vorschau im Repo; liefert die fertige Ansicht. */
+/** Liest die Objekte aus leno und liefert die fertige Ansicht oder den Grund, warum es keine gibt. */
 async function load($: EngineInterface): Promise<Loaded> {
-  const root = await rootOf($)
-  const verdict = judgeLeno(await runLeno($, root))
+  const verdict = judgeLeno(await runLeno($, await rootOf($)))
   if ('objects' in verdict) return { view: viewOf(verdict.objects) }
   if ('problem' in verdict) return { problem: verdict.problem }
-  const file = joinPath(root, PREVIEW_PATH)
-  if (!(await $.fs.exists(file).catch(() => false))) return { problem: NO_DATA }
-  const r = previewOf(String(await $.fs.read(file).catch(() => '')))
-  return r.objects ? { view: viewOf(r.objects) } : { problem: r.problem ?? NO_DATA }
+  return { problem: LENO_MISSING }
 }
 
 // Neu laden nur einmal gleichzeitig: Wer während eines Laufs fragt, bekommt einen weiteren Lauf
@@ -93,18 +92,14 @@ async function toChat($: EngineInterface, t: Target): Promise<void> {
   if (!filled.isFilled) $.ui.toast(`Konnte nichts ins Eingabefeld legen: ${refOf(t)}`)
 }
 
-const TONE: Record<NonNullable<Row['tone']>, { dimColor?: boolean; color?: string }> = {
-  normal: {},
-  dim: { dimColor: true },
-  warning: { color: 'warning' },
-  success: { color: 'success' },
-}
+const wrap = (n: number) => ((n % TABS.length) + TABS.length) % TABS.length
+const selectTab = ($: EngineInterface, n: number) => update($, tabAtom, () => wrap(n))
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'project-overview',
-      description: 'Projektübersicht neben dem Chat öffnen: Vorhaben, Features, Entscheidungen, offene Arbeit',
+      description: 'Projektübersicht neben dem Chat öffnen: Start, Architektur, Arbeit, Dateien, Worktrees',
     })
     const started = await next(e)
     void refresh($).catch(() => undefined)
@@ -125,8 +120,15 @@ export const register: Register = on => {
     return { text: now.view ? plainText(now.view) : (now.problem ?? NO_DATA) }
   })
 
+  // ← und → blättern durch die Reiter, solange der Bereich die Tasten hat.
+  on('ui.key', { component: 'Pane', requestId: PANE, key: ['left', 'right'] }, async ($, e) => {
+    await selectTab($, stepTab(wrap(await read($, tabAtom)), e.key === 'left' ? 'left' : 'right'))
+    return {}
+  })
+
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Button, Text } = $.ui.resolve(e)
+    const ui = $.ui.resolve(e)
+    const { Box, Button, Text } = ui
     const now = await read($, loaded)
     if (!now) return <Text dimColor>Lese die Projektübersicht …</Text>
     const v = now.view
@@ -140,40 +142,18 @@ export const register: Register = on => {
     }
     if (e.props.placement === 'widget') return <Text wrap="truncate-end">{v.status}</Text>
 
+    const at = wrap(await read($, tabAtom))
+    const tab = TABS[at]!
     return (
       <Box flexDirection="column">
-        {v.isPreview ? <Text color="warning" wrap="wrap">{PREVIEW_NOTE}</Text> : null}
         <Box flexDirection="row" gap={2} flexWrap="wrap" marginBottom={1}>
-          {v.kpis.map(k => (
-            <Text key={`kpi-${k.key}`}>
-              <Text bold>{String(k.value)}</Text> {k.label}
-            </Text>
+          {TABS.map((t, n) => (
+            <Button key={`tab-${t.key}`} label={t.label} hotkey={String(n + 1)} plain dimColor={n !== at} onPress={() => selectTab($, n)} />
           ))}
         </Box>
-        {v.groups.map(g => (
-          <Box key={`group-${g.key}`} flexDirection="column" marginBottom={1}>
-            <Text bold>{g.title}</Text>
-            {g.rows.length === 0 ? <Text dimColor>  nichts</Text> : null}
-            {g.rows.map(r => {
-              const line = (
-                <Text {...TONE[r.tone ?? 'normal']} wrap="truncate-end">
-                  {'  '.repeat((r.indent ?? 0) + 1) + r.text}
-                  {r.note ? <Text dimColor>{`  ${r.note}`}</Text> : null}
-                </Text>
-              )
-              const t = r.target
-              return t ? (
-                <Button key={`row-${r.key}`} plain onPress={() => toChat($, t)}>
-                  {line}
-                </Button>
-              ) : (
-                <Box key={`row-${r.key}`}>{line}</Box>
-              )
-            })}
-          </Box>
-        ))}
-        <Box flexDirection="row" gap={2}>
-          <Text dimColor>Klick auf eine Zeile legt einen Verweis ins Eingabefeld.</Text>
+        {tab.render({ ui, loaded: now, toChat: t => void toChat($, t) })}
+        <Box flexDirection="row" gap={2} marginTop={1}>
+          <Text dimColor>← → oder 1–5 wechseln den Reiter.</Text>
           <Button key="reload" label="Neu laden" hotkey="r" plain dimColor onPress={() => refresh($)} />
         </Box>
       </Box>

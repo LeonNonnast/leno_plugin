@@ -37,7 +37,7 @@ Die Ausgabe mit `--json` folgt dem Vertrag `leno.objects/1` mit Versionsfeld. Er
 
 ### Objekttyp Feature (`feature`) – erster vollständiger Typ
 - **Erkennen:** Typangabe im Kopf, dann `features_dir` aus `leno.yaml`, dann Ablage `docs/features/*.md`.
-- **Auslesen:** Schema ist die Vorlage [feature.md](../../leno-guide/skills/leno-core-function/templates/feature.md). Dazu Ort, Titel, Story (erster Absatz von „Verhalten und Nutzen“), Verweis auf das Konzept, Akzeptanzkriterien mit Kennung (`AC-01`), Text und Kennzeichen „Vorschlag, offen“ sowie Grenzfälle mit Situation und erwartetem Verhalten, jeweils mit Fundstelle.
+- **Auslesen:** Schema ist die Vorlage [feature/template.md](../../cli/internal/objects/feature/template.md). Dazu Ort, Titel, Story (erster Absatz von „Verhalten und Nutzen“), Verweis auf das Konzept, Akzeptanzkriterien mit Kennung (`AC-01`), Text und Kennzeichen „Vorschlag, offen“ sowie Grenzfälle mit Situation und erwartetem Verhalten, jeweils mit Fundstelle.
 - **Prüfen:** „Verhalten und Nutzen“ oder „Akzeptanzkriterien“ fehlt; Akzeptanzkriterium ohne Kennung; Kennung doppelt; Abschnitt gehört nicht zum Schema.
 - **Erzeugen:** `leno new feature --title "…" --slug <englischer-slug>`.
 - **Darstellen:** Kennzahlen: Anzahl der Features, je Feature Akzeptanzkriterien und Prüfmeldungen. Liste: Titel, Story in einem Satz, Konzept. Detail: Story, Akzeptanzkriterien, Grenzfälle. Fortschritt kommt aus den Intents ([work-progress](work-progress.md)), nicht aus Checkboxen im Feature.
@@ -46,7 +46,7 @@ Die Ausgabe mit `--json` folgt dem Vertrag `leno.objects/1` mit Versionsfeld. Er
 ADR und Intent werden so weit ausgelesen, wie Index und Darstellung sie brauchen: Ort, Titel, Status und Beziehungen. Das Konzept ist als vollständiger Typ in [overview-start](overview-start.md) beschrieben, die Komponente in [architecture-view](architecture-view.md); bis dahin fehlen diese Typen in der Ausgabe.
 
 ### Erzeugen
-`leno new` legt jeden Typ an, für den es eine Vorlage gibt: Feature, Intent, Konzept und ADR ([ADR-0005](../adr/ADR-0005-templates-in-cli.md)). Für ADRs fehlt die Vorlage noch; sie entsteht mit diesem Feature. `create.py` wird erst entfernt, wenn alle diese Typen über `leno new` angelegt werden.
+`leno new` legt jeden Typ an, für den es eine Vorlage gibt: Feature, Intent, Konzept und ADR ([ADR-0005](../adr/ADR-0005-templates-in-cli.md)). Die Vorlagen liegen beim Adapter ihres Typs; `create.py` und die Vorlagen der Skills sind entfernt.
 
 Nicht dazu gehören: Todos und andere neue Typen, die Installation von `leno` ([installation](installation.md)) und die VS-Code-Erweiterung. Sie bleibt in diesem und den darauf aufbauenden Features ([overview-start](overview-start.md), [work-progress](work-progress.md), [architecture-view](architecture-view.md), [files-view](files-view.md), [worktrees-view](worktrees-view.md), [multi-repo](multi-repo.md)) auf ihrem Stand; die neuen Ansichten entstehen nur im Mod.
 
@@ -60,21 +60,21 @@ Nicht dazu gehören: Todos und andere neue Typen, die Installation von `leno` ([
 - AC-07: Features werden mit Story, Konzept-Verweis, Akzeptanzkriterien und Grenzfällen ausgelesen.
 - AC-08: ADRs und Intents erscheinen mit Ort, Titel, Status und ihren Beziehungen.
 - AC-09: Im Normalfall muss für Erkennen und Auslesen keine Angabe zusätzlich gepflegt werden; ein Kopf ist nur bei Abweichungen nötig.
-- AC-10: Der Mod liest die Objekte aus `leno objects --json` statt aus der Vorschau und zeigt die Anzahl je Typ und die Prüfmeldungen; ein Klick führt im Chat weiter.
+- AC-10: Der Mod liest die Objekte aus `leno objects --json` statt aus der Vorschau und zeigt je Typ eine Kennzahl – für Konzepte, Features und ADRs die Anzahl, für Intents die offene Arbeit (geplant, in Arbeit, in Prüfung) – und die Anzahl der Prüfmeldungen; ein Klick führt im Chat weiter.
 - AC-11: Der Skill `leno-cli` beschreibt jeden Befehl mit Anlass und Grund; andere Skills nennen keine Befehle selbst, sondern verweisen darauf.
 - AC-12 (Bestand aus [I-0002](../intents/I-0002-project-overview.md)): Die VS-Code-Ansicht öffnet beim Klick die Datei an der Stelle.
 
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |
 | --- | --- |
-| Kein Objekt eines Typs im Repo | Leere Liste, Kennzahl 0, kein Fehler |
-| Unbekannter Abschnitt | Wird ausgelesen und als „nicht im Schema“ gemeldet |
-| Fehlender Abschnitt | Hinweis mit Datei |
+| Kein Objekt eines Typs im Repo, auch wenn sein Ordner noch fehlt (frisch mit `leno setup` eingerichtet) | Leere Liste, Kennzahl 0, kein Fehler; ein in `leno.yaml` genannter, fehlender Ordner ist nur ein Hinweis |
+| Unbekannter Abschnitt | Wird mit Name und Zeile ausgelesen und als „nicht im Schema“ gemeldet |
+| Fehlender Pflichtabschnitt („Verhalten und Nutzen“, „Akzeptanzkriterien“) | Fehler mit Datei; andere fehlende Abschnitte werden nicht gemeldet |
 | Leerer Abschnitt | Wird als leer gemeldet, nicht als fehlend |
-| Listen und Tabellen in einem Abschnitt | Text bleibt unverändert erhalten |
+| Listen und Tabellen in einem Abschnitt | Abschnitte erscheinen nur mit Name und Zeile, nicht mit Text. Akzeptanzkriterien kommen aus den Listenpunkten, Fortsetzungszeilen werden mit Leerzeichen angehängt; vom Zusatz in Klammern bleibt nur das Kennzeichen „Vorschlag, offen“. Grenzfälle kommen aus den Tabellenzeilen. Den vollständigen Text zeigt die Datei an der Fundstelle |
 | Datei passt zu zwei Typen | Die Prüfung meldet den Widerspruch, die Datei wird keinem Typ stillschweigend zugeordnet |
 | Datei oder Kopf nicht lesbar | Meldung mit Datei und, wo möglich, Zeile; die übrigen Objekte werden weiter ausgelesen |
-| `leno.yaml` verweist auf eine fehlende Datei | Meldung mit dem Eintrag in `leno.yaml` |
+| `leno.yaml` verweist auf eine fehlende Datei | Fehler mit dem Eintrag in `leno.yaml` |
 | Intent nennt ein Feature oder Akzeptanzkriterium, das es nicht gibt | Prüfmeldung mit Datei und Zeile; der Bezug fehlt im Index |
 | Client kennt eine neuere Vertragsversion nicht | Er zeigt einen Hinweis statt falscher Daten |
 | `leno new` für einen Typ ohne Vorlage | Abbruch mit Meldung, keine Datei |
@@ -84,4 +84,5 @@ Nicht dazu gehören: Todos und andere neue Typen, die Installation von `leno` ([
 - Arbeitsstand: [I-0004](../intents/I-0004-object-model.md). Entscheidungen: [ADR-0003](../adr/ADR-0003-concept-detection.md), [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md), [ADR-0005](../adr/ADR-0005-templates-in-cli.md).
 - Felder `feature:` und `covers:` im Intent: [intent-workflow](intent-workflow.md), umgesetzt in [I-0001](../intents/I-0001-intent-workflow.md) T2.
 - Offen: Referenz beim Klick in den Chat; vorerst `@file:<pfad>:<zeile>`.
-- Offen: Form der Adapter in der CLI – Code je Typ oder deklarative Beschreibung. Vorschlag: Code je Typ unter `cli/internal/objects/<typ>/`, weil Prüfregeln sich schlecht deklarativ fassen lassen.
+- Form der Adapter: Code je Typ unter `cli/internal/objects/<typ>/` (umgesetzt mit [I-0004](../intents/I-0004-object-model.md)), weil Prüfregeln sich schlecht deklarativ fassen lassen.
+- Offen: Name des Kopf-Feldes für die Typangabe; vorerst `object: <typ>` (Vorschlag, offen).

@@ -114,8 +114,14 @@ func LoadConfig(root string) (*Config, error) {
 	if err != nil {
 		return nil, err
 	}
+	return ParseConfig(string(raw))
+}
+
+// ParseConfig wertet den Text einer leno.yaml aus; ein leerer Text ergibt
+// die Standardwerte.
+func ParseConfig(raw string) (*Config, error) {
 	cfg := Defaults()
-	data, err := yamlsubset.Parse(string(raw))
+	data, err := yamlsubset.Parse(raw)
 	if err != nil {
 		return nil, err
 	}
