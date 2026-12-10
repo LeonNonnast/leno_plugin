@@ -25,7 +25,7 @@ tasks:
     title: Startseite im Mod mit Kennzahlen und auf- und zuklappbaren Konzepten
     duties: [test]
     covers: [AC-01, AC-02, AC-03, AC-04, AC-07]
-    status: open
+    status: done
   - id: T5
     title: Startseite in der Beschreibung von smr erklärt
     duties: ["docs:smr/README.md"]

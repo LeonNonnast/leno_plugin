@@ -23,14 +23,42 @@ export type View = {
   status: string
 }
 
+/** Ein Teil eines Konzepts auf der Startseite (Idee, Vision, Mission, Strategie). */
+export type ConceptPart = {
+  key: string
+  label: string
+  /** Text des Teils, je Zeile; leer, wenn er fehlt. */
+  lines: string[]
+  /** Kurzer Hinweis, wenn etwas fehlt (statt leerer Fläche). */
+  hint?: string
+  target?: Target
+}
+
+/** Ein Konzept als aufklappbare Karte der Startseite. */
+export type ConceptCard = {
+  key: string
+  title: string
+  /** Ort im Repo (Pfad der Datei). */
+  place: string
+  parts: ConceptPart[]
+  target?: Target
+}
+
+/** Startseite aus `leno overview --json`: Kennzahlen und Konzepte in Anzeigereihenfolge. */
+export type StartPage = {
+  kpis: Kpi[]
+  concepts: ConceptCard[]
+}
+
 /** Was der Mod zuletzt gelesen hat: die fertige Ansicht oder der Grund, warum es keine gibt. */
 export type Loaded = {
   view?: View
+  start?: StartPage
   problem?: string
 }
 
 declare module 'claude-code' {
   interface PluginState {
-    'project-overview': { loaded: Shaped<Loaded | null>; root: string; tab: number }
+    'project-overview': { loaded: Shaped<Loaded | null>; root: string; tab: number; expanded: Record<string, boolean> }
   }
 }

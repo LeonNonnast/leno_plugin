@@ -1,6 +1,6 @@
 // Mod „Projektübersicht“: zeigt neben dem Chat, was im Repo ansteht, in Reitern (Start, Architektur,
-// Arbeit, Dateien, Worktrees). Die Daten kommen aus `leno objects --json`; fehlt leno oder ist es
-// zu alt, steht ein Hinweis da. Der Mod liest keine Markdown-Dateien.
+// Arbeit, Dateien, Worktrees). Die Daten kommen aus `leno overview --json` (Kennzahlen, Konzepte
+// und alle Objekte in einem Aufruf); fehlt leno oder ist es zu alt, steht ein Hinweis da. Der Mod liest keine Markdown-Dateien.
 //
 // Jeder Reiter steht in hooks/tabs/<name>.tsx; hier liegen Laden, Reiterleiste und Tasten
 // (← und → blättern, 1 bis 5 wählen, r lädt neu).
@@ -9,18 +9,20 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Loaded, Target } from '../types'
-import { LENO_MISSING, LENO_TIMEOUT_MS, NO_DATA, judgeLeno, plainText, refOf, viewOf } from './model'
+import { LENO_MISSING, LENO_TIMEOUT_MS, NO_DATA, isExpanded, judgeOverview, plainText, refOf, viewOf } from './model'
 import type { LenoRun } from './model'
 import { TABS, stepTab } from './tabs'
 
 const PANE = 'project-overview'
 const TITLE = 'Projektübersicht'
 
-const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-3' })
+const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-4' })
 /** Wurzel des Repos, einmal je Sitzung ermittelt. */
 const rootAtom = atom({ plugin: 'project-overview', key: 'root' } as const, '')
 /** Gewählter Reiter (Index in TABS). */
 const tabAtom = atom({ plugin: 'project-overview', key: 'tab' } as const, 0)
+/** Auf- oder zugeklappte Konzepte der Startseite, nur wo jemand geklickt hat. */
+const expandedAtom = atom({ plugin: 'project-overview', key: 'expanded' } as const, {})
 
 /** Wurzel des Git-Repos des Arbeitsordners (ohne Git der Arbeitsordner); nur beim ersten Mal gefragt. */
 async function rootOf($: EngineInterface): Promise<string> {
@@ -36,7 +38,7 @@ async function rootOf($: EngineInterface): Promise<string> {
 async function runLeno($: EngineInterface, root: string): Promise<LenoRun> {
   const started = Date.now()
   try {
-    const r = await $.process.run(['leno', 'objects', '--json'], { cwd: root, timeoutMs: LENO_TIMEOUT_MS })
+    const r = await $.process.run(['leno', 'overview', '--json'], { cwd: root, timeoutMs: LENO_TIMEOUT_MS })
     return { kind: 'done', exitCode: r.exitCode, stdout: r.stdout, isTruncated: r.isStdoutTruncated }
   } catch (err) {
     // Abgelehnt heißt: startet nicht (leno fehlt) oder läuft noch nach der Frist.
@@ -46,10 +48,11 @@ async function runLeno($: EngineInterface, root: string): Promise<LenoRun> {
   }
 }
 
-/** Liest die Objekte aus leno und liefert die fertige Ansicht oder den Grund, warum es keine gibt. */
+/** Liest die Startseite aus leno und liefert die fertige Ansicht oder den Grund, warum es keine gibt. */
 async function load($: EngineInterface): Promise<Loaded> {
-  const verdict = judgeLeno(await runLeno($, await rootOf($)))
-  if ('objects' in verdict) return { view: viewOf(verdict.objects) }
+  const verdict = judgeOverview(await runLeno($, await rootOf($)))
+  // Kennzahlen kommen aus leno (overview), nicht aus der eigenen Zählung.
+  if ('start' in verdict) return { view: { ...viewOf(verdict.objects), kpis: verdict.start.kpis }, start: verdict.start }
   if ('problem' in verdict) return { problem: verdict.problem }
   return { problem: LENO_MISSING }
 }
@@ -144,6 +147,7 @@ export const register: Register = on => {
 
     const at = wrap(await read($, tabAtom))
     const tab = TABS[at]!
+    const chosen = await read($, expandedAtom)
     return (
       <Box flexDirection="column">
         <Box flexDirection="row" gap={2} flexWrap="wrap" marginBottom={1}>
@@ -151,7 +155,13 @@ export const register: Register = on => {
             <Button key={`tab-${t.key}`} label={t.label} hotkey={String(n + 1)} plain dimColor={n !== at} onPress={() => selectTab($, n)} />
           ))}
         </Box>
-        {tab.render({ ui, loaded: now, toChat: t => void toChat($, t) })}
+        {tab.render({
+          ui,
+          loaded: now,
+          toChat: t => void toChat($, t),
+          isOpen: (key, index) => isExpanded(chosen, key, index),
+          toggle: (key, index) => void update($, expandedAtom, m => ({ ...m, [key]: !isExpanded(m, key, index) })),
+        })}
         <Box flexDirection="row" gap={2} marginTop={1}>
           <Text dimColor>← → oder 1–5 wechseln den Reiter.</Text>
           <Button key="reload" label="Neu laden" hotkey="r" plain dimColor onPress={() => refresh($)} />

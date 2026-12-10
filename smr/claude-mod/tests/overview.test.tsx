@@ -1,15 +1,17 @@
-// Projektübersicht: Kennzahlen, Gruppen, Reiter, Klick in den Chat, Statuszeile, sichere Pfade,
-// Antworten von leno und Reihenfolge beim Neu laden.
+// Projektübersicht: Startseite (Kennzahlen, Vorhaben), Gruppen, Reiter, Klick in den Chat,
+// Statuszeile, sichere Pfade, Antworten von leno und Reihenfolge beim Neu laden.
 // Die Tests laufen ohne Dateisystem und Prozesse: jede Hook hier steht für die Engine.
 
 import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import { judgeLeno, num, parseObjects, safePath, statusOf, str, viewOf } from '../hooks/model'
+import { LENO_MISSING, NO_CONCEPT, cardOf, isExpanded, judgeLeno, judgeOverview, num, parseObjects, parseOverview, safePath, statusOf, str, viewOf } from '../hooks/model'
 import { TABS, stepTab } from '../hooks/tabs'
 // Echte Ausgabe von leno für das Beispiel-Repo der CLI. Kopie von cli/internal/objects/testdata/repo.golden.json,
 // weil der Mod nur Code aus seinem Ordner laden darf; TestModCopy in der CLI hält sie gleich.
 import { GOLDEN } from './golden'
+// Echte Ausgabe von `leno overview --json` für dasselbe Beispiel-Repo (TestGolden in cli/internal/overview).
+import { OVERVIEW } from './overview.golden'
 
 const ROOT = '/repo'
 
@@ -47,6 +49,35 @@ const DATA = {
 }
 
 const json = (patch: object = {}) => JSON.stringify({ ...DATA, ...patch })
+
+/** Zwei Konzepte, wie `leno overview` sie liefert: das oberste vollständig, das zweite ohne Ziel und Vision. */
+const CONCEPTS = [
+  {
+    type: 'concept', id: '.', title: 'Gesamtvorhaben', path: 'CONCEPT.md', line: 1, folder: '.', depth: 0, kind: null, uses: [],
+    idea: { text: 'Verständnis fehlt. → Ein Projekt erklärt sich selbst.', problem: 'Verständnis fehlt.', goal: 'Ein Projekt erklärt sich selbst.', line: 19 },
+    sections: [
+      { name: 'Vision', line: 3, text: 'Alle verstehen das Projekt.' },
+      { name: 'Mission', line: 7, text: 'Wir machen es zugänglich.' },
+      { name: 'Ziel', line: 19, text: 'Ein Projekt erklärt sich selbst.' },
+      { name: 'Strategie', line: 38, text: '- Ableiten vor Erfassen.\n- Am Objekt statt daneben.' },
+    ],
+  },
+  {
+    type: 'concept', id: 'cli', title: 'CLI', path: 'cli/CONCEPT.md', line: 1, folder: 'cli', depth: 1, kind: null, uses: [],
+    idea: { text: 'Einrichten ist mühsam.', problem: 'Einrichten ist mühsam.', goal: '', line: 11 },
+    sections: [{ name: 'Problem', line: 11, text: '- Einrichten ist mühsam.' }, { name: 'Mission', line: 7, text: 'Ein Werkzeug.' }],
+  },
+]
+
+const KPIS = [
+  { key: 'concepts', label: 'Vorhaben', value: 2 },
+  { key: 'features', label: 'Features', value: 1 },
+  { key: 'findings', label: 'Prüfmeldungen', value: 1 },
+]
+
+/** Ausgabe von `leno overview --json` (leno.overview/1) mit den Objekten aus DATA. */
+const overview = (patch: object = {}, objects: object = {}) =>
+  JSON.stringify({ format: 'leno.overview/1', kpis: KPIS, concepts: CONCEPTS, objects: { ...DATA, ...objects }, ...patch })
 
 const PANE = {
   plugin: 'project-overview',
@@ -181,7 +212,7 @@ test('Modell: Antwort von leno beurteilen', () => {
 // ── Mod ───────────────────────────────────────────────────────────────────────
 
 test('Daten von leno: Reiter Start zeigt die Übersicht, auf jeder Oberfläche', async ($, on) => {
-  const { statuses } = engine(on, { leno: [{ exitCode: 0, stdout: json() }] })
+  const { statuses } = engine(on, { leno: [{ exitCode: 0, stdout: overview() }] })
   await open($)
   for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
@@ -190,14 +221,14 @@ test('Daten von leno: Reiter Start zeigt die Übersicht, auf jeder Oberfläche',
     expect(await ui.find({ type: 'Text', text: /Objekte darstellen/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /ADR-0001 Eine CLI/ })).toBeDefined()
     expect(await ui.find({ key: 'row-task:I-0002/T2' })).toBeDefined()
-    expect(await ui.find({ type: 'Text', text: /Vorhaben/ })).toBeUndefined()
+    expect(await ui.find({ key: 'concept-concept:.' })).toBeDefined()
     await ui.unmount()
   }
   expect(statuses.at(-1)).toBe('I-0002 · 1/2 Schritte')
 })
 
 test('Reiter: 1 bis 5 wählen, Platzhalter „folgt“', async ($, on) => {
-  engine(on, { leno: [{ exitCode: 0, stdout: json() }] })
+  engine(on, { leno: [{ exitCode: 0, stdout: overview() }] })
   await open($)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'tab-architecture' })
@@ -237,15 +268,18 @@ test('leno kennt den Befehl noch nicht (Exit 2): derselbe Hinweis', async ($, on
   await open($)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /go install \.\/cmd\/leno/ })).toBeDefined()
+  expect(LENO_MISSING).toMatch(/leno overview/)
   await ui.unmount()
 })
 
 const broken: [string, Leno, RegExp][] = [
   ['Fehler', { exitCode: 1, stdout: '' }, /beendet mit Fehler 1/],
   ['kein JSON', { exitCode: 0, stdout: 'Kaputt' }, /kein gültiges JSON/],
-  ['abgeschnitten', { exitCode: 0, stdout: json(), isStdoutTruncated: true }, /Ausgabe zu groß/],
+  ['abgeschnitten', { exitCode: 0, stdout: overview(), isStdoutTruncated: true }, /Ausgabe zu groß/],
   ['Zeitüberschreitung', 'timeout', /keine Antwort/],
-  ['neuere Vertragsversion', { exitCode: 0, stdout: json({ format: 'leno.objects/2' }) }, /neuere Fassung/],
+  ['neuere Vertragsversion', { exitCode: 0, stdout: overview({ format: 'leno.overview/2' }) }, /neuere Fassung/],
+  ['neuere Objektfassung', { exitCode: 0, stdout: overview({}, { format: 'leno.objects/2' }) }, /neuere Fassung/],
+  ['nur Objekte (alte Antwort)', { exitCode: 0, stdout: json() }, /unbekanntes Format/],
 ]
 for (const [name, leno, why] of broken) {
   test(`leno antwortet unbrauchbar (${name}): sichtbarer Hinweis statt falscher Daten`, async ($, on) => {
@@ -259,7 +293,7 @@ for (const [name, leno, why] of broken) {
 }
 
 test('Klick auf eine Zeile legt einen Verweis auf Datei und Zeile ins Eingabefeld', async ($, on) => {
-  const { fills, box } = engine(on, { leno: [{ exitCode: 0, stdout: json() }] })
+  const { fills, box } = engine(on, { leno: [{ exitCode: 0, stdout: overview() }] })
   await open($)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'row-task:I-0002/T2' })
@@ -269,7 +303,7 @@ test('Klick auf eine Zeile legt einen Verweis auf Datei und Zeile ins Eingabefel
 })
 
 test('Zeile mit unzulässigem Pfad ist nicht klickbar', async ($, on) => {
-  const bad = json({ objects: [{ type: 'adr', id: 'ADR-9', title: 'Böse', path: '/etc/passwd', line: 1 }] })
+  const bad = overview({}, { objects: [{ type: 'adr', id: 'ADR-9', title: 'Böse', path: '/etc/passwd', line: 1 }] })
   engine(on, { leno: [{ exitCode: 0, stdout: bad }] })
   await open($)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
@@ -283,8 +317,8 @@ test('Neu laden: ein Lauf zur Zeit, das jüngste Ergebnis gewinnt, Wurzel nur ei
   const gate = new Promise<void>(r => {
     release = r
   })
-  const old = json({ objects: [{ type: 'adr', id: 'ADR-1', title: 'Alt', path: 'a.md', line: 1 }] })
-  const fresh = json({ objects: [{ type: 'adr', id: 'ADR-2', title: 'Neu', path: 'b.md', line: 1 }] })
+  const old = overview({}, { objects: [{ type: 'adr', id: 'ADR-1', title: 'Alt', path: 'a.md', line: 1 }] })
+  const fresh = overview({}, { objects: [{ type: 'adr', id: 'ADR-2', title: 'Neu', path: 'b.md', line: 1 }] })
   const { calls } = engine(on, {
     leno: [
       async () => {
@@ -303,5 +337,88 @@ test('Neu laden: ein Lauf zur Zeit, das jüngste Ergebnis gewinnt, Wurzel nur ei
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /ADR-2 Neu/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /ADR-1 Alt/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+// ── Startseite (Feature overview-start) ───────────────────────────────────────
+
+test('Startseite: Kennzahlen und Konzepte kommen aus der echten Ausgabe von leno overview', () => {
+  const r = parseOverview(JSON.stringify(OVERVIEW))
+  expect(r.start!.kpis.map(k => `${k.value} ${k.label}`)).toEqual([
+    '4 Vorhaben', '4 Features', '6 Akzeptanzkriterien', '0 offene Entscheidungen', '1 Intents in Arbeit', '2 offene Tasks', '32 Prüfmeldungen',
+  ])
+  // Nach Ordnertiefe, bei gleicher Tiefe alphabetisch nach Ordner (AC-02); Titelregel aus leno (AC-08).
+  expect(r.start!.concepts.map(c => `${c.title} (${c.place})`)).toEqual([
+    'Beispiel (CONCEPT.md)', 'app (app/CONCEPT.md)', 'Notizen (notes/vision.md)', 'Web-Oberfläche (app/web/CONCEPT.md)',
+  ])
+  expect(r.objects!.items.length).toBe(GOLDEN.objects.length)
+})
+
+test('Startseite: jedes Konzept zeigt Idee, Vision, Mission, Strategie; Fehlendes als Hinweis (AC-03, AC-06)', () => {
+  const [top, cli] = parseOverview(overview()).start!.concepts
+  expect(top!.parts.map(p => `${p.label}: ${p.lines.join(' / ')}${p.hint ? ` [${p.hint}]` : ''}`)).toEqual([
+    'Idee: Verständnis fehlt. → Ein Projekt erklärt sich selbst.',
+    'Vision: Alle verstehen das Projekt.',
+    'Mission: Wir machen es zugänglich.',
+    'Strategie: - Ableiten vor Erfassen. / - Am Objekt statt daneben.',
+  ])
+  expect(top!.parts[0]!.target).toEqual({ path: 'CONCEPT.md', line: 19 })
+  expect(top!.parts[3]!.target).toEqual({ path: 'CONCEPT.md', line: 38 })
+  expect(cli!.parts.map(p => p.hint ?? '')).toEqual(['Ziel fehlt noch', 'Abschnitt fehlt noch', '', 'Abschnitt fehlt noch'])
+  // Ein fehlender Abschnitt zeigt auf den Kopf des Konzepts.
+  expect(cli!.parts[1]!.target).toEqual({ path: 'cli/CONCEPT.md', line: 1 })
+})
+
+test('Startseite: Idee ohne Problem und Ziel nennt beides als fehlend; unzulässiger Pfad ohne Klickziel', () => {
+  const item = parseObjects(json({ objects: [{ type: 'concept', id: 'x', title: 'X', path: '../x.md', line: 1, sections: [] }] })).objects!.items[0]!
+  const c = cardOf(item)
+  expect(c.parts[0]!.hint).toBe('Problem und Ziel fehlen noch')
+  expect(c.parts.every(p => p.target === undefined)).toBe(true)
+  expect(c.target).toBeUndefined()
+})
+
+test('Startseite: nur das oberste Konzept ist anfangs aufgeklappt (AC-04)', () => {
+  expect([isExpanded({}, 'a', 0), isExpanded({}, 'b', 1)]).toEqual([true, false])
+  expect([isExpanded({ a: false }, 'a', 0), isExpanded({ b: true }, 'b', 1)]).toEqual([false, true])
+})
+
+test('Startseite: Kennzahlen ohne gültigen Wert entfallen, statt 0 zu zeigen', () => {
+  const r = parseOverview(overview({ kpis: [{ key: 'files', label: 'geänderte Dateien', value: null }, { key: 'Böse Taste', value: 1 }, ...KPIS] }))
+  expect(r.start!.kpis.map(k => k.key)).toEqual(['concepts', 'features', 'findings'])
+  expect(judgeOverview({ kind: 'done', exitCode: 0, stdout: overview(), isTruncated: false })).toHaveProperty('start')
+  expect(judgeOverview({ kind: 'done', exitCode: 2, stdout: '', isTruncated: false })).toEqual({ fallback: true })
+})
+
+test('Startseite im Bereich: Kennzahlen oben, oberstes Konzept auf, zweites zu; Klick klappt um', async ($, on) => {
+  engine(on, { leno: [{ exitCode: 0, stdout: overview() }] })
+  await open($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /Prüfmeldungen/ })).toBeDefined()
+  expect(await ui.find({ key: 'part-concept:.-idea' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Verständnis fehlt\. → Ein Projekt erklärt sich selbst\./ })).toBeDefined()
+  expect(await ui.find({ key: 'part-concept:cli-idea' })).toBeUndefined()
+  await ui.press({ key: 'concept-concept:cli' })
+  expect(await ui.find({ key: 'part-concept:cli-idea' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Ziel fehlt noch/ })).toBeDefined()
+  await ui.press({ key: 'concept-concept:.' })
+  expect(await ui.find({ key: 'part-concept:.-idea' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('Startseite im Bereich: Klick auf einen Abschnitt legt einen Verweis ins Eingabefeld (AC-07)', async ($, on) => {
+  const { fills } = engine(on, { leno: [{ exitCode: 0, stdout: overview() }] })
+  await open($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'part-concept:.-strategie' })
+  expect(fills).toEqual([' @file:CONCEPT.md:38 '])
+  await ui.unmount()
+})
+
+test('Startseite im Bereich: ohne Konzept ein Hinweis, wie man eines anlegt', async ($, on) => {
+  engine(on, { leno: [{ exitCode: 0, stdout: overview({ concepts: [], kpis: [{ key: 'concepts', label: 'Vorhaben', value: 0 }] }) }] })
+  await open($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: new RegExp(NO_CONCEPT.slice(0, 20)) })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /0/ })).toBeDefined()
   await ui.unmount()
 })
