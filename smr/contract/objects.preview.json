@@ -1,0 +1,431 @@
+{
+  "format": "leno-objects/0",
+  "isPreview": true,
+  "note": "Vorschau: mit smr/contract/gen_preview.py aus den Dateien dieses Repos erzeugt, bis leno die Objekte liefert (I-0002/T4).",
+  "counts": {
+    "concept": 2,
+    "feature": 3,
+    "adr": 4,
+    "intent": 2,
+    "findings": 0
+  },
+  "objects": [
+    {
+      "type": "concept",
+      "id": "CONCEPT.md",
+      "title": "Gesamtvorhaben",
+      "path": "CONCEPT.md",
+      "line": 1,
+      "summary": "Ein Projekt erklärt sich selbst – Menschen und Agenten gleichermaßen.",
+      "sections": [
+        {
+          "name": "Vision",
+          "line": 3
+        },
+        {
+          "name": "Mission",
+          "line": 7
+        },
+        {
+          "name": "Problem",
+          "line": 11
+        },
+        {
+          "name": "Ziel",
+          "line": 19
+        },
+        {
+          "name": "Lösungsansatz",
+          "line": 23
+        },
+        {
+          "name": "Nutzen und Mehrwert",
+          "line": 32
+        },
+        {
+          "name": "Strategie",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "type": "concept",
+      "id": "cli/CONCEPT.md",
+      "title": "leno – Marketplace-CLI",
+      "path": "cli/CONCEPT.md",
+      "line": 1,
+      "summary": "Ein Befehl richtet den Marketplace ein, und ein Werkzeug beantwortet alle Fragen der Plugins über ein Projekt – für jeden Aufrufer gleich.",
+      "sections": [
+        {
+          "name": "Vision",
+          "line": 5
+        },
+        {
+          "name": "Mission",
+          "line": 9
+        },
+        {
+          "name": "Problem",
+          "line": 13
+        },
+        {
+          "name": "Ziel",
+          "line": 21
+        },
+        {
+          "name": "Lösungsansatz",
+          "line": 25
+        },
+        {
+          "name": "Nutzen und Mehrwert",
+          "line": 33
+        },
+        {
+          "name": "Strategie",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "type": "feature",
+      "id": "cli/docs/features/installation.md",
+      "title": "Installation",
+      "path": "cli/docs/features/installation.md",
+      "line": 1,
+      "summary": "Als Nutzer installiere ich den Marketplace mit seinen Plugins für Claude Code und Codex mit einem Befehl, damit alle Plugins wirken, ohne dass ich sie je Assistent einzeln einrichte.",
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 15,
+          "text": "Ein Befehl installiert den Marketplace mit allen Plugins für jeden vorhandenen Client (Claude Code, Codex); danach sind die Plugins im jeweiligen Client verfügbar.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-02",
+          "line": 16,
+          "text": "Derselbe Befehl bringt eine bestehende Installation auf den aktuellen Stand.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-03",
+          "line": 17,
+          "text": "Ein mehrfacher Aufruf ändert nichts, wenn schon alles aktuell ist, und richtet keinen Schaden an.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-04",
+          "line": 18,
+          "text": "Ein Befehl zeigt je Client, welche Plugins in welcher Version installiert sind.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-05",
+          "line": 19,
+          "text": "Fehlt ein Client, meldet die Installation das verständlich und richtet die übrigen trotzdem ein.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-06",
+          "line": 20,
+          "text": "Ein Befehl entfernt Marketplace und Plugins wieder aus allen Clients.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-07",
+          "line": 21,
+          "text": "Jeder Befehl meldet am Ende in Alltagssprache, was er getan hat; auf Wunsch auch maschinenlesbar.",
+          "isProposal": false
+        }
+      ],
+      "progress": {
+        "covered": 0,
+        "total": 7,
+        "isKnown": false
+      },
+      "intents": []
+    },
+    {
+      "type": "feature",
+      "id": "cli/docs/features/intent-workflow.md",
+      "title": "Arbeiten mit Intents über leno",
+      "path": "cli/docs/features/intent-workflow.md",
+      "line": 1,
+      "summary": "Damit jede Änderung verlässlich einen Intent hat, legt leno Intents an, zeigt ihren Stand und verhindert Änderungen ohne Intent – für Menschen und Agenten gleich.",
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 34,
+          "text": "Ein Befehl legt einen Intent mit der nächsten freien ID, passendem Branch und Intent-Datei aus der Leno-Vorlage an; der neue Intent erscheint danach im Stand des Branches.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-02",
+          "line": 35,
+          "text": "Wird ein Feature angegeben, nennt der neue Intent es; ein nicht existierendes oder mehrdeutiges Feature wird abgelehnt, ohne dass etwas angelegt wird.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-03",
+          "line": 36,
+          "text": "Die Prüfung meldet jeden Verweis auf ein nicht existierendes Feature oder Akzeptanzkriterium mit Datei und Zeile.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-04",
+          "line": 37,
+          "text": "Ein Befehl zeigt für den aktuellen Branch den aktiven Intent und seine offenen Tasks.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-05",
+          "line": 38,
+          "text": "Für jedes Feature ist abrufbar, welche seiner Akzeptanzkriterien durch erledigte Tasks abgedeckt sind (z.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-06",
+          "line": 39,
+          "text": "Ist kein Intent aktiv, wird eine Änderung an einer Datei, die keine Planungsdatei ist, vor dem Schreiben abgefangen; die Meldung nennt den Befehl zum Anlegen.",
+          "isProposal": true
+        },
+        {
+          "id": "AC-07",
+          "line": 40,
+          "text": "Änderungen an Planungsdateien sind ohne aktiven Intent möglich.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-08",
+          "line": 41,
+          "text": "Die bestehenden Regeln L1–L4 und L6 gelten bei Commit und in der CI unverändert, ergänzt um AC-03.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-09",
+          "line": 42,
+          "text": "Beim Sitzungsstart erscheint der Stand des Branches als Hinweis.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-10",
+          "line": 43,
+          "text": "Jede genutzte Ausnahme (Leno-Exempt) ist im Stand sichtbar.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-11",
+          "line": 44,
+          "text": "Jede Meldung nennt in Alltagssprache den nächsten Schritt; auf Wunsch liefert jeder Befehl dieselbe Auskunft maschinenlesbar.",
+          "isProposal": false
+        }
+      ],
+      "progress": {
+        "covered": 0,
+        "total": 11,
+        "isKnown": false
+      },
+      "intents": [
+        "I-0001"
+      ]
+    },
+    {
+      "type": "feature",
+      "id": "docs/features/object-adapters.md",
+      "title": "Objekte erkennen, auslesen und darstellen",
+      "path": "docs/features/object-adapters.md",
+      "line": 1,
+      "summary": "Als jemand, der mit KI-Agenten arbeitet, will ich, dass bestimmte Objekte im Repo erkannt, ausgelesen und sinnvoll dargestellt werden.",
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 54,
+          "text": "Für jeden Objekttyp ist in diesem Feature beschrieben, wie er erkannt, ausgelesen, geprüft, erzeugt und dargestellt wird.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-02",
+          "line": 55,
+          "text": "Konzepte werden nach ADR-0003 gefunden, auch mehrere in einem Repo, und mit ihren Abschnitten ausgelesen.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-03",
+          "line": 56,
+          "text": "Features werden gefunden und mit Story, Verweis auf ihr Konzept, Akzeptanzkriterien und Grenzfällen ausgelesen.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-04",
+          "line": 57,
+          "text": "Gleiche Dateien ergeben immer dieselbe Ausgabe.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-05",
+          "line": 58,
+          "text": "Die Prüfung meldet jeden Fehler mit Datei und, wo vorhanden, Zeile.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-06",
+          "line": 59,
+          "text": "Der Mod zeigt eine Übersicht mit der Anzahl der Objekte je Typ und der Anzahl der Prüfmeldungen.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-07",
+          "line": 60,
+          "text": "In VS Code öffnet ein Klick auf ein Element die Datei an der Stelle.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-08",
+          "line": 61,
+          "text": "Im Normalfall muss für Erkennen, Auslesen und Darstellen keine Angabe zusätzlich gepflegt werden; ein Kopf ist nur bei Abweichungen nötig.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-09",
+          "line": 62,
+          "text": "Ein neuer Objekttyp braucht nur seine Beschreibung, seine Umsetzung in der CLI und Tests, keine Änderung an den Oberflächen.",
+          "isProposal": true
+        }
+      ],
+      "progress": {
+        "covered": 0,
+        "total": 9,
+        "isKnown": false
+      },
+      "intents": [
+        "I-0002"
+      ]
+    },
+    {
+      "type": "adr",
+      "id": "ADR-0001",
+      "title": "Eine CLI für den ganzen Marketplace",
+      "path": "cli/docs/adr/ADR-0001-marketplace-cli.md",
+      "line": 1,
+      "status": "angenommen"
+    },
+    {
+      "type": "adr",
+      "id": "ADR-0002",
+      "title": "Go als Sprache der CLI",
+      "path": "cli/docs/adr/ADR-0002-go-language.md",
+      "line": 1,
+      "status": "vorgeschlagen"
+    },
+    {
+      "type": "adr",
+      "id": "ADR-0003",
+      "title": "Erkennung eines Konzepts",
+      "path": "cli/docs/adr/ADR-0003-concept-detection.md",
+      "line": 1,
+      "status": "vorgeschlagen"
+    },
+    {
+      "type": "adr",
+      "id": "ADR-0004",
+      "title": "Prüflogik für Intents in der CLI",
+      "path": "cli/docs/adr/ADR-0004-intent-logic-in-cli.md",
+      "line": 1,
+      "status": "vorgeschlagen"
+    },
+    {
+      "type": "intent",
+      "id": "I-0001",
+      "title": "Arbeiten mit Intents über leno",
+      "path": "cli/docs/intents/I-0001-intent-workflow.md",
+      "line": 1,
+      "status": "planned",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Offene Entscheidungen geklärt (Ort der Prüflogik, Sperre oder Warnung, aktiver Intent)",
+          "status": "open",
+          "line": 8
+        },
+        {
+          "id": "T2",
+          "title": "Intent-Vorlage und Schema kennen Feature-Bezug und abgedeckte Akzeptanzkriterien",
+          "status": "open",
+          "line": 12
+        },
+        {
+          "id": "T3",
+          "title": "Intent in einem Schritt anlegen, Verweise auf Features und Akzeptanzkriterien geprüft",
+          "status": "open",
+          "line": 16
+        },
+        {
+          "id": "T4",
+          "title": "Stand des Branches, Fortschritt je Feature und genutzte Ausnahmen anzeigen",
+          "status": "open",
+          "line": 20
+        },
+        {
+          "id": "T5",
+          "title": "Änderungen ohne aktiven Intent vor dem Schreiben abfangen, mit Agenten-Hook und Sitzungshinweis",
+          "status": "open",
+          "line": 24
+        },
+        {
+          "id": "T6",
+          "title": "Commit- und CI-Prüfung laufen über leno",
+          "status": "open",
+          "line": 28
+        },
+        {
+          "id": "T7",
+          "title": "Nutzung in README und Skills beschrieben",
+          "status": "open",
+          "line": 32
+        }
+      ],
+      "feature": "cli/docs/features/intent-workflow.md"
+    },
+    {
+      "type": "intent",
+      "id": "I-0002",
+      "title": "Projektübersicht sichtbar machen",
+      "path": "cli/docs/intents/I-0002-project-overview.md",
+      "line": 1,
+      "status": "in_progress",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Datenvertrag der Objektausgabe als Entwurf mit Vorschau-Daten aus diesem Repo",
+          "status": "in_progress",
+          "line": 8
+        },
+        {
+          "id": "T2",
+          "title": "Claude-Code-Mod zeigt die Projektübersicht mit Kennzahlen und Klick in den Chat",
+          "status": "in_progress",
+          "line": 12
+        },
+        {
+          "id": "T3",
+          "title": "VS-Code-Ansicht unter dem Explorer zeigt die Projektübersicht, Klick öffnet die Datei",
+          "status": "in_progress",
+          "line": 16
+        },
+        {
+          "id": "T4",
+          "title": "leno liefert die Objekte als strukturierte Ausgabe statt der Vorschau",
+          "status": "open",
+          "line": 20
+        },
+        {
+          "id": "T5",
+          "title": "Nutzung von Mod und VS-Code-Ansicht beschrieben",
+          "status": "in_progress",
+          "line": 24
+        }
+      ],
+      "feature": "docs/features/object-adapters.md"
+    }
+  ],
+  "findings": []
+}
