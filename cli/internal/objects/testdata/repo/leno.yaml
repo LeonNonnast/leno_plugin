@@ -1,0 +1,4 @@
+mode: strict
+features_dir: docs/features
+adr_dir: docs/adr
+intents_dir: docs/intents

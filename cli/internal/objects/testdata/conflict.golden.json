@@ -1,0 +1,39 @@
+{
+  "format": "leno.objects/1",
+  "types": [
+    "adr",
+    "feature",
+    "intent"
+  ],
+  "counts": {
+    "adr": 1,
+    "feature": 0,
+    "intent": 0,
+    "findings": 2
+  },
+  "objects": [
+    {
+      "type": "adr",
+      "id": "ADR-0002",
+      "title": "Kopf entscheidet",
+      "path": "docs/shared/ADR-0002-chosen.md",
+      "line": 4,
+      "status": "vorgeschlagen"
+    }
+  ],
+  "relations": [],
+  "findings": [
+    {
+      "path": "docs/shared/ADR-0001-both.md",
+      "line": null,
+      "kind": "error",
+      "message": "Datei passt zu mehreren Objekttypen (adr, feature); im Kopf „object: <typ>“ festlegen."
+    },
+    {
+      "path": "leno.yaml",
+      "line": 3,
+      "kind": "error",
+      "message": "intents_dir verweist auf „docs/plans“, das es im Repo nicht gibt."
+    }
+  ]
+}

@@ -1,0 +1,428 @@
+package objects
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+
+	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
+	"github.com/LeonNonnast/my-plugins/cli/internal/pytext"
+	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
+)
+
+// HeaderKey ist das Feld im YAML-Kopf, das den Objekttyp einer Datei
+// festlegt (ADR-0003, Rangfolge 1). „none“ schließt die Datei aus.
+// (Vorschlag, offen: Name des Feldes)
+const HeaderKey = "object"
+
+// Context ist der Rahmen eines Scans.
+type Context struct {
+	Root   string
+	Config *intent.Config
+	// ConfigText ist der Inhalt von leno.yaml; leer, wenn es keine gibt.
+	ConfigText string
+}
+
+// ConfigLine liefert die Zeile eines Schlüssels der obersten Ebene in leno.yaml (0: fehlt).
+func (c *Context) ConfigLine(key string) int {
+	re := regexp.MustCompile(`^` + regexp.QuoteMeta(key) + `\s*:`)
+	for i, l := range strings.Split(c.ConfigText, "\n") {
+		if re.MatchString(l) {
+			return i + 1
+		}
+	}
+	return 0
+}
+
+// Template liefert die Vorlage eines Typs: eine Projektvorlage aus
+// leno.yaml (files.<typ>.template) geht der eingebetteten vor.
+func (c *Context) Template(typ string) (text, source string, err error) {
+	a, ok := Lookup(typ)
+	if !ok || a.New == nil {
+		return "", "", fmt.Errorf("Für „%s“ gibt es keine Vorlage.", typ)
+	}
+	if p := c.projectTemplate(typ); p != "" {
+		rel, ok := cleanRel(p)
+		if !ok {
+			return "", "", fmt.Errorf("leno.yaml: files.%s.template „%s“ muss relativ im Repo liegen.", typ, p)
+		}
+		raw, err := os.ReadFile(filepath.Join(c.Root, filepath.FromSlash(rel)))
+		if err != nil {
+			return "", "", fmt.Errorf("leno.yaml: Vorlage files.%s.template „%s“ nicht lesbar.", typ, rel)
+		}
+		return normalize(string(raw)), rel, nil
+	}
+	return a.New.Template, "", nil
+}
+
+// Files liefert den Abschnitt files aus leno.yaml (nil, wenn er fehlt).
+func (c *Context) Files() (*yamlsubset.Map, error) {
+	if c.ConfigText == "" {
+		return nil, nil
+	}
+	data, err := yamlsubset.Parse(c.ConfigText)
+	if err != nil {
+		return nil, err
+	}
+	m, ok := data.(*yamlsubset.Map)
+	if !ok || m.Get("files") == nil {
+		return nil, nil
+	}
+	f, ok := m.Get("files").(*yamlsubset.Map)
+	if !ok {
+		return nil, errors.New("leno.yaml: files muss aus Schlüssel/Wert-Paaren bestehen.")
+	}
+	return f, nil
+}
+
+func (c *Context) projectTemplate(typ string) string {
+	f, _ := c.Files()
+	if f == nil {
+		return ""
+	}
+	spec, ok := f.Get(typ).(*yamlsubset.Map)
+	if !ok {
+		return ""
+	}
+	if s, ok := spec.Get("template").(string); ok {
+		return s
+	}
+	return ""
+}
+
+func cleanRel(p string) (string, bool) {
+	if p == "" || path.IsAbs(p) || (len(p) >= 2 && p[1] == ':') {
+		return "", false
+	}
+	c := path.Clean(p)
+	if c == "." || c == ".." || strings.HasPrefix(c, "../") {
+		return "", false
+	}
+	return c, true
+}
+
+func normalize(s string) string { return pytext.UniversalNewlines(pytext.TrimBOM(s)) }
+
+// Open liest Wurzel und leno.yaml. Ohne leno.yaml gelten die Standardwerte;
+// eine fehlerhafte leno.yaml ergibt eine Meldung und ebenfalls die Standardwerte.
+func Open(root string) (*Context, []Finding) {
+	ctx := &Context{Root: root}
+	raw, err := os.ReadFile(filepath.Join(root, "leno.yaml"))
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return withDefaults(ctx), []Finding{{Path: "leno.yaml", Kind: Error, Message: "leno.yaml nicht lesbar: " + err.Error()}}
+	}
+	ctx.ConfigText = normalize(string(raw))
+	cfg, err := intent.ParseConfig(ctx.ConfigText)
+	if err != nil {
+		return withDefaults(ctx), []Finding{{Path: "leno.yaml", Kind: Error, Message: err.Error()}}
+	}
+	ctx.Config = cfg
+	return ctx, nil
+}
+
+func withDefaults(ctx *Context) *Context {
+	ctx.Config, _ = intent.ParseConfig("")
+	return ctx
+}
+
+// Index ist das Ergebnis eines Scans.
+type Index struct {
+	Ctx       *Context
+	Types     []string // Typen mit Adapter zum Auslesen
+	Objects   []*Object
+	Relations []Relation
+	Findings  []Finding
+	byKey     map[string]*Object
+	byPath    map[string]*Object
+	docs      map[string]*Doc
+}
+
+// Get liefert ein Objekt nach Typ und ID.
+func (ix *Index) Get(typ, id string) *Object { return ix.byKey[typ+":"+id] }
+
+// At liefert das Objekt einer Datei.
+func (ix *Index) At(p string) *Object { return ix.byPath[p] }
+
+// Doc liefert die zerlegte Datei eines Objekts.
+func (ix *Index) Doc(p string) *Doc { return ix.docs[p] }
+
+// OfType liefert die Objekte eines Typs in Ausgabereihenfolge.
+func (ix *Index) OfType(t string) []*Object {
+	var out []*Object
+	for _, o := range ix.Objects {
+		if o.Type == t {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
+var skipDirs = map[string]bool{"node_modules": true, "testdata": true, "vendor": true}
+
+// markdown liefert alle Markdown-Dateien unter root, sortiert. Versteckte
+// Ordner, node_modules, vendor und testdata zählen nicht.
+func markdown(root string) ([]string, []Finding) {
+	var files []string
+	var findings []Finding
+	_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		rel, _ := filepath.Rel(root, p)
+		rel = filepath.ToSlash(rel)
+		if err != nil {
+			findings = append(findings, Finding{Path: rel, Kind: Error, Message: "nicht lesbar: " + err.Error()})
+			if d != nil && d.IsDir() {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		if d.IsDir() {
+			if p != root && (strings.HasPrefix(d.Name(), ".") || skipDirs[d.Name()]) {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		if d.Type().IsRegular() && strings.HasSuffix(d.Name(), ".md") {
+			files = append(files, rel)
+		}
+		return nil
+	})
+	sort.Strings(files)
+	return files, findings
+}
+
+// header liest die Typangabe aus dem YAML-Kopf („“, wenn es keine gibt).
+func header(text string) string {
+	if !strings.HasPrefix(text, "---\n") {
+		return ""
+	}
+	fm, err := yamlsubset.Frontmatter(text)
+	if err != nil {
+		return ""
+	}
+	if v, ok := fm.Get(HeaderKey).(string); ok {
+		return strings.TrimSpace(v)
+	}
+	return ""
+}
+
+// claim ordnet eine Datei nach der Rangfolge aus ADR-0003 einem Typ zu:
+// Kopf, dann leno.yaml, dann Konvention. Passt sie auf einer Stufe zu
+// mehreren Typen, wird sie keinem zugeordnet und es gibt eine Meldung.
+func claim(ctx *Context, rel, text string, readable []*Adapter) (*Adapter, *Finding) {
+	if h := header(text); h != "" {
+		if h == "none" {
+			return nil, nil
+		}
+		a, ok := Lookup(h)
+		if !ok {
+			return nil, &Finding{Path: rel, Line: headerLine(text), Kind: Hint, Message: fmt.Sprintf("Objekttyp „%s“ im Kopf ist unbekannt.", h)}
+		}
+		if a.Read == nil {
+			return nil, nil // Typ ohne Adapter zum Auslesen: fehlt in der Ausgabe
+		}
+		return a, nil
+	}
+	for _, stage := range []func(*Adapter) bool{
+		func(a *Adapter) bool { return a.Configured != nil && a.Configured(ctx.Config, rel) },
+		func(a *Adapter) bool { return a.Convention != nil && a.Convention(rel) },
+	} {
+		var hit []*Adapter
+		for _, a := range readable {
+			if stage(a) {
+				hit = append(hit, a)
+			}
+		}
+		if len(hit) == 1 {
+			return hit[0], nil
+		}
+		if len(hit) > 1 {
+			names := make([]string, len(hit))
+			for i, a := range hit {
+				names[i] = a.Type
+			}
+			return nil, &Finding{Path: rel, Kind: Error, Message: fmt.Sprintf(
+				"Datei passt zu mehreren Objekttypen (%s); im Kopf „%s: <typ>“ festlegen.", strings.Join(names, ", "), HeaderKey)}
+		}
+	}
+	return nil, nil
+}
+
+func headerLine(text string) int {
+	for i, l := range strings.Split(text, "\n") {
+		if strings.HasPrefix(l, HeaderKey+":") {
+			return i + 1
+		}
+	}
+	return 1
+}
+
+// Scan liest das Repo unter root und baut den Index.
+func Scan(root string) *Index {
+	ctx, findings := Open(root)
+	readable := Readable()
+	ix := &Index{Ctx: ctx, byKey: map[string]*Object{}, byPath: map[string]*Object{}, docs: map[string]*Doc{}}
+	for _, a := range readable {
+		ix.Types = append(ix.Types, a.Type)
+	}
+	ix.Findings = append(ix.Findings, findings...)
+	ix.Findings = append(ix.Findings, configTargets(ctx, readable)...)
+
+	files, walkFindings := markdown(root)
+	ix.Findings = append(ix.Findings, walkFindings...)
+	for _, rel := range files {
+		raw, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
+		if err != nil {
+			ix.Findings = append(ix.Findings, Finding{Path: rel, Kind: Error, Message: "Datei nicht lesbar."})
+			continue
+		}
+		text := normalize(string(raw))
+		a, f := claim(ctx, rel, text, readable)
+		if f != nil {
+			ix.Findings = append(ix.Findings, *f)
+		}
+		if a == nil {
+			continue
+		}
+		o, fs := a.Read(ctx, File{Path: rel, Text: text})
+		ix.Findings = append(ix.Findings, fs...)
+		if o == nil {
+			continue
+		}
+		o.Type, o.Path = a.Type, rel
+		if prev, dup := ix.byKey[o.Key()]; dup {
+			ix.Findings = append(ix.Findings, Finding{Path: rel, Line: o.Line, Kind: Error,
+				Message: fmt.Sprintf("Kennung %s gibt es schon in %s.", o.ID, prev.Path)})
+			continue
+		}
+		ix.byKey[o.Key()] = o
+		ix.byPath[rel] = o
+		ix.docs[rel] = ParseDoc(text)
+		ix.Objects = append(ix.Objects, o)
+	}
+	sort.SliceStable(ix.Objects, func(i, j int) bool {
+		a, b := ix.Objects[i], ix.Objects[j]
+		if a.Type != b.Type {
+			return a.Type < b.Type
+		}
+		return a.Path < b.Path
+	})
+	for _, a := range readable {
+		if a.Link == nil {
+			continue
+		}
+		rels, fs := a.Link(ix)
+		ix.Relations = append(ix.Relations, rels...)
+		ix.Findings = append(ix.Findings, fs...)
+	}
+	direct := map[string]bool{}
+	for _, r := range ix.Relations {
+		direct[base(r.From)+" "+base(r.To)] = true
+	}
+	for _, r := range references(ix) {
+		if !direct[r.From+" "+r.To] { // schon als feste Beziehung da
+			ix.Relations = append(ix.Relations, r)
+		}
+	}
+	sortRelations(ix.Relations)
+	SortFindings(ix.Findings)
+	return ix
+}
+
+// references: Links einer Objektdatei auf die Datei eines anderen Objekts.
+func references(ix *Index) []Relation {
+	var out []Relation
+	for _, o := range ix.Objects {
+		seen := map[string]bool{}
+		for _, l := range Links(o.Path, ix.docs[o.Path]) {
+			t := ix.byPath[l.Target]
+			if t == nil || t == o || seen[t.Key()] {
+				continue
+			}
+			seen[t.Key()] = true
+			out = append(out, Relation{Kind: References, From: o.Key(), To: t.Key()})
+		}
+	}
+	return out
+}
+
+// configTargets meldet Pfade aus leno.yaml, die es nicht gibt (nur Schlüssel,
+// die in leno.yaml stehen und ein Adapter nutzt).
+func configTargets(ctx *Context, readable []*Adapter) []Finding {
+	if ctx.ConfigText == "" {
+		return nil
+	}
+	var out []Finding
+	seen := map[string]bool{}
+	for _, a := range readable {
+		for _, k := range a.ConfigKeys {
+			line := ctx.ConfigLine(k)
+			if line == 0 || seen[k] {
+				continue
+			}
+			seen[k] = true
+			p := ConfigPath(ctx.Config, k)
+			if _, err := os.Stat(filepath.Join(ctx.Root, filepath.FromSlash(p))); err != nil {
+				out = append(out, Finding{Path: "leno.yaml", Line: line, Kind: Error,
+					Message: fmt.Sprintf("%s verweist auf „%s“, das es im Repo nicht gibt.", k, p)})
+			}
+		}
+	}
+	return out
+}
+
+// ConfigPath liefert den Wert eines Pfadschlüssels aus leno.yaml.
+func ConfigPath(c *intent.Config, key string) string {
+	switch key {
+	case "intents_dir":
+		return c.IntentsDir
+	case "features_dir":
+		return c.FeaturesDir
+	case "adr_dir":
+		return c.AdrDir
+	case "trd_dir":
+		return c.TrdDir
+	case "concept":
+		return c.Concept
+	case "changelog":
+		return c.Changelog
+	}
+	return ""
+}
+
+// InDir meldet, ob p eine Markdown-Datei direkt in dir ist (Name passt zu re, falls gesetzt).
+func InDir(p, dir string, re *regexp.Regexp) bool {
+	if path.Dir(p) != dir || !strings.HasSuffix(p, ".md") {
+		return false
+	}
+	return re == nil || re.MatchString(path.Base(p))
+}
+
+func sortRelations(r []Relation) {
+	sort.Slice(r, func(i, j int) bool {
+		if r[i].From != r[j].From {
+			return r[i].From < r[j].From
+		}
+		if r[i].Kind != r[j].Kind {
+			return r[i].Kind < r[j].Kind
+		}
+		return r[i].To < r[j].To
+	})
+}
+
+// SortFindings ordnet Meldungen nach Datei, Zeile und Text.
+func SortFindings(f []Finding) {
+	sort.SliceStable(f, func(i, j int) bool {
+		if f[i].Path != f[j].Path {
+			return f[i].Path < f[j].Path
+		}
+		if f[i].Line != f[j].Line {
+			return f[i].Line < f[j].Line
+		}
+		return f[i].Message < f[j].Message
+	})
+}

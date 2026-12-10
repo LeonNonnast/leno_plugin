@@ -143,6 +143,17 @@ func NextID(dir string, stdout, stderr io.Writer) int {
 	if cfg == nil {
 		return code
 	}
+	id, err := NextFree(root, cfg)
+	if err != nil {
+		return report.Abort(stderr, err)
+	}
+	fmt.Fprintln(stdout, id)
+	return 0
+}
+
+// NextFree liefert die nächste freie Intent-ID (I-0012) über
+// Arbeitsverzeichnis und alle Branches.
+func NextFree(root string, cfg *Config) (string, error) {
 	names := map[string]bool{}
 	paths, _ := filepath.Glob(filepath.Join(root, filepath.FromSlash(cfg.IntentsDir), "I-*.md"))
 	for _, p := range paths {
@@ -151,7 +162,7 @@ func NextID(dir string, stdout, stderr io.Writer) int {
 	g := gitx.Repo{Dir: root}
 	refs, err := g.Must("for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")
 	if err != nil {
-		return report.Abort(stderr, err)
+		return "", err
 	}
 	for _, ref := range gitx.Lines(refs) {
 		files, _ := g.Files("ls-tree", "-r", "-z", "--name-only", "--end-of-options", ref, "--", cfg.IntentsDir)
@@ -167,6 +178,5 @@ func NextID(dir string, stdout, stderr io.Writer) int {
 			}
 		}
 	}
-	fmt.Fprintf(stdout, "I-%04d\n", max+1)
-	return 0
+	return fmt.Sprintf("I-%04d", max+1), nil
 }

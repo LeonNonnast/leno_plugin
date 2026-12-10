@@ -2,7 +2,7 @@
 id: I-0004
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Objektmodell und Befehle der CLI"
-status: planned         # planned | in_progress | review | done | cancelled
+status: in_progress     # planned | in_progress | review | done | cancelled
 feature: object-model
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -10,32 +10,32 @@ tasks:
     title: Registry der Adapter, ein Scan baut den Index mit Beziehungen
     duties: [test]
     covers: [AC-01, AC-04]
-    status: open
+    status: done
   - id: T2
     title: Objekttyp Feature vollständig (Erkennen, Auslesen, Prüfen, Erzeugen)
     duties: [test]
     covers: [AC-07, AC-09]
-    status: open
+    status: done
   - id: T3
     title: ADR und Intent erscheinen mit Ort, Titel, Status und Beziehungen
     duties: [test]
     covers: [AC-08]
-    status: open
+    status: done
   - id: T4
     title: leno objects und leno validate mit lesbarer und maschinenlesbarer Ausgabe
     duties: [test]
     covers: [AC-02, AC-03, AC-05]
-    status: open
+    status: done
   - id: T5
     title: Vorlagen in der CLI eingebettet, leno new für Feature, Intent und Konzept
     duties: [test]
     covers: [AC-06]
-    status: open
+    status: done
   - id: T6
     title: Vorlage für ADRs angelegt, leno new adr
     duties: [test]
     covers: [AC-06]
-    status: open
+    status: done
   - id: T7
     title: create.py entfernt, Skills verweisen auf leno new – erst wenn alle Typen über leno new angelegt werden (T5, T6)
     duties: [test, "file:leno-guide/skills/leno-guide/references/file-tools.md"]

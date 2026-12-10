@@ -1,0 +1,254 @@
+// Package feature ist der Objekttyp Feature (`feature`), der erste
+// vollständige Typ (Feature object-model): Erkennen, Auslesen, Prüfen,
+// Erzeugen. Schema sind die „## “-Überschriften von template.md.
+package feature
+
+import (
+	_ "embed"
+	"fmt"
+	"path"
+	"regexp"
+	"strings"
+
+	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
+	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
+)
+
+//go:embed template.md
+var template string
+
+// Type ist die Typ-ID.
+const Type = "feature"
+
+// Abschnitte, die ein Feature haben muss.
+const (
+	Story    = "Verhalten und Nutzen"
+	Criteria = "Akzeptanzkriterien"
+	Cases    = "Grenzfälle und Fehlerfälle"
+)
+
+var required = []string{Story, Criteria}
+
+func init() {
+	objects.Register(&objects.Adapter{
+		Type:       Type,
+		Label:      "Features",
+		Configured: func(c *intent.Config, p string) bool { return objects.InDir(p, c.FeaturesDir, nil) },
+		Convention: func(p string) bool { return objects.InDir(p, "docs/features", nil) },
+		ConfigKeys: []string{"features_dir"},
+		Read:       read,
+		New:        &objects.NewSpec{Template: template, DirKey: "features_dir", NeedsTitle: true},
+	})
+}
+
+// Section ist ein Abschnitt mit Fundstelle.
+type Section struct {
+	Name string `json:"name"`
+	Line int    `json:"line"`
+}
+
+// Criterion ist ein Akzeptanzkriterium.
+type Criterion struct {
+	ID         string `json:"id"`
+	Line       int    `json:"line"`
+	Text       string `json:"text"`
+	IsProposal bool   `json:"isProposal"`
+}
+
+// Case ist ein Grenz- oder Fehlerfall.
+type Case struct {
+	Situation string `json:"situation"`
+	Expected  string `json:"expected"`
+	Line      int    `json:"line"`
+}
+
+// Fields sind die Angaben eines Features im Vertrag.
+type Fields struct {
+	Story    string      `json:"story"`
+	Concept  *string     `json:"concept"`
+	Sections []Section   `json:"sections"`
+	Criteria []Criterion `json:"criteria"`
+	Cases    []Case      `json:"cases"`
+}
+
+var (
+	itemRE   = regexp.MustCompile(`^[-*]\s+(.*)$`)
+	acRE     = regexp.MustCompile(`^(AC-[0-9]+)\b(.*)$`)
+	sepRowRE = regexp.MustCompile(`^\|?\s*:?-{3,}`)
+	prefixRE = regexp.MustCompile(`^Feature:\s*`)
+)
+
+func read(ctx *objects.Context, f objects.File) (*objects.Object, []objects.Finding) {
+	d := objects.ParseDoc(f.Text)
+	var out []objects.Finding
+	add := func(line int, kind, msg string) {
+		out = append(out, objects.Finding{Path: f.Path, Line: line, Kind: kind, Message: msg})
+	}
+	id := strings.TrimSuffix(path.Base(f.Path), ".md")
+	title := prefixRE.ReplaceAllString(d.Title, "")
+	line := d.TitleAt
+	if title == "" {
+		add(0, objects.Hint, "Titel fehlt (Zeile „# Feature: …“).")
+		title, line = id, 1
+	}
+
+	schema := map[string]bool{}
+	tpl, _, err := ctx.Template(Type)
+	if err != nil {
+		add(0, objects.Error, err.Error())
+	}
+	for _, h := range objects.Headings(tpl) {
+		schema[h] = true
+	}
+	fields := Fields{Sections: []Section{}, Criteria: []Criterion{}, Cases: []Case{}}
+	for _, s := range d.Sections {
+		fields.Sections = append(fields.Sections, Section{Name: s.Name, Line: s.Line})
+		if len(schema) > 0 && !schema[s.Name] {
+			add(s.Line, objects.Hint, fmt.Sprintf("Abschnitt „%s“ gehört nicht zum Schema der Vorlage.", s.Name))
+		}
+		if s.Empty() {
+			add(s.Line, objects.Hint, fmt.Sprintf("Abschnitt „%s“ ist leer.", s.Name))
+		}
+	}
+	for _, name := range required {
+		if _, ok := d.Section(name); !ok {
+			add(0, objects.Error, fmt.Sprintf("Abschnitt „%s“ fehlt.", name))
+		}
+	}
+	if s, ok := d.Section(Story); ok {
+		fields.Story = objects.Paragraph(s)
+	}
+	for _, l := range objects.Links(f.Path, d) {
+		if path.Base(l.Target) == "CONCEPT.md" || l.Target == ctx.Config.Concept {
+			c := l.Target
+			fields.Concept = &c
+			break
+		}
+	}
+	if s, ok := d.Section(Criteria); ok {
+		fields.Criteria = criteria(s, add)
+	}
+	if s, ok := d.Section(Cases); ok {
+		fields.Cases = cases(s)
+	}
+	return &objects.Object{ID: id, Title: title, Line: line, Fields: fields}, out
+}
+
+// criteria liest die Listenpunkte eines Abschnitts als Akzeptanzkriterien.
+func criteria(s objects.Section, add func(int, string, string)) []Criterion {
+	out := []Criterion{}
+	seen := map[string]int{}
+	cur := -1
+	for i, l := range s.Lines {
+		n := s.Start + i
+		m := itemRE.FindStringSubmatch(l)
+		if m == nil {
+			// Fortsetzung eines Listenpunkts: eingerückt, nicht leer.
+			if cur >= 0 && strings.TrimSpace(l) != "" && (strings.HasPrefix(l, " ") || strings.HasPrefix(l, "\t")) {
+				out[cur].Text += " " + strings.TrimSpace(l)
+				continue
+			}
+			cur = -1
+			continue
+		}
+		a := acRE.FindStringSubmatch(m[1])
+		if a == nil {
+			add(n, objects.Error, "Akzeptanzkriterium ohne Kennung (AC-01 …).")
+			cur = -1
+			continue
+		}
+		id, rest := a[1], a[2]
+		note, text := split(rest)
+		if first, dup := seen[id]; dup {
+			add(n, objects.Error, fmt.Sprintf("Kennung %s ist doppelt (zuerst in Zeile %d).", id, first))
+		} else {
+			seen[id] = n
+		}
+		out = append(out, Criterion{ID: id, Line: n, Text: text,
+			IsProposal: strings.Contains(note, "Vorschlag, offen") || strings.HasPrefix(text, "(Vorschlag, offen")})
+		cur = len(out) - 1
+	}
+	return out
+}
+
+// split trennt „ (Zusatz): Text“ in Zusatz und Text; der Doppelpunkt zählt
+// nur außerhalb von Klammern.
+func split(rest string) (note, text string) {
+	depth := 0
+	for i, r := range rest {
+		switch r {
+		case '(':
+			depth++
+		case ')':
+			depth--
+		case ':':
+			if depth == 0 {
+				return strings.TrimSpace(rest[:i]), strings.TrimSpace(rest[i+1:])
+			}
+		}
+	}
+	return "", strings.TrimSpace(rest)
+}
+
+// cases liest die Tabelle eines Abschnitts: erste Spalte Situation, zweite das erwartete Verhalten.
+func cases(s objects.Section) []Case {
+	out := []Case{}
+	header := true
+	for i, l := range s.Lines {
+		t := strings.TrimSpace(l)
+		if !strings.HasPrefix(t, "|") {
+			header = true
+			continue
+		}
+		if sepRowRE.MatchString(t) {
+			continue
+		}
+		if header {
+			header = false
+			continue
+		}
+		cells := cells(t)
+		c := Case{Line: s.Start + i}
+		if len(cells) > 0 {
+			c.Situation = cells[0]
+		}
+		if len(cells) > 1 {
+			c.Expected = strings.Join(cells[1:], " | ")
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+func cells(row string) []string {
+	row = strings.TrimSuffix(strings.TrimPrefix(row, "|"), "|")
+	var out []string
+	var b strings.Builder
+	inCode := false
+	for i := 0; i < len(row); i++ {
+		c := row[i]
+		switch {
+		case c == '\\' && i+1 < len(row) && row[i+1] == '|':
+			b.WriteByte('|')
+			i++
+		case c == '`':
+			inCode = !inCode
+			b.WriteByte(c)
+		case c == '|' && !inCode:
+			out = append(out, strings.TrimSpace(b.String()))
+			b.Reset()
+		default:
+			b.WriteByte(c)
+		}
+	}
+	return append(out, strings.TrimSpace(b.String()))
+}
+
+// CriterionIDs liefert die Kennungen der Akzeptanzkriterien.
+func (f Fields) CriterionIDs() []string {
+	out := make([]string, len(f.Criteria))
+	for i, c := range f.Criteria {
+		out[i] = c.ID
+	}
+	return out
+}
