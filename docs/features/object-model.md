@@ -60,21 +60,21 @@ Nicht dazu gehören: Todos und andere neue Typen, die Installation von `leno` ([
 - AC-07: Features werden mit Story, Konzept-Verweis, Akzeptanzkriterien und Grenzfällen ausgelesen.
 - AC-08: ADRs und Intents erscheinen mit Ort, Titel, Status und ihren Beziehungen.
 - AC-09: Im Normalfall muss für Erkennen und Auslesen keine Angabe zusätzlich gepflegt werden; ein Kopf ist nur bei Abweichungen nötig.
-- AC-10: Der Mod liest die Objekte aus `leno objects --json` statt aus der Vorschau und zeigt die Anzahl je Typ und die Prüfmeldungen; ein Klick führt im Chat weiter.
+- AC-10: Der Mod liest die Objekte aus `leno objects --json` statt aus der Vorschau und zeigt je Typ eine Kennzahl – für Konzepte, Features und ADRs die Anzahl, für Intents die offene Arbeit (geplant, in Arbeit, in Prüfung) – und die Anzahl der Prüfmeldungen; ein Klick führt im Chat weiter.
 - AC-11: Der Skill `leno-cli` beschreibt jeden Befehl mit Anlass und Grund; andere Skills nennen keine Befehle selbst, sondern verweisen darauf.
 - AC-12 (Bestand aus [I-0002](../intents/I-0002-project-overview.md)): Die VS-Code-Ansicht öffnet beim Klick die Datei an der Stelle.
 
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |
 | --- | --- |
-| Kein Objekt eines Typs im Repo | Leere Liste, Kennzahl 0, kein Fehler |
-| Unbekannter Abschnitt | Wird ausgelesen und als „nicht im Schema“ gemeldet |
-| Fehlender Abschnitt | Hinweis mit Datei |
+| Kein Objekt eines Typs im Repo, auch wenn sein Ordner noch fehlt (frisch mit `leno setup` eingerichtet) | Leere Liste, Kennzahl 0, kein Fehler; ein in `leno.yaml` genannter, fehlender Ordner ist nur ein Hinweis |
+| Unbekannter Abschnitt | Wird mit Name und Zeile ausgelesen und als „nicht im Schema“ gemeldet |
+| Fehlender Pflichtabschnitt („Verhalten und Nutzen“, „Akzeptanzkriterien“) | Fehler mit Datei; andere fehlende Abschnitte werden nicht gemeldet |
 | Leerer Abschnitt | Wird als leer gemeldet, nicht als fehlend |
-| Listen und Tabellen in einem Abschnitt | Text bleibt unverändert erhalten |
+| Listen und Tabellen in einem Abschnitt | Abschnitte erscheinen nur mit Name und Zeile, nicht mit Text. Akzeptanzkriterien kommen aus den Listenpunkten, Fortsetzungszeilen werden mit Leerzeichen angehängt; vom Zusatz in Klammern bleibt nur das Kennzeichen „Vorschlag, offen“. Grenzfälle kommen aus den Tabellenzeilen. Den vollständigen Text zeigt die Datei an der Fundstelle |
 | Datei passt zu zwei Typen | Die Prüfung meldet den Widerspruch, die Datei wird keinem Typ stillschweigend zugeordnet |
 | Datei oder Kopf nicht lesbar | Meldung mit Datei und, wo möglich, Zeile; die übrigen Objekte werden weiter ausgelesen |
-| `leno.yaml` verweist auf eine fehlende Datei | Meldung mit dem Eintrag in `leno.yaml` |
+| `leno.yaml` verweist auf eine fehlende Datei | Fehler mit dem Eintrag in `leno.yaml` |
 | Intent nennt ein Feature oder Akzeptanzkriterium, das es nicht gibt | Prüfmeldung mit Datei und Zeile; der Bezug fehlt im Index |
 | Client kennt eine neuere Vertragsversion nicht | Er zeigt einen Hinweis statt falscher Daten |
 | `leno new` für einen Typ ohne Vorlage | Abbruch mit Meldung, keine Datei |

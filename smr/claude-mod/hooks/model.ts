@@ -194,7 +194,10 @@ export const isRunning = (i: Item) => i.type === 'intent' && (i.status === 'in_p
 export const isOpenIntent = (i: Item) => i.type === 'intent' && (i.status === 'planned' || isRunning(i))
 const isOpenTask = (t: Task) => t.status === 'open' || t.status === 'in_progress'
 
-/** Kennzahlen je Typ: nur für Typen, die leno ausliest (sonst keine Kennzahl statt 0). */
+/**
+ * Kennzahlen je Typ: nur für Typen, die leno ausliest (sonst keine Kennzahl statt 0). Für Intents
+ * zählt die offene Arbeit, nicht alle Intents (Feature object-model, AC-10).
+ */
 const KPI: { type: string; label: string; count: (o: Objects) => number }[] = [
   { type: 'concept', label: 'Vorhaben', count: o => o.items.filter(i => i.type === 'concept').length },
   { type: 'feature', label: 'Features', count: o => o.items.filter(i => i.type === 'feature').length },
@@ -205,7 +208,7 @@ const KPI: { type: string; label: string; count: (o: Objects) => number }[] = [
 export function kpisOf(o: Objects): Kpi[] {
   return [
     ...KPI.filter(k => o.types.includes(k.type)).map(k => ({ key: k.type, label: k.label, value: k.count(o) })),
-    { key: 'findings', label: 'Hinweise', value: o.findings.length },
+    { key: 'findings', label: 'Prüfmeldungen', value: o.findings.length },
   ]
 }
 
@@ -277,7 +280,7 @@ export function viewOf(o: Objects): View {
     ...(has('feature') ? [{ key: 'features', title: 'Features', rows: features }] : []),
     ...(has('adr') ? [{ key: 'adrs', title: 'Entscheidungen', rows: adrs }] : []),
     ...(has('intent') ? [{ key: 'work', title: 'Offene Arbeit', rows: work }] : []),
-    ...(hints.length ? [{ key: 'hints', title: 'Hinweise', rows: hints }] : []),
+    ...(hints.length ? [{ key: 'hints', title: 'Prüfmeldungen', rows: hints }] : []),
   ]
 
   return { isPreview: o.isPreview, kpis: kpisOf(o), groups, status: statusOf(o) }

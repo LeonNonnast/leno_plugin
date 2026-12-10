@@ -1,7 +1,6 @@
 package objects
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -12,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
 	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
 )
 
@@ -31,6 +31,10 @@ var (
 	slugRE  = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 	nameRE  = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 )
+
+// lineBreaks sind alle Zeichen, an denen yamlsubset und Python (splitlines)
+// eine Zeile trennen; Werte für den Kopf dürfen keines enthalten.
+const lineBreaks = "\n\r\v\f\x1c\x1d\x1e\u0085\u2028\u2029"
 
 var fold = strings.NewReplacer(
 	"ä", "ae", "ö", "oe", "ü", "ue", "Ä", "ae", "Ö", "oe", "Ü", "ue", "ß", "ss",
@@ -70,7 +74,7 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 	if title == "" {
 		title = filepath.Base(ctx.Root)
 	}
-	if strings.TrimSpace(title) == "" || strings.ContainsAny(title, "\r\n") {
+	if strings.TrimSpace(title) == "" || strings.ContainsAny(title, lineBreaks) {
 		return "", errors.New("--title muss eine nichtleere einzelne Zeile sein.")
 	}
 	slug := o.Slug
@@ -92,7 +96,26 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 		if !ok {
 			return "", errors.New("--dir muss ein Ordner im Repo sein (relativ, ohne ..).")
 		}
+		for _, seg := range strings.Split(d, "/") {
+			if strings.HasPrefix(seg, ".") {
+				return "", errors.New("--dir darf nicht in einen versteckten Ordner wie .git zeigen.")
+			}
+		}
+		if !insideRoot(ctx.Root, d) {
+			return "", errors.New("--dir zeigt über einen Link aus dem Repo hinaus.")
+		}
 		dir = d
+	}
+	if o.Type != "" && typ != "intent" {
+		return "", fmt.Errorf("--type gilt nur für Intents, nicht für „%s“.", typ)
+	}
+	if o.Type != "" && !contains(intent.Types, o.Type) {
+		return "", fmt.Errorf("--type „%s“ ist ungültig; erlaubt: %s.", o.Type, strings.Join(intent.Types, ", "))
+	}
+	for k, v := range o.Set {
+		if strings.ContainsAny(v, lineBreaks) {
+			return "", fmt.Errorf("--set %s: der Wert muss eine einzelne Zeile sein.", k)
+		}
 	}
 
 	id := o.ID
@@ -104,7 +127,12 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 			var err error = errors.New("")
 			if spec.NextID != nil {
 				// z. B. über alle Branches; ohne Git zählt nur der Ordner.
-				id, err = spec.NextID(ctx.Root, ctx.Config)
+				// Mit --dir wird im Zielordner gezählt.
+				cfg := *ctx.Config
+				if spec.DirKey != "" {
+					setConfigPath(&cfg, spec.DirKey, dir)
+				}
+				id, err = spec.NextID(ctx.Root, &cfg)
 			}
 			if err != nil {
 				if id, err = nextInDir(ctx.Root, dir, spec.Prefix); err != nil {
@@ -115,7 +143,7 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 		if !regexp.MustCompile(`^` + spec.Prefix + `-[0-9]{4,}$`).MatchString(id) {
 			return "", fmt.Errorf("--id braucht die Form %s-0001.", spec.Prefix)
 		}
-		if taken := idTaken(ctx.Root, dir, id); taken != "" {
+		if taken := idTaken(ctx.Root, dir, spec.Prefix, id); taken != "" {
 			return "", fmt.Errorf("Kennung %s gibt es schon: %s.", id, taken)
 		}
 	}
@@ -142,8 +170,11 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 	if intentType == "" {
 		intentType = "feature"
 	}
-	tb, _ := json.Marshal(title)
-	for k, v := range map[string]string{"title": title, "title_yaml": string(tb), "id": id, "slug": slug, "type": intentType} {
+	titleYAML, err := yamlQuote(title)
+	if err != nil {
+		return "", err
+	}
+	for k, v := range map[string]string{"title": title, "title_yaml": titleYAML, "id": id, "slug": slug, "type": intentType} {
 		values[k] = v // Identität kommt nur aus den Argumenten
 	}
 	var missing []string
@@ -262,13 +293,91 @@ func nextInDir(root, dir, prefix string) (string, error) {
 	return fmt.Sprintf("%s-%04d", prefix, max+1), nil
 }
 
-// idTaken liefert eine Datei im Ordner, die die Kennung schon trägt.
-func idTaken(root, dir, id string) string {
+// idTaken liefert eine Datei im Ordner, die dieselbe Nummer trägt
+// (ADR-00001 und ADR-0001 sind dieselbe Kennung).
+func idTaken(root, dir, prefix, id string) string {
+	want, err := strconv.Atoi(strings.TrimPrefix(id, prefix+"-"))
+	if err != nil {
+		return ""
+	}
+	re := regexp.MustCompile(`^` + prefix + `-([0-9]+)(?:-|\.md$)`)
 	entries, _ := os.ReadDir(filepath.Join(root, filepath.FromSlash(dir)))
 	for _, e := range entries {
-		if e.Name() == id+".md" || strings.HasPrefix(e.Name(), id+"-") {
-			return path.Join(dir, e.Name())
+		if m := re.FindStringSubmatch(e.Name()); m != nil {
+			if n, err := strconv.Atoi(m[1]); err == nil && n == want {
+				return path.Join(dir, e.Name())
+			}
 		}
 	}
 	return ""
+}
+
+// yamlQuote setzt den Titel für den YAML-Kopf in Anführungszeichen, und zwar
+// so, dass er gültiges YAML ist und yamlsubset (wie leno_common.py) ihn
+// unverändert zurückliest. Die Teilmenge kennt keine Escapes; deshalb wird
+// die passende Art der Anführungszeichen gewählt statt maskiert.
+func yamlQuote(title string) (string, error) {
+	for _, q := range []string{`'`, `"`} {
+		if strings.Contains(title, q) || (q == `"` && strings.Contains(title, `\`)) {
+			continue
+		}
+		c := q + title + q
+		data, err := yamlsubset.Parse("title: " + c + "\n")
+		if err != nil {
+			continue
+		}
+		if m, ok := data.(*yamlsubset.Map); ok && m.Get("title") == title {
+			return c, nil
+		}
+	}
+	return "", errors.New(`--title lässt sich so nicht im Kopf speichern: ' zusammen mit " oder \ geht nicht; eines davon weglassen.`)
+}
+
+// insideRoot meldet, ob der Ordner dir (relativ) auch nach dem Auflösen von
+// Links unter root liegt. Geprüft wird der tiefste vorhandene Teil.
+func insideRoot(root, dir string) bool {
+	realRoot, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		return false
+	}
+	p := filepath.Join(root, filepath.FromSlash(dir))
+	for {
+		if _, err := os.Lstat(p); err == nil {
+			break
+		}
+		parent := filepath.Dir(p)
+		if parent == p {
+			return false
+		}
+		p = parent
+	}
+	real, err := filepath.EvalSymlinks(p)
+	if err != nil {
+		return false
+	}
+	rel, err := filepath.Rel(realRoot, real)
+	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel)
+}
+
+func contains(list []string, s string) bool {
+	for _, x := range list {
+		if x == s {
+			return true
+		}
+	}
+	return false
+}
+
+// setConfigPath ist das Gegenstück zu ConfigPath für die Ordner-Schlüssel.
+func setConfigPath(c *intent.Config, key, v string) {
+	switch key {
+	case "intents_dir":
+		c.IntentsDir = v
+	case "features_dir":
+		c.FeaturesDir = v
+	case "adr_dir":
+		c.AdrDir = v
+	case "trd_dir":
+		c.TrdDir = v
+	}
 }

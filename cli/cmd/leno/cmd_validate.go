@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	"github.com/LeonNonnast/my-plugins/cli/internal/report"
 )
 
 func init() {
@@ -22,7 +21,7 @@ func runValidate(dir string, args []string, stdout, stderr io.Writer) int {
 	}
 	root, err := repoRoot(dir)
 	if err != nil {
-		return report.Abort(stderr, err)
+		return abort(stderr, err)
 	}
 	only := ""
 	if len(args) == 1 {

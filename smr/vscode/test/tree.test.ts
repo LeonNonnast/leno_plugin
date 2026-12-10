@@ -58,7 +58,7 @@ test('Eintrag mit unzulässigem Pfad öffnet nichts', () => {
 test('Die Ausgabe von leno für das Beispiel-Repo der CLI ergibt einen vollständigen Baum', () => {
   const text = readFileSync(new URL('../../../../cli/internal/objects/testdata/repo.golden.json', `file://${__filename}`), 'utf8')
   const tree = treeOf(viewOf(parseObjects(text).objects!))
-  assert.deepEqual(tree.map(n => n.label), ['Features', 'Entscheidungen', 'Offene Arbeit', 'Hinweise'])
+  assert.deepEqual(tree.map(n => n.label), ['Features', 'Entscheidungen', 'Offene Arbeit', 'Prüfmeldungen'])
   for (const group of tree) for (const n of group.children) assert.ok(itemOf(n, '/repo').open, `${n.label} ohne Ziel`)
 })
 

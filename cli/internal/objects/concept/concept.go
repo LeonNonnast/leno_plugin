@@ -15,7 +15,7 @@ var template string
 func init() {
 	objects.Register(&objects.Adapter{
 		Type:  "concept",
-		Label: "Konzepte",
+		Label: "Vorhaben", // Anzeigename, siehe Feature overview-start
 		New:   &objects.NewSpec{Template: template, FileKey: "concept"},
 	})
 }

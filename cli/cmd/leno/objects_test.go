@@ -122,7 +122,7 @@ func TestNewEachType(t *testing.T) {
 		has  string
 	}{
 		{[]string{"feature", "--title", "Daten exportieren", "--slug", "export"}, "docs/features/export.md", "# Feature: Daten exportieren\n"},
-		{[]string{"intent", "--title", "Export \"CSV\"", "--type", "bugfix"}, "docs/intents/I-0001-export-csv.md", "title: \"Export \\\"CSV\\\"\"\n"},
+		{[]string{"intent", "--title", "Export \"CSV\"", "--type", "bugfix"}, "docs/intents/I-0001-export-csv.md", "title: 'Export \"CSV\"'\n"},
 		{[]string{"adr", "--title", "Größe der Dateien"}, "docs/adr/ADR-0001-groesse-der-dateien.md", "# ADR-0001 – Größe der Dateien\n"},
 		{[]string{"adr", "--title=Zweite"}, "docs/adr/ADR-0002-zweite.md", "Entscheidungsstatus: vorgeschlagen"},
 		{[]string{"concept", "--title", "Beispiel"}, "CONCEPT.md", "# Beispiel – Konzept\n"},

@@ -32,7 +32,7 @@
     {
       "path": "leno.yaml",
       "line": 3,
-      "kind": "error",
+      "kind": "hint",
       "message": "intents_dir verweist auf „docs/plans“, das es im Repo nicht gibt."
     }
   ]

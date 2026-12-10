@@ -7,6 +7,9 @@ import type { On } from 'claude-code'
 
 import { judgeLeno, num, parseObjects, safePath, statusOf, str, viewOf } from '../hooks/model'
 import { TABS, stepTab } from '../hooks/tabs'
+// Echte Ausgabe von leno für das Beispiel-Repo der CLI. Kopie von cli/internal/objects/testdata/repo.golden.json,
+// weil der Mod nur Code aus seinem Ordner laden darf; TestModCopy in der CLI hält sie gleich.
+import { GOLDEN } from './golden'
 
 const ROOT = '/repo'
 
@@ -104,7 +107,7 @@ test('Modell: Kennzahlen nur für Typen, die leno ausliest; offene Arbeit zählt
   const o = parseObjects(json()).objects!
   const v = viewOf(o)
   // Kein Konzept-Adapter: keine Kennzahl „Vorhaben“ statt 0, keine Gruppe.
-  expect(v.kpis.map(k => `${k.value} ${k.label}`)).toEqual(['1 Features', '1 Entscheidungen', '2 offene Arbeit', '1 Hinweise'])
+  expect(v.kpis.map(k => `${k.value} ${k.label}`)).toEqual(['1 Features', '1 Entscheidungen', '2 offene Arbeit', '1 Prüfmeldungen'])
   expect(v.groups.map(g => g.key)).toEqual(['features', 'adrs', 'work', 'hints'])
   const work = v.groups.find(g => g.key === 'work')!
   expect(work.rows.map(r => r.key)).toEqual(['intent:I-0002', 'task:I-0002/T2', 'intent:I-0003'])
@@ -114,13 +117,28 @@ test('Modell: Kennzahlen nur für Typen, die leno ausliest; offene Arbeit zählt
   expect(withConcept.kpis[0]).toEqual({ key: 'concept', label: 'Vorhaben', value: 0 })
 })
 
+test('Modell: die echte Ausgabe von leno (Golden-Datei) ergibt Kennzahlen und Gruppen', () => {
+  const o = parseObjects(JSON.stringify(GOLDEN)).objects!
+  expect(o.items.length).toBe(GOLDEN.objects.length)
+  const v = viewOf(o)
+  expect(v.kpis.map(k => `${k.value} ${k.label}`)).toEqual(['4 Features', '2 Entscheidungen', '2 offene Arbeit', '12 Prüfmeldungen'])
+  expect(v.groups.map(g => g.key)).toEqual(['features', 'adrs', 'work', 'hints'])
+  const export_ = v.groups.find(g => g.key === 'features')!.rows.find(r => r.key === 'feature:export')!
+  expect(export_.note).toBe('3 Kriterien · dazu: I-0001 (in Arbeit)')
+  const work = v.groups.find(g => g.key === 'work')!
+  expect(work.rows.map(r => r.key)).toEqual(['intent:I-0001', 'task:I-0001/T2', 'intent:I-0002', 'task:I-0002/T1'])
+  // Jede Zeile hat ein Klickziel, jede Prüfmeldung eine Fundstelle.
+  for (const g of v.groups) for (const r of g.rows) expect(r.target).toBeDefined()
+  expect(statusOf(o)).toBe('I-0001 · 1/2 Schritte')
+})
+
 test('Modell: Features nennen ihre offenen Intents aus den Beziehungen', () => {
   const v = viewOf(parseObjects(json()).objects!)
   const f = v.groups.find(g => g.key === 'features')!.rows[0]!
   expect(f.note).toBe('2 Kriterien · dazu: I-0002 (in Arbeit), I-0003 (geplant)')
 })
 
-test('Modell: Prüfmeldungen erscheinen mit Fundstelle als Hinweise', () => {
+test('Modell: Prüfmeldungen erscheinen mit Fundstelle', () => {
   const v = viewOf(parseObjects(json()).objects!)
   const h = v.groups.find(g => g.key === 'hints')!.rows[0]!
   expect(h.note).toBe('docs/features/a.md:20')

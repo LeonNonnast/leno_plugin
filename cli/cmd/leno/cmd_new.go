@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	"github.com/LeonNonnast/my-plugins/cli/internal/report"
 )
 
 func init() {
@@ -55,7 +54,7 @@ func runNew(dir string, args []string, stdout, stderr io.Writer) int {
 	}
 	root, err := repoRoot(dir)
 	if err != nil {
-		return report.Abort(stderr, err)
+		return abort(stderr, err)
 	}
 	ctx, findings := objects.Open(root)
 	if len(findings) > 0 {

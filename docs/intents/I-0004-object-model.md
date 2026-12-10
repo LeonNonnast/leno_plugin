@@ -2,7 +2,7 @@
 id: I-0004
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Objektmodell und Befehle der CLI"
-status: review          # planned | in_progress | review | done | cancelled
+status: in_progress     # planned | in_progress | review | done | cancelled
 feature: object-model
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -51,10 +51,14 @@ tasks:
     covers: [AC-10]
     status: done
   - id: T10
-    title: Skill leno-cli als einziger Ort der Befehlsreferenz, andere Skills verweisen darauf
+    title: Skill leno-cli als einziger Ort der Befehlsreferenz für leno; die Skills, die leno aufrufen, verweisen darauf
     duties: ["file:leno-guide/skills/leno-cli/SKILL.md"]
-    covers: [AC-11]
     status: done
+  - id: T11
+    title: leno-setup nennt keine eigenen Aufrufe mehr (leno_check.py) und verweist auf leno-cli – zusammen mit I-0001 T7
+    duties: ["docs:leno-guide/skills/leno-setup/SKILL.md"]
+    covers: [AC-11]
+    status: open
 ---
 
 ## Bezug und Änderung
@@ -68,5 +72,6 @@ Abhängigkeit: beginnt nach [I-0003](I-0003-docs-layout.md). Für die Beziehunge
 - Form der Adapter: Code je Typ unter `cli/internal/objects/<typ>/`, eingebunden über `objects/all` (umgesetzt).
 - Konzept und Komponente bekommen ihren Adapter erst mit [I-0005](I-0005-overview-start.md) und [I-0007](I-0007-architecture-view.md); bis dahin fehlen sie in der Ausgabe und im Mod.
 - Der Vergleichstest der Vorlagen ([ADR-0005](../adr/ADR-0005-templates-in-cli.md)) lief bis T7 und ist mit `create.py` entfallen.
-- `leno-setup` nennt noch die Aufrufe der Python-Prüfung (`leno_check.py`); sie wechseln mit [I-0001](I-0001-intent-workflow.md) T7 auf `leno` und damit auf [leno-cli](../../leno-guide/skills/leno-cli/SKILL.md) (Vorschlag, offen).
+- AC-11 ist erst mit T11 erfüllt: `leno-setup` beschreibt die Einrichtung noch über die Python-Prüfung (`leno_check.py install`, `status`, `range`), [leno-cli](../../leno-guide/skills/leno-cli/SKILL.md) über `leno setup` und `leno check range`. Welcher Weg gilt (Python-Kopie in `.leno/` für CI ohne `leno` oder nur noch `leno`), klärt [I-0001](I-0001-intent-workflow.md) T7; danach verweist `leno-setup` nur noch auf `leno-cli` (Vorschlag, offen).
+- Die Mod-Tests prüfen die Darstellung an einer Kopie der Golden-Ausgabe (`smr/claude-mod/tests/golden.ts`), weil der Mod nur Code aus seinem Ordner laden darf; ein Go-Test hält die Kopie gleich.
 - Kopf-Feld für die Typangabe: `object: <typ>` (Vorschlag, offen).

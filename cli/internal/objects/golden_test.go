@@ -2,7 +2,11 @@ package objects_test
 
 // Golden-Tests: feste Beispiel-Repos unter testdata/ ergeben genau die
 // Ausgabe in testdata/<name>.golden.json (Vertrag leno.objects/1, AC-04).
-// Neu schreiben: go test ./internal/objects -run Golden -update
+// Neu schreiben: go test ./internal/objects -run "Golden|ModCopy" -update
+//
+// Der Mod prüft seine Darstellung an einer Kopie von repo.golden.json
+// (smr/claude-mod/tests/golden.ts); er darf nur Code-Dateien aus seinem
+// Ordner laden. TestModCopy hält die Kopie gleich, -update schreibt sie mit.
 
 import (
 	"bytes"
@@ -179,6 +183,58 @@ func TestFilter(t *testing.T) {
 		if !strings.HasPrefix(r.From, "adr:") {
 			t.Errorf("fremde Beziehung: %v", r)
 		}
+	}
+}
+
+// Meldungen zu Dateien, die sich nicht auslesen ließen, bleiben beim Filter erhalten.
+func TestFilterKeepsFindingsOfUnreadableFiles(t *testing.T) {
+	root := copyTree(t, filepath.Join("testdata", "repo"))
+	all := objects.Scan(root)
+	ix := all.Filter("intent")
+	var want, got int
+	for _, f := range all.Findings {
+		if strings.HasPrefix(f.Path, "docs/intents/") {
+			want++
+		}
+	}
+	for _, f := range ix.Findings {
+		if !strings.HasPrefix(f.Path, "docs/intents/") {
+			t.Errorf("fremde Meldung: %v", f)
+		}
+		got++
+	}
+	if got != want || want == 0 {
+		t.Errorf("%d von %d Meldungen der Intents", got, want)
+	}
+	conflict := objects.Scan(copyTree(t, filepath.Join("testdata", "conflict")))
+	for _, typ := range []string{"adr", "feature"} {
+		found := false
+		for _, f := range conflict.Filter(typ).Findings {
+			found = found || f.Path == "docs/shared/ADR-0001-both.md"
+		}
+		if !found {
+			t.Errorf("Widerspruch fehlt bei --type %s", typ)
+		}
+	}
+}
+
+const modCopyHead = "// Erzeugt aus cli/internal/objects/testdata/repo.golden.json (TestModCopy); nicht von Hand ändern.\n" +
+	"export const GOLDEN = "
+
+func TestModCopy(t *testing.T) {
+	want, err := os.ReadFile(filepath.Join("testdata", "repo.golden.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want = append([]byte(modCopyHead), want...)
+	cp := filepath.Join("..", "..", "..", "smr", "claude-mod", "tests", "golden.ts")
+	if *update {
+		if err := os.WriteFile(cp, want, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, err := os.ReadFile(cp); err != nil || !bytes.Equal(got, want) {
+		t.Errorf("%s weicht von testdata/repo.golden.json ab; mit -update neu schreiben (%v)", cp, err)
 	}
 }
 

@@ -88,10 +88,15 @@ func (ix *Index) Filter(typ string) *Index {
 			out.Relations = append(out.Relations, r)
 		}
 	}
+	// Meldungen folgen der Zuordnung der Datei, nicht dem Objekt: Auch eine
+	// Datei, die sich nicht auslesen ließ, behält ihre Meldungen.
 	out.Findings = nil
 	for _, f := range ix.Findings {
-		if o := ix.byPath[f.Path]; o != nil && o.Type == typ {
-			out.Findings = append(out.Findings, f)
+		for _, t := range ix.claimed[f.Path] {
+			if t == typ {
+				out.Findings = append(out.Findings, f)
+				break
+			}
 		}
 	}
 	out.Types = []string{typ}
@@ -152,6 +157,25 @@ func (ix *Index) JSON(w io.Writer) error {
 	return err
 }
 
+// unsafeRune: Steuer-, Zeilentrenn- und Richtungszeichen. Sie könnten die
+// Terminalausgabe verfälschen; dieselbe Zeichenklasse wie CONTROL_CHARS in
+// smr/claude-mod/hooks/model.ts.
+func unsafeRune(r rune) bool {
+	return r <= 0x1f || (r >= 0x7f && r <= 0x9f) || r == 0x200e || r == 0x200f || r == 0x2028 || r == 0x2029 ||
+		(r >= 0x202a && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069)
+}
+
+// clean ersetzt diese Zeichen in Text aus Repo-Dateien durch ein Leerzeichen,
+// bevor er lesbar ausgegeben wird. Das JSON bleibt unverändert.
+func clean(s string) string {
+	return strings.Map(func(r rune) rune {
+		if unsafeRune(r) {
+			return ' '
+		}
+		return r
+	}, s)
+}
+
 // Text schreibt eine lesbare Liste: je Typ die Objekte, dann die Meldungen.
 func (ix *Index) Text(w io.Writer) {
 	for i, t := range ix.Types {
@@ -167,9 +191,9 @@ func (ix *Index) Text(w io.Writer) {
 		for _, o := range objs {
 			status := ""
 			if o.Status != "" {
-				status = "  [" + o.Status + "]"
+				status = "  [" + clean(o.Status) + "]"
 			}
-			fmt.Fprintf(w, "  %s  %s%s  %s\n", o.ID, o.Title, status, o.Path)
+			fmt.Fprintf(w, "  %s  %s%s  %s\n", clean(o.ID), clean(o.Title), status, clean(o.Path))
 		}
 	}
 	if len(ix.Findings) > 0 {
@@ -180,10 +204,11 @@ func (ix *Index) Text(w io.Writer) {
 	}
 }
 
-// String ist die Zeile für `leno validate`: Datei:Zeile: Meldung.
+// String ist die Zeile für `leno validate`: Datei:Zeile: Meldung, ohne
+// Steuerzeichen aus Repo-Dateien.
 func (f Finding) String() string {
 	if f.Line > 0 {
-		return fmt.Sprintf("%s:%d: %s", f.Path, f.Line, f.Message)
+		return fmt.Sprintf("%s:%d: %s", clean(f.Path), f.Line, clean(f.Message))
 	}
-	return fmt.Sprintf("%s: %s", f.Path, f.Message)
+	return fmt.Sprintf("%s: %s", clean(f.Path), clean(f.Message))
 }

@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	"github.com/LeonNonnast/my-plugins/cli/internal/report"
 )
 
 func init() {
@@ -38,7 +37,7 @@ func runObjects(dir string, args []string, stdout, stderr io.Writer) int {
 	}
 	root, err := repoRoot(dir)
 	if err != nil {
-		return report.Abort(stderr, err)
+		return abort(stderr, err)
 	}
 	ix := objects.Scan(root)
 	if typ != "" {
@@ -46,7 +45,7 @@ func runObjects(dir string, args []string, stdout, stderr io.Writer) int {
 	}
 	if asJSON {
 		if err := ix.JSON(stdout); err != nil {
-			return report.Abort(stderr, err)
+			return abort(stderr, err)
 		}
 		return 0
 	}
@@ -60,4 +59,11 @@ func readableTypes() []string {
 		out = append(out, a.Type)
 	}
 	return out
+}
+
+// abort beendet objects, new und validate mit einem Fehler. Anders als
+// report.Abort ohne Hinweis auf den Commit-Hook: Der passt hier nicht.
+func abort(w io.Writer, err error) int {
+	fmt.Fprintf(w, "leno: %s\n", err)
+	return 1
 }

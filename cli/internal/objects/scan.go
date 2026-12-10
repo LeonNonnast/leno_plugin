@@ -141,6 +141,9 @@ type Index struct {
 	byKey     map[string]*Object
 	byPath    map[string]*Object
 	docs      map[string]*Doc
+	// claimed: Typen, denen eine Datei zugeordnet ist (bei einem
+	// Widerspruch alle passenden); Grundlage für Filter.
+	claimed map[string][]string
 }
 
 // Get liefert ein Objekt nach Typ und ID.
@@ -213,19 +216,20 @@ func header(text string) string {
 // claim ordnet eine Datei nach der Rangfolge aus ADR-0003 einem Typ zu:
 // Kopf, dann leno.yaml, dann Konvention. Passt sie auf einer Stufe zu
 // mehreren Typen, wird sie keinem zugeordnet und es gibt eine Meldung.
-func claim(ctx *Context, rel, text string, readable []*Adapter) (*Adapter, *Finding) {
+// names nennt die Typen, zu denen die Datei passt (auch bei einem Widerspruch).
+func claim(ctx *Context, rel, text string, readable []*Adapter) (a *Adapter, f *Finding, names []string) {
 	if h := header(text); h != "" {
 		if h == "none" {
-			return nil, nil
+			return nil, nil, nil
 		}
 		a, ok := Lookup(h)
 		if !ok {
-			return nil, &Finding{Path: rel, Line: headerLine(text), Kind: Hint, Message: fmt.Sprintf("Objekttyp „%s“ im Kopf ist unbekannt.", h)}
+			return nil, &Finding{Path: rel, Line: headerLine(text), Kind: Hint, Message: fmt.Sprintf("Objekttyp „%s“ im Kopf ist unbekannt.", h)}, nil
 		}
 		if a.Read == nil {
-			return nil, nil // Typ ohne Adapter zum Auslesen: fehlt in der Ausgabe
+			return nil, nil, nil // Typ ohne Adapter zum Auslesen: fehlt in der Ausgabe
 		}
-		return a, nil
+		return a, nil, []string{a.Type}
 	}
 	for _, stage := range []func(*Adapter) bool{
 		func(a *Adapter) bool { return a.Configured != nil && a.Configured(ctx.Config, rel) },
@@ -238,7 +242,7 @@ func claim(ctx *Context, rel, text string, readable []*Adapter) (*Adapter, *Find
 			}
 		}
 		if len(hit) == 1 {
-			return hit[0], nil
+			return hit[0], nil, []string{hit[0].Type}
 		}
 		if len(hit) > 1 {
 			names := make([]string, len(hit))
@@ -246,10 +250,10 @@ func claim(ctx *Context, rel, text string, readable []*Adapter) (*Adapter, *Find
 				names[i] = a.Type
 			}
 			return nil, &Finding{Path: rel, Kind: Error, Message: fmt.Sprintf(
-				"Datei passt zu mehreren Objekttypen (%s); im Kopf „%s: <typ>“ festlegen.", strings.Join(names, ", "), HeaderKey)}
+				"Datei passt zu mehreren Objekttypen (%s); im Kopf „%s: <typ>“ festlegen.", strings.Join(names, ", "), HeaderKey)}, names
 		}
 	}
-	return nil, nil
+	return nil, nil, nil
 }
 
 func headerLine(text string) int {
@@ -265,7 +269,7 @@ func headerLine(text string) int {
 func Scan(root string) *Index {
 	ctx, findings := Open(root)
 	readable := Readable()
-	ix := &Index{Ctx: ctx, byKey: map[string]*Object{}, byPath: map[string]*Object{}, docs: map[string]*Doc{}}
+	ix := &Index{Ctx: ctx, byKey: map[string]*Object{}, byPath: map[string]*Object{}, docs: map[string]*Doc{}, claimed: map[string][]string{}}
 	for _, a := range readable {
 		ix.Types = append(ix.Types, a.Type)
 	}
@@ -281,7 +285,10 @@ func Scan(root string) *Index {
 			continue
 		}
 		text := normalize(string(raw))
-		a, f := claim(ctx, rel, text, readable)
+		a, f, names := claim(ctx, rel, text, readable)
+		if len(names) > 0 {
+			ix.claimed[rel] = names
+		}
 		if f != nil {
 			ix.Findings = append(ix.Findings, *f)
 		}
@@ -351,7 +358,9 @@ func references(ix *Index) []Relation {
 }
 
 // configTargets meldet Pfade aus leno.yaml, die es nicht gibt (nur Schlüssel,
-// die in leno.yaml stehen und ein Adapter nutzt).
+// die in leno.yaml stehen und ein Adapter nutzt). Ein fehlender Ordner ist
+// nur ein Hinweis: Ein frisch eingerichtetes Repo hat noch keine Objekte
+// (Grenzfall „Kein Objekt eines Typs im Repo“). Eine fehlende Datei ist ein Fehler.
 func configTargets(ctx *Context, readable []*Adapter) []Finding {
 	if ctx.ConfigText == "" {
 		return nil
@@ -367,7 +376,11 @@ func configTargets(ctx *Context, readable []*Adapter) []Finding {
 			seen[k] = true
 			p := ConfigPath(ctx.Config, k)
 			if _, err := os.Stat(filepath.Join(ctx.Root, filepath.FromSlash(p))); err != nil {
-				out = append(out, Finding{Path: "leno.yaml", Line: line, Kind: Error,
+				kind := Error
+				if strings.HasSuffix(k, "_dir") {
+					kind = Hint
+				}
+				out = append(out, Finding{Path: "leno.yaml", Line: line, Kind: kind,
 					Message: fmt.Sprintf("%s verweist auf „%s“, das es im Repo nicht gibt.", k, p)})
 			}
 		}

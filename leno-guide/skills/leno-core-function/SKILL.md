@@ -37,5 +37,5 @@ Das Feature ist der maßgebliche Ort für fachliches Verhalten und Akzeptanzkrit
 ## Referenzen
 
 - Quellen: [references/sources.md](references/sources.md)
-- Aufrufregeln, Projektüberschreibungen und Optionen: `../leno-guide/references/file-tools.md`
+- Projektüberschreibungen: `../leno-guide/references/file-tools.md`; Aufrufe und Optionen: [leno-cli](../leno-cli/SKILL.md)
 - Inhaltszuordnung: `../leno-guide/references/session-start.md`
