@@ -21,6 +21,7 @@ Nicht dazu gehören: mehrere Ablagen je Repo-Teil, eine eigene Ablage für TRDs 
 - AC-03: `leno.yaml` im Repo-Stamm nennt die Ablagen und `base_branch: main`.
 - AC-04: Alle Verweise auf verschobene Dateien führen zum neuen Ort; ein Link auf einen alten Ort bleibt nur, wo er bewusst Geschichte beschreibt.
 - AC-05: Ein Commit ohne passenden Task-Trailer wird bei eingerichtetem Hook abgelehnt; die Meldung nennt den nächsten Schritt.
+- AC-06: Ein Pull Request mit einem Commit ohne passenden Task-Trailer schlägt im CI-Workflow fehl, auch wenn der Commit lokal mit `--no-verify` entstand.
 
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |

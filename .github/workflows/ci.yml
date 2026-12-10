@@ -65,15 +65,18 @@ jobs:
       - name: leno validate
         run: leno validate
 
-      # Branch liest leno aus GITHUB_HEAD_REF; die Basis kommt über env,
+      # Den Branch liest leno selbst aus GITHUB_HEAD_REF; die Basis kommt über env,
       # nie per ${{ }} direkt in die Befehlszeile.
       - name: leno check range (Pull Request)
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: leno check range "origin/$BASE_REF..HEAD" --branch "$GITHUB_HEAD_REF"
+        run: leno check range "origin/$BASE_REF..HEAD"
 
       # Mod-Tests brauchen nur das Programm claude, keine Anmeldung und keine Geheimnisse.
+      # 2.1.341 statt stable 2.1.332: Der Mod nutzt das Ereignis ui.key, das 2.1.332
+      # noch nicht kennt (dort schlagen validate und 93 von 165 Tests fehl).
+      # Ohne Installationsskripte (--ignore-scripts) fehlt das Programm selbst.
       - name: Mod prüfen (claude plugin validate/test)
         run: |
           npm install --global --no-audit --no-fund @anthropic-ai/claude-code@2.1.341

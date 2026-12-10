@@ -2,7 +2,7 @@
 id: I-0003
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Eine Ablage für Dokumente"
-status: review          # planned | in_progress | review | done | cancelled
+status: in_progress     # planned | in_progress | review | done | cancelled
 feature: F-0002
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -48,10 +48,15 @@ tasks:
     duties: ["file:smr/contract/objects.preview.json", test]
     status: done
   - id: T7
-    title: CI-Workflow prüft jeden Pull Request mit leno check range
+    title: CI-Workflow mit leno check range angelegt, seine Befehle lokal grün
     duties: ["file:.github/workflows/ci.yml", "file:docs/features/F-0002-docs-layout.md"]
-    covers: [AC-05]
+    covers: [AC-06]
     status: done
+  - id: T8
+    title: CI-Workflow auf GitHub einmal grün gelaufen, ein Pull Request mit Commit ohne Task-Trailer schlägt fehl
+    duties: []
+    covers: [AC-06]
+    status: open
 ---
 
 ## Bezug und Änderung
@@ -62,4 +67,5 @@ Zusätzlich legt dieser Intent die Planung der folgenden Features an, ohne Code 
 `feature:` und `covers:` werden hier schon genutzt; beide Prüfungen dulden die Felder, ausgewertet werden sie erst mit [I-0001](I-0001-intent-workflow.md) T2.
 
 ## Offene Arbeitsfragen
-- T7: Der Workflow [ci.yml](../../.github/workflows/ci.yml) baut `leno` aus dem Repo, führt alle Prüfbefehle aus [AGENTS.md](../../AGENTS.md) aus und prüft bei Pull Requests alle Commits mit `leno check range` (Branch `feature/I-0003-ci`). Er läuft erst, wenn das Repo auf GitHub liegt; bis dahin prüft nur der lokale Hook. Lokal ausgeführt wurden seine Befehle, nicht der Workflow selbst. Welcher Dienst prüft, falls das Repo nicht auf GitHub landet, und wie `leno` außerhalb dieses Repos in eine CI kommt ([installation](../features/F-0004-installation.md)), bleibt offen.
+- T7: Der Workflow [ci.yml](../../.github/workflows/ci.yml) baut `leno` aus dem Repo, führt die Prüfbefehle aus [AGENTS.md](../../AGENTS.md#prüfen) aus und prüft bei Pull Requests alle Commits mit `leno check range` (Branch `feature/I-0003-ci`). Lokal ausgeführt wurden seine Befehle in einem frischen Klon, nicht der Workflow selbst.
+- T8: Der Workflow läuft erst, wenn das Repo auf GitHub liegt; bis dahin prüft nur der lokale Hook, und T8 bleibt offen. Welcher Dienst prüft, falls das Repo nicht auf GitHub landet, und wie `leno` außerhalb dieses Repos in eine CI kommt ([installation](../features/F-0004-installation.md)), bleibt offen.
