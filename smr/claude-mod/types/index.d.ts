@@ -31,6 +31,6 @@ export type Loaded = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'project-overview': { loaded: Shaped<Loaded | null>; root: string }
+    'project-overview': { loaded: Shaped<Loaded | null>; root: string; tab: number }
   }
 }

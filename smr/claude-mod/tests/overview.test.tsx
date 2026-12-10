@@ -1,38 +1,46 @@
-// Projektübersicht: Kennzahlen, Gruppen, Vorschau-Hinweis, Klick in den Chat, Statuszeile,
-// sichere Pfade, Antworten von leno und Reihenfolge beim Neu laden.
+// Projektübersicht: Kennzahlen, Gruppen, Reiter, Klick in den Chat, Statuszeile, sichere Pfade,
+// Antworten von leno und Reihenfolge beim Neu laden.
 // Die Tests laufen ohne Dateisystem und Prozesse: jede Hook hier steht für die Engine.
 
 import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
 import { judgeLeno, num, parseObjects, safePath, statusOf, str, viewOf } from '../hooks/model'
+import { TABS, stepTab } from '../hooks/tabs'
 
 const ROOT = '/repo'
 
+/** Ausgabe von `leno objects --json` (leno.objects/1), wie sie ein Repo mit drei Typen liefert. */
 const DATA = {
-  format: 'leno-objects/0',
-  isPreview: false,
+  format: 'leno.objects/1',
+  types: ['adr', 'feature', 'intent'],
+  counts: { adr: 1, feature: 1, intent: 3, findings: 1 },
   objects: [
-    { type: 'concept', id: 'CONCEPT.md', title: 'Gesamtvorhaben', path: 'CONCEPT.md', line: 1, summary: 'Ein Projekt erklärt sich selbst.' },
-    {
-      type: 'feature', id: 'docs/features/a.md', title: 'Objekte darstellen', path: 'docs/features/a.md', line: 1,
-      summary: '', criteria: [{ id: 'AC-01', line: 12, text: 'x', isProposal: false }],
-      progress: { covered: 0, total: 1, isKnown: false }, intents: ['I-0002', 'I-0003'],
-    },
     { type: 'adr', id: 'ADR-0001', title: 'Eine CLI', path: 'docs/adr/ADR-0001.md', line: 1, status: 'angenommen' },
     {
-      type: 'intent', id: 'I-0002', title: 'Übersicht', path: 'docs/intents/I-0002.md', line: 1, status: 'in_progress',
+      type: 'feature', id: 'a', title: 'Objekte darstellen', path: 'docs/features/a.md', line: 1,
+      story: 'Als Mensch will ich sehen.', concept: 'CONCEPT.md', sections: [],
+      criteria: [{ id: 'AC-01', line: 12, text: 'x', isProposal: false }, { id: 'AC-02', line: 13, text: 'y', isProposal: true }],
+      cases: [],
+    },
+    {
+      type: 'intent', id: 'I-0002', title: 'Übersicht', path: 'docs/intents/I-0002.md', line: 1, status: 'in_progress', kind: 'feature', feature: 'a',
       tasks: [
         { id: 'T1', title: 'Vertrag', status: 'done', line: 8 },
         { id: 'T2', title: 'Mod', status: 'in_progress', line: 12 },
         { id: 'T3', title: 'Weg', status: 'cancelled', line: 16 },
       ],
     },
-    { type: 'intent', id: 'I-0003', title: 'Später', path: 'docs/intents/I-0003.md', line: 1, status: 'planned', tasks: [] },
-    { type: 'intent', id: 'I-0001', title: 'Fertig', path: 'docs/intents/I-0001.md', line: 1, status: 'done', tasks: [] },
-    { type: 'unbekannt', id: 'x', title: 'x', path: 'x' },
+    { type: 'intent', id: 'I-0003', title: 'Später', path: 'docs/intents/I-0003.md', line: 1, status: 'planned', kind: 'feature', feature: 'a', tasks: [] },
+    { type: 'intent', id: 'I-0001', title: 'Fertig', path: 'docs/intents/I-0001.md', line: 1, status: 'done', kind: 'docs', feature: null, tasks: [] },
+    { type: 'Kaputt!', id: 'x', title: 'x', path: 'x' },
   ],
-  findings: [],
+  relations: [
+    { kind: 'implements', from: 'intent:I-0002', to: 'feature:a' },
+    { kind: 'implements', from: 'intent:I-0003', to: 'feature:a' },
+    { kind: 'covers', from: 'intent:I-0002#T1', to: 'feature:a#AC-01' },
+  ],
+  findings: [{ path: 'docs/features/a.md', line: 20, kind: 'hint', message: 'Abschnitt „Notizen“ gehört nicht zum Schema der Vorlage.' }],
 }
 
 const json = (patch: object = {}) => JSON.stringify({ ...DATA, ...patch })
@@ -49,8 +57,8 @@ const typed = { command: 'project-overview', args: '', origin: { kind: 'composer
 type Answer = { exitCode: number; stdout: string; isStdoutTruncated?: boolean }
 type Leno = Answer | 'absent' | 'timeout' | (() => Promise<Answer>)
 
-/** Engine-Ersatz: leno antwortet je Aufruf wie angegeben, die Vorschau liegt im Repo (oder nicht). */
-function engine(on: On, opts: { leno?: Leno[]; preview?: string }) {
+/** Engine-Ersatz: leno antwortet je Aufruf wie angegeben. */
+function engine(on: On, opts: { leno?: Leno[] }) {
   const box = { text: 'Schau dir an' }
   const fills: string[] = []
   const statuses: (string | undefined)[] = []
@@ -76,8 +84,6 @@ function engine(on: On, opts: { leno?: Leno[]; preview?: string }) {
     if (a === 'timeout') return { deny: 'leno is still running after the timeout' }
     return res(typeof a === 'function' ? await a() : a)
   })
-  on('fs.exists', (_, e) => ({ value: !!opts.preview && e.path === `${ROOT}/smr/contract/objects.preview.json` }))
-  on('fs.read', () => ({ value: opts.preview ?? '' }))
   on('prompt.read', () => ({ value: { text: box.text, cursor: box.text.length } }))
   on('prompt.fill', (_, e) => {
     fills.push(e.text)
@@ -94,26 +100,38 @@ async function open($: any) {
 
 // ── Modell ────────────────────────────────────────────────────────────────────
 
-test('Modell: Kennzahlen zählen offene Arbeit (geplant, in Arbeit, in Prüfung)', () => {
+test('Modell: Kennzahlen nur für Typen, die leno ausliest; offene Arbeit zählt geplant, in Arbeit, in Prüfung', () => {
   const o = parseObjects(json()).objects!
   const v = viewOf(o)
-  expect(v.kpis.map(k => `${k.value} ${k.label}`)).toEqual(['1 Vorhaben', '1 Features', '1 Entscheidungen', '2 offene Arbeit', '0 Hinweise'])
+  // Kein Konzept-Adapter: keine Kennzahl „Vorhaben“ statt 0, keine Gruppe.
+  expect(v.kpis.map(k => `${k.value} ${k.label}`)).toEqual(['1 Features', '1 Entscheidungen', '2 offene Arbeit', '1 Hinweise'])
+  expect(v.groups.map(g => g.key)).toEqual(['features', 'adrs', 'work', 'hints'])
   const work = v.groups.find(g => g.key === 'work')!
-  expect(work.title).toBe('Offene Arbeit')
   expect(work.rows.map(r => r.key)).toEqual(['intent:I-0002', 'task:I-0002/T2', 'intent:I-0003'])
   expect(work.rows[1]?.target).toEqual({ path: 'docs/intents/I-0002.md', line: 12 })
   expect(statusOf(o)).toBe('I-0002 · 1/2 Schritte')
+  const withConcept = viewOf(parseObjects(json({ types: ['concept', 'adr', 'feature', 'intent'] })).objects!)
+  expect(withConcept.kpis[0]).toEqual({ key: 'concept', label: 'Vorhaben', value: 0 })
 })
 
-test('Modell: Features nennen ihre Intents mit Status, Fortschritt „noch unbekannt“', () => {
+test('Modell: Features nennen ihre offenen Intents aus den Beziehungen', () => {
   const v = viewOf(parseObjects(json()).objects!)
   const f = v.groups.find(g => g.key === 'features')!.rows[0]!
-  expect(f.note).toBe('1 Kriterien · Fortschritt noch unbekannt · dazu: I-0002 (in Arbeit), I-0003 (geplant)')
+  expect(f.note).toBe('2 Kriterien · dazu: I-0002 (in Arbeit), I-0003 (geplant)')
 })
 
-test('Modell: kaputte Daten führen zu einer verständlichen Meldung', () => {
+test('Modell: Prüfmeldungen erscheinen mit Fundstelle als Hinweise', () => {
+  const v = viewOf(parseObjects(json()).objects!)
+  const h = v.groups.find(g => g.key === 'hints')!.rows[0]!
+  expect(h.note).toBe('docs/features/a.md:20')
+  expect(h.target).toEqual({ path: 'docs/features/a.md', line: 20 })
+})
+
+test('Modell: kaputte oder fremde Daten führen zu einer verständlichen Meldung', () => {
   expect(parseObjects('kein json').problem).toBe('Die Übersicht ließ sich nicht lesen.')
   expect(parseObjects('{"format":"anders"}').problem).toBe('Die Daten haben ein unbekanntes Format.')
+  expect(parseObjects('{"format":"leno-objects/0"}').problem).toBe('Die Daten haben ein unbekanntes Format.')
+  expect(parseObjects('{"format":"leno.objects/2"}').problem).toMatch(/neuere Fassung der Daten \(leno\.objects\/2\)/)
 })
 
 test('Modell: nur relative Pfade ohne .. werden Klickziele', () => {
@@ -121,7 +139,7 @@ test('Modell: nur relative Pfade ohne .. werden Klickziele', () => {
     expect(safePath(bad)).toBe('')
   }
   expect(safePath('docs/adr/ADR-0001.md')).toBe('docs/adr/ADR-0001.md')
-  const o = parseObjects(JSON.stringify({ format: 'leno-objects/0', objects: [{ type: 'adr', id: 'ADR-9', title: 'Böse', path: '../../etc/passwd', line: 1 }] })).objects!
+  const o = parseObjects(json({ objects: [{ type: 'adr', id: 'ADR-9', title: 'Böse', path: '../../etc/passwd', line: 1 }] })).objects!
   const row = viewOf(o).groups.find(g => g.key === 'adrs')!.rows[0]!
   expect(row.text).toBe('ADR-9 Böse')
   expect(row.target).toBeUndefined()
@@ -144,42 +162,63 @@ test('Modell: Antwort von leno beurteilen', () => {
 
 // ── Mod ───────────────────────────────────────────────────────────────────────
 
-test('Daten von leno: Übersicht ohne Vorschau-Hinweis, auf jeder Oberfläche', async ($, on) => {
+test('Daten von leno: Reiter Start zeigt die Übersicht, auf jeder Oberfläche', async ($, on) => {
   const { statuses } = engine(on, { leno: [{ exitCode: 0, stdout: json() }] })
   await open($)
   for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
-    expect(await ui.find({ type: 'Text', text: /^Vorschau/ })).toBeUndefined()
-    expect(await ui.find({ type: 'Text', text: /Gesamtvorhaben/ })).toBeDefined()
+    expect(await ui.find({ key: 'tab-start' })).toBeDefined()
+    expect(await ui.find({ key: 'tab-worktrees' })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /Objekte darstellen/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /ADR-0001 Eine CLI/ })).toBeDefined()
     expect(await ui.find({ key: 'row-task:I-0002/T2' })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /Vorhaben/ })).toBeUndefined()
     await ui.unmount()
   }
   expect(statuses.at(-1)).toBe('I-0002 · 1/2 Schritte')
 })
 
-test('leno meldet sich als Vorschau: auch dann steht der Hinweis da', async ($, on) => {
-  engine(on, { leno: [{ exitCode: 0, stdout: json({ isPreview: true }) }] })
+test('Reiter: 1 bis 5 wählen, Platzhalter „folgt“', async ($, on) => {
+  engine(on, { leno: [{ exitCode: 0, stdout: json() }] })
   await open($)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  expect(await ui.find({ type: 'Text', text: /^Vorschau: / })).toBeDefined()
+  await ui.press({ key: 'tab-architecture' })
+  expect(await ui.find({ type: 'Text', text: /^Die Architektur in zwei Ebenen folgt \(I-0007\)\.$/ })).toBeDefined()
+  expect(await ui.find({ key: 'row-task:I-0002/T2' })).toBeUndefined()
+  await ui.press({ key: 'tab-work' })
+  expect(await ui.find({ type: 'Text', text: /Arbeit und Fortschritt folgt \(I-0006\)/ })).toBeDefined()
+  await ui.press({ key: 'tab-files' })
+  expect(await ui.find({ type: 'Text', text: /geänderten Dateien folgt \(I-0008\)/ })).toBeDefined()
+  await ui.press({ key: 'tab-worktrees' })
+  expect(await ui.find({ type: 'Text', text: /Worktrees folgt \(I-0009\)/ })).toBeDefined()
+  await ui.press({ key: 'tab-start' })
+  expect(await ui.find({ key: 'row-task:I-0002/T2' })).toBeDefined()
   await ui.unmount()
 })
 
-test('leno fehlt: die Vorschau wird gezeigt und gekennzeichnet', async ($, on) => {
-  const { statuses } = engine(on, { leno: ['absent'], preview: json() })
-  await open($)
-  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  expect(await ui.find({ type: 'Text', text: /^Vorschau: / })).toBeDefined()
-  await ui.unmount()
-  expect(statuses.at(-1)).toBe('Vorschau · I-0002 · 1/2 Schritte')
+test('Reiter: ← und → blättern ringsum', () => {
+  expect(TABS.map(t => t.label)).toEqual(['Start', 'Architektur', 'Arbeit', 'Dateien', 'Worktrees'])
+  expect(stepTab(0, 'right')).toBe(1)
+  expect(stepTab(4, 'right')).toBe(0)
+  expect(stepTab(0, 'left')).toBe(4)
+  expect(stepTab(2, 'left')).toBe(1)
 })
 
-test('leno kennt den Befehl noch nicht (Exit 2): die Vorschau wird gezeigt', async ($, on) => {
-  engine(on, { leno: [{ exitCode: 2, stdout: '' }], preview: json() })
+test('leno fehlt oder ist zu alt: Hinweis zum Einrichten statt Daten', async ($, on) => {
+  const { statuses } = engine(on, { leno: ['absent'] })
   await open($)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  expect(await ui.find({ type: 'Text', text: /^Vorschau: / })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /leno fehlt hier oder ist zu alt/ })).toBeDefined()
+  expect(await ui.find({ key: 'reload' })).toBeDefined()
+  await ui.unmount()
+  expect(statuses.at(-1)).toBeUndefined()
+})
+
+test('leno kennt den Befehl noch nicht (Exit 2): derselbe Hinweis', async ($, on) => {
+  engine(on, { leno: [{ exitCode: 2, stdout: '' }] })
+  await open($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /go install \.\/cmd\/leno/ })).toBeDefined()
   await ui.unmount()
 })
 
@@ -188,15 +227,15 @@ const broken: [string, Leno, RegExp][] = [
   ['kein JSON', { exitCode: 0, stdout: 'Kaputt' }, /kein gültiges JSON/],
   ['abgeschnitten', { exitCode: 0, stdout: json(), isStdoutTruncated: true }, /Ausgabe zu groß/],
   ['Zeitüberschreitung', 'timeout', /keine Antwort/],
+  ['neuere Vertragsversion', { exitCode: 0, stdout: json({ format: 'leno.objects/2' }) }, /neuere Fassung/],
 ]
 for (const [name, leno, why] of broken) {
-  test(`leno antwortet unbrauchbar (${name}): sichtbarer Hinweis statt stiller Vorschau`, async ($, on) => {
-    engine(on, { leno: [leno], preview: json() })
+  test(`leno antwortet unbrauchbar (${name}): sichtbarer Hinweis statt falscher Daten`, async ($, on) => {
+    engine(on, { leno: [leno] })
     await open($)
     const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-    expect(await ui.find({ type: 'Text', text: /^leno hat keine lesbare Übersicht geliefert/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: why })).toBeDefined()
-    expect(await ui.find({ type: 'Text', text: /^Vorschau/ })).toBeUndefined()
+    expect(await ui.find({ key: 'tab-start' })).toBeUndefined()
     await ui.unmount()
   })
 }
@@ -212,20 +251,12 @@ test('Klick auf eine Zeile legt einen Verweis auf Datei und Zeile ins Eingabefel
 })
 
 test('Zeile mit unzulässigem Pfad ist nicht klickbar', async ($, on) => {
-  const bad = JSON.stringify({ format: 'leno-objects/0', objects: [{ type: 'adr', id: 'ADR-9', title: 'Böse', path: '/etc/passwd', line: 1 }] })
+  const bad = json({ objects: [{ type: 'adr', id: 'ADR-9', title: 'Böse', path: '/etc/passwd', line: 1 }] })
   engine(on, { leno: [{ exitCode: 0, stdout: bad }] })
   await open($)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /ADR-9 Böse/ })).toBeDefined()
   expect(await ui.find({ type: 'Button', key: 'row-adr:ADR-9' })).toBeUndefined()
-  await ui.unmount()
-})
-
-test('Weder leno noch Vorschau: ein Hinweis statt einer leeren Fläche', async ($, on) => {
-  engine(on, {})
-  await open($)
-  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  expect(await ui.find({ type: 'Text', text: /noch keine Übersicht/ })).toBeDefined()
   await ui.unmount()
 })
 

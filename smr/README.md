@@ -1,14 +1,14 @@
 # smr – das Projekt sichtbar machen
 
-smr zeigt, was in einem Repo ansteht: Vorhaben (`CONCEPT.md`), Features, Entscheidungen (ADRs) und die laufende Arbeit aus den Intents. Erkannt und ausgelesen wird nur in `leno`; die Oberflächen zeigen dessen Ausgabe an ([Datenvertrag](contract/README.md)).
+smr zeigt, was in einem Repo ansteht: Features, Entscheidungen (ADRs) und die laufende Arbeit aus den Intents; Vorhaben (`CONCEPT.md`) folgen mit [I-0005](../docs/intents/I-0005-overview-start.md). Erkannt und ausgelesen wird nur in `leno`; die Oberflächen zeigen die Ausgabe von `leno objects --json` an ([Vertrag leno.objects/1](contract/README.md)).
 
 | Ordner | Inhalt |
 | --- | --- |
-| `contract/` | Form der Objektausgabe und eine per Skript erzeugte Vorschau aus diesem Repo |
-| `claude-mod/` | Mod für Claude Code: Bereich „Projektübersicht“ neben dem Chat und Statuszeile |
+| `contract/` | Form der Objektausgabe von `leno` |
+| `claude-mod/` | Mod für Claude Code: Bereich „Projektübersicht“ mit Reitern neben dem Chat und Statuszeile |
 | `vscode/` | VS-Code-Ansicht „Projektübersicht“ im Explorer |
 
-Die Vorschau erzeugt `python3 smr/contract/gen_preview.py` neu. Solange `leno objects --json` noch nicht verfügbar ist ([I-0004](../docs/intents/I-0004-object-model.md)), zeigen beide Oberflächen die Vorschau und sagen das deutlich.
+Beide Oberflächen brauchen `leno` im `PATH` ([Bauen](../cli/README.md)), z. B. aus dem Ordner `cli`: `go install ./cmd/leno`.
 
 ## Claude Code
 
@@ -16,13 +16,15 @@ Die Vorschau erzeugt `python3 smr/contract/gen_preview.py` neu. Solange `leno ob
 claude --plugin-dir smr/claude-mod
 ```
 
-Im Chat `/project-overview` eingeben. Der Bereich zeigt oben die Kennzahlen, darunter Vorhaben, Features, Entscheidungen und offene Arbeit (geplant, in Arbeit, in Prüfung). Ein Klick auf eine Zeile legt einen Verweis wie `@file:docs/intents/I-0002-project-overview.md:12` ins Eingabefeld, sodass du direkt dazu weiterfragen kannst. Die Statuszeile nennt den Intent in Arbeit und wie viele seiner Schritte erledigt sind.
+Im Chat `/project-overview` eingeben. Der Bereich hat fünf Reiter: Start, Architektur, Arbeit, Dateien, Worktrees; ← und → blättern, 1 bis 5 wählen direkt, r lädt neu. Start zeigt oben die Kennzahlen, darunter Features, Entscheidungen, offene Arbeit (geplant, in Arbeit, in Prüfung) und die Prüfmeldungen von `leno`. Die übrigen Reiter sagen, mit welchem Intent ihr Inhalt folgt. Ein Klick auf eine Zeile legt einen Verweis wie `@file:docs/intents/I-0002-project-overview.md:12` ins Eingabefeld, sodass du direkt dazu weiterfragen kannst. Die Statuszeile nennt den Intent in Arbeit und wie viele seiner Schritte erledigt sind.
+
+Live mitlesen: Der Bereich liest nach jeder Antwort im Chat neu. Wer am Mod selbst arbeitet, startet Claude Code mit `--plugin-dir smr/claude-mod` aus dem Worktree, in dem er arbeitet; Änderungen am Mod lädt Claude Code dann am Ende jeder Antwort neu.
 
 Prüfen: `claude plugin validate smr/claude-mod` und `claude plugin test smr/claude-mod`.
 
 ## VS Code
 
-Im Explorer erscheint unter den Dateien die Ansicht „Projektübersicht“. Die Kopfzeile zeigt die Kennzahlen, darunter die Gruppen; ein Klick öffnet die Datei an der passenden Zeile. Die Ansicht liest neu, wenn sich ein `CONCEPT.md`, eine Markdown-Datei unter einem `docs/`-Ordner oder die Vorschau ändert. Sie läuft nur in vertrauenswürdigen Ordnern, weil sie `leno` und `git` startet.
+Im Explorer erscheint unter den Dateien die Ansicht „Projektübersicht“. Die Kopfzeile zeigt die Kennzahlen, darunter die Gruppen; ein Klick öffnet die Datei an der passenden Zeile. Die Ansicht liest neu, wenn sich ein `CONCEPT.md` oder eine Markdown-Datei unter einem `docs/`-Ordner ändert. Sie bleibt auf ihrem Stand; die neuen Reiter entstehen nur im Mod ([object-model](../docs/features/object-model.md)). Sie läuft nur in vertrauenswürdigen Ordnern, weil sie `leno` und `git` startet.
 
 Bauen und testen (Node 20 oder neuer):
 

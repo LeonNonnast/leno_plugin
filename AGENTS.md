@@ -16,7 +16,7 @@ Hier werden die Projekte `leno-guide` und `show_me_repo` ohne Git-Historie zusam
 | `leno-guide/tests/` | Tests der Skripte |
 | `docs/` | Ablage für das ganze Repo: `adr/` (Entscheidungen), `features/` (Features bzw. User Stories mit Akzeptanzkriterien, eine Datei je Feature, [Schema](leno-guide/skills/leno-core-function/SKILL.md)), `intents/` (Intents); Pfade in [leno.yaml](leno.yaml). Konzepte bleiben als `CONCEPT.md` bei ihrem Ordner |
 | `cli/` | Marketplace-CLI `leno` (Go) mit eigenem [CONCEPT.md](cli/CONCEPT.md) und [README](cli/README.md) |
-| `smr/` | Plugin, das ein Projekt sichtbar macht ([README](smr/README.md)): `contract/` (Datenvertrag und Vorschau), `claude-mod/` (Mod für Claude Code), `vscode/` (Ansicht im Explorer); erkannt wird nur in `leno`, die Oberflächen lesen keine Markdown-Dateien |
+| `smr/` | Plugin, das ein Projekt sichtbar macht ([README](smr/README.md)): `contract/` (Vertrag der Ausgabe von `leno objects`), `claude-mod/` (Mod für Claude Code, ein Reiter je Datei unter `hooks/tabs/`), `vscode/` (Ansicht im Explorer); erkannt wird nur in `leno`, die Oberflächen lesen keine Markdown-Dateien |
 | `.claude-plugin/marketplace.json` | Marketplace für Claude Code; nennt bisher nur den Mod aus `smr/claude-mod` |
 | `.agents/skills/` | Skills für die Arbeit an diesem Repo; `.claude/skills` ist ein Symlink darauf, damit Claude Code sie findet |
 
@@ -37,7 +37,6 @@ Wie Objekttypen erkannt, ausgelesen, geprüft, erzeugt und dargestellt werden, b
 ```bash
 (cd leno-guide && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover tests)
 (cd cli && test -z "$(gofmt -l .)" && go vet ./... && go test ./...)
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s smr/contract/tests
 claude plugin validate smr/claude-mod && claude plugin test smr/claude-mod
 (cd smr/vscode && npm test)
 ```

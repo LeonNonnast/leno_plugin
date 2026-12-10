@@ -44,12 +44,12 @@ tasks:
     title: Vertrag leno.objects/1 beschrieben und mit Golden-Tests gesichert
     duties: ["file:smr/contract/README.md", test]
     covers: [AC-02, AC-04]
-    status: open
+    status: done
   - id: T9
     title: Mod liest leno objects statt der Vorschau; Vorschau und gen_preview.py entfernt
     duties: [test]
     covers: [AC-10]
-    status: open
+    status: done
   - id: T10
     title: Skill leno-cli als einziger Ort der Befehlsreferenz, andere Skills verweisen darauf
     duties: ["file:leno-guide/skills/leno-cli/SKILL.md"]

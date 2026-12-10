@@ -7,8 +7,8 @@ import { parseObjects, previewOf, viewOf } from '../../claude-mod/hooks/model'
 import { itemOf, messageOf, resolveInside, treeOf } from '../src/tree'
 
 const SAMPLE = {
-  format: 'leno-objects/0',
-  isPreview: false,
+  format: 'leno.objects/1',
+  types: ['concept', 'feature', 'adr', 'intent'],
   objects: [
     { type: 'intent', id: 'I-0002', title: 'Übersicht', path: 'i.md', line: 1, status: 'in_progress', tasks: [{ id: 'T2', title: 'Mod', status: 'open', line: 12 }] },
     { type: 'adr', id: 'ADR-0001', title: 'Eine CLI', path: 'a.md', line: 1, status: 'vorgeschlagen' },
@@ -55,10 +55,10 @@ test('Eintrag mit unzulässigem Pfad öffnet nichts', () => {
   assert.equal(itemOf(bad, '/repo').open, undefined)
 })
 
-test('Die Vorschau dieses Repos ergibt einen vollständigen Baum', () => {
-  const text = readFileSync(new URL('../../../contract/objects.preview.json', `file://${__filename}`), 'utf8')
-  const tree = treeOf(viewOf(previewOf(text).objects!))
-  assert.deepEqual(tree.map(n => n.label), ['Vorhaben', 'Features', 'Entscheidungen', 'Offene Arbeit'])
+test('Die Ausgabe von leno für das Beispiel-Repo der CLI ergibt einen vollständigen Baum', () => {
+  const text = readFileSync(new URL('../../../../cli/internal/objects/testdata/repo.golden.json', `file://${__filename}`), 'utf8')
+  const tree = treeOf(viewOf(parseObjects(text).objects!))
+  assert.deepEqual(tree.map(n => n.label), ['Features', 'Entscheidungen', 'Offene Arbeit', 'Hinweise'])
   for (const group of tree) for (const n of group.children) assert.ok(itemOf(n, '/repo').open, `${n.label} ohne Ziel`)
 })
 

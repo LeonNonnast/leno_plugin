@@ -1,45 +1,46 @@
-# Datenvertrag der Projektübersicht (Entwurf)
+# Vertrag leno.objects/1
 
-Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur diese Ausgabe. Liefern soll sie künftig `leno objects --json` ([I-0004](../../docs/intents/I-0004-object-model.md)); dort wird dieser Entwurf durch den Vertrag `leno.objects/1` ersetzt. Bis dahin liegt eine Vorschau aus den Dateien dieses Repos in [objects.preview.json](objects.preview.json). Beide Oberflächen weisen sichtbar darauf hin, sobald `isPreview` gesetzt ist; aus der Vorschau-Datei gelesene Daten gelten immer als Vorschau.
+Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur die Ausgabe von `leno objects --json`. Was erkannt, ausgelesen und geprüft wird, beschreibt das Feature [Objektmodell und Befehle der CLI](../../docs/features/object-model.md); hier steht nur die Form der Ausgabe. Golden-Tests halten sie für feste Beispiel-Repos fest: [testdata](../../cli/internal/objects/testdata/) in der CLI.
 
-Was erkannt und ausgelesen wird, beschreibt das Feature [Objektmodell und Befehle der CLI](../../docs/features/object-model.md). Hier steht nur die Form der Ausgabe. Sie ist ein Entwurf, die Felder sind noch offen.
+Gleiche Dateien ergeben Zeichen für Zeichen dieselbe Ausgabe, auf jedem Rechner: Pfade relativ zum Repo mit `/`, keine Zeitstempel, feste Reihenfolge (Objekte nach Typ und Pfad, Beziehungen nach `from`, `kind`, `to`, Meldungen nach Datei, Zeile und Text).
 
 ## Aufbau
 
 | Feld | Inhalt |
 | --- | --- |
-| `format` | Kennung des Formats, derzeit `leno-objects/0` |
-| `isPreview` | `true`, solange die Daten aus der Vorschau stammen |
-| `counts` | Anzahl je Typ (`concept`, `feature`, `adr`, `intent`) und `findings` |
+| `format` | `leno.objects/1`. Eine neue Fassung bekommt eine neue Nummer; ein Client, der sie nicht kennt, zeigt einen Hinweis statt Daten. |
+| `types` | Typen, die `leno` ausliest, z. B. `["adr", "feature", "intent"]`. Nur für sie gibt es Kennzahlen; ein Typ ohne Adapter (bis [I-0005](../../docs/intents/I-0005-overview-start.md) das Konzept) fehlt hier und in `objects`. |
+| `counts` | Anzahl je Typ aus `types` und `findings` |
 | `objects[]` | die Objekte, siehe unten |
-| `findings[]` | Prüfmeldungen: `path`, `line` (oder `null`), `kind` (`hint` oder `error`), `message` |
+| `relations[]` | Beziehungen: `kind`, `from`, `to` |
+| `findings[]` | Prüfmeldungen: `path`, `line` (oder `null`), `kind` (`error` oder `hint`), `message` |
 
-Jedes Objekt hat `type`, `id`, `title`, `path` (relativ zum Repo) und `line`. Dazu je Typ:
+Jedes Objekt hat `type`, `id`, `title`, `path` (relativ zum Repo), `line` und, wo die Datei einen nennt, `status`. Dazu je Typ:
 
-| Typ | Weitere Felder |
-| --- | --- |
-| `concept` | `summary` (Ziel in einem Satz), `sections[]` mit `name` und `line` |
-| `feature` | `summary` (erster Satz von „Verhalten und Nutzen“), `criteria[]` mit `id`, `line`, `text`, `isProposal`; `progress` mit `covered`, `total`, `isKnown`; `intents[]` (offene Intents: geplant, in Arbeit oder in Prüfung) |
-| `adr` | `status` (Wortlaut aus der Datei, z. B. `angenommen`) |
-| `intent` | `status`, `tasks[]` mit `id`, `title`, `status`, `line`; `feature` (Pfad oder `null`) |
+| Typ | `id` | Weitere Felder |
+| --- | --- | --- |
+| `feature` | Dateiname ohne `.md` | `story` (erster Absatz von „Verhalten und Nutzen“), `concept` (Pfad des verlinkten Konzepts oder `null`), `sections[]` mit `name`, `line`; `criteria[]` mit `id`, `line`, `text`, `isProposal`; `cases[]` mit `situation`, `expected`, `line` |
+| `adr` | `ADR-0001` | `status`: Wortlaut ohne Zusatz in Klammern, z. B. `angenommen` |
+| `intent` | `I-0001` | `status`, `kind` (feature, bugfix, refactoring, docs, patch), `feature` (Wortlaut aus `feature:` oder `null`), `tasks[]` mit `id`, `title`, `status`, `line` |
 
-Offene Arbeit heißt in beiden Oberflächen: Intents mit Status `planned`, `in_progress` oder `review`. Die Statuszeile nennt nur, was in Arbeit oder Prüfung ist.
+## Beziehungen
+
+Ein Objekt heißt in `from` und `to` `<typ>:<id>`, ein Teil davon `<typ>:<id>#<teil>`.
+
+| `kind` | Bedeutung | Beispiel |
+| --- | --- | --- |
+| `implements` | Intent setzt ein Feature um (`feature:` im Intent) | `intent:I-0004` → `feature:object-model` |
+| `covers` | Task deckt ein Akzeptanzkriterium ab (`covers:` im Task) | `intent:I-0004#T1` → `feature:object-model#AC-01` |
+| `references` | Link in der Datei auf die Datei eines anderen Objekts, sofern nicht schon eine der Beziehungen oben | `feature:object-model` → `adr:ADR-0005` |
+
+Nennt ein Intent ein Feature oder Kriterium, das es nicht gibt, fehlt die Beziehung; dafür gibt es eine Meldung mit Datei und Zeile.
+
+## Erkennen
+
+Rangfolge nach [ADR-0003](../../docs/adr/ADR-0003-concept-detection.md): Typangabe im YAML-Kopf (`object: <typ>`, `object: none` schließt aus; Name des Feldes: Vorschlag, offen), dann der Ordner aus `leno.yaml`, dann die Ablage-Konvention (`docs/features/*.md`, `docs/adr/ADR-*.md`, `docs/intents/I-*.md`). Versteckte Ordner, `node_modules`, `vendor` und `testdata` werden nicht gelesen.
 
 ## Was die Oberflächen absichern
 
 - Pfade werden nur als Klickziel genutzt, wenn sie relativ sind: ohne `..`, ohne führendes `/`, `\` oder `~`, ohne Laufwerk oder Doppelpunkt, ohne Leerraum und Steuerzeichen. Sonst erscheint der Eintrag ohne Klickziel. VS Code prüft zusätzlich, dass der aufgelöste Pfad unter der Repo-Wurzel liegt.
 - Texte werden ohne Steuerzeichen und auf eine Zeile zusammengezogen angezeigt; Zeilennummern gelten nur als ganze Zahl ab 1.
-- Fehlt `leno` oder kennt es `objects` noch nicht (Exit-Code 2), gilt die Vorschau. Endet `leno` mit einem anderen Fehler, braucht es zu lange, ist die Ausgabe zu groß oder nicht lesbar, steht „leno hat keine lesbare Übersicht geliefert“ da – nicht still die Vorschau.
-
-`progress.isKnown` ist `false`, solange Tasks noch nicht angeben, welche Akzeptanzkriterien sie abdecken ([intent-workflow](../../docs/features/intent-workflow.md), AC-05).
-
-## Vorschau neu erzeugen
-
-Übergangswerkzeug bis `leno objects --json`, danach wird es gelöscht:
-
-```sh
-python3 smr/contract/gen_preview.py           # neu schreiben
-python3 smr/contract/gen_preview.py --check   # Exit 1, wenn die Vorschau veraltet ist
-```
-
-Intents liest das Skript über `leno_common.parse_intent`. Der Test `smr/contract/tests/test_preview.py` schlägt fehl, sobald die Vorschau nicht mehr zu den Dateien passt.
+- Fehlt `leno` oder kennt es `objects` noch nicht (Exit-Code 2), sagt der Mod, wie man `leno` einrichtet. Endet `leno` mit einem anderen Fehler, braucht es zu lange, ist die Ausgabe zu groß oder nicht lesbar, steht „leno hat keine lesbare Übersicht geliefert“ mit dem Grund da.
