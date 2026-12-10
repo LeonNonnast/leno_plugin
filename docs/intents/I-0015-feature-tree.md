@@ -27,7 +27,7 @@ tasks:
     title: Reiter „Arbeit“ als Baum je Feature mit den Gruppen Kriterien, Fragen und Entscheidungen, Tasks; „ohne Feature“, Gruppe Prüfmeldungen, Liste „Zu erledigen“ entfällt, Erledigtes ausgegraut; Tests aus der echten Ausgabe von leno
     duties: [test]
     covers: [AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-14]
-    status: open
+    status: done
   - id: T5
     title: Filter „Offen“/„Alle“ mit der Taste f, Anzeige des geltenden Filters
     duties: [test]

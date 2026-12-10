@@ -1,25 +1,17 @@
-// Reiter „Arbeit“: oben die Kette der Objekte, darunter die Arbeit als Baum Feature → Intent → Task
-// mit den Entscheidungen beim Feature und allem Übrigen unter „ohne Feature“ (Feature
-// nested-overview), darunter die Liste „Zu erledigen“ (Feature work-progress).
+// Reiter „Arbeit“ (Feature feature-tree): oben die Kette der Objekte, darunter je Feature ein Baum
+// mit den Gruppen „Kriterien“, „Fragen und Entscheidungen“ und „Tasks“, alles Übrige unter „ohne
+// Feature“ und darunter die Prüfmeldungen. Erledigtes steht ausgegraut da.
 //
-// Im Baum klappt das Zeichen links (▸ zu, ▾ offen) per Klick oder Enter; ein Klick auf den Text legt
-// einen Verweis ins Eingabefeld. Beim Öffnen sind genau die Features offen, an denen gerade
-// gearbeitet wird. Bricht eine Zeile um, steht die Fortsetzung unter dem Text; Balken und Zahl
-// stehen in einem eigenen Block rechts und bleiben zusammen. In der Liste sitzt rechts „annehmen“
-// (Entscheidung) oder „bearbeiten“ (alles andere). Abgeschickt wird nie.
+// Das Zeichen links (▸ zu, ▾ offen) klappt per Klick oder Enter; ein Klick auf den Text legt einen
+// Verweis ins Eingabefeld. Beim Öffnen sind die Features offen, an denen gerade gearbeitet wird.
+// Bricht eine Zeile um, steht die Fortsetzung unter dem Text; Balken und Zahl stehen in einem
+// eigenen Block rechts und bleiben zusammen. Abgeschickt wird nie.
 
 import type { RenderElement } from 'claude-code'
 
 import type { TreeNode } from '../../types'
-import { CHAIN, NOTHING_TO_DO, barOf, editOf, todoRef } from '../work'
+import { CHAIN, barOf, nodeRef } from '../work'
 import type { Tab, TabContext } from './tab'
-
-const TONE = {
-  decision: { color: 'warning' },
-  task: {},
-  proposal: {},
-  finding: { dimColor: true },
-} as const
 
 const NODE_TONE: Record<NonNullable<TreeNode['tone']>, { dimColor?: boolean; color?: string }> = {
   normal: {},
@@ -28,14 +20,16 @@ const NODE_TONE: Record<NonNullable<TreeNode['tone']>, { dimColor?: boolean; col
   success: { color: 'success' },
 }
 
+/** Zeilen, die nur andere Zeilen zusammenfassen: Feature, Gruppe, „ohne Feature“, Prüfmeldungen. */
+const isHead = (n: TreeNode) => n.kind === 'feature' || n.kind === 'none' || n.kind === 'findings' || n.kind === 'group'
+
 /** Eine Zeile des Baums und, wenn sie offen ist, ihre Unterzeilen. */
 function treeRows(c: TabContext, n: TreeNode, depth: number): RenderElement[] {
   const { Box, Button, Text } = c.ui
   const hasChildren = n.children.length > 0
   const isOpen = hasChildren && c.isOpenOr(n.key, n.isOpenAtStart)
-  const isHead = n.kind === 'feature' || n.kind === 'none'
   const label = (
-    <Text {...NODE_TONE[n.tone ?? 'normal']} bold={isHead} wrap="wrap">
+    <Text {...NODE_TONE[n.tone ?? 'normal']} bold={isHead(n)} wrap="wrap">
       {n.text}
       {!n.progress && n.note ? (
         <Text dimColor bold={false}>
@@ -46,11 +40,23 @@ function treeRows(c: TabContext, n: TreeNode, depth: number): RenderElement[] {
   )
   const t = n.target
   const p = n.progress
+  const toggle = () => c.toggleOr(n.key, n.isOpenAtStart)
+  const fill = c.fill
+  // Gruppen klappen auch über den Text; Einträge mit Datei legen einen Verweis ins Eingabefeld,
+  // Prüfmeldungen ohne Datei ihren Text.
+  const press =
+    n.kind === 'group' || n.kind === 'none' || n.kind === 'findings'
+      ? toggle
+      : t
+        ? () => c.toChat(t)
+        : n.kind === 'finding' && fill
+          ? () => fill(nodeRef(n, c.ref))
+          : undefined
   return [
     <Box key={`tree-${n.key}`} flexDirection="row" gap={1} paddingLeft={depth * 2}>
       <Box flexShrink={0} width={1}>
         {hasChildren ? (
-          <Button key={`toggle-${n.key}`} plain onPress={() => c.toggleOr(n.key, n.isOpenAtStart)}>
+          <Button key={`toggle-${n.key}`} plain onPress={toggle}>
             <Text>{isOpen ? '▾' : '▸'}</Text>
           </Button>
         ) : (
@@ -58,8 +64,8 @@ function treeRows(c: TabContext, n: TreeNode, depth: number): RenderElement[] {
         )}
       </Box>
       <Box flexShrink={1} flexGrow={1}>
-        {t ? (
-          <Button key={`row-${n.key}`} plain onPress={() => c.toChat(t)}>
+        {press ? (
+          <Button key={`row-${n.key}`} plain onPress={press}>
             {label}
           </Button>
         ) : (
@@ -83,52 +89,16 @@ export const work: Tab = {
   key: 'work',
   label: 'Arbeit',
   render: c => {
-    const { ui, loaded, toChat, ref, fill, accept, notice } = c
-    const { Box, Button, Text } = ui
-    const w = loaded.work ?? { bars: [], todo: [], tree: [] }
+    const { ui, loaded, notice } = c
+    const { Box, Text } = ui
+    const tree = loaded.work?.tree ?? []
     return (
       <Box flexDirection="column">
         <Text dimColor wrap="wrap">{CHAIN}</Text>
 
         <Box flexDirection="column" marginTop={1}>
-          <Text bold>Features und Arbeit</Text>
-          {w.tree.length === 0 ? <Text dimColor>  keine Features</Text> : null}
-          {w.tree.flatMap(n => treeRows(c, n, 0))}
-        </Box>
-
-        <Box flexDirection="column" marginTop={1}>
-          <Text bold>{`Zu erledigen (${w.todo.length})`}</Text>
-          {w.todo.length === 0 ? <Text dimColor>{`  ${NOTHING_TO_DO}`}</Text> : null}
-          {w.todo.map(d => {
-            const line = (
-              <Text {...TONE[d.kind]} wrap="truncate-end">
-                {`  ${d.text}`}
-                <Text dimColor>{`  ${d.note}`}</Text>
-              </Text>
-            )
-            const t = d.target
-            const id = d.accept
-            // Ohne Datei legt der Klick den Text des Eintrags ins Eingabefeld.
-            const press = t ? () => toChat(t) : fill ? () => fill(todoRef(d, ref)) : undefined
-            return (
-              <Box key={`todo-${d.key}`} flexDirection="row" justifyContent="space-between" gap={1}>
-                <Box flexShrink={1}>
-                  {press ? (
-                    <Button key={`row-${d.key}`} plain onPress={press}>
-                      {line}
-                    </Button>
-                  ) : (
-                    line
-                  )}
-                </Box>
-                {id && accept ? (
-                  <Button key={`accept-${d.key}`} label="annehmen" plain onPress={() => accept(id)} />
-                ) : fill ? (
-                  <Button key={`edit-${d.key}`} label="bearbeiten" plain dimColor onPress={() => fill(editOf(todoRef(d, ref)))} />
-                ) : null}
-              </Box>
-            )
-          })}
+          {tree.length === 0 ? <Text dimColor>  keine Features</Text> : null}
+          {tree.flatMap(n => treeRows(c, n, 0))}
         </Box>
 
         {notice ? (
@@ -137,7 +107,7 @@ export const work: Tab = {
           </Box>
         ) : null}
         <Text dimColor wrap="wrap">
-          ▸ und ▾ klappen auf und zu. Klick auf einen Eintrag legt einen Verweis ins Eingabefeld. „bearbeiten“ legt eine fertige Anweisung dazu, abgeschickt wird erst von dir. „annehmen“ setzt die Entscheidung auf angenommen.
+          ▸ und ▾ klappen auf und zu. Klick auf einen Eintrag legt einen Verweis ins Eingabefeld, abgeschickt wird erst von dir.
         </Text>
       </Box>
     )

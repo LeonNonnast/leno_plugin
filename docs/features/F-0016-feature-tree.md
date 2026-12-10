@@ -23,6 +23,7 @@ Den Baum bildet der Mod aus `leno objects --json` (Beziehungen, `criteria`, `pro
 
 ### Erledigtes und Filter
 - Erledigtes steht ausgegraut da, Offenes in normaler Schrift, vorgeschlagene Entscheidungen hervorgehoben.
+- Erledigte und abgebrochene Tasks stehen einzeln ausgegraut unter ihrem Intent; die Zusammenfassung „n erledigt, m abgebrochen“ aus nested-overview entfällt, weil der Filter sie ausblendet.
 - Ein Filter schaltet zwischen „Offen“ und „Alle“; die Taste `f` schaltet um, solange der Bereich die Tasten hat. Oben im Reiter steht, welcher Filter gilt und wie man umschaltet.
 - „Offen“ blendet Erledigtes aus. Ein Feature, in dem nichts mehr offen ist, entfällt dann ganz; ohne offene Einträge steht „nichts offen“ da.
 - Beim Öffnen gilt „Offen“ (Vorschlag, offen). Die Wahl bleibt, solange der Bereich offen ist.

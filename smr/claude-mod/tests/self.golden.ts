@@ -13,19 +13,19 @@ export const SELF = {
       "key": "features",
       "label": "Features",
       "labelOne": "Feature",
-      "value": 15
+      "value": 16
     },
     {
       "key": "criteria_done",
       "label": "erledigte Akzeptanzkriterien",
       "labelOne": "erledigtes Akzeptanzkriterium",
-      "value": 83
+      "value": 85
     },
     {
       "key": "criteria",
       "label": "Akzeptanzkriterien",
       "labelOne": "Akzeptanzkriterium",
-      "value": 125
+      "value": 139
     },
     {
       "key": "decisions",
@@ -37,13 +37,13 @@ export const SELF = {
       "key": "intents",
       "label": "Intents in Arbeit",
       "labelOne": "Intent in Arbeit",
-      "value": 5
+      "value": 6
     },
     {
       "key": "tasks",
       "label": "offene Tasks",
       "labelOne": "offener Task",
-      "value": 21
+      "value": 26
     },
     {
       "key": "findings",
@@ -346,8 +346,8 @@ export const SELF = {
       "adr": 6,
       "component": 4,
       "concept": 5,
-      "feature": 15,
-      "intent": 14,
+      "feature": 16,
+      "intent": 15,
       "findings": 0
     },
     "objects": [
@@ -485,6 +485,12 @@ export const SELF = {
             "name": "setup",
             "part": "command",
             "path": "cli/cmd/leno/cmd_setup.go",
+            "component": null
+          },
+          {
+            "name": "show",
+            "part": "command",
+            "path": "cli/cmd/leno/cmd_show.go",
             "component": null
           },
           {
@@ -2253,15 +2259,15 @@ export const SELF = {
             "text": "| Eintrag ohne Datei, z. B. Prüfmeldung zum ganzen Repo | Klick legt den Text des Eintrags in „…“ ins Eingabefeld, „bearbeiten“ „Bearbeite „…““ (Vorschlag, offen) |"
           },
           {
-            "line": 55,
+            "line": 56,
             "text": "Offen: Woran ist ein ungeklärter Vorschlag erkennbar? Vorschlag: das Kennzeichen „(Vorschlag, offen)“ und der Abschnitt „Verweise und offene Fachfragen“ mit „Offen:“."
           },
           {
-            "line": 56,
+            "line": 57,
             "text": "Offen: Zählen Tasks auf ungemergten Branches zum Fortschritt (in intent-workflow als Vorschlag offen)?"
           },
           {
-            "line": 57,
+            "line": 58,
             "text": "Offen: Braucht `leno adr accept` die Zustimmung im Chat, oder reicht der Klick?"
           }
         ]
@@ -3145,11 +3151,11 @@ export const SELF = {
             "text": "| `leno` im `PATH` ist älter als das in `~/go/bin` | das im `PATH` gilt; ist es zu alt, nennt der Hinweis zusätzlich das neuere in `~/go/bin` (Vorschlag, offen) |"
           },
           {
-            "line": 60,
+            "line": 61,
             "text": "Offen: Steht der Baum im Reiter „Arbeit“ oder auf der Startseite? Vorschlag: „Arbeit“, weil Start den Überblick über die Vorhaben gibt."
           },
           {
-            "line": 61,
+            "line": 62,
             "text": "Offen: Ein Intent kann mit `covers: [F-xxxx/AC-yy]` Kriterien eines anderen Features abdecken ([feature-ids](F-0012-feature-ids.md) AC-10). Steht er dann auch unter diesem Feature und klappt es auf (AC-04)? Bisher hängt der Baum Intents nur über `feature:` an; so steht dieses Feature ohne Intent und zu da, obwohl daran gearbeitet wird. Vorschlag: Ja, mit dem Hinweis, dass der Intent hier nur Kriterien abdeckt (Vorschlag, offen)."
           }
         ]
@@ -3369,6 +3375,226 @@ export const SELF = {
           {
             "line": 93,
             "text": "Offen: Welche Werte hat „Ausführung“? Vorschlag: „selbst“ und „über Subagenten (Umsetzung, Test, Review, Doku getrennt)“."
+          }
+        ]
+      },
+      {
+        "type": "feature",
+        "id": "F-0016",
+        "title": "Arbeit als Baum je Feature",
+        "path": "docs/features/F-0016-feature-tree.md",
+        "line": 4,
+        "slug": "feature-tree",
+        "story": "Als jemand, der Agenten arbeiten lässt, sehe ich im Reiter „Arbeit“ je Feature an einem Ort, was erfüllt ist, was noch zu klären ist und welche Tasks dazu laufen, und kann eine Entscheidung oder einen Intent erst genau lesen, bevor ich sie annehme, bearbeiten lasse oder in den Chat gebe. So muss ich Kriterien, Fragen, Entscheidungen und Tasks nicht mehr aus getrennten Listen zusammensetzen. Problem und Richtung: [CONCEPT.md](../../CONCEPT.md), Funktionen „Zeigen“ und „Leiten“.",
+        "concept": "CONCEPT.md",
+        "sections": [
+          {
+            "name": "Verhalten und Nutzen",
+            "line": 6
+          },
+          {
+            "name": "Umfang und Grenzen",
+            "line": 11
+          },
+          {
+            "name": "Akzeptanzkriterien",
+            "line": 61
+          },
+          {
+            "name": "Grenzfälle und Fehlerfälle",
+            "line": 77
+          },
+          {
+            "name": "Verweise und offene Fachfragen",
+            "line": 92
+          }
+        ],
+        "criteria": [
+          {
+            "id": "AC-01",
+            "line": 62,
+            "text": "Der Reiter „Arbeit“ zeigt je Feature eine Zeile mit Aufklapp-Zeichen links, Fortschrittsbalken und Kennung mit Name; darunter die Gruppen „Kriterien“, „Fragen und Entscheidungen“ und „Tasks“, Gruppen ohne Einträge entfallen.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-02",
+            "line": 63,
+            "text": "„Kriterien“ zeigt alle Akzeptanzkriterien des Features, abgedeckte als erledigt.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-03",
+            "line": 64,
+            "text": "„Fragen und Entscheidungen“ zeigt die offenen Fachfragen und „(Vorschlag, offen)“-Stellen des Features und die Entscheidungen, auf die es verweist, mit Status.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-04",
+            "line": 65,
+            "text": "„Tasks“ zeigt die Intents zum Feature mit Status und darunter ihre Tasks mit Status.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-05",
+            "line": 66,
+            "text": "Was zu keinem Feature gehört, steht unter „ohne Feature“; die eigene Liste „Zu erledigen“ gibt es nicht mehr, Prüfmeldungen stehen in einer eigenen Gruppe unter dem Baum.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-06",
+            "line": 67,
+            "text": "Erledigtes steht ausgegraut da.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-07",
+            "line": 68,
+            "text": "Die Taste `f` schaltet zwischen „Offen“ und „Alle“; „Offen“ blendet Erledigtes und Features ohne Offenes aus, der Reiter zeigt, welcher Filter gilt.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-08",
+            "line": 69,
+            "text": "Ein Klick auf eine Entscheidung, einen Intent oder eine offene Frage klappt ihre Details auf und wieder zu, ohne etwas ins Eingabefeld zu legen.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-09",
+            "line": 70,
+            "text": "Die Details einer Entscheidung zeigen Status, Kontext, Optionen, Entscheidung und Folgen; die eines Intents Ziel, Tasks, Pflichten, Branch und Stand.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-10",
+            "line": 71,
+            "text": "In den Details stehen [annehmen] (nur bei vorgeschlagener Entscheidung), [bearbeiten] und [@ in den Chat]; nur [@ in den Chat] legt den Verweis ins Eingabefeld, abgeschickt wird nie.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-11",
+            "line": 72,
+            "text": "`leno show <kennung> --json` liefert die Details einer Entscheidung, eines Intents oder eines Features nach dem Vertrag `leno.show/1`; gleiche Dateien und Branches ergeben dieselbe Ausgabe. Der Mod zeigt Details nur aus dieser Ausgabe.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-12",
+            "line": 73,
+            "text": "Nach dem Annehmen nennt `leno adr accept` den nächsten Schritt: auf einem Branch mit aktivem Intent „committen mit `Task: I-xxxx/Tn`“, auf der Basis oder ohne aktiven Intent die Anweisung für einen kurzen Branch mit begründeter Ausnahme; mit `--json` im Feld `next`. Es committet nie selbst.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-13",
+            "line": 74,
+            "text": "Hat das Annehmen im Mod eine Änderung ohne aktiven Intent hinterlassen, zeigt der Mod den nächsten Schritt aus `leno` und den Knopf [Commit-Anweisung in den Chat], der die Anweisung ins Eingabefeld legt, ohne abzuschicken.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-14",
+            "line": 75,
+            "text": "Die Tests des Mods zeigen den Baum mit Gruppen, Filter und Details aus der echten Ausgabe von `leno` für dieses Repo.",
+            "isProposal": false
+          }
+        ],
+        "cases": [
+          {
+            "situation": "Feature ohne Kriterien",
+            "expected": "Zeile ohne Balken mit Hinweis „keine Kriterien“ (work-progress), Gruppe „Kriterien“ entfällt",
+            "line": 80
+          },
+          {
+            "situation": "Entscheidung, auf die mehrere Features verweisen",
+            "expected": "steht bei jedem von ihnen; Annehmen wirkt überall",
+            "line": 81
+          },
+          {
+            "situation": "Intent deckt Kriterien zweier Features ab",
+            "expected": "steht unter beiden; beim fremden Feature mit dem Hinweis „deckt hier nur Kriterien ab“ (Vorschlag, offen)",
+            "line": 82
+          },
+          {
+            "situation": "Filter „Offen“, aber nichts mehr offen",
+            "expected": "Hinweis „nichts offen“ und wie man auf „Alle“ umschaltet",
+            "line": 83
+          },
+          {
+            "situation": "`leno show` kennt die Kennung nicht",
+            "expected": "Details zeigen „nicht gefunden“, Knöpfe außer [@ in den Chat] entfallen",
+            "line": 84
+          },
+          {
+            "situation": "`leno` ist zu alt für `show`",
+            "expected": "Details zeigen „leno ist zu alt“, der Baum selbst bleibt nutzbar",
+            "line": 85
+          },
+          {
+            "situation": "Abschnitt einer Entscheidung fehlt oder ist leer",
+            "expected": "steht als „nicht beschrieben“ da, statt zu fehlen",
+            "line": 86
+          },
+          {
+            "situation": "Intent ohne Branch",
+            "expected": "Details zeigen „kein Branch“",
+            "line": 87
+          },
+          {
+            "situation": "Annehmen auf der Basis mit weiteren offenen Änderungen im Ordner",
+            "expected": "die Anweisung nennt nur die ADR-Datei; andere Änderungen bleiben, wo sie sind",
+            "line": 88
+          },
+          {
+            "situation": "Entscheidung ist schon angenommen",
+            "expected": "kein [annehmen]; `leno adr accept` meldet „nichts geändert“ und keinen nächsten Schritt",
+            "line": 89
+          },
+          {
+            "situation": "Arbeitsordner mit mehreren Repos, Auswahl „alle“",
+            "expected": "Hinweis, dass ein Repo gewählt werden muss ([multi-repo](F-0006-multi-repo.md))",
+            "line": 90
+          }
+        ],
+        "progress": {
+          "covered": [
+            "AC-11",
+            "AC-12"
+          ],
+          "total": 14
+        },
+        "open": [
+          {
+            "line": 18,
+            "text": "**Tasks:** die Intents zum Feature mit Status und darunter ihre Tasks. Zum Feature gehört ein Intent, der es mit `feature:` nennt oder mit `covers:` eines seiner Kriterien abdeckt (Vorschlag, offen; klärt die offene Frage aus nested-overview). Erledigte und abgebrochene Tasks und Intents gelten als erledigt."
+          },
+          {
+            "line": 28,
+            "text": "Beim Öffnen gilt „Offen“ (Vorschlag, offen). Die Wahl bleibt, solange der Bereich offen ist."
+          },
+          {
+            "line": 31,
+            "text": "Die eigene Liste unter dem Baum entfällt: Entscheidungen, offene Tasks und ungeklärte Vorschläge stehen im Baum bei ihrem Feature oder unter „ohne Feature“. Prüfmeldungen gehören zu keiner der drei Gruppen; sie stehen als eigene kurze Gruppe „Prüfmeldungen“ unter dem Baum (Vorschlag, offen)."
+          },
+          {
+            "line": 38,
+            "text": "Kriterien und Tasks haben keine eigenen Details; ein Klick auf sie legt wie bisher einen Verweis ins Eingabefeld (Vorschlag, offen)."
+          },
+          {
+            "line": 51,
+            "text": "Festgelegt (Vorschlag, offen):"
+          },
+          {
+            "line": 82,
+            "text": "| Intent deckt Kriterien zweier Features ab | steht unter beiden; beim fremden Feature mit dem Hinweis „deckt hier nur Kriterien ab“ (Vorschlag, offen) |"
+          },
+          {
+            "line": 94,
+            "text": "Offen: Soll die Leno-Prüfung einen Commit, der nur die Statuszeile eines ADRs ändert, ohne Intent zulassen, wie heute einen Commit, der nur die Intent-Datei ändert? Dann entfiele die Ausnahme beim Annehmen auf der Basis. Vorschlag: vorerst nein, erst wenn sich solche Ausnahmen häufen ([leno-intent](../../leno-guide/skills/leno-intent/SKILL.md), „Ausnahmen häufen sich“)."
+          },
+          {
+            "line": 95,
+            "text": "Offen: Soll `leno adr accept --commit` den kurzen Branch selbst anlegen und committen, ohne den Ordner umzuschalten? Vorschlag: nein, siehe Gründe unter „Nach dem Annehmen“."
+          },
+          {
+            "line": 96,
+            "text": "Offen: Bleibt die Gruppe „Prüfmeldungen“ unter dem Baum, oder hängen Meldungen an dem Feature, dessen Datei sie nennen? Vorschlag: eigene Gruppe, weil viele Meldungen keine Feature-Datei nennen."
           }
         ]
       },
@@ -4049,6 +4275,66 @@ export const SELF = {
             "line": 34
           }
         ]
+      },
+      {
+        "type": "intent",
+        "id": "I-0015",
+        "title": "Arbeit als Baum je Feature",
+        "path": "docs/intents/I-0015-feature-tree.md",
+        "line": 1,
+        "status": "in_progress",
+        "kind": "feature",
+        "feature": "F-0016",
+        "tasks": [
+          {
+            "id": "T1",
+            "title": "Planung angelegt – Feature F-0016 und Intent I-0015 aus Leons Ideen (docs/ideas.md), Lücke „annehmen auf main“ als Kriterium, Verweise in work-progress und nested-overview",
+            "status": "done",
+            "line": 9
+          },
+          {
+            "id": "T2",
+            "title": "leno show <kennung> [--json] liefert Details zu Entscheidung, Intent und Feature; Vertrag leno.show/1 in smr/contract/README.md",
+            "status": "done",
+            "line": 16
+          },
+          {
+            "id": "T3",
+            "title": "leno adr accept nennt nach dem Annehmen den nächsten Schritt (Branch mit aktivem Intent oder Basis), im Text und mit --json im Feld next; committet nie selbst",
+            "status": "done",
+            "line": 21
+          },
+          {
+            "id": "T4",
+            "title": "Reiter „Arbeit“ als Baum je Feature mit den Gruppen Kriterien, Fragen und Entscheidungen, Tasks; „ohne Feature“, Gruppe Prüfmeldungen, Liste „Zu erledigen“ entfällt, Erledigtes ausgegraut; Tests aus der echten Ausgabe von leno",
+            "status": "open",
+            "line": 26
+          },
+          {
+            "id": "T5",
+            "title": "Filter „Offen“/„Alle“ mit der Taste f, Anzeige des geltenden Filters",
+            "status": "open",
+            "line": 31
+          },
+          {
+            "id": "T6",
+            "title": "Details per Klick aus leno show mit den Knöpfen [annehmen], [bearbeiten] und [@ in den Chat]; der Verweis kommt nur noch über den Knopf",
+            "status": "open",
+            "line": 36
+          },
+          {
+            "id": "T7",
+            "title": "Mod zeigt nach dem Annehmen den nächsten Schritt aus leno und den Knopf [Commit-Anweisung in den Chat]",
+            "status": "open",
+            "line": 41
+          },
+          {
+            "id": "T8",
+            "title": "leno show, nächster Schritt nach dem Annehmen und der neue Reiter „Arbeit“ in den Beschreibungen erklärt",
+            "status": "open",
+            "line": 46
+          }
+        ]
       }
     ],
     "relations": [
@@ -4490,6 +4776,11 @@ export const SELF = {
       {
         "kind": "references",
         "from": "feature:F-0009",
+        "to": "feature:F-0016"
+      },
+      {
+        "kind": "references",
+        "from": "feature:F-0009",
         "to": "intent:I-0001"
       },
       {
@@ -4635,6 +4926,11 @@ export const SELF = {
       {
         "kind": "references",
         "from": "feature:F-0014",
+        "to": "feature:F-0016"
+      },
+      {
+        "kind": "references",
+        "from": "feature:F-0014",
         "to": "intent:I-0005"
       },
       {
@@ -4671,6 +4967,31 @@ export const SELF = {
         "kind": "references",
         "from": "feature:F-0015",
         "to": "intent:I-0013"
+      },
+      {
+        "kind": "references",
+        "from": "feature:F-0016",
+        "to": "concept:."
+      },
+      {
+        "kind": "references",
+        "from": "feature:F-0016",
+        "to": "feature:F-0006"
+      },
+      {
+        "kind": "references",
+        "from": "feature:F-0016",
+        "to": "feature:F-0009"
+      },
+      {
+        "kind": "references",
+        "from": "feature:F-0016",
+        "to": "feature:F-0014"
+      },
+      {
+        "kind": "references",
+        "from": "feature:F-0016",
+        "to": "intent:I-0015"
       },
       {
         "kind": "implements",
@@ -5741,6 +6062,91 @@ export const SELF = {
         "kind": "covers",
         "from": "intent:I-0014#T5",
         "to": "feature:F-0013#AC-09"
+      },
+      {
+        "kind": "implements",
+        "from": "intent:I-0015",
+        "to": "feature:F-0016"
+      },
+      {
+        "kind": "references",
+        "from": "intent:I-0015",
+        "to": "intent:I-0006"
+      },
+      {
+        "kind": "references",
+        "from": "intent:I-0015",
+        "to": "intent:I-0011"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0015#T2",
+        "to": "feature:F-0016#AC-11"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0015#T3",
+        "to": "feature:F-0016#AC-12"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0015#T4",
+        "to": "feature:F-0016#AC-01"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0015#T4",
+        "to": "feature:F-0016#AC-02"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0015#T4",
+        "to": "feature:F-0016#AC-03"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0015#T4",
+        "to": "feature:F-0016#AC-04"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0015#T4",
+        "to": "feature:F-0016#AC-05"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0015#T4",
+        "to": "feature:F-0016#AC-06"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0015#T4",
+        "to": "feature:F-0016#AC-14"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0015#T5",
+        "to": "feature:F-0016#AC-07"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0015#T6",
+        "to": "feature:F-0016#AC-08"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0015#T6",
+        "to": "feature:F-0016#AC-09"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0015#T6",
+        "to": "feature:F-0016#AC-10"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0015#T7",
+        "to": "feature:F-0016#AC-13"
       }
     ],
     "findings": []

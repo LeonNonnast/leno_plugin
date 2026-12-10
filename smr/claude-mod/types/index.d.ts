@@ -87,25 +87,14 @@ export type Bar = {
   target?: Target
 }
 
-/** Ein Eintrag der Liste „Zu erledigen“. */
-export type Todo = {
-  key: string
-  kind: 'decision' | 'task' | 'proposal' | 'finding'
-  text: string
-  /** Art und Ort in Alltagssprache. */
-  note: string
-  target?: Target
-  /** Kennung des ADRs, das „annehmen“ annimmt; nur bei vorgeschlagenen Entscheidungen. */
-  accept?: string
-}
-
 /**
- * Eine Zeile im Baum des Reiters „Arbeit“ (Feature nested-overview): Feature, Intent, Task,
- * Entscheidung, die Gruppe „ohne Feature“ oder die zusammengefassten erledigten Tasks.
+ * Eine Zeile im Baum des Reiters „Arbeit“ (Feature feature-tree): Feature, Gruppe („Kriterien“,
+ * „Fragen und Entscheidungen“, „Tasks“), Kriterium, offene Frage, Entscheidung, Intent, Task, die
+ * Gruppe „ohne Feature“ oder die Prüfmeldungen.
  */
 export type TreeNode = {
   key: string
-  kind: 'feature' | 'intent' | 'task' | 'adr' | 'none' | 'done'
+  kind: 'feature' | 'none' | 'group' | 'criterion' | 'question' | 'adr' | 'intent' | 'task' | 'findings' | 'finding'
   text: string
   /** Status oder Fortschritt in Alltagssprache. */
   note: string
@@ -114,12 +103,23 @@ export type TreeNode = {
   tone?: 'normal' | 'dim' | 'warning' | 'success'
   target?: Target
   children: TreeNode[]
-  /** Beim Öffnen aufgeklappt: Features und Intents, an denen gerade gearbeitet wird. */
+  /** Beim Öffnen aufgeklappt: Features, Gruppen und Intents, an denen gerade gearbeitet wird. */
   isOpenAtStart: boolean
+  /** Erledigt: steht ausgegraut da, der Filter „Offen“ blendet es aus. */
+  isDone: boolean
+  /** Ein Klick auf den Text klappt Details auf (Entscheidung, Intent, offene Frage). */
+  hasDetails?: boolean
+  /** Kennung, deren Details `leno show` liefert (Entscheidung, Intent). */
+  show?: string
+  /** Kennung des ADRs, das „annehmen“ annimmt; nur bei vorgeschlagenen Entscheidungen. */
+  accept?: string
 }
 
+/** Filter des Reiters „Arbeit“: nur Offenes oder alles. */
+export type WorkFilter = 'open' | 'all'
+
 /** Inhalt des Reiters „Arbeit“. */
-export type Work = { bars: Bar[]; todo: Todo[]; tree: TreeNode[] }
+export type Work = { tree: TreeNode[] }
 
 /** Ein Worktree aus `leno worktrees --json` (Vertrag leno.worktrees/1), geprüft. */
 export type Worktree = {

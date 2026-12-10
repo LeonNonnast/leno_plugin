@@ -30,7 +30,7 @@ import { ALL, allStatus, chosenRepo, hasChoice, judgeWorkspace, nextWorkspace, p
 const PANE = 'project-overview'
 const TITLE = 'Projektübersicht'
 
-const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-8' })
+const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-9' })
 /** Wurzel des Repos (ohne Git der Arbeitsordner), einmal je Sitzung ermittelt. */
 const placeAtom = atom({ plugin: 'project-overview', key: 'place' } as const, null, { shape: 'place-1' })
 /** Repos des Arbeitsordners; null, solange nicht gelesen oder der Ordner selbst ein Repo ist. */
