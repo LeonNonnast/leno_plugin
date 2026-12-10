@@ -46,7 +46,7 @@ Alle Befehle wirken im Repo des aktuellen Ordners; `--root <ordner>` vor dem Bef
 
 ## CI
 
-Die Prüfung braucht die ganze Historie (`fetch-depth: 0`); den Branch liest `leno` selbst aus `GITHUB_HEAD_REF` bzw. `SYSTEM_PULLREQUEST_SOURCEBRANCH`. Werte aus dem PR kommen über `env:` statt direkt in die Befehlszeile. Actions auf einen Commit-SHA festlegen, Rechte auf `contents: read` beschränken. GitHub Actions (vollständiges Beispiel: [ci.yml](../../../.github/workflows/ci.yml) dieses Repos):
+Die Prüfung braucht die ganze Historie (`fetch-depth: 0`); den Branch liest `leno` selbst aus `GITHUB_HEAD_REF` bzw. `SYSTEM_PULLREQUEST_SOURCEBRANCH`. Werte aus dem PR kommen über `env:` statt direkt in die Befehlszeile. Actions auf einen Commit-SHA festlegen, Rechte auf `contents: read` beschränken. GitHub Actions (vollständiges Beispiel im Repo my-plugins: `.github/workflows/ci.yml`):
 
 ```yaml
 - uses: actions/checkout@<commit-sha> # vX.Y.Z
