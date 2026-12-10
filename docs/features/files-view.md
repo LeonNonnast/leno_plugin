@@ -33,4 +33,4 @@ Nicht dazu gehören: Inhalt der Änderungen (Diff), Dateien außerhalb des Repos
 
 ## Verweise und offene Fachfragen
 - Arbeitsstand: [I-0008](../intents/I-0008-files-view.md); baut auf [object-model](object-model.md) auf (Vertrag und Aufruf).
-- Offen: Gehören untracked Ordner als ein Eintrag oder als einzelne Dateien in die Liste?
+- Offen: Gehören untracked Ordner als ein Eintrag oder als einzelne Dateien in die Liste? Umgesetzt sind einzelne Dateien (Vorschlag, offen).

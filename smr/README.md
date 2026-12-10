@@ -4,7 +4,7 @@ smr zeigt, was in einem Repo ansteht: Features, Entscheidungen (ADRs) und die la
 
 | Ordner | Inhalt |
 | --- | --- |
-| `contract/` | Form der Objektausgabe von `leno` |
+| `contract/` | Form der Ausgaben von `leno`: Objekte ([leno.objects/1](contract/README.md)), geänderte Dateien ([leno.files/1](contract/files.md)) |
 | `claude-mod/` | Mod für Claude Code: Bereich „Projektübersicht“ mit Reitern neben dem Chat und Statuszeile |
 | `vscode/` | VS-Code-Ansicht „Projektübersicht“ im Explorer |
 
@@ -16,9 +16,9 @@ Beide Oberflächen brauchen `leno` im `PATH` ([Bauen](../cli/README.md)), z. B. 
 claude --plugin-dir smr/claude-mod
 ```
 
-Im Chat `/project-overview` eingeben. Der Bereich hat fünf Reiter: Start, Architektur, Arbeit, Dateien, Worktrees; ← und → blättern, 1 bis 5 wählen direkt, r lädt neu. Start zeigt oben die Kennzahlen, darunter Features, Entscheidungen, offene Arbeit (geplant, in Arbeit, in Prüfung) und die Prüfmeldungen von `leno`. Die übrigen Reiter sagen, mit welchem Intent ihr Inhalt folgt. Ein Klick auf eine Zeile legt einen Verweis wie `@file:docs/intents/I-0002-project-overview.md:12` ins Eingabefeld, sodass du direkt dazu weiterfragen kannst. Die Statuszeile nennt den Intent in Arbeit und wie viele seiner Schritte erledigt sind.
+Im Chat `/project-overview` eingeben. Der Bereich hat fünf Reiter: Start, Architektur, Arbeit, Dateien, Worktrees; ← und → blättern, 1 bis 5 wählen direkt, r lädt neu. Start zeigt oben die Kennzahlen, darunter Features, Entscheidungen, offene Arbeit (geplant, in Arbeit, in Prüfung) und die Prüfmeldungen von `leno`. Dateien zeigt, welche Dateien im Repo gerade neu (`+`), geändert (`M`), gelöscht (`−`) oder umbenannt (`R`) sind, mit der Gesamtzahl oben; Quelle ist `leno files --json`, also `git status`. Was sich gerade geändert hat, leuchtet etwa zwei Sekunden auf. Die übrigen Reiter sagen, mit welchem Intent ihr Inhalt folgt. Ein Klick auf eine Zeile legt einen Verweis wie `@file:docs/intents/I-0002-project-overview.md:12` ins Eingabefeld, sodass du direkt dazu weiterfragen kannst. Die Statuszeile nennt den Intent in Arbeit und wie viele seiner Schritte erledigt sind.
 
-Live mitlesen: Der Bereich liest nach jeder Antwort im Chat neu. Wer am Mod selbst arbeitet, startet Claude Code mit `--plugin-dir smr/claude-mod` aus dem Worktree, in dem er arbeitet; Änderungen am Mod lädt Claude Code dann am Ende jeder Antwort neu.
+Live mitlesen: Der Bereich liest nach jeder Antwort im Chat neu, den Reiter Dateien zusätzlich kurz nachdem der Agent eine Datei geschrieben hat (Edit, Write); du musst dafür nichts tun. Änderungen über die Shell erscheinen spätestens nach der Antwort oder mit r. Wer am Mod selbst arbeitet, startet Claude Code mit `--plugin-dir smr/claude-mod` aus dem Worktree, in dem er arbeitet; Änderungen am Mod lädt Claude Code dann am Ende jeder Antwort neu.
 
 Prüfen: `claude plugin validate smr/claude-mod` und `claude plugin test smr/claude-mod`.
 

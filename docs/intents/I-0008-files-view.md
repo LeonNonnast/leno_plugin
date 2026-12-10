@@ -2,7 +2,7 @@
 id: I-0008
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Geänderte Dateien live"
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: review          # planned | in_progress | review | done | cancelled
 feature: files-view
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -24,7 +24,7 @@ tasks:
   - id: T4
     title: Reiter „Dateien“ in der Beschreibung von smr erklärt
     duties: ["docs:smr/README.md"]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
