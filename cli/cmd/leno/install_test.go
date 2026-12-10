@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 // fakeClaude spielt claude plugin … mit Zustand in Dateien nach.
@@ -142,4 +143,45 @@ func TestInstallNoMarketplace(t *testing.T) {
 	if code != 1 || !strings.Contains(errOut, "Kein Marketplace gefunden") || !strings.Contains(errOut, "→ Weiter: --from") {
 		t.Fatalf("code=%d err=%s", code, errOut)
 	}
+}
+
+// fakeCodex antwortet auf die Liste der Marketplaces, hängt aber bei
+// plugin list wie codex-cli 0.168.0 auf manchen Rechnern.
+const fakeCodex = `#!/usr/bin/env sh
+case "$1 $2 $3" in
+"plugin marketplace list") echo '{"marketplaces":[]}' ;;
+"plugin list --json") sleep 30; echo '{"installed":[]}' ;;
+*) echo "unbekannt: $*" >&2; exit 2 ;;
+esac
+`
+
+// AC-09: Ein hängender Client hält leno nicht auf; die Zeitgrenze kommt
+// im Test aus LENO_CLIENT_TIMEOUT.
+func TestInstallHangingCodex(t *testing.T) {
+	p, err := exec.LookPath("sleep")
+	if err != nil {
+		t.Skip("sleep fehlt")
+	}
+	mp, _ := installWorld(t)
+	dirs := filepath.SplitList(os.Getenv("PATH"))
+	if err := os.WriteFile(filepath.Join(dirs[0], "codex"), []byte(fakeCodex), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(p, filepath.Join(dirs[1], "sleep")); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("LENO_CLIENT_TIMEOUT", "1")
+	start := time.Now()
+	code, out, _ := call("--root", mp, "doctor")
+	if d := time.Since(start); d > 15*time.Second {
+		t.Fatalf("doctor dauerte %s", d)
+	}
+	want := "Codex antwortet nicht auf `codex plugin list` (nach 1 s abgebrochen) – Stand nicht lesbar; Einrichten von Hand: `codex plugin marketplace add " + shellQuoteTest(mp) + "` und `codex plugin add guide@my-plugins`."
+	if code != 1 || !strings.Contains(out, want) || !strings.Contains(out, "Claude Code ist nicht auf dem aktuellen Stand.") {
+		t.Fatalf("code=%d\n%s", code, out)
+	}
+}
+
+func shellQuoteTest(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }

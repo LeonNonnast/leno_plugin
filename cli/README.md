@@ -10,7 +10,7 @@ Go ab 1.23, nur Standardbibliothek. Aus diesem Ordner:
 go build -o leno ./cmd/leno
 ```
 
-Zum Benutzen `go install ./cmd/leno`; das legt `leno` nach `GOBIN`, sonst `GOPATH/bin` (meist `~/go/bin`). Liegt dieser Ordner nicht im `PATH`, findet der Mod `leno` trotzdem und sagt das; Hook und Shell brauchen ihn im `PATH`.
+Zum Benutzen installieren, in den `PATH` aufnehmen und aktualisieren: [README im Stamm](../README.md#einrichten). Liegt `leno` nicht im `PATH`, findet der Mod es trotzdem in `GOBIN` bzw. `GOPATH/bin` und sagt das; Hook und Shell brauchen es im `PATH`.
 
 Außerhalb eines Git-Repos (z. B. aus einem entpackten Archiv) und in manchen Worktrees braucht `go build` bzw. `go install` zusätzlich `-buildvcs=false`. Die Version setzt `-ldflags "-X main.version=<version>"`, sonst `dev`. Das gebaute Programm nicht einchecken.
 
@@ -40,7 +40,7 @@ Arbeiten mit Intents ([intent-workflow](../docs/features/F-0005-intent-workflow.
 
 Abläufe für Prompts ([workflow-builder](../docs/features/F-0015-workflow-builder.md)): `leno workflows`, `leno workflow render` und `leno skills`, Code in `internal/workflows/` und `internal/skills/` (nicht zu verwechseln mit `internal/workflow/`). Die Standard-Abläufe stehen im Leno Guide (`leno-guide/workflows/`); `leno` bettet eine Kopie unter `internal/workflows/std/` ein ([ADR-0007](../docs/adr/ADR-0007-workflow-templates.md)). Nach einer Änderung dort `go generate ./...` ausführen; `TestStdCopy` meldet eine veraltete Kopie. Die Testdaten des Mods schreibt `go test ./cmd/leno -run TestModWorkflows -self`.
 
-Installation ([installation](../docs/features/F-0004-installation.md)): `leno install`, `leno doctor` und `leno uninstall` liegen in `internal/install/`. Sie rufen nur die Befehle der Clients auf (`claude plugin …`, `codex plugin …`) und lesen deren `--json`-Ausgabe; ein Mod wird mit `component.IsMod` erkannt. Die Schreibrechte prüft `leno` vorab nur unter Unix; sonst meldet der Client selbst den Fehler. Tests rufen nie einen echten Client auf: `internal/install` spielt beide in Go nach, `cmd/leno/install_test.go` legt ein Skript `claude` in einen temporären `PATH` und setzt `HOME` auf einen temporären Ordner.
+Installation ([installation](../docs/features/F-0004-installation.md)): `leno install`, `leno doctor` und `leno uninstall` liegen in `internal/install/`. Sie rufen nur die Befehle der Clients auf (`claude plugin …`, `codex plugin …`) und lesen deren `--json`-Ausgabe; ein Mod wird mit `component.IsMod` erkannt. Jeder Aufruf hat eine Zeitgrenze (`DefaultTimeout`, `LENO_CLIENT_TIMEOUT`) und eine leere Eingabe; hängt ein Client, liefert er `TimeoutError`, und die Meldung nennt die Befehle von Hand (`manual`). Unter Unix läuft der Client in einer eigenen Prozessgruppe; Zeitgrenze und Strg+C beenden die ganze Gruppe (`procgroup_unix.go`). Die Schreibrechte prüft `leno` vorab nur unter Unix; sonst meldet der Client selbst den Fehler. Tests rufen nie einen echten Client auf: `internal/install` spielt beide in Go nach, `cmd/leno/install_test.go` legt Skripte `claude` und (hängend) `codex` in einen temporären `PATH` und setzt `HOME` auf einen temporären Ordner.
 
 ## Prüfen
 

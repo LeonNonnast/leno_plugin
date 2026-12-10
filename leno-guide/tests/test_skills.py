@@ -15,7 +15,7 @@ PENDING_REFS = set()
 # Links aus dem Plugin-Ordner hinaus. Nur das README des Plugins, das man im Repo liest, darf das.
 EXTERNAL_LINKS = {
     ('README.md', '../docs/features/F-0005-intent-workflow.md'),
-    ('README.md', '../cli/README.md'),
+    ('README.md', '../README.md'),
     ('README.md', '../docs/inbox/N-0004-pruefen-ob-codex-die-hooks-des-plugins.md'),
 }
 

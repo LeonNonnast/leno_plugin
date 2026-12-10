@@ -19,13 +19,13 @@ export const SELF = {
       "key": "criteria_done",
       "label": "erledigte Akzeptanzkriterien",
       "labelOne": "erledigtes Akzeptanzkriterium",
-      "value": 145
+      "value": 147
     },
     {
       "key": "criteria",
       "label": "Akzeptanzkriterien",
       "labelOne": "Akzeptanzkriterium",
-      "value": 146
+      "value": 148
     },
     {
       "key": "decisions",
@@ -55,7 +55,7 @@ export const SELF = {
       "key": "inbox",
       "label": "neue Einträge im Eingang",
       "labelOne": "neuer Eintrag im Eingang",
-      "value": 2
+      "value": 4
     }
   ],
   "concepts": [
@@ -356,8 +356,8 @@ export const SELF = {
       "component": 5,
       "concept": 5,
       "feature": 16,
-      "intent": 17,
-      "note": 4,
+      "intent": 18,
+      "note": 6,
       "findings": 0
     },
     "objects": [
@@ -589,8 +589,16 @@ export const SELF = {
             ]
           },
           {
-            "text": "Nach dem Erfassen nennt `leno note add` den nächsten Schritt wie `leno adr accept`; `leno note next` und der Reiter „Eingang“ zeigen ihn für noch nicht committete Einträge, ohne aktiven Intent mit Knopf für die Commit-Anweisung (I-0017).",
+            "text": "Einstieg für Fremde im `README.md`; hängt ein Client (z. B. `codex plugin list`), bricht `leno` nach 20 s ab und nennt die Befehle von Hand (I-0018).",
             "line": 24,
+            "section": "",
+            "intents": [
+              "I-0018"
+            ]
+          },
+          {
+            "text": "Nach dem Erfassen nennt `leno note add` den nächsten Schritt wie `leno adr accept`; `leno note next` und der Reiter „Eingang“ zeigen ihn für noch nicht committete Einträge, ohne aktiven Intent mit Knopf für die Commit-Anweisung (I-0017).",
+            "line": 25,
             "section": "",
             "intents": [
               "I-0017"
@@ -598,7 +606,7 @@ export const SELF = {
           },
           {
             "text": "Nacharbeit an erledigten Intents über einen Folge-Intent (`leno intent new --followup`); die Commit-Prüfung nennt diesen Weg und prüft bei `git commit --amend` den ganzen Commit (I-0017).",
-            "line": 25,
+            "line": 26,
             "section": "",
             "intents": [
               "I-0017"
@@ -622,6 +630,7 @@ export const SELF = {
           "I-0014",
           "I-0015",
           "I-0016",
+          "I-0018",
           "I-0017"
         ]
       },
@@ -1519,11 +1528,11 @@ export const SELF = {
           },
           {
             "name": "Grenzfälle und Fehlerfälle",
-            "line": 28
+            "line": 30
           },
           {
             "name": "Verweise und offene Fachfragen",
-            "line": 44
+            "line": 47
           }
         ],
         "criteria": [
@@ -1568,63 +1577,80 @@ export const SELF = {
             "line": 26,
             "text": "Jeder Befehl meldet am Ende in Alltagssprache, was er getan hat; auf Wunsch auch maschinenlesbar.",
             "isProposal": false
+          },
+          {
+            "id": "AC-08",
+            "line": 27,
+            "text": "Wer das Repo zum ersten Mal sieht, findet im README im Stamm, was er braucht und welche Schritte `leno` und die Plugins einrichten, prüfen, aktualisieren und entfernen, ohne weitere Dateien lesen zu müssen.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-09",
+            "line": 28,
+            "text": "Antwortet ein Client nicht innerhalb einer kurzen Zeitgrenze, bricht `leno` den Aufruf ab, nennt den Aufruf, der hängt, und die Befehle zum Einrichten bzw. Entfernen von Hand; die übrigen Clients werden trotzdem bearbeitet.",
+            "isProposal": false
           }
         ],
         "cases": [
           {
             "situation": "Kein Client installiert",
             "expected": "Verständliche Meldung, nichts wird verändert",
-            "line": 32
+            "line": 34
           },
           {
             "situation": "Plugin im Client schon von Hand installiert",
             "expected": "Wird erkannt und übernommen, nicht doppelt installiert",
-            "line": 33
+            "line": 35
           },
           {
             "situation": "Installation bricht mittendrin ab",
             "expected": "Erneuter Aufruf setzt sauber fort",
-            "line": 34
+            "line": 36
           },
           {
             "situation": "Ein Plugin gibt es für einen Client nicht (z. B. Mod nur Claude Code)",
             "expected": "Wird für diesen Client übersprungen und so gemeldet; ein Mod ist erkennbar wie in [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md)",
-            "line": 35
+            "line": 37
           },
           {
             "situation": "Marketplace gleichen Namens ist im Client aus einem anderen Ordner eingetragen",
             "expected": "Bleibt beim Einrichten und Entfernen unverändert; Meldung mit beiden Orten und dem nächsten Schritt, der Client wird übersprungen. Entfernen ohne Blick auf den Ort nur, wenn der Name ausdrücklich genannt ist (Vorschlag, offen)",
-            "line": 36
+            "line": 38
           },
           {
             "situation": "Ordner des Marketplace gibt es nicht mehr",
             "expected": "Entfernen geht über den Namen des Marketplace; fehlt er, nennt die Meldung die eingetragenen Namen",
-            "line": 37
+            "line": 39
           },
           {
             "situation": "Plugin ohne Versionsangabe",
             "expected": "Wird installiert; ob es eine neuere Fassung gibt, ist nicht erkennbar, das wird gemeldet. Aktualisiert wird nur, wenn sich die Version ändert (Vorschlag, offen)",
-            "line": 38
+            "line": 40
           },
           {
             "situation": "Name eines Plugins oder des Marketplace mit unzulässigen Zeichen",
             "expected": "Wird übersprungen bzw. abgelehnt und so gemeldet; zulässig sind Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich, vorne Buchstabe oder Ziffer (Vorschlag, offen)",
-            "line": 39
+            "line": 41
+          },
+          {
+            "situation": "Client antwortet nicht (z. B. hängt `codex plugin list`)",
+            "expected": "Nach 20 s abgebrochen, Client gilt als gescheitert; Meldung mit dem hängenden Aufruf und den Befehlen von Hand, die übrigen Clients laufen weiter. Die Zeitgrenze ändert `LENO_CLIENT_TIMEOUT` (Vorschlag, offen)",
+            "line": 42
           },
           {
             "situation": "Stand nach dem Ändern nicht lesbar",
             "expected": "Gilt nicht als erledigt; Meldung, dass der Stand nicht prüfbar ist",
-            "line": 40
+            "line": 43
           },
           {
             "situation": "Aufruf ohne Bestätigung",
             "expected": "Zeigt nur, was geschehen würde; nichts wird verändert",
-            "line": 41
+            "line": 44
           },
           {
             "situation": "Keine Schreibrechte im Konfigurationsordner eines Clients",
             "expected": "Meldung mit betroffenem Ordner, übrige Clients werden eingerichtet",
-            "line": 42
+            "line": 45
           }
         ],
         "progress": {
@@ -1635,9 +1661,11 @@ export const SELF = {
             "AC-04",
             "AC-05",
             "AC-06",
-            "AC-07"
+            "AC-07",
+            "AC-08",
+            "AC-09"
           ],
-          "total": 7
+          "total": 9
         },
         "open": [
           {
@@ -1645,27 +1673,31 @@ export const SELF = {
             "text": "Was sich in den Einstellungen eines Clients ändern würde, zeigt `leno` zuerst nur; geändert wird erst mit ausdrücklicher Bestätigung (`--yes`), weil die Einstellungen dem Nutzer gehören (Vorschlag, offen)."
           },
           {
-            "line": 36,
+            "line": 38,
             "text": "| Marketplace gleichen Namens ist im Client aus einem anderen Ordner eingetragen | Bleibt beim Einrichten und Entfernen unverändert; Meldung mit beiden Orten und dem nächsten Schritt, der Client wird übersprungen. Entfernen ohne Blick auf den Ort nur, wenn der Name ausdrücklich genannt ist (Vorschlag, offen) |"
           },
           {
-            "line": 38,
+            "line": 40,
             "text": "| Plugin ohne Versionsangabe | Wird installiert; ob es eine neuere Fassung gibt, ist nicht erkennbar, das wird gemeldet. Aktualisiert wird nur, wenn sich die Version ändert (Vorschlag, offen) |"
           },
           {
-            "line": 39,
+            "line": 41,
             "text": "| Name eines Plugins oder des Marketplace mit unzulässigen Zeichen | Wird übersprungen bzw. abgelehnt und so gemeldet; zulässig sind Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich, vorne Buchstabe oder Ziffer (Vorschlag, offen) |"
           },
           {
-            "line": 47,
-            "text": "Offen: Wie kommt `leno` selbst auf den Rechner (Download, Paketverwaltung, Skript)?"
-          },
-          {
-            "line": 49,
-            "text": "Offen: Ob Codex Hooks aus Plugins lädt, ist ungeprüft."
+            "line": 42,
+            "text": "| Client antwortet nicht (z. B. hängt `codex plugin list`) | Nach 20 s abgebrochen, Client gilt als gescheitert; Meldung mit dem hängenden Aufruf und den Befehlen von Hand, die übrigen Clients laufen weiter. Die Zeitgrenze ändert `LENO_CLIENT_TIMEOUT` (Vorschlag, offen) |"
           },
           {
             "line": 50,
+            "text": "Offen: Wie kommt `leno` selbst auf den Rechner (Download, Paketverwaltung, Skript)? Bis dahin baut man es aus dem Klon ([README](../../README.md))."
+          },
+          {
+            "line": 52,
+            "text": "Offen: Ob Codex Hooks aus Plugins lädt, ist ungeprüft."
+          },
+          {
+            "line": 53,
             "text": "Woher kommt der Marketplace: zunächst nur ein lokaler Ordner – `--from <ordner>`, sonst `marketplace:` aus der Nutzereinstellung `~/.leno/config.yaml`, sonst das Repo, in dem `leno` aufgerufen wird, wenn es ein Marketplace ist (Vorschlag, offen). Git-Repo oder Release bleiben offen."
           }
         ]
@@ -4910,6 +4942,36 @@ export const SELF = {
         ]
       },
       {
+        "type": "intent",
+        "id": "I-0018",
+        "title": "Einstieg für Fremde und Zeitgrenze für hängende Clients",
+        "path": "docs/intents/I-0018-onboarding.md",
+        "line": 1,
+        "status": "done",
+        "kind": "feature",
+        "feature": "F-0004",
+        "tasks": [
+          {
+            "id": "T1",
+            "title": "Planung – Intent I-0018, Kriterien AC-08 (Einstieg für Fremde) und AC-09 (hängender Client) mit Grenzfall in F-0004",
+            "status": "done",
+            "line": 9
+          },
+          {
+            "id": "T2",
+            "title": "Jeder Aufruf eines Clients hat eine Zeitgrenze (20 s, LENO_CLIENT_TIMEOUT) und leere Eingabe; antwortet der Client nicht, meldet leno den Aufruf und die Befehle von Hand (manual in leno.install/1), die übrigen Clients laufen weiter",
+            "status": "done",
+            "line": 13
+          },
+          {
+            "id": "T3",
+            "title": "README im Stamm für jemanden, der das Repo zum ersten Mal sieht; AGENTS.md nennt es, leno-guide/README und cli/README verweisen dorthin statt die Installation zu wiederholen",
+            "status": "done",
+            "line": 18
+          }
+        ]
+      },
+      {
         "type": "note",
         "id": "N-0001",
         "title": "Den Ort des Marketplace-Repos für Feedback zum Plugin aus der Installation lese…",
@@ -4963,6 +5025,34 @@ export const SELF = {
         "about": "I-0001",
         "date": "2026-12-10",
         "text": "Prüfen, ob Codex die Hooks des Plugins leno-guide lädt: Laut Doku liest Codex dieselbe hooks/hooks.json, nachdem sie unter /hooks bestätigt wurde. Erwartet: Sitzungshinweis läuft; die Sperre vor dem Schreiben bleibt vermutlich stumm, weil apply_patch keinen file_path liefert und der Matcher nur Edit, Write, MultiEdit und NotebookEdit kennt. Ergebnis in F-0005 (offene Fachfragen) und im README des Plugins festhalten.",
+        "result": ""
+      },
+      {
+        "type": "note",
+        "id": "N-0005",
+        "title": "leno intent new --followup … in einem Worktree zählt die eigene Branch-ID als v…",
+        "path": "docs/inbox/N-0005-leno-intent-new-followup-in-einem.md",
+        "line": 10,
+        "status": "neu",
+        "kind": "fehler",
+        "from": "agent",
+        "about": "F-0005",
+        "date": "2026-12-10",
+        "text": "leno intent new --followup … in einem Worktree zählt die eigene Branch-ID als vergeben und vergibt die nächste: Der Branch des Worktrees, in dem der Befehl läuft, sollte nicht als fremde Vergabe gelten.",
+        "result": ""
+      },
+      {
+        "type": "note",
+        "id": "N-0006",
+        "title": "leno check range ohne --branch überspringt alle Commits, obwohl ein Branch ausg…",
+        "path": "docs/inbox/N-0006-leno-check-range-ohne-branch.md",
+        "line": 10,
+        "status": "neu",
+        "kind": "fehler",
+        "from": "agent",
+        "about": "F-0005",
+        "date": "2026-12-10",
+        "text": "leno check range ohne --branch überspringt alle Commits, obwohl ein Branch ausgecheckt ist: Ohne CI-Umgebung sollte es den ausgecheckten Branch nehmen statt nichts zu prüfen.",
         "result": ""
       }
     ],
@@ -5181,6 +5271,11 @@ export const SELF = {
         "kind": "references",
         "from": "changelog:2026-12-10",
         "to": "intent:I-0017"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0018"
       },
       {
         "kind": "uses",
@@ -7033,6 +7128,26 @@ export const SELF = {
         "to": "feature:F-0013#AC-13"
       },
       {
+        "kind": "implements",
+        "from": "intent:I-0018",
+        "to": "feature:F-0004"
+      },
+      {
+        "kind": "references",
+        "from": "intent:I-0018",
+        "to": "intent:I-0016"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0018#T2",
+        "to": "feature:F-0004#AC-09"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0018#T3",
+        "to": "feature:F-0004#AC-08"
+      },
+      {
         "kind": "references",
         "from": "note:N-0001",
         "to": "feature:F-0004"
@@ -7046,6 +7161,16 @@ export const SELF = {
         "kind": "references",
         "from": "note:N-0004",
         "to": "intent:I-0001"
+      },
+      {
+        "kind": "references",
+        "from": "note:N-0005",
+        "to": "feature:F-0005"
+      },
+      {
+        "kind": "references",
+        "from": "note:N-0006",
+        "to": "feature:F-0005"
       }
     ],
     "findings": []

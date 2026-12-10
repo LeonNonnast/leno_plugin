@@ -151,8 +151,16 @@ export const CHANGELOG_SELF = {
           ]
         },
         {
-          "text": "Nach dem Erfassen nennt `leno note add` den nächsten Schritt wie `leno adr accept`; `leno note next` und der Reiter „Eingang“ zeigen ihn für noch nicht committete Einträge, ohne aktiven Intent mit Knopf für die Commit-Anweisung (I-0017).",
+          "text": "Einstieg für Fremde im `README.md`; hängt ein Client (z. B. `codex plugin list`), bricht `leno` nach 20 s ab und nennt die Befehle von Hand (I-0018).",
           "line": 24,
+          "section": "",
+          "intents": [
+            "I-0018"
+          ]
+        },
+        {
+          "text": "Nach dem Erfassen nennt `leno note add` den nächsten Schritt wie `leno adr accept`; `leno note next` und der Reiter „Eingang“ zeigen ihn für noch nicht committete Einträge, ohne aktiven Intent mit Knopf für die Commit-Anweisung (I-0017).",
+          "line": 25,
           "section": "",
           "intents": [
             "I-0017"
@@ -160,7 +168,7 @@ export const CHANGELOG_SELF = {
         },
         {
           "text": "Nacharbeit an erledigten Intents über einen Folge-Intent (`leno intent new --followup`); die Commit-Prüfung nennt diesen Weg und prüft bei `git commit --amend` den ganzen Commit (I-0017).",
-          "line": 25,
+          "line": 26,
           "section": "",
           "intents": [
             "I-0017"
@@ -184,20 +192,57 @@ export const CHANGELOG_SELF = {
         "I-0014",
         "I-0015",
         "I-0016",
+        "I-0018",
         "I-0017"
       ]
     }
   ],
   "pending": {
     "since": {
-      "hash": "d28805336a00f53e8c2f69155ea892d7f6dfda6f",
-      "subject": "merge: main (I-0016) in feature/I-0017-followups, leno-guide 0.6.0"
+      "hash": "57cab016f0937e271984122d11e4766c5245dc04",
+      "subject": "docs: README im Stamm als Einstieg für Fremde"
     },
-    "count": 0,
+    "count": 6,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
-    "groups": [],
+    "groups": [
+      {
+        "intent": "I-0018",
+        "title": "Einstieg für Fremde und Zeitgrenze für hängende Clients",
+        "path": "docs/intents/I-0018-onboarding.md",
+        "line": 1,
+        "status": "done",
+        "isKnown": true,
+        "count": 6,
+        "commits": [
+          {
+            "hash": "a5bcfde128a6290facfdee57541856345bc2f1a7",
+            "subject": "docs: zwei Fehler von leno im Eingang"
+          },
+          {
+            "hash": "6b4622c71e2bdd6d65f16c51aa45fa315ce8f7ed",
+            "subject": "docs: README beschreibt, wie Claude Code und Codex den Marketplace nutzen"
+          },
+          {
+            "hash": "435583faa950b70d7ef449a8ac3de7b037f2a94a",
+            "subject": "fix: Strg+C beendet hängende Clients, nächster Schritt mit Weg von Hand"
+          },
+          {
+            "hash": "c48ab062184a3dc7bc9018e0b22c90dc9e39f83d",
+            "subject": "docs: I-0018 auf review"
+          },
+          {
+            "hash": "6da5ed1a48759dcaf6713347edd9bcfce4019597",
+            "subject": "docs: Review-Befunde zum README"
+          },
+          {
+            "hash": "360a9caa33949574f85c089ff57aa0b0a988640b",
+            "subject": "fix: Review-Befunde zur Zeitgrenze der Clients"
+          }
+        ]
+      }
+    ],
     "notes": []
   },
   "findings": []

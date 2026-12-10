@@ -290,6 +290,14 @@ export const WORKFLOWS = {
             {
               "value": "N-0004",
               "label": "N-0004 Prüfen, ob Codex die Hooks des Plugins leno-guide lädt: Laut Doku liest Codex d…"
+            },
+            {
+              "value": "N-0005",
+              "label": "N-0005 leno intent new --followup … in einem Worktree zählt die eigene Branch-ID als v…"
+            },
+            {
+              "value": "N-0006",
+              "label": "N-0006 leno check range ohne --branch überspringt alle Commits, obwohl ein Branch ausg…"
             }
           ],
           "hint": ""

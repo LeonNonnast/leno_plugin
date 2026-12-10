@@ -10,7 +10,8 @@ Hier werden die Projekte `leno-guide` und `show_me_repo` ohne Git-Historie zusam
 
 | Ordner | Inhalt |
 | --- | --- |
-| `leno-guide/` | Plugin für Haltung und Vorgehen mit Manifesten für Claude Code (`.claude-plugin/`) und Codex (`.codex-plugin/`), Installation im [README](leno-guide/README.md); `hooks/hooks.json` hält die Agenten-Hooks für Claude Code (Stand beim Sitzungsstart, Sperre vor dem Schreiben ohne aktiven Intent), wirksam nach der Installation des Plugins |
+| `README.md` | Einstieg für Fremde: was das Repo ist, `leno` und die Plugins einrichten, prüfen, aktualisieren, entfernen, Fehlerbehebung; die einzige Installationsanleitung |
+| `leno-guide/` | Plugin für Haltung und Vorgehen mit Manifesten für Claude Code (`.claude-plugin/`) und Codex (`.codex-plugin/`), Installation im [README im Stamm](README.md); `hooks/hooks.json` hält die Agenten-Hooks für Claude Code (Stand beim Sitzungsstart, Sperre vor dem Schreiben ohne aktiven Intent), wirksam nach der Installation des Plugins |
 | `leno-guide/workflows/` | Standard-Abläufe und Leitplanken für Prompts ([Aufbau](leno-guide/workflows/README.md)); `leno` bettet eine mit `go generate` erzeugte Kopie ein ([ADR-0007](docs/adr/ADR-0007-workflow-templates.md)) |
 | `leno-guide/skills/<name>/` | ein Skill: `SKILL.md`, dazu `references/`, `scripts/`; die Befehle von `leno` beschreibt nur [leno-cli](leno-guide/skills/leno-cli/SKILL.md) |
 | `leno-guide/skills/leno-guide/` | Einstieg in Haltung, Leno-Fragen, Vorgehen und Blickwinkel; `references/session-start.md` regelt, welche Frage in welches Dokument gehört; weist den Agenten an, Behinderungen durch Leno selbst im Eingang festzuhalten ([SKILL.md](leno-guide/skills/leno-guide/SKILL.md)); dazu gemeinsame Werkzeuge (`scripts/`, `references/`): `scripts/leno_common.py` hält die Bausteine der Python-Prüfung `leno-setup/scripts/leno_check.py` (eingefroren, abgelöst durch `leno`, Entfernen offen) |
