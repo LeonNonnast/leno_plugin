@@ -71,7 +71,11 @@ func (r *Report) summarize() {
 			if r.Command == Uninstall {
 				what = "leeren"
 			}
-			r.Next = fmt.Sprintf("%s von Hand %s (Befehle oben); länger warten: LENO_CLIENT_TIMEOUT=60 leno %s%s", c.Name, what, r.Command, r.args)
+			yes := ""
+			if r.Applied {
+				yes = " --yes"
+			}
+			r.Next = fmt.Sprintf("%s von Hand %s (Befehle oben); länger warten: LENO_CLIENT_TIMEOUT=60 leno %s%s%s", c.Name, what, r.Command, r.args, yes)
 		}
 	}
 	if problems && r.Next == "" {

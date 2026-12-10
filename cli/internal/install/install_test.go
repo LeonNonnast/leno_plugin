@@ -751,3 +751,42 @@ func TestClientTimeout(t *testing.T) {
 		}
 	}
 }
+
+// Grenzfälle eines hängenden Clients: Konflikt, uninstall --name, Hängen
+// schon bei der Liste der Marketplaces, nächster Schritt nach --yes.
+func TestHangingClientEdges(t *testing.T) {
+	mp := marketplace(t)
+	// Marketplace aus einem anderen Ort: keine Befehle von Hand.
+	w := newWorld(t, "codex")
+	w.clients["codex"].hang = "plugin list --json"
+	w.clients["codex"].markets["my-plugins"] = t.TempDir()
+	cx := client(run(t, w, Install, mp, false), "codex")
+	if cx.State != Conflict || len(cx.Manual) != 0 || !strings.Contains(cx.Message, "bleibt unverändert") {
+		t.Fatalf("Konflikt: %+v", cx)
+	}
+	// uninstall --name, Marketplace nicht eingetragen: nachsehen.
+	w = newWorld(t, "codex")
+	w.clients["codex"].hang = "plugin list --json"
+	r, err := Run(Options{Command: Uninstall, Name: "my-plugins"}, w.env())
+	if err != nil {
+		t.Fatal(err)
+	}
+	cx = client(r, "codex")
+	if strings.Join(cx.Manual, "|") != "codex plugin list" || !strings.Contains(cx.Message, "nachsehen, ob noch Plugins aus my-plugins installiert sind: `codex plugin list`.") {
+		t.Fatalf("--name: %+v", cx)
+	}
+	// Hängt schon die Liste der Marketplaces, gehört das Eintragen dazu.
+	w = newWorld(t, "codex")
+	w.clients["codex"].hang = "plugin marketplace list --json"
+	cx = client(run(t, w, Doctor, mp, false), "codex")
+	if !strings.HasPrefix(strings.Join(cx.Manual, "|"), "codex plugin marketplace add ") || !strings.Contains(cx.Message, "`codex plugin marketplace list`") {
+		t.Fatalf("Marketplace-Liste: %+v", cx)
+	}
+	// Nach install --yes wiederholt der nächste Schritt --yes.
+	w = newWorld(t, "codex")
+	w.clients["codex"].hang = "plugin list --json"
+	r = run(t, w, Install, mp, true)
+	if !strings.HasSuffix(r.Next, "LENO_CLIENT_TIMEOUT=60 leno install --from "+shellQuote(mp)+" --yes") {
+		t.Fatalf("Weiter: %s", r.Next)
+	}
+}

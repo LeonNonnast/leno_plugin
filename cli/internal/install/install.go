@@ -237,12 +237,25 @@ func runClient(c Client, mp *Marketplace, o Options, apply bool, env Env) Client
 			if st.Known {
 				cr.Marketplace.Action = KeepMarketplace
 			}
+			hang := fmt.Sprintf("%s antwortet nicht auf `%s` (nach %s abgebrochen) – Stand nicht lesbar", c.Name, strings.TrimSuffix(te.Cmd, " --json"), seconds(te.After))
+			if st.Known && mp.Path != "" && !samePlace(st.Source, mp.Path) {
+				// Befehle von Hand träfen den Marketplace aus dem anderen Ort.
+				cr.State = Conflict
+				cr.Message = fmt.Sprintf("%s; der Marketplace %s ist dort aus %s eingetragen, nicht aus %s – %s bleibt unverändert.", hang, mp.Name, st.Source, mp.Path, c.Name)
+				return cr
+			}
 			cr.Manual = manual(c, mp, o.Command, st)
 			what := "Einrichten von Hand"
 			if o.Command == Uninstall {
 				what = "Entfernen von Hand"
 			}
-			cr.Message = fmt.Sprintf("%s antwortet nicht auf `%s` (nach %s abgebrochen) – Stand nicht lesbar; %s: %s.", c.Name, strings.TrimSuffix(te.Cmd, " --json"), seconds(te.After), what, "`"+strings.Join(cr.Manual, "` und `")+"`")
+			if len(cr.Manual) == 0 {
+				// uninstall --name ohne eingetragenen Marketplace: welche
+				// Plugins noch da sind, kann nur der Client selbst zeigen.
+				cr.Manual = []string{c.Program + " plugin list"}
+				what = "nachsehen, ob noch Plugins aus " + mp.Name + " installiert sind"
+			}
+			cr.Message = fmt.Sprintf("%s; %s: %s.", hang, what, "`"+strings.Join(cr.Manual, "` und `")+"`")
 		}
 		return cr
 	}
@@ -271,7 +284,7 @@ func runClient(c Client, mp *Marketplace, o Options, apply bool, env Env) Client
 // Ist die Liste der Marketplaces gelesen, entfällt der Schritt für den
 // Marketplace, wenn er schon (bzw. nicht mehr) eingetragen ist.
 func manual(c Client, mp *Marketplace, command string, st state) []string {
-	var l []string
+	l := []string{}
 	if command == Uninstall {
 		for _, p := range mp.Plugins {
 			if p.Problem == "" && (c.Mods || !p.Mod) {

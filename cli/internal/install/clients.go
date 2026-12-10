@@ -85,7 +85,12 @@ func runner(limit time.Duration) func(prog string, args ...string) (string, erro
 		// Hält ein Kindprozess die Ausgabe offen, wartet Wait nach dem
 		// Abbruch nicht länger als das.
 		cmd.WaitDelay = 2 * time.Second
+		killGroup(cmd)
 		err := cmd.Run()
+		if errors.Is(err, exec.ErrWaitDelay) && cmd.ProcessState != nil && cmd.ProcessState.Success() {
+			// Fertig, nur ein Kindprozess hielt die Ausgabe noch offen.
+			return out.String(), nil
+		}
 		if err != nil {
 			if errors.Is(ctx.Err(), context.DeadlineExceeded) {
 				return out.String(), &TimeoutError{Cmd: strings.Join(append([]string{filepath.Base(prog)}, args...), " "), After: limit}
