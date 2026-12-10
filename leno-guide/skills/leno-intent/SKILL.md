@@ -92,7 +92,7 @@ Ohne Trailer zulässig: Merge-Commits, `fixup!`/`squash!`/`amend!`, Commits auf 
 Regel (Vorschlag, offen; [intent-workflow](../../../docs/features/F-0005-intent-workflow.md#nacharbeit-an-erledigten-intents)):
 
 - Ein Intent auf `done` oder `cancelled` bleibt so. Er wird nicht wieder geöffnet, auch nicht für einen kleinen Befund; sonst sammelt ein schon gemergter Intent neue Arbeit, und Stand und Changelog stimmen nicht mehr.
-- Nacharbeit bekommt einen Folge-Intent: `leno intent new --followup I-0015 --type bugfix "Titel"` ([Befehl](../leno-cli/SKILL.md)). Er verweist im Abschnitt „Bezug und Änderung“ auf den erledigten Intent und übernimmt dessen Feature. Den Typ nach Art der Nacharbeit wählen: `bugfix` für Fehler, `docs` für Dokumentation, `refactoring` für Umbau; `patch` umfasst nur Abhängigkeits- und Testdateien.
+- Nacharbeit bekommt einen Folge-Intent, angelegt über `leno` mit der Option `--followup` und der Kennung des erledigten Intents ([Aufruf](../leno-cli/SKILL.md)). Er verweist im Abschnitt „Bezug und Änderung“ auf den erledigten Intent und übernimmt dessen Feature. Den Typ nach Art der Nacharbeit wählen: `bugfix` für Fehler, `docs` für Dokumentation, `refactoring` für Umbau; `patch` umfasst nur Abhängigkeits- und Testdateien.
 - Die Commit-Prüfung lehnt Arbeit auf dem Branch eines erledigten Intents und Task-Zeilen zu ihm ab und nennt diesen Weg unter „Weiter“.
 - Notausgang: `Leno-Exempt: all – <grund>`, etwa für eine reine Statuskorrektur nach dem Merge. Häufen sich solche Ausnahmen, die Regel überprüfen.
 
