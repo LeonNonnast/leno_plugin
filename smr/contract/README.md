@@ -198,3 +198,16 @@ Den Prompt für das Eingabefeld baut der Mod aus `path`, `intent`, `title` und d
 | `next` | nächster Schritt oder `null`, wenn nichts geändert wurde: `kind` (`commit`: auf diesem Branch committen, mit aktivem Intent samt Task oder auf einem ausgenommenen Branch; `branch`: kurzer Branch mit begründeter Ausnahme; `none`: kein Git-Repository; `unknown`: Stand des Branches nicht ermittelt, etwa bei unlesbarer `leno.yaml`, der Text nennt den Grund), `text` (eine Zeile), `branch` (bei `branch` der Name `docs/<kennung>-accepted`, sonst leer), `instruction` (bei `branch` die Anweisung für den Chat, sonst leer) |
 
 Den Branch ordnet `leno` wie `leno intent current` zu. Auf der Basis oder ohne aktiven Intent nennt `instruction` nur die ADR-Datei und die Zeile `Leno-Exempt: all – Entscheidung <kennung> angenommen, nur die Statuszeile, gehört zu keinem Intent`; andere offene Änderungen bleiben, wo sie sind. Der Mod legt die Anweisung über den Knopf „Commit-Anweisung in den Chat“ ins Eingabefeld, abgeschickt wird erst vom Menschen.
+
+## Vertrag leno.note-next/1
+
+Der Reiter „Eingang“ ruft `leno note next --json`, solange er offen ist ([inbox](../../docs/features/F-0013-inbox.md) AC-12, AC-13). `leno` committet nie selbst; die Ausgabe nennt die neuen Einträge im Eingang des Repos, die noch nicht committet sind (von Git nicht verfolgt oder nur im Index angelegt), und den nächsten Schritt für sie. Geänderte Einträge zählen nicht, sie werden beim Abarbeiten mit der Korrektur committet. Exit-Code 1, wenn sich der Eingang nicht lesen lässt (z. B. `inbox_dir` außerhalb des Repos), dann steht der Grund in `message`; ein `leno`, das `note next` noch nicht kennt, endet mit 2, dann zeigt der Mod keinen Schritt.
+
+| Feld | Inhalt |
+| --- | --- |
+| `format` | `leno.note-next/1`; Regeln wie bei `leno.objects/2` |
+| `notes[]` | die Einträge mit `id` und `path` (relativ zum Repo), nach Kennung; leer ohne Git-Repository |
+| `message` | was ansteht, in Alltagssprache, bei einem Abbruch der Grund |
+| `next` | nächster Schritt oder `null`, wenn nichts ansteht; Felder wie `next` in [leno.adr-accept/1](#vertrag-lenoadr-accept1), bei `branch` heißt der Branch `docs/<kennung>-inbox`, bei mehreren Einträgen `docs/<erste>-<letzte>-inbox` |
+
+Dieselbe Regel und derselbe Code wie nach dem Annehmen: Auf der Basis oder ohne aktiven Intent nennt `instruction` nur die Eingangsdateien und die Zeile `Leno-Exempt: all – Eingangseintrag <kennung> erfasst, nur die Eingangsdatei, gehört zu keinem Intent` (bei mehreren: `Eingangseinträge <kennungen> erfasst, nur die Eingangsdateien, gehören zu keinem Intent`). `leno note add` nennt denselben Schritt als `→ Weiter:` nach dem Pfad, wenn der Eintrag im aktuellen Repo liegt.

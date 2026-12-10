@@ -2,7 +2,7 @@
 id: I-0017
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Nacharbeiten an der Commit-Prüfung und am Eingang'
-status: planned         # planned | in_progress | review | done | cancelled
+status: in_progress     # planned | in_progress | review | done | cancelled
 feature: F-0005
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -17,7 +17,7 @@ tasks:
     title: leno note add nennt nach dem Erfassen den nächsten Schritt nach der Regel von adr accept (gemeinsamer Code); leno note next --json für alle noch nicht committeten Einträge
     duties: [test, "file:smr/contract/README.md"]
     covers: [F-0013/AC-12]
-    status: open
+    status: done
   - id: T3
     title: Reiter „Eingang“ zeigt den nächsten Schritt aus leno note next und den Knopf [Commit-Anweisung in den Chat]
     duties: [test]
