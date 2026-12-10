@@ -159,11 +159,34 @@ export const CHANGELOG_SELF = {
       "hash": "4ba86ff863feceeebbe1d86b3b36ed34e503d7ef",
       "subject": "docs: Changelog um I-0013, I-0014 und I-0015 ergänzt"
     },
-    "count": 5,
+    "count": 9,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
     "groups": [
+      {
+        "intent": "I-0003",
+        "title": "Eine Ablage für Dokumente",
+        "path": "docs/intents/I-0003-docs-layout.md",
+        "line": 1,
+        "status": "in_progress",
+        "isKnown": true,
+        "count": 3,
+        "commits": [
+          {
+            "hash": "a06c41e230399178a6fd7a3fea861582ae9c7b21",
+            "subject": "fix: Re-Review-Befunde zum CI-Workflow behoben"
+          },
+          {
+            "hash": "490298690a280eab35aa2f4bcc1a3d818317ff20",
+            "subject": "fix: Review-Befunde zum CI-Workflow behoben"
+          },
+          {
+            "hash": "465202974e8c6914f87779e35e3df47a4f778ec5",
+            "subject": "ci: GitHub-Actions-Workflow prüft Pull Requests mit leno check range"
+          }
+        ]
+      },
       {
         "intent": "I-0007",
         "title": "Architektur in zwei Ebenen",
@@ -171,8 +194,12 @@ export const CHANGELOG_SELF = {
         "line": 1,
         "status": "done",
         "isKnown": true,
-        "count": 3,
+        "count": 4,
         "commits": [
+          {
+            "hash": "48732b79e9ccec845ec30ca2265bc904e490f0df",
+            "subject": "test: Testdaten des Mods nach dem Merge von I-0007 neu erzeugt"
+          },
           {
             "hash": "d13376260d0bd951e66a2d19f4e861771f7fd889",
             "subject": "docs: I-0007 abgeschlossen"

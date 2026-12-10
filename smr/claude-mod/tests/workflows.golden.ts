@@ -142,8 +142,8 @@ export const WORKFLOWS = {
               "label": "I-0001/T8 Plugin leno-guide bekommt Manifest und Eintrag im Marketplace, damit Sperre und Sitzungshinweis in Claude Code wirken"
             },
             {
-              "value": "I-0003/T7",
-              "label": "I-0003/T7 CI-Workflow prüft jeden Pull Request mit leno check range"
+              "value": "I-0003/T8",
+              "label": "I-0003/T8 CI-Workflow auf GitHub einmal grün gelaufen, ein Pull Request mit Commit ohne Task-Trailer schlägt fehl; Links zu beiden Läufen stehen unter „Offene Arbeitsfragen“"
             }
           ],
           "hint": ""

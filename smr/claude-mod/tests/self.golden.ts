@@ -25,7 +25,7 @@ export const SELF = {
       "key": "criteria",
       "label": "Akzeptanzkriterien",
       "labelOne": "Akzeptanzkriterium",
-      "value": 139
+      "value": 140
     },
     {
       "key": "decisions",
@@ -1216,11 +1216,11 @@ export const SELF = {
           },
           {
             "name": "Grenzfälle und Fehlerfälle",
-            "line": 25
+            "line": 26
           },
           {
             "name": "Verweise und offene Fachfragen",
-            "line": 34
+            "line": 36
           }
         ],
         "criteria": [
@@ -1253,33 +1253,44 @@ export const SELF = {
             "line": 23,
             "text": "Ein Commit ohne passenden Task-Trailer wird bei eingerichtetem Hook abgelehnt; die Meldung nennt den nächsten Schritt.",
             "isProposal": false
+          },
+          {
+            "id": "AC-06",
+            "line": 24,
+            "text": "Ein Pull Request mit einem Commit ohne passenden Task-Trailer schlägt im CI-Workflow fehl, auch wenn der Commit lokal mit `--no-verify` entstand.",
+            "isProposal": false
           }
         ],
         "cases": [
           {
             "situation": "`leno` fehlt auf einem Rechner",
             "expected": "Der Hook lehnt jeden Commit mit dem Hinweis ab, `leno` zu installieren oder einmalig `git commit --no-verify` zu nutzen",
-            "line": 28
-          },
-          {
-            "situation": "Commit mit `--no-verify`",
-            "expected": "Bleibt ungeprüft, solange es keine CI gibt; nachprüfen lässt er sich mit `leno check range main..HEAD`",
             "line": 29
           },
           {
-            "situation": "Es gibt keine CI",
-            "expected": "Geprüft wird nur lokal über den Hook; ein CI-Workflow mit `leno check range` ist geplant ([I-0003](../intents/I-0003-docs-layout.md), T7)",
+            "situation": "Commit mit `--no-verify`",
+            "expected": "Lokal ungeprüft; im Pull Request prüft ihn der CI-Workflow mit `leno check range`. Von Hand nachprüfen lässt er sich mit `leno check range main..HEAD`",
             "line": 30
+          },
+          {
+            "situation": "Das Repo liegt noch nicht auf GitHub",
+            "expected": "Der CI-Workflow [ci.yml](../../.github/workflows/ci.yml) läuft erst mit GitHub-Remote; bis dahin prüft nur der lokale Hook",
+            "line": 31
+          },
+          {
+            "situation": "Push direkt auf `main` ohne Pull Request",
+            "expected": "Der Workflow führt die Prüfbefehle aus, aber kein `leno check range`; die Commit-Prüfung bleibt beim lokalen Hook",
+            "line": 32
           },
           {
             "situation": "Ein Teil des Repos braucht eigene Entscheidungen",
             "expected": "Sie liegen trotzdem in `docs/adr/`; der Bezug steht im ADR",
-            "line": 31
+            "line": 33
           },
           {
             "situation": "Neuer Repo-Teil mit Konzept",
             "expected": "`CONCEPT.md` in seinem Ordner, ADRs, Features und Intents in `docs/`",
-            "line": 32
+            "line": 34
           }
         ],
         "progress": {
@@ -1290,7 +1301,7 @@ export const SELF = {
             "AC-04",
             "AC-05"
           ],
-          "total": 5
+          "total": 6
         },
         "open": []
       },
@@ -4003,9 +4014,15 @@ export const SELF = {
           },
           {
             "id": "T7",
-            "title": "CI-Workflow prüft jeden Pull Request mit leno check range",
-            "status": "open",
+            "title": "CI-Workflow mit leno check range angelegt, seine Befehle lokal grün",
+            "status": "done",
             "line": 50
+          },
+          {
+            "id": "T8",
+            "title": "CI-Workflow auf GitHub einmal grün gelaufen, ein Pull Request mit Commit ohne Task-Trailer schlägt fehl; Links zu beiden Läufen stehen unter „Offene Arbeitsfragen“",
+            "status": "open",
+            "line": 54
           }
         ]
       },
@@ -5624,6 +5641,11 @@ export const SELF = {
         "kind": "covers",
         "from": "intent:I-0003#T5",
         "to": "feature:F-0002#AC-05"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0003#T8",
+        "to": "feature:F-0002#AC-06"
       },
       {
         "kind": "implements",
