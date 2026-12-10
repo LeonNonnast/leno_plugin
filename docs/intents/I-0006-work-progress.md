@@ -2,7 +2,7 @@
 id: I-0006
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Arbeit und Fortschritt"
-status: planned         # planned | in_progress | review | done | cancelled
+status: in_progress     # planned | in_progress | review | done | cancelled
 feature: work-progress
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -20,7 +20,7 @@ tasks:
     title: leno adr accept ändert nur die Statuszeile und prüft danach
     duties: [test]
     covers: [AC-04, AC-06]
-    status: open
+    status: done
   - id: T4
     title: Reiter „Arbeit“ im Mod mit Kette, Klick, annehmen und bearbeiten
     duties: [test]
@@ -39,4 +39,4 @@ Abhängigkeit: beginnt nach [I-0004](I-0004-object-model.md) und zusätzlich nac
 
 ## Offene Arbeitsfragen
 - Erkennungsregel für ungeklärte Vorschläge (Vorschlag im Feature).
-- `leno adr accept` braucht ein festes Format der Statuszeile; heute steht sie als `Entscheidungsstatus: … · Datum: …` in jedem ADR.
+- Statuszeile für `leno adr accept`: die erste Zeile nach dem Kopf, die mit `Entscheidungsstatus:` oder `Status:` beginnt; Wert bis „·“, Zusatz in Klammern entfällt beim Annehmen, das Datum dahinter bleibt unverändert. Ob das Datum beim Annehmen auf heute gesetzt werden soll, ist offen (Vorschlag, offen: bleibt, weil AC-04 „sonst nichts“ verlangt).
