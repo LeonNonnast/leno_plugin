@@ -208,8 +208,11 @@ test('Reiter Abläufe: Kontext abwählen und ergänzen, Abschluss-Schritt bei Um
   expect(await steps(ui)).toEqual(['1 Ablauf →', '2 Auswahl →', '3 Art →', '4 Ausführung →', '5 Kontext →', '6 Abschluss →', '7 Vorschau'])
   await ui.press({ key: 'wf-next' })
   await ui.press({ key: `multi-intent-${INTENT}` })
-  // Task ist nicht Pflicht: „keine Angabe“ ist wählbar.
-  expect((await ui.find({ key: 'field-task' }))?.props.value).toBe(NONE)
+  // Task ist nicht Pflicht: „keine Angabe“ ist wählbar. Hat der Intent gerade keine offenen
+  // Tasks (z. B. zur Prüfung), steht statt der Auswahl ein Hinweis; so hängt der Test nicht am Stand.
+  const openTasks = byName('open-work').fields.find(f => f.name === 'task')!.options.some(o => o.value.startsWith(`${INTENT}/`))
+  if (openTasks) expect((await ui.find({ key: 'field-task' }))?.props.value).toBe(NONE)
+  else expect(await ui.find({ key: 'field-task' })).toBeUndefined()
   await ui.press({ key: 'wf-next' })
   expect((await ui.find({ key: 'field-kind' }))?.props.value).toBe('umsetzen')
   await ui.press({ key: 'wf-next' })
