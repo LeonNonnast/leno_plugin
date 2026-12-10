@@ -12,8 +12,8 @@
     "component": 0,
     "concept": 0,
     "feature": 6,
-    "intent": 2,
-    "findings": 8
+    "intent": 3,
+    "findings": 9
   },
   "objects": [
     {
@@ -252,6 +252,17 @@
       "kind": "feature",
       "feature": "import",
       "tasks": []
+    },
+    {
+      "type": "intent",
+      "id": "I-0003",
+      "title": "Feature ohne Kennung",
+      "path": "docs/intents/I-0003-plain.md",
+      "line": 1,
+      "status": "planned",
+      "kind": "feature",
+      "feature": "plain",
+      "tasks": []
     }
   ],
   "relations": [
@@ -274,12 +285,17 @@
       "kind": "implements",
       "from": "intent:I-0002",
       "to": "feature:F-0002"
+    },
+    {
+      "kind": "implements",
+      "from": "intent:I-0003",
+      "to": "feature:plain"
     }
   ],
   "findings": [
     {
       "path": "docs/features/F-0001-twin.md",
-      "line": 4,
+      "line": 2,
       "kind": "error",
       "message": "Kennung F-0001 gibt es schon in docs/features/F-0001-export.md."
     },
@@ -324,6 +340,12 @@
       "line": 6,
       "kind": "error",
       "message": "feature: nennt den Namen „import“; Features heißen jetzt nach ihrer Kennung: feature: F-0002."
+    },
+    {
+      "path": "docs/intents/I-0003-plain.md",
+      "line": 6,
+      "kind": "error",
+      "message": "feature: nennt den Namen „plain“; Features heißen jetzt nach ihrer Kennung, und dieses Feature hat noch keine: erst id: in seinen Kopf eintragen."
     }
   ]
 }

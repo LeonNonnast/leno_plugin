@@ -49,7 +49,7 @@ Nicht dazu gehören: Bearbeiten im Baum (außer den Knöpfen aus work-progress),
 | --- | --- |
 | Feature ohne Intent | steht zugeklappt mit Fortschritt „unbekannt“ und seinen Entscheidungen |
 | Intent nennt ein Feature, das es nicht gibt | steht unter „ohne Feature“; die Prüfmeldung erscheint wie bisher |
-| Intent mit sehr vielen Tasks | alle Tasks erscheinen; erledigte stehen zusammengefasst als „n erledigt“ und lassen sich aufklappen (Vorschlag, offen) |
+| Intent mit sehr vielen Tasks | alle Tasks erscheinen; erledigte und abgebrochene stehen zusammengefasst als „n erledigt, m abgebrochen“ und lassen sich aufklappen (Vorschlag, offen) |
 | Repo noch ohne Feature-Kennungen | Features erscheinen mit ihrem Namen statt der Kennung |
 | `~/go/bin/leno` ist nicht ausführbar | gilt wie „nicht installiert“ |
 | `leno` im `PATH` ist älter als das in `~/go/bin` | das im `PATH` gilt; ist es zu alt, nennt der Hinweis zusätzlich das neuere in `~/go/bin` (Vorschlag, offen) |
@@ -58,3 +58,4 @@ Nicht dazu gehören: Bearbeiten im Baum (außer den Knöpfen aus work-progress),
 ## Verweise und offene Fachfragen
 - Arbeitsstand: [I-0011](../intents/I-0011-feature-ids.md), zusammen mit [feature-ids](F-0012-feature-ids.md).
 - Offen: Steht der Baum im Reiter „Arbeit“ oder auf der Startseite? Vorschlag: „Arbeit“, weil Start den Überblick über die Vorhaben gibt.
+- Offen: Ein Intent kann mit `covers: [F-xxxx/AC-yy]` Kriterien eines anderen Features abdecken ([feature-ids](F-0012-feature-ids.md) AC-10). Steht er dann auch unter diesem Feature und klappt es auf (AC-04)? Bisher hängt der Baum Intents nur über `feature:` an; so steht dieses Feature ohne Intent und zu da, obwohl daran gearbeitet wird. Vorschlag: Ja, mit dem Hinweis, dass der Intent hier nur Kriterien abdeckt (Vorschlag, offen).

@@ -78,11 +78,11 @@ tasks:
 ---
 
 ## Bezug und Änderung
-Setzt die Features [Feature-IDs](../features/F-0012-feature-ids.md) und [Verschachtelte Übersicht](../features/F-0014-nested-overview.md) um. Branch: `feature/I-0011-feature-ids`. Die Ideen dazu stammen aus Leons Sammlung vom 2026-12-10; T1 hat sie in Features und Intents überführt.
+Setzt die Features [Feature-IDs](../features/F-0012-feature-ids.md) und [Verschachtelte Übersicht](../features/F-0014-nested-overview.md) um. Branch: `feature/I-0011-feature-ids-impl`. Die Ideen dazu stammen aus Leons Sammlung vom 2026-12-10; T1 hat sie in Features und Intents überführt.
 
 `feature:` nennt nur feature-ids, weil ein Intent bisher genau ein Feature nennt und `covers:` nur dessen Kriterien kennt. Die Tasks zu nested-overview (T8, T9) und T10 (overview-start AC-01) nennen ihre Kriterien deshalb mit Kennung: `covers: [F-0014/AC-01, …]` (T5).
 
-Status: Alle Tasks sind erledigt, der Intent steht zur Prüfung (`review`). T1 war der Feinentwurf und lief noch in `planned`; mit T2 wechselte der Intent auf `in_progress`. Dieses Repo ist mit `leno migrate feature-ids` umgestellt (T6), die Kennungen folgen dem ersten Commit der Datei.
+Status: Alle Tasks sind erledigt, der Intent steht zur Prüfung (`review`). T1 war der Feinentwurf und lief noch in `planned`; mit T2 wechselte der Intent auf `in_progress`. Dieses Repo ist mit `leno migrate feature-ids` umgestellt (T6), die Kennungen folgen dem ersten Commit der Datei. Die Befunde des ersten Reviews sind behoben; ob Intents, die über `covers:` Kriterien eines anderen Features abdecken, auch dort im Baum stehen, ist als offene Fachfrage in [nested-overview](../features/F-0014-nested-overview.md) festgehalten.
 
 Zusätzlich schließt dieser Intent zwei Lücken aus der Abschlussprüfung von I-0005 bis I-0010:
 

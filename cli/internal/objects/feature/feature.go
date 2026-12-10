@@ -89,10 +89,16 @@ type Fields struct {
 	// noHead: Der Kopf nennt keine Kennung (Meldung erst in link, weil
 	// sie davon abhängt, ob das Repo schon umgestellt ist).
 	noHead bool
+	// idLine: Zeile von id: im Kopf (0 ohne Kopf).
+	idLine int
 }
 
 // Slug liefert den Namen ohne Kennung.
 func (f Fields) Slug() string { return f.SlugName }
+
+// IDLine liefert die Zeile von id: im Kopf (0 ohne); dort zeigt die Meldung
+// zu einer doppelten Kennung hin.
+func (f Fields) IDLine() int { return f.idLine }
 
 // Ref ist, was ein Feature ausmacht, um es zu finden: Kennung (oder im
 // Übergang der Name), Name ohne Kennung und Datei. Gelesen ohne Scan, z. B.
@@ -205,7 +211,7 @@ func read(ctx *objects.Context, f objects.File) (*objects.Object, []objects.Find
 	for _, h := range objects.Headings(tpl) {
 		schema[h] = true
 	}
-	fields := Fields{SlugName: ref.Slug, Sections: []Section{}, Criteria: []Criterion{}, Cases: []Case{}, noHead: noHead}
+	fields := Fields{SlugName: ref.Slug, Sections: []Section{}, Criteria: []Criterion{}, Cases: []Case{}, noHead: noHead, idLine: headLine}
 	for _, s := range d.Sections {
 		fields.Sections = append(fields.Sections, Section{Name: s.Name, Line: s.Line})
 		if len(schema) > 0 && !schema[s.Name] {

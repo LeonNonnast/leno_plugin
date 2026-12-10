@@ -73,7 +73,7 @@ func FeatureIDs(root string) (*Plan, error) {
 	for _, o := range ix.OfType(feature.Type) {
 		raw, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(o.Path)))
 		if err != nil {
-			return nil, fmt.Errorf("%s nicht lesbar: %v", o.Path, err)
+			return nil, fmt.Errorf("%s nicht lesbar: %s", objects.Clean(o.Path), objects.Clean(err.Error()))
 		}
 		text := normalize(string(raw))
 		r := feature.Identify(o.Path, text)
@@ -82,7 +82,7 @@ func FeatureIDs(root string) (*Plan, error) {
 		if r.HasID {
 			f.id = r.ID
 			if prev, dup := taken[r.ID]; dup {
-				return nil, fmt.Errorf("Kennung %s gibt es doppelt (%s, %s); erst eine davon ändern.", r.ID, prev, o.Path)
+				return nil, fmt.Errorf("Kennung %s gibt es doppelt (%s, %s); erst eine davon ändern.", r.ID, objects.Clean(prev), objects.Clean(o.Path))
 			}
 			taken[r.ID] = o.Path
 		}
@@ -133,7 +133,7 @@ func FeatureIDs(root string) (*Plan, error) {
 		}
 		if to != f.path {
 			if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(to))); err == nil {
-				return nil, fmt.Errorf("%s gibt es schon; %s lässt sich nicht umbenennen.", to, f.path)
+				return nil, fmt.Errorf("%s gibt es schon; %s lässt sich nicht umbenennen.", objects.Clean(to), objects.Clean(f.path))
 			}
 			moved[f.path] = to
 		}
@@ -255,32 +255,60 @@ func firstCommit(g gitx.Repo, rel string) int64 {
 // Pakete und Testdaten (Beispiel-Repos der Tests).
 var skip = map[string]bool{".git": true, "node_modules": true, "vendor": true, "testdata": true}
 
-// textFiles liefert alle Dateien unter root außer in skip, sortiert;
-// versteckte Ordner wie .agents zählen mit (Skills verweisen auf Features).
+// textFiles liefert die Dateien, die die Umstellung ändern darf, sortiert:
+// im Git-Repo nur die verfolgten (git ls-files; ohne ignorierte Dateien,
+// eingebettete fremde Repos und Submodule), ohne Git nur Markdown-Dateien.
+// Ordner aus skip fallen weg; versteckte Ordner wie .agents zählen mit
+// (Skills verweisen auf Features).
 func textFiles(root string) ([]string, error) {
-	var out []string
-	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return nil
+	var cand []string
+	if set, err := (gitx.Repo{Dir: root}).Files("ls-files", "-z", "--cached"); err == nil {
+		for p := range set {
+			cand = append(cand, p)
 		}
-		if d.IsDir() {
-			if p != root && skip[d.Name()] {
-				return fs.SkipDir
+	} else {
+		err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return nil
+			}
+			if d.IsDir() {
+				if p != root && skip[d.Name()] {
+					return fs.SkipDir
+				}
+				return nil
+			}
+			if strings.HasSuffix(d.Name(), ".md") {
+				rel, _ := filepath.Rel(root, p)
+				cand = append(cand, filepath.ToSlash(rel))
 			}
 			return nil
+		})
+		if err != nil {
+			return nil, err
 		}
-		if !d.Type().IsRegular() {
-			return nil
+	}
+	var out []string
+	for _, rel := range cand {
+		if skipped(rel) {
+			continue
 		}
-		if info, err := d.Info(); err == nil && info.Size() > 2<<20 {
-			return nil
+		info, err := os.Lstat(filepath.Join(root, filepath.FromSlash(rel)))
+		if err != nil || !info.Mode().IsRegular() || info.Size() > 2<<20 {
+			continue
 		}
-		rel, _ := filepath.Rel(root, p)
-		out = append(out, filepath.ToSlash(rel))
-		return nil
-	})
+		out = append(out, rel)
+	}
 	sort.Strings(out)
-	return out, err
+	return out, nil
+}
+
+func skipped(rel string) bool {
+	for _, part := range strings.Split(path.Dir(rel), "/") {
+		if skip[part] {
+			return true
+		}
+	}
+	return false
 }
 
 var (

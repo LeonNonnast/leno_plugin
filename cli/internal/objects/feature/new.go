@@ -84,23 +84,33 @@ func withID(text, id string) string {
 }
 
 // SetHead setzt id: im Kopf: ersetzt eine vorhandene Zeile id:, ergänzt
-// sie in einem vorhandenen Kopf oder stellt einen Kopf voran.
+// sie in einem vorhandenen Kopf oder stellt einen Kopf voran. Ein BOM bleibt
+// vorn, das Zeilenende (LF oder CRLF) folgt der ersten Zeile der Datei.
 func SetHead(text, id string) string {
+	bom := ""
+	if strings.HasPrefix(text, "\ufeff") {
+		bom, text = "\ufeff", strings.TrimPrefix(text, "\ufeff")
+	}
+	cr := ""
+	if i := strings.IndexByte(text, '\n'); i > 0 && text[i-1] == '\r' {
+		cr = "\r"
+	}
+	set := "id: " + id + cr
 	lines := strings.Split(text, "\n")
-	if len(lines) > 1 && strings.TrimRight(lines[0], " \t") == "---" {
+	if len(lines) > 1 && strings.TrimRight(lines[0], " \t\r") == "---" {
 		for i := 1; i < len(lines); i++ {
 			l := lines[i]
-			if strings.TrimRight(l, " \t") == "---" {
+			if strings.TrimRight(l, " \t\r") == "---" {
 				out := append([]string{}, lines[:1]...)
-				out = append(out, "id: "+id)
+				out = append(out, set)
 				out = append(out, lines[1:]...)
-				return strings.Join(out, "\n")
+				return bom + strings.Join(out, "\n")
 			}
 			if strings.HasPrefix(l, "id:") || strings.HasPrefix(l, "id ") {
-				lines[i] = "id: " + id
-				return strings.Join(lines, "\n")
+				lines[i] = set
+				return bom + strings.Join(lines, "\n")
 			}
 		}
 	}
-	return "---\nid: " + id + "\n---\n" + text
+	return bom + "---" + cr + "\n" + set + "\n---" + cr + "\n" + text
 }

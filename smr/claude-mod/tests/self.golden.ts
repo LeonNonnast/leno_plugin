@@ -2749,7 +2749,7 @@ export const SELF = {
           },
           {
             "line": 25,
-            "text": "**Vertrag:** Weil sich die Bedeutung von `id` und damit die Beziehungen (`feature:<id>`) ändern, wird daraus die neue Fassung `leno.objects/2`, nicht nur ein zusätzliches Feld; ein Client, der nur `/1` kennt, zeigt dann wie vorgesehen einen Hinweis statt falsch verstandener Daten ([smr/contract](../../smr/contract/README.md)) (Vorschlag, offen). Der Mod wird mit umgestellt; die VS-Code-Ansicht zeigt den Hinweis, bis sie nachzieht."
+            "text": "**Vertrag:** Weil sich die Bedeutung von `id` und damit die Beziehungen (`feature:<id>`) ändern, wird daraus die neue Fassung `leno.objects/2`, nicht nur ein zusätzliches Feld; ein Client, der nur `/1` kennt, zeigt dann wie vorgesehen einen Hinweis statt falsch verstandener Daten ([smr/contract](../../smr/contract/README.md)) (Vorschlag, offen). Mod und VS-Code-Ansicht lesen über ihr gemeinsames Modell beide Fassungen (Vertrag)."
           },
           {
             "line": 31,
@@ -3090,7 +3090,7 @@ export const SELF = {
           },
           {
             "situation": "Intent mit sehr vielen Tasks",
-            "expected": "alle Tasks erscheinen; erledigte stehen zusammengefasst als „n erledigt“ und lassen sich aufklappen (Vorschlag, offen)",
+            "expected": "alle Tasks erscheinen; erledigte und abgebrochene stehen zusammengefasst als „n erledigt, m abgebrochen“ und lassen sich aufklappen (Vorschlag, offen)",
             "line": 52
           },
           {
@@ -3138,7 +3138,7 @@ export const SELF = {
           },
           {
             "line": 52,
-            "text": "| Intent mit sehr vielen Tasks | alle Tasks erscheinen; erledigte stehen zusammengefasst als „n erledigt“ und lassen sich aufklappen (Vorschlag, offen) |"
+            "text": "| Intent mit sehr vielen Tasks | alle Tasks erscheinen; erledigte und abgebrochene stehen zusammengefasst als „n erledigt, m abgebrochen“ und lassen sich aufklappen (Vorschlag, offen) |"
           },
           {
             "line": 55,
@@ -3147,6 +3147,10 @@ export const SELF = {
           {
             "line": 60,
             "text": "Offen: Steht der Baum im Reiter „Arbeit“ oder auf der Startseite? Vorschlag: „Arbeit“, weil Start den Überblick über die Vorhaben gibt."
+          },
+          {
+            "line": 61,
+            "text": "Offen: Ein Intent kann mit `covers: [F-xxxx/AC-yy]` Kriterien eines anderen Features abdecken ([feature-ids](F-0012-feature-ids.md) AC-10). Steht er dann auch unter diesem Feature und klappt es auf (AC-04)? Bisher hängt der Baum Intents nur über `feature:` an; so steht dieses Feature ohne Intent und zu da, obwohl daran gearbeitet wird. Vorschlag: Ja, mit dem Hinweis, dass der Intent hier nur Kriterien abdeckt (Vorschlag, offen)."
           }
         ]
       },

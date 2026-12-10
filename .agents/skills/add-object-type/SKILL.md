@@ -34,7 +34,7 @@ Der Reihe nach abhaken:
 - Grundsätze „Ableiten vor Erfassen“ und „Eine Information, ein Ort“: [CONCEPT.md](../../../CONCEPT.md), Strategie; Konventionen: [AGENTS.md](../../../AGENTS.md).
 - Erkennen nach dem Muster von [ADR-0003](../../../docs/adr/ADR-0003-concept-detection.md): Kopf, dann `leno.yaml`, dann Konvention. Was sich aus Syntax ergibt, braucht keinen Kopf.
 - Typ-ID englisch und klein geschrieben.
-- Hat ein Objekt eine eigene Datei und wird von anderen genannt, bekommt es eine Kennung mit einem eigenen Präfix je Typ (`F-` Feature, `I-` Intent, `ADR-` Entscheidung, `N-` Notiz in der Inbox): Präfix im Dateinamen und im Kopf, nie neu vergeben. `NewSpec.Prefix` und `NextID` in der CLI vergeben sie; Vorbild: `feature/new.go`. Bezüge nennen die Kennung, nicht den Titel.
+- Hat ein Objekt eine eigene Datei und wird von anderen genannt, bekommt es eine Kennung mit einem eigenen Präfix je Typ (`F-` Feature, `I-` Intent, `ADR-` Entscheidung, `N-` Eintrag im Eingang), die vorn im Dateinamen steht. Bezüge nennen die Kennung, nicht den Titel. `NewSpec.Prefix` und `NextID` in der CLI vergeben sie. Ob die Kennung auch im Kopf steht und ob gelöschte Kennungen frei werden, legt der Typ fest; Vorbild für beides ist das Feature ([feature-ids](../../../docs/features/F-0012-feature-ids.md), Code `feature/new.go`).
 - Arbeitsstand steht nur im Intent; ein Objekttyp liest keinen Status aus anderen Quellen.
 - Ein ADR nur bei einer wesentlichen Entscheidung, etwa einer neuen Erkennungsregel mit Alternativen.
 

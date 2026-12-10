@@ -22,7 +22,7 @@ Ergänzt den Objekttyp aus [object-model](F-0007-object-model.md):
 
 - **Erkennen:** unverändert über die Ablage.
 - **Auslesen:** `id` ist die Kennung aus dem Kopf; der Name ohne Kennung kommt als eigenes Feld `slug` dazu.
-- **Vertrag:** Weil sich die Bedeutung von `id` und damit die Beziehungen (`feature:<id>`) ändern, wird daraus die neue Fassung `leno.objects/2`, nicht nur ein zusätzliches Feld; ein Client, der nur `/1` kennt, zeigt dann wie vorgesehen einen Hinweis statt falsch verstandener Daten ([smr/contract](../../smr/contract/README.md)) (Vorschlag, offen). Der Mod wird mit umgestellt; die VS-Code-Ansicht zeigt den Hinweis, bis sie nachzieht.
+- **Vertrag:** Weil sich die Bedeutung von `id` und damit die Beziehungen (`feature:<id>`) ändern, wird daraus die neue Fassung `leno.objects/2`, nicht nur ein zusätzliches Feld; ein Client, der nur `/1` kennt, zeigt dann wie vorgesehen einen Hinweis statt falsch verstandener Daten ([smr/contract](../../smr/contract/README.md)) (Vorschlag, offen). Mod und VS-Code-Ansicht lesen über ihr gemeinsames Modell beide Fassungen (Vertrag).
 - **Prüfen:** fehlende Kennung, doppelt vergebene Kennung, Kennung in falscher Form, Dateiname und Kopf passen nicht zusammen – jeweils mit Datei und Zeile. Nennt ein Intent ein Feature noch mit dem alten Namen, nennt die Meldung die passende Kennung. In einem Repo, das noch nicht umgestellt ist, gilt der „Übergang“ unten.
 - **Erzeugen:** `leno new feature` vergibt die nächste freie Kennung (über alle Branches, wie bei Intents) und legt `F-xxxx-<slug>.md` aus der in der CLI eingebetteten Vorlage an ([ADR-0005](../adr/ADR-0005-templates-in-cli.md)).
 - **Darstellen:** Kennung vor dem Titel, z. B. „F-0003 Feature-IDs“ ([nested-overview](F-0014-nested-overview.md)).

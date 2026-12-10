@@ -106,10 +106,14 @@ const byId = (a: Item, b: Item) => a.id.localeCompare(b.id)
 
 /** Bezeichnung der Gruppe für alles ohne Feature. */
 export const NO_FEATURE = 'ohne Feature'
+const NONE_KEY = 'tree:none'
 
-function taskNode(i: Item, t: Item['tasks'][number]): TreeNode {
+// Schlüssel im Baum folgen dem Pfad (z. B. tree:feature:F-0012/adr:ADR-0005), weil dieselbe
+// Entscheidung unter mehreren Features steht und alle Zeilen eine flache Liste bilden.
+
+function taskNode(i: Item, t: Item['tasks'][number], parent: string): TreeNode {
   return {
-    key: `tree:task:${i.id}/${t.id}`,
+    key: `${parent}/task:${t.id}`,
     kind: 'task',
     text: `${t.id} ${t.title}`,
     note: taskStatus(t.status),
@@ -120,18 +124,25 @@ function taskNode(i: Item, t: Item['tasks'][number]): TreeNode {
   }
 }
 
-function intentNode(i: Item): TreeNode {
-  const isDone = (s: string) => s === 'done' || s === 'cancelled'
-  const open = i.tasks.filter(t => !isDone(t.status)).map(t => taskNode(i, t))
-  const closed = i.tasks.filter(t => isDone(t.status)).map(t => taskNode(i, t))
+/** „3 erledigt, 2 abgebrochen“: abgeschlossene Tasks, erledigte und abgebrochene getrennt gezählt. */
+export function closedText(done: number, cancelled: number): string {
+  return [done ? `${done} erledigt` : '', cancelled ? `${cancelled} abgebrochen` : ''].filter(Boolean).join(', ')
+}
+
+function intentNode(i: Item, parent: string): TreeNode {
+  const key = `${parent}/intent:${i.id}`
+  const isClosedTask = (s: string) => s === 'done' || s === 'cancelled'
+  const open = i.tasks.filter(t => !isClosedTask(t.status)).map(t => taskNode(i, t, key))
+  const closed = i.tasks.filter(t => isClosedTask(t.status)).map(t => taskNode(i, t, key))
   const finished = i.tasks.filter(t => t.status === 'done').length
-  const counted = i.tasks.filter(t => t.status !== 'cancelled').length
-  // Viele erledigte Tasks stehen zusammengefasst als „n erledigt“ (Vorschlag, offen).
+  const cancelled = i.tasks.filter(t => t.status === 'cancelled').length
+  const counted = i.tasks.length - cancelled
+  // Abgeschlossene Tasks stehen zusammengefasst als „n erledigt, m abgebrochen“ (Vorschlag, offen).
   const children = closed.length
-    ? [...open, { key: `tree:done:${i.id}`, kind: 'done' as const, text: `${closed.length} erledigt`, note: '', tone: 'dim' as const, children: closed, isOpenAtStart: false }]
+    ? [...open, { key: `${key}/done`, kind: 'done' as const, text: closedText(finished, cancelled), note: '', tone: 'dim' as const, children: closed, isOpenAtStart: false }]
     : open
   return {
-    key: `tree:intent:${i.id}`,
+    key,
     kind: 'intent',
     text: `${i.id} ${i.title}`,
     note: `${intentStatus(i.status)} · ${finished} von ${counted} Tasks erledigt`,
@@ -142,9 +153,9 @@ function intentNode(i: Item): TreeNode {
   }
 }
 
-function adrNode(a: Item): TreeNode {
+function adrNode(a: Item, parent: string): TreeNode {
   return {
-    key: `tree:adr:${a.id}`,
+    key: `${parent}/adr:${a.id}`,
     kind: 'adr',
     text: `${a.id} ${a.title}`,
     note: a.status || 'ohne Status',
@@ -181,27 +192,28 @@ export function treeOf(o: Objects): TreeNode[] {
       .sort(byId)
     for (const x of [...intents, ...adrs]) placed.add(keyOf(x))
     const bar = bars.get(key)!
+    const node = `tree:${key}`
     return {
-      key: `tree:${key}`,
+      key: node,
       kind: 'feature',
       text: featureText(f),
       note: bar.covered === null ? (bar.total === 0 ? 'keine Kriterien' : 'unbekannt') : `${bar.covered}/${bar.total}`,
       ...(bar.covered === null ? {} : { progress: { covered: bar.covered, total: bar.total } }),
       tone: bar.covered === null ? 'dim' : 'normal',
       ...at(f),
-      children: [...intents.map(intentNode), ...adrs.map(adrNode)],
+      children: [...intents.map(i => intentNode(i, node)), ...adrs.map(a => adrNode(a, node))],
       isOpenAtStart: intents.some(isRunning),
     }
   })
   const loose = [
-    ...o.items.filter(i => i.type === 'intent' && !placed.has(keyOf(i)) && !hasFeature(o, i, featureKeys)).sort(byId).map(intentNode),
-    ...o.items.filter(i => i.type === 'adr' && !placed.has(keyOf(i))).sort(byId).map(adrNode),
+    ...o.items.filter(i => i.type === 'intent' && !placed.has(keyOf(i)) && !hasFeature(o, i, featureKeys)).sort(byId).map(i => intentNode(i, NONE_KEY)),
+    ...o.items.filter(i => i.type === 'adr' && !placed.has(keyOf(i))).sort(byId).map(a => adrNode(a, NONE_KEY)),
   ]
   if (loose.length) {
     const intents = loose.filter(n => n.kind === 'intent').length
     const adrs = loose.length - intents
     out.push({
-      key: 'tree:none',
+      key: NONE_KEY,
       kind: 'none',
       text: NO_FEATURE,
       note: [intents ? `${intents} ${intents === 1 ? 'Intent' : 'Intents'}` : '', adrs ? `${adrs} ${adrs === 1 ? 'Entscheidung' : 'Entscheidungen'}` : ''].filter(Boolean).join(', '),

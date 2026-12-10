@@ -323,6 +323,15 @@ func headerLine(text string) int {
 	return 1
 }
 
+// idLine ist die Zeile, an der die Kennung eines Objekts steht: id: im Kopf,
+// wenn der Typ sie kennt (Feature), sonst die Zeile des Objekts.
+func idLine(o *Object) int {
+	if f, ok := o.Fields.(interface{ IDLine() int }); ok && f.IDLine() > 0 {
+		return f.IDLine()
+	}
+	return o.Line
+}
+
 // Scan liest das Repo unter root und baut den Index.
 func Scan(root string) *Index {
 	ctx, findings := Open(root)
@@ -339,7 +348,7 @@ func Scan(root string) *Index {
 	put := func(a *Adapter, rel, text string, o *Object) {
 		o.Type, o.Path = a.Type, rel
 		if prev, dup := ix.byKey[o.Key()]; dup {
-			ix.Findings = append(ix.Findings, Finding{Path: rel, Line: o.Line, Kind: Error,
+			ix.Findings = append(ix.Findings, Finding{Path: rel, Line: idLine(o), Kind: Error,
 				Message: fmt.Sprintf("Kennung %s gibt es schon in %s.", o.ID, prev.Path)})
 			ix.dups[o.Key()] = append(ix.dups[o.Key()], rel)
 			return

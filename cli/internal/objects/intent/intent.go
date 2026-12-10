@@ -262,14 +262,22 @@ func Features(ix *objects.Index) FeatureSet {
 // Resolve findet das Feature zu feature:. Nennt die Angabe in einem
 // umgestellten Repo noch den Namen, kommt das Feature samt Meldung mit der
 // passenden Kennung zurück.
+//
+// Im umgestellten Repo ist ein Name nie gültig, auch wenn ein Feature ohne
+// Kennung ihn als ID trägt (Datei ohne Kopf und ohne Nummer).
 func (s FeatureSet) Resolve(ref string) (*objects.Object, string) {
-	if o := s.byID[ref]; o != nil {
-		return o, ""
-	}
 	if s.Migrated && !lenointent.IsFeatureID(ref) {
-		if o := s.bySlug[ref]; o != nil {
+		o := s.byID[ref]
+		if o == nil {
+			o = s.bySlug[ref]
+		}
+		if o != nil {
 			return o, OldNameMessage(ref, o.ID)
 		}
+		return nil, MissingFeatureMessage(ref)
+	}
+	if o := s.byID[ref]; o != nil {
+		return o, ""
 	}
 	return nil, MissingFeatureMessage(ref)
 }
@@ -281,8 +289,12 @@ func MissingFeatureMessage(name string) string {
 	return fmt.Sprintf("Feature „%s“ gibt es nicht.", name)
 }
 
-// OldNameMessage: feature: nennt den Namen statt der Kennung.
+// OldNameMessage: feature: nennt den Namen statt der Kennung. Hat das
+// Feature selbst noch keine Kennung (id ist keine), heißt es das.
 func OldNameMessage(name, id string) string {
+	if !lenointent.IsFeatureID(id) {
+		return fmt.Sprintf("feature: nennt den Namen „%s“; Features heißen jetzt nach ihrer Kennung, und dieses Feature hat noch keine: erst id: in seinen Kopf eintragen.", name)
+	}
 	return fmt.Sprintf("feature: nennt den Namen „%s“; Features heißen jetzt nach ihrer Kennung: feature: %s.", name, id)
 }
 

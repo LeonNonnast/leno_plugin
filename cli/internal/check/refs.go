@@ -110,13 +110,18 @@ func catalog(snap *Snapshot, dir string) features {
 
 // resolve wie objintent.FeatureSet.Resolve, auf den Dateien des Commits.
 func (c features) resolve(ref string) (*feature.Ref, string) {
-	if r := c.byID[ref]; r != nil {
-		return r, ""
-	}
 	if c.migrated && !intent.IsFeatureID(ref) {
-		if r := c.bySlug[ref]; r != nil {
+		r := c.byID[ref]
+		if r == nil {
+			r = c.bySlug[ref]
+		}
+		if r != nil {
 			return r, objintent.OldNameMessage(ref, r.ID)
 		}
+		return nil, objintent.MissingFeatureMessage(ref)
+	}
+	if r := c.byID[ref]; r != nil {
+		return r, ""
 	}
 	return nil, objintent.MissingFeatureMessage(ref)
 }

@@ -188,10 +188,10 @@ test('Reiter Arbeit: Kette, Baum und Liste', async ($, on) => {
   expect((await ui.find({ key: 'toggle-tree:feature:a' }))?.text).toBe('▾')
   expect((await ui.find({ key: 'bar-tree:feature:a' }))?.text).toBe('███░░░░░░░ 1/4')
   expect(await ui.find({ type: 'Text', text: /^I-0006 Arbeit\s+in Arbeit · 1 von 3 Tasks erledigt$/ })).toBeDefined()
-  expect(await ui.find({ key: 'row-tree:task:I-0006/T2' })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /^2 erledigt$/ })).toBeDefined()
-  expect(await ui.find({ key: 'row-tree:task:I-0006/T1' })).toBeUndefined()
-  expect(await ui.find({ key: 'row-tree:adr:ADR-0001' })).toBeDefined()
+  expect(await ui.find({ key: 'row-tree:feature:a/intent:I-0006/task:T2' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^1 erledigt, 1 abgebrochen$/ })).toBeDefined()
+  expect(await ui.find({ key: 'row-tree:feature:a/intent:I-0006/task:T1' })).toBeUndefined()
+  expect(await ui.find({ key: 'row-tree:feature:a/adr:ADR-0001' })).toBeDefined()
   // Features ohne Intent: zu, mit „unbekannt“ bzw. „keine Kriterien“ und ohne Zeichen, wenn nichts darunter steht.
   expect(await ui.find({ type: 'Text', text: /^Ohne Bezug\s+unbekannt$/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /^Leer\s+keine Kriterien$/ })).toBeDefined()
@@ -199,7 +199,7 @@ test('Reiter Arbeit: Kette, Baum und Liste', async ($, on) => {
   // „ohne Feature“: geplanter Intent und nicht verwiesene Entscheidungen, zu.
   expect((await ui.find({ key: 'toggle-tree:none' }))?.text).toBe('▸')
   expect(await ui.find({ type: 'Text', text: new RegExp(`^${NO_FEATURE}\\s+1 Intent, 2 Entscheidungen$`) })).toBeDefined()
-  expect(await ui.find({ key: 'row-tree:intent:I-0007' })).toBeUndefined()
+  expect(await ui.find({ key: 'row-tree:none/intent:I-0007' })).toBeUndefined()
   expect(await ui.find({ type: 'Text', text: /^Zu erledigen \(6\)$/ })).toBeDefined()
   expect(await ui.find({ key: 'accept-decision:ADR-0003' })).toBeDefined()
   expect(await ui.find({ key: 'edit-decision:ADR-0003' })).toBeUndefined()
@@ -215,17 +215,17 @@ test('Baum: Klick auf das Zeichen klappt, Klick auf den Text legt einen Verweis 
   const ui = await openWork($)
   await ui.press({ key: 'toggle-tree:none' })
   expect((await ui.find({ key: 'toggle-tree:none' }))?.text).toBe('▾')
-  expect(await ui.find({ key: 'row-tree:intent:I-0007' })).toBeDefined()
-  expect(await ui.find({ key: 'row-tree:adr:ADR-0003' })).toBeDefined()
+  expect(await ui.find({ key: 'row-tree:none/intent:I-0007' })).toBeDefined()
+  expect(await ui.find({ key: 'row-tree:none/adr:ADR-0003' })).toBeDefined()
   await ui.press({ key: 'toggle-tree:feature:a' })
   expect((await ui.find({ key: 'toggle-tree:feature:a' }))?.text).toBe('▸')
-  expect(await ui.find({ key: 'row-tree:intent:I-0006' })).toBeUndefined()
+  expect(await ui.find({ key: 'row-tree:feature:a/intent:I-0006' })).toBeUndefined()
   await ui.press({ key: 'toggle-tree:feature:a' })
-  await ui.press({ key: 'toggle-tree:done:I-0006' })
-  expect(await ui.find({ key: 'row-tree:task:I-0006/T1' })).toBeDefined()
+  await ui.press({ key: 'toggle-tree:feature:a/intent:I-0006/done' })
+  expect(await ui.find({ key: 'row-tree:feature:a/intent:I-0006/task:T1' })).toBeDefined()
   expect(box.text).toBe('')
   await ui.press({ key: 'row-tree:feature:a' })
-  await ui.press({ key: 'row-tree:task:I-0006/T1' })
+  await ui.press({ key: 'row-tree:feature:a/intent:I-0006/task:T1' })
   expect(box.text).toBe('@file:docs/features/a.md:1 @file:docs/intents/I-0006.md:8 ')
   await ui.unmount()
 })
@@ -245,8 +245,8 @@ test('Baum: Zeichen links, Text bricht unter sich um, Balken und Zahl bleiben zu
   expect(bar!.props).toMatchObject({ key: 'bar-tree:feature:a', flexShrink: 0 })
   expect(row.text.endsWith('███░░░░░░░ 1/4')).toBe(true)
   // Eingerückt wird die ganze Zeile, also auch die Fortsetzung eines Umbruchs.
-  expect((await ui.find({ key: 'tree-tree:intent:I-0006' }))?.props.paddingLeft).toBe(2)
-  expect((await ui.find({ key: 'tree-tree:task:I-0006/T2' }))?.props.paddingLeft).toBe(4)
+  expect((await ui.find({ key: 'tree-tree:feature:a/intent:I-0006' }))?.props.paddingLeft).toBe(2)
+  expect((await ui.find({ key: 'tree-tree:feature:a/intent:I-0006/task:T2' }))?.props.paddingLeft).toBe(4)
   await ui.unmount()
 })
 
@@ -363,7 +363,7 @@ test('Modell: Baum Feature → Intent → Task, Entscheidungen beim Feature, Res
     '  I-0006 Arbeit',
     '    T2 Liste',
     '    T3 Später',
-    '    2 erledigt',
+    '    1 erledigt, 1 abgebrochen',
     '      T1 Fortschritt',
     '      T4 Weg',
     '  ADR-0001 Fest',
@@ -378,8 +378,8 @@ test('Modell: Baum Feature → Intent → Task, Entscheidungen beim Feature, Res
   expect(tree.filter(n => n.isOpenAtStart).map(n => n.key)).toEqual(['tree:feature:a'])
   expect(find(tree, 'tree:feature:a')?.progress).toEqual({ covered: 1, total: 4 })
   expect(find(tree, 'tree:feature:b')?.note).toBe('unbekannt')
-  expect(find(tree, 'tree:intent:I-0007')?.note).toBe('geplant · 0 von 1 Tasks erledigt')
-  expect(find(tree, 'tree:adr:ADR-0003')?.tone).toBe('warning')
+  expect(find(tree, 'tree:none/intent:I-0007')?.note).toBe('geplant · 0 von 1 Tasks erledigt')
+  expect(find(tree, 'tree:none/adr:ADR-0003')?.tone).toBe('warning')
 })
 
 test('Modell: eine Entscheidung steht bei jedem Feature, das auf sie verweist; unbekanntes Feature heißt „ohne Feature“', () => {
@@ -393,10 +393,10 @@ test('Modell: eine Entscheidung steht bei jedem Feature, das auf sie verweist; u
     }),
   ).objects!
   const tree = treeOf(o)
-  expect(find(tree, 'tree:feature:a')?.children.map(n => n.key)).toEqual(['tree:adr:ADR-0001'])
-  expect(find(tree, 'tree:feature:b')?.children.map(n => n.key)).toEqual(['tree:adr:ADR-0001'])
+  expect(find(tree, 'tree:feature:a')?.children.map(n => n.key)).toEqual(['tree:feature:a/adr:ADR-0001'])
+  expect(find(tree, 'tree:feature:b')?.children.map(n => n.key)).toEqual(['tree:feature:b/adr:ADR-0001'])
   const none = find(tree, 'tree:none')!
-  expect(none.children.map(n => n.key)).toEqual(['tree:intent:I-0006', 'tree:intent:I-0007', 'tree:adr:ADR-0002', 'tree:adr:ADR-0003'])
+  expect(none.children.map(n => n.key)).toEqual(['tree:none/intent:I-0006', 'tree:none/intent:I-0007', 'tree:none/adr:ADR-0002', 'tree:none/adr:ADR-0003'])
   // Ein laufender Intent ohne Feature öffnet die Gruppe.
   expect(none.isOpenAtStart).toBe(true)
 })
@@ -428,23 +428,54 @@ test('Modell: Baum aus der echten Ausgabe von leno für dieses Repo (AC-08)', ()
   expect(features.length).toBeGreaterThan(10)
   expect(features.every(n => /^F-\d{4} /.test(n.text))).toBe(true)
   expect(features.map(n => n.text.slice(0, 6))).toEqual([...features.map(n => n.text.slice(0, 6))].sort())
-  // Diese Arbeit: Feature-IDs mit I-0011 darunter, offen, weil der Intent läuft.
+  // Diese Arbeit: Feature-IDs mit I-0011 darunter; offen genau dann, wenn ein Intent darunter läuft.
   const ids = features.find(n => n.text === 'F-0012 Feature-IDs')!
-  expect(ids.children.some(n => n.key === 'tree:intent:I-0011')).toBe(true)
-  expect(ids.isOpenAtStart).toBe(true)
-  expect(find(tree, 'tree:intent:I-0011')!.children.length).toBeGreaterThan(0)
+  expect(ids.children.some(n => n.key === 'tree:feature:F-0012/intent:I-0011')).toBe(true)
+  expect(ids.isOpenAtStart).toBe(ids.children.some(n => n.kind === 'intent' && n.isOpenAtStart))
+  expect(find(tree, 'tree:feature:F-0012/intent:I-0011')!.children.length).toBeGreaterThan(0)
   // ADR-0005 (Vorlagen in der CLI) steht bei jedem Feature, das darauf verweist.
-  expect(features.filter(n => n.children.some(c => c.key === 'tree:adr:ADR-0005')).length).toBeGreaterThan(1)
+  expect(features.filter(n => n.children.some(c => c.key.endsWith('/adr:ADR-0005'))).length).toBeGreaterThan(1)
   // Ein Feature ohne laufenden Intent ist zu.
   expect(features.filter(n => !n.children.some(c => c.kind === 'intent' && c.isOpenAtStart)).every(n => !n.isOpenAtStart)).toBe(true)
+})
+
+const allKeys = (ns: TreeNode[]): string[] => ns.flatMap(n => [n.key, ...allKeys(n.children)])
+
+test('Modell: im Baum aus der echten Ausgabe ist jeder Schlüssel einmalig, auch bei geteilten Entscheidungen', () => {
+  const tree = treeOf(parseOverview(JSON.stringify(SELF)).objects!)
+  const keys = allKeys(tree)
+  expect(keys.filter((k, n) => keys.indexOf(k) !== n)).toEqual([])
+  // Dieselbe Entscheidung unter mehreren Features: je ein eigener Schlüssel nach dem Pfad.
+  expect(keys.filter(k => k.endsWith('/adr:ADR-0005')).length).toBeGreaterThan(1)
+})
+
+test('Modell: abgeschlossene Tasks zählen erledigte und abgebrochene getrennt (echte Ausgabe, I-0002)', () => {
+  const o = parseOverview(JSON.stringify(SELF)).objects!
+  const item = o.items.find(i => i.type === 'intent' && i.id === 'I-0002')!
+  const done = item.tasks.filter(t => t.status === 'done').length
+  const cancelled = item.tasks.filter(t => t.status === 'cancelled').length
+  expect(cancelled).toBeGreaterThan(0)
+  const node = allKeys(treeOf(o)).filter(k => k.endsWith('/intent:I-0002'))
+  expect(node.length).toBe(1)
+  const intent = find(treeOf(o), node[0]!)!
+  expect(intent.note).toMatch(new RegExp(` · ${done} von ${item.tasks.length - cancelled} Tasks erledigt$`))
+  expect(intent.children.find(n => n.kind === 'done')?.text).toBe(`${done} erledigt, ${cancelled} abgebrochen`)
 })
 
 test('Reiter Arbeit zeigt den Baum aus der echten Ausgabe für dieses Repo (AC-08)', async ($, on) => {
   engine(on, { objects: [JSON.stringify(SELF.objects)] })
   const ui = await openWork($)
-  expect((await ui.find({ key: 'toggle-tree:feature:F-0012' }))?.text).toBe('▾')
+  const ids = treeOf(parseOverview(JSON.stringify(SELF)).objects!).find(n => n.key === 'tree:feature:F-0012')!
+  expect((await ui.find({ key: 'toggle-tree:feature:F-0012' }))?.text).toBe(ids.isOpenAtStart ? '▾' : '▸')
+  // Alle Features aufklappen: keine zwei Zeilen mit demselben Schlüssel (geteilte Entscheidungen).
+  for (const n of treeOf(parseOverview(JSON.stringify(SELF)).objects!)) {
+    if (!n.isOpenAtStart && n.children.length) await ui.press({ key: `toggle-${n.key}` })
+  }
+  const rows = (await ui.findAll({ type: 'Box' })).map(r => r.key ?? '').filter(k => k.startsWith('tree-'))
+  expect(rows.length).toBeGreaterThan(0)
+  expect(rows.filter((k, n) => rows.indexOf(k) !== n)).toEqual([])
   expect(await ui.find({ type: 'Text', text: /^F-0012 Feature-IDs$/ })).toBeDefined()
-  expect(await ui.find({ key: 'row-tree:intent:I-0011' })).toBeDefined()
+  expect(await ui.find({ key: 'row-tree:feature:F-0012/intent:I-0011' })).toBeDefined()
   await ui.unmount()
 })
 
