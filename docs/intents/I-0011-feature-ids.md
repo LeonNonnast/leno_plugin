@@ -2,7 +2,7 @@
 id: I-0011
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Feature-IDs und verschachtelte Übersicht'
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: review          # planned | in_progress | review | done | cancelled
 feature: F-0012
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -80,9 +80,9 @@ tasks:
 ## Bezug und Änderung
 Setzt die Features [Feature-IDs](../features/F-0012-feature-ids.md) und [Verschachtelte Übersicht](../features/F-0014-nested-overview.md) um. Branch: `feature/I-0011-feature-ids`. Die Ideen dazu stammen aus Leons Sammlung vom 2026-12-10; T1 hat sie in Features und Intents überführt.
 
-`feature:` nennt nur feature-ids, weil ein Intent bisher genau ein Feature nennt und `covers:` nur dessen Kriterien kennt. Die Tasks zu nested-overview (T8, T9) und T10 (overview-start AC-01) nennen ihre Kriterien deshalb im Titel; sobald T5 umgesetzt ist, bekommen sie `covers: [F-xxxx/AC-yy]`.
+`feature:` nennt nur feature-ids, weil ein Intent bisher genau ein Feature nennt und `covers:` nur dessen Kriterien kennt. Die Tasks zu nested-overview (T8, T9) und T10 (overview-start AC-01) nennen ihre Kriterien deshalb mit Kennung: `covers: [F-0014/AC-01, …]` (T5).
 
-Status: Der Intent bleibt `planned`, obwohl T1 erledigt ist. T1 ist der Feinentwurf; nach [leno-intent](../../leno-guide/skills/leno-intent/SKILL.md) sind in `planned` nur Planungsdateien erlaubt, und genau das waren seine Commits. Auf `in_progress` wechselt der Intent mit dem ersten Commit von T2.
+Status: Alle Tasks sind erledigt, der Intent steht zur Prüfung (`review`). T1 war der Feinentwurf und lief noch in `planned`; mit T2 wechselte der Intent auf `in_progress`. Dieses Repo ist mit `leno migrate feature-ids` umgestellt (T6), die Kennungen folgen dem ersten Commit der Datei.
 
 Zusätzlich schließt dieser Intent zwei Lücken aus der Abschlussprüfung von I-0005 bis I-0010:
 
@@ -96,4 +96,6 @@ Reihenfolge: T2 und T3 vor T4; T4 vor T6; T5 vor dem Nachtragen der `covers:` in
 ## Offene Arbeitsfragen
 - Kennungen in diesem Repo: Reihenfolge nach dem ersten Commit der Datei (Vorschlag, offen; siehe Feature).
 - Ob die Liste „Zu erledigen“ unter dem Baum bleibt oder in ihn wandert (Vorschlag, offen: bleibt darunter).
-- Fortschritt ehrlich zeigen: Bis T5 umgesetzt ist, zeigt der Baum nested-overview als Feature ohne Intent mit Fortschritt „unbekannt“, auch wenn T8 und T9 erledigt sind. Ebenso zählt overview-start AC-01 bis dahin als erfüllt, weil [I-0005](I-0005-overview-start.md) T3 und T4 es abdecken, obwohl zwei Kennzahlen fehlen. T5 hängt an feature-ids AC-10, das selbst offen ist. Ersatzweg, falls AC-10 abgelehnt wird: nested-overview bekommt einen eigenen Intent (I-0015), T8 und T9 wandern dorthin und bekommen dort `covers:`; T10 wandert in einen eigenen Intent zu overview-start (Vorschlag, offen).
+- Fortschritt über Features hinweg: T8, T9 und T10 zählen mit `covers: [F-xxxx/AC-yy]` im Fortschritt von nested-overview und overview-start (T5). Das hängt an feature-ids AC-10, das selbst noch offen ist. Ersatzweg, falls AC-10 abgelehnt wird: nested-overview bekommt einen eigenen Intent (I-0015), T8 und T9 wandern dorthin; T10 wandert in einen eigenen Intent zu overview-start (Vorschlag, offen).
+- Liegt ein älteres `leno` im `PATH` und ein passendes in `~/go/bin`, nimmt der Mod das im `PATH` und nennt das andere im Hinweis „zu alt“ (Vorschlag, offen; Alternative: das passende nehmen).
+- Der Kennzahlschlüssel heißt `criteria_done` (klein mit Unterstrich), weil der Mod nur solche Schlüssel annimmt (Vorschlag, offen).

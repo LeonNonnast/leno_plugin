@@ -19,7 +19,7 @@ export const SELF = {
       "key": "criteria_done",
       "label": "erledigte Akzeptanzkriterien",
       "labelOne": "erledigtes Akzeptanzkriterium",
-      "value": 72
+      "value": 83
     },
     {
       "key": "criteria",
@@ -43,7 +43,7 @@ export const SELF = {
       "key": "tasks",
       "label": "offene Tasks",
       "labelOne": "offener Task",
-      "value": 28
+      "value": 21
     },
     {
       "key": "findings",
@@ -2734,6 +2734,9 @@ export const SELF = {
             "AC-04",
             "AC-05",
             "AC-06",
+            "AC-07",
+            "AC-08",
+            "AC-09",
             "AC-10",
             "AC-11"
           ],
@@ -3111,7 +3114,19 @@ export const SELF = {
             "line": 56
           }
         ],
-        "progress": null,
+        "progress": {
+          "covered": [
+            "AC-01",
+            "AC-02",
+            "AC-03",
+            "AC-04",
+            "AC-05",
+            "AC-06",
+            "AC-07",
+            "AC-08"
+          ],
+          "total": 8
+        },
         "open": [
           {
             "line": 12,
@@ -3809,7 +3824,7 @@ export const SELF = {
         "title": "Feature-IDs und verschachtelte Übersicht",
         "path": "docs/intents/I-0011-feature-ids.md",
         "line": 1,
-        "status": "in_progress",
+        "status": "review",
         "kind": "feature",
         "feature": "F-0012",
         "tasks": [
@@ -3846,44 +3861,44 @@ export const SELF = {
           {
             "id": "T6",
             "title": "Dieses Repo mit leno migrate feature-ids umgestellt; Golden-Ausgaben und Kopien im Mod neu, Mod liest leno.objects/2 und zeigt die Kennung vor dem Titel",
-            "status": "in_progress",
+            "status": "done",
             "line": 41
           },
           {
             "id": "T7",
             "title": "Skills leno-core-function, leno-intent, leno-cli und add-object-type beschreiben die Kennung, je nur ihren Teil",
-            "status": "open",
+            "status": "done",
             "line": 46
           },
           {
             "id": "T8",
             "title": "Reiter „Arbeit“ als Baum Feature → Intent → Task mit Entscheidungen, „ohne Feature“, Zeichen links und sauberem Umbruch (nested-overview AC-01 bis AC-05, AC-08)",
-            "status": "open",
+            "status": "done",
             "line": 55
           },
           {
             "id": "T9",
             "title": "Mod findet leno auch in ~/go/bin und trennt die Hinweise „nicht im PATH“, „nicht installiert“ und „zu alt“ (nested-overview AC-06, AC-07)",
-            "status": "open",
-            "line": 59
+            "status": "done",
+            "line": 60
           },
           {
             "id": "T10",
             "title": "Startseite zeigt die Kennzahlen erledigte Akzeptanzkriterien und geänderte Dateien (Lücke zu overview-start AC-01; nach T5 mit covers F-xxxx/AC-01 von overview-start)",
-            "status": "in_progress",
-            "line": 63
+            "status": "done",
+            "line": 65
           },
           {
             "id": "T11",
             "title": "AGENTS.md nennt in der Zeile zu smr alle Verträge, auch leno.workspace/1 und leno.worktrees/1",
-            "status": "open",
-            "line": 67
+            "status": "done",
+            "line": 70
           },
           {
             "id": "T12",
             "title": "Kennung, Baum und Suche nach leno in der Beschreibung von smr und der CLI erklärt",
-            "status": "open",
-            "line": 71
+            "status": "done",
+            "line": 74
           }
         ]
       },
@@ -5386,21 +5401,6 @@ export const SELF = {
       {
         "kind": "references",
         "from": "intent:I-0011",
-        "to": "feature:F-0008"
-      },
-      {
-        "kind": "references",
-        "from": "intent:I-0011",
-        "to": "feature:F-0014"
-      },
-      {
-        "kind": "references",
-        "from": "intent:I-0011",
-        "to": "intent:I-0005"
-      },
-      {
-        "kind": "references",
-        "from": "intent:I-0011",
         "to": "intent:I-0006"
       },
       {
@@ -5422,6 +5422,11 @@ export const SELF = {
         "kind": "references",
         "from": "intent:I-0011",
         "to": "intent:I-0013"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0011#T10",
+        "to": "feature:F-0008#AC-01"
       },
       {
         "kind": "covers",
@@ -5477,6 +5482,46 @@ export const SELF = {
         "kind": "covers",
         "from": "intent:I-0011#T7",
         "to": "feature:F-0012#AC-08"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0011#T8",
+        "to": "feature:F-0014#AC-01"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0011#T8",
+        "to": "feature:F-0014#AC-02"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0011#T8",
+        "to": "feature:F-0014#AC-03"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0011#T8",
+        "to": "feature:F-0014#AC-04"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0011#T8",
+        "to": "feature:F-0014#AC-05"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0011#T8",
+        "to": "feature:F-0014#AC-08"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0011#T9",
+        "to": "feature:F-0014#AC-06"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0011#T9",
+        "to": "feature:F-0014#AC-07"
       },
       {
         "kind": "implements",
