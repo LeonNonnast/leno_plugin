@@ -1,6 +1,6 @@
 ---
 name: leno-cli
-description: Leno Guide – Befehle der CLI leno, mit Anlass und Grund. Einziger Ort der Befehlsreferenz; andere Leno-Skills verweisen hierher. Verwenden, wenn eine Leno-Datei (Konzept, Feature, Intent, ADR) angelegt, die Objekte eines Repos samt Beziehungen gelesen, Angaben geprüft, die nächste Intent-ID gebraucht oder die Leno-Prüfung eingerichtet oder ausgeführt wird.
+description: Leno Guide – Befehle der CLI leno, mit Anlass und Grund. Einziger Ort der Befehlsreferenz; andere Leno-Skills verweisen hierher. Verwenden, wenn eine Leno-Datei (Konzept, Feature, Intent, ADR) angelegt, die Objekte eines Repos samt Beziehungen oder seine Worktrees gelesen, Angaben geprüft, die nächste Intent-ID gebraucht oder die Leno-Prüfung eingerichtet oder ausgeführt wird.
 ---
 
 # Befehle von leno
@@ -18,6 +18,7 @@ Alle Befehle wirken im Repo des aktuellen Ordners; `--root <ordner>` vor dem Bef
 | Befehl | Anlass | Warum so |
 | --- | --- | --- |
 | `leno objects [--type <typ>] [--json]` | Überblick über Features, Entscheidungen und Intents mit ihren Beziehungen und Prüfmeldungen; vor einer Änderung, um Bestehendes zu finden statt doppelt anzulegen. `--json` für Werkzeuge und Oberflächen. | Feste Erkennungsregeln (Kopf `object:`, dann `leno.yaml`, dann Ablage) und fester Vertrag [leno.objects/1](../../../smr/contract/README.md): gleiche Dateien, Zeichen für Zeichen gleiche Ausgabe. |
+| `leno worktrees [--json]` | Was in den Worktrees des Repos läuft: Branch, Vorsprung und Rückstand zur Basis (`base_branch` aus `leno.yaml`, sonst `main`), offene Dateien, letzter Commit und Zustand (aktiv, ruhend, erledigt). Vor dem Aufräumen oder wenn mehrere Agenten parallel arbeiten. | Feste Regeln für den Zustand statt Schätzung, Vertrag [leno.worktrees/1](../../../smr/contract/README.md#vertrag-lenoworktrees1). |
 | `leno validate [pfad]` | Nach dem Bearbeiten einer Leno-Datei, vor dem Commit: Sind die Angaben eindeutig auslesbar, stimmen Bezüge (Feature, Akzeptanzkriterien)? Mit Pfad nur für diese Datei oder diesen Ordner. | Je Befund eine Zeile `Datei:Zeile: Meldung`; Exit 1 nur bei Fehlern, Hinweise lassen Exit 0. |
 | `leno new <typ> --title "…"` | Eine neue Leno-Datei anlegen: `feature` (`--slug <englischer-slug>`), `intent` (`--type feature\|bugfix\|refactoring\|docs\|patch`), `adr`, `concept` (`--dir <ordner>` für ein Konzept in einem Unterordner). Gibt den Pfad aus; danach fachlich ausfüllen. | Immer die eine Vorlage des Typs, nie eine zweite Kopie. Intents und ADRs bekommen die nächste freie ID (Intents über alle Branches); `--id` legt sie fest. Eine vorhandene Datei wird nie überschrieben; `--dir` gilt nur für `concept`, bleibt im Repo und nie in versteckten Ordnern wie `.git`; Feature, Intent und ADR liegen immer in ihrem Ablageordner aus `leno.yaml`. |
 | `leno template <typ>` | Die Vorlage und damit das Schema eines Typs nachlesen, z. B. welche `##`-Abschnitte ein Feature hat. | Dieselbe Vorlage, nach der `leno new` anlegt und `leno validate` prüft. |

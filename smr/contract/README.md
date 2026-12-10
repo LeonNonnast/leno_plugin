@@ -44,3 +44,34 @@ Rangfolge nach [ADR-0003](../../docs/adr/ADR-0003-concept-detection.md): Typanga
 - Pfade werden nur als Klickziel genutzt, wenn sie relativ sind: ohne `..`, ohne führendes `/`, `\` oder `~`, ohne Laufwerk oder Doppelpunkt, ohne Leerraum und Steuerzeichen. Sonst erscheint der Eintrag ohne Klickziel. VS Code prüft zusätzlich, dass der aufgelöste Pfad unter der Repo-Wurzel liegt.
 - Texte werden ohne Steuerzeichen und auf eine Zeile zusammengezogen angezeigt; Zeilennummern gelten nur als ganze Zahl ab 1.
 - Fehlt `leno` oder kennt es `objects` noch nicht (Exit-Code 2), sagt der Mod, wie man `leno` einrichtet. Endet `leno` mit einem anderen Fehler, braucht es zu lange, ist die Ausgabe zu groß oder nicht lesbar, steht „leno hat keine lesbare Übersicht geliefert“ mit dem Grund da.
+
+## Vertrag leno.worktrees/1
+
+Der Reiter „Worktrees“ liest nur die Ausgabe von `leno worktrees --json`. Was die Zustände bedeuten, beschreibt das Feature [Worktrees im Blick](../../docs/features/worktrees-view.md); hier steht nur die Form. Anders als `leno.objects/1` hängt die Ausgabe von der Uhr und von den Ordnern auf dem Rechner ab: Pfade sind absolut, Zeiten in UTC (RFC 3339). Reihenfolge: Haupt-Worktree zuerst, dann nach Pfad.
+
+| Feld | Inhalt |
+| --- | --- |
+| `format` | `leno.worktrees/1`; wie oben: eine unbekannte Fassung ergibt einen Hinweis statt Daten. |
+| `base` | Basis-Branch: `base_branch` aus `leno.yaml`, sonst `main` |
+| `baseFound` | `false`, wenn es die Basis weder lokal noch als `origin/<base>` gibt; dann sind `ahead` und `behind` überall `null` und `findings` nennt `base_branch`. |
+| `activeHours` | Grenze für „aktiv“ in Stunden (24; Vorschlag, offen) |
+| `counts` | Anzahl je Zustand: `active`, `dormant`, `done` |
+| `worktrees[]` | die Worktrees, siehe unten; ein Repo ohne weitere Worktrees hat genau einen Eintrag |
+| `findings[]` | Meldungen zur ganzen Liste: `kind` (`hint`), `message` |
+
+Jeder Worktree hat:
+
+| Feld | Inhalt |
+| --- | --- |
+| `path`, `name` | absoluter Ordner mit `/` und dessen letzter Teil |
+| `isMain` | Haupt-Worktree des Repos |
+| `isMissing` | Ordner fehlt, ist aber noch eingetragen; dann ist `changedFiles` `null` |
+| `branch` | Branch ohne `refs/heads/`, `null` bei losgelöstem HEAD |
+| `head` | Commit, auf dem der Worktree steht |
+| `ahead`, `behind` | Commits vor und hinter der Basis (bei losgelöstem HEAD zum Commit der Basis); `null`, wenn unbekannt |
+| `changedFiles` | Anzahl nicht committeter Dateien samt neuer, nicht erfasster Dateien |
+| `lastCommit` | `hash`, `subject`, `time` oder `null` |
+| `intent`, `intentStatus` | Intent-ID aus dem Branchnamen (wie die Commit-Prüfung) und sein Status, gelesen aus dem Worktree selbst, sonst aus dem Haupt-Worktree; sonst `null` |
+| `isMerged` | Branch ist in die Basis gemergt: Seine Spitze ist in der Basis enthalten, liegt aber nicht auf deren Hauptlinie (erster Elternteil). Ein nur abgezweigter Branch ohne eigene Commits gilt so nicht als gemergt; ein Fast-Forward-Merge oder Squash-Merge wird nur über den Intent-Status erkannt (Vorschlag, offen). |
+| `state` | genau einer: `done` (Intent `done` oder gemergt) vor `active` (offene Dateien oder Commit jünger als `activeHours`) vor `dormant` |
+| `reason` | Begründung des Zustands in Alltagssprache, z. B. „Intent I-0009 ist erledigt, aber 2 offene Dateien“ |
