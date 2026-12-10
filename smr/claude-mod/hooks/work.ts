@@ -6,7 +6,7 @@
 
 import type { Bar, Target, TreeNode, Work, WorkFilter } from '../types'
 import type { FilesRun } from './files'
-import { featureText, intentStatus, isRunning, lenoOldFor, refOf, str, taskStatus } from './model'
+import { featureText, intentStatus, isRunning, lenoOldFor, refOf, safePath, str, taskStatus } from './model'
 import type { Item, Objects } from './model'
 
 export type { Bar, TreeNode, Work, WorkFilter }
@@ -31,7 +31,7 @@ export const COVERS_ONLY = 'deckt hier nur Kriterien ab'
 
 /** Status, bei dem eine Entscheidung angenommen werden kann. */
 const PROPOSED = 'vorgeschlagen'
-/** Angenommene, abgelehnte und ersetzte Entscheidungen gelten als erledigt. */
+/** Angenommene, abgelehnte und ersetzte Entscheidungen sind entschieden; erledigt erst ohne offene Fragen. */
 const isSettled = (status: string) => /^(angenommen|abgelehnt|ersetzt)/.test(status)
 /** Abgelehnte oder ersetzte Entscheidungen: ihre offenen Fragen sind erledigt. */
 const isClosedAdr = (status: string) => /^(abgelehnt|ersetzt)/.test(status)
@@ -103,18 +103,20 @@ function questionNode(i: Item, q: Item['open'][number], parent: string, isDone: 
 function adrNode(a: Item, parent: string): TreeNode {
   const key = `${parent}/adr:${a.id}`
   const proposed = a.status === PROPOSED
+  const questions = a.open.map(q => questionNode(a, q, key, isClosedAdr(a.status)))
   return node({
     key,
     kind: 'adr',
     text: `${a.id} ${a.title}`,
     note: a.status || 'ohne Status',
-    isDone: isSettled(a.status),
+    // Angenommen mit offener Frage bleibt offen (AC-07: „Offen“ blendet nur Erledigtes aus).
+    isDone: isSettled(a.status) && questions.every(q => q.isDone),
     tone: proposed ? 'warning' : 'normal',
     hasDetails: true,
     ...(SHOW_ID.test(a.id) ? { show: a.id } : {}),
     ...(proposed && ADR_ID.test(a.id) ? { accept: a.id } : {}),
     ...at(a),
-    children: a.open.map(q => questionNode(a, q, key, isClosedAdr(a.status))),
+    children: questions,
   })
 }
 
@@ -203,7 +205,8 @@ export function treeOf(o: Objects): TreeNode[] {
       text: featureText(f),
       note: bar.covered === null ? (bar.total === 0 ? 'keine Kriterien' : 'unbekannt') : `${bar.covered}/${bar.total}`,
       ...(bar.covered === null ? {} : { progress: { covered: bar.covered, total: bar.total } }),
-      isDone: children.every(c => c.isDone),
+      // Ohne Kriterien, Fragen und Intents ist ein Feature nicht erledigt, sondern noch leer.
+      isDone: children.length > 0 && children.every(c => c.isDone),
       ...at(f),
       children,
       isOpenAtStart: [...implementing, ...covering].some(isRunning),
@@ -263,7 +266,9 @@ export function filterTree(ns: TreeNode[], f: WorkFilter): TreeNode[] {
     if (n.isDone) return []
     const children = filterTree(n.children, f)
     const isContainer = n.kind === 'feature' || n.kind === 'none' || n.kind === 'group' || n.kind === 'findings'
-    return isContainer && children.length === 0 ? [] : [{ ...n, children }]
+    // Ein Behälter, dessen Einträge alle ausgeblendet sind, entfällt; einer ohne Einträge (Feature
+    // ohne Kriterien) bleibt als Zeile mit Hinweis stehen.
+    return isContainer && n.children.length > 0 && children.length === 0 ? [] : [{ ...n, children }]
   })
 }
 
@@ -298,6 +303,21 @@ export const ACCEPT_FORMAT = 'leno.adr-accept/1'
  */
 export type Accepted = { notice: string; instruction?: string }
 
+/** Längste Commit-Anweisung, die der Knopf übernimmt. */
+export const INSTRUCTION_MAX = 1000
+
+/**
+ * Commit-Anweisung aus dem nächsten Schritt, nur wenn alles zu dieser Entscheidung passt: kurzer
+ * Branch docs/<kennung>-accepted, Kennung wie angefragt, Pfad ohne Leerraum oder `..` (safePath),
+ * begrenzte Länge. Sonst leer: Die Meldung erscheint, aber ohne Knopf; ein Dateiname mit Freitext
+ * landet so nie als Anweisung im Chat.
+ */
+function instructionOf(id: string, o: Record<string, unknown>, next: Record<string, unknown> | undefined): string {
+  if (next?.kind !== 'branch' || next.branch !== `docs/${id}-accepted` || o.id !== id || !safePath(o.path)) return ''
+  const text = str(next.instruction)
+  return text.length <= INSTRUCTION_MAX && text.includes(safePath(o.path)) ? text : ''
+}
+
 /**
  * Bewertet `leno adr accept <id> --json`. `undefined`: leno kennt `--json` hier noch nicht (Exit 2
  * oder keine lesbare Ausgabe); dann gilt die Textausgabe (acceptedText).
@@ -323,7 +343,7 @@ export function judgeAccept(id: string, run: FilesRun): Accepted | undefined {
   const check = findings.length ? `Prüfung: ${findings.length} Meldung(en): ${findings.join('; ')}` : 'Prüfung: keine Meldungen.'
   const next = typeof o.next === 'object' && o.next !== null ? (o.next as Record<string, unknown>) : undefined
   const step = next && str(next.text) ? ` · Weiter: ${str(next.text)}` : ''
-  const instruction = next?.kind === 'branch' ? str(next.instruction) : ''
+  const instruction = instructionOf(id, o, next)
   return { notice: `${message}${message ? ' · ' : ''}${check}${step}`, ...(instruction ? { instruction } : {}) }
 }
 

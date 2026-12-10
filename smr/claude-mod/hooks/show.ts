@@ -4,7 +4,7 @@
 // Keine Engine-Imports.
 
 import type { FilesRun } from './files'
-import { lenoOldFor, num, safePath, str } from './model'
+import { indentedLine, intentStatus, lenoOldFor, num, safePath, str, taskStatus } from './model'
 import type { Target } from './model'
 import type { ShowDetails, ShowIntent, ShowSection, ShowState, ShowTask } from '../types'
 
@@ -26,11 +26,14 @@ const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
 const strs = (v: unknown): string[] => arr(v).map(str).filter(Boolean)
 /** Zahl ab 0, sonst 0. */
 const count = (v: unknown): number => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : 0)
-/** Mehrzeiliger Text: je Zeile ohne Steuerzeichen; leere Zeilen am Rand entfallen, mehrere als eine. */
+/**
+ * Mehrzeiliger Text: je Zeile ohne Steuerzeichen, die Einrückung (verschachtelte Listen, Code)
+ * bleibt; leere Zeilen am Rand entfallen, mehrere als eine.
+ */
 function textLines(v: unknown): string[] {
   if (typeof v !== 'string') return []
   const out: string[] = []
-  for (const l of v.split('\n').map(str)) {
+  for (const l of v.split('\n').map(indentedLine)) {
     if (l === '' && (out.length === 0 || out[out.length - 1] === '')) continue
     out.push(l)
   }
@@ -82,9 +85,6 @@ export function judgeShow(run: FilesRun): ShowState {
   }
 }
 
-const INTENT_STATUS: Record<string, string> = { planned: 'geplant', in_progress: 'in Arbeit', review: 'in Prüfung', done: 'erledigt', cancelled: 'abgebrochen' }
-const TASK_STATUS: Record<string, string> = { open: 'offen', in_progress: 'in Arbeit', done: 'erledigt', cancelled: 'abgebrochen' }
-
 /** Eine Zeile der Details; `isHead` für Überschriften, `isDim` für Leeres und Erledigtes. */
 export type DetailLine = { text: string; isHead?: boolean; isDim?: boolean }
 
@@ -98,7 +98,7 @@ export function detailLines(d: ShowDetails): DetailLine[] {
   const out: DetailLine[] = []
   const i = d.intent
   if (i) {
-    out.push({ text: `Stand: ${INTENT_STATUS[d.status] ?? (d.status || 'ohne Status')} · ${i.done} von ${i.total} Tasks erledigt` })
+    out.push({ text: `Stand: ${intentStatus(d.status) || 'ohne Status'} · ${i.done} von ${i.total} Tasks erledigt` })
     out.push({ text: `Branch: ${i.branches.length ? i.branches.join(', ') : NO_BRANCH}` })
   } else out.push({ text: `Status: ${d.status || 'ohne Status'}` })
   for (const s of d.sections) {
@@ -110,7 +110,7 @@ export function detailLines(d: ShowDetails): DetailLine[] {
     out.push({ text: 'Tasks', isHead: true })
     if (i.tasks.length === 0) out.push({ text: 'keine Tasks', isDim: true })
     for (const t of i.tasks) {
-      const parts = [`${t.id} ${t.title}`, TASK_STATUS[t.status] ?? t.status]
+      const parts = [`${t.id} ${t.title}`, taskStatus(t.status)]
       if (t.covers.length) parts.push(`deckt ${t.covers.join(', ')}`)
       parts.push(t.duties.length ? `Pflichten: ${t.duties.join(', ')}` : 'keine Pflichten')
       out.push({ text: parts.join(' · '), isDim: t.status === 'done' || t.status === 'cancelled' })

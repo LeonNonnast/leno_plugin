@@ -14,7 +14,7 @@ Baut auf dem Baum aus [nested-overview](F-0014-nested-overview.md) und den Knöp
 Oberste Ebene ist je Feature eine Zeile: links das Aufklapp-Zeichen (▸ zu, ▾ offen), dann der Fortschrittsbalken, dann Kennung und Name, z. B. `▾ ███░░ F-0014 Verschachtelte Übersicht`. Der Balken folgt der Regel aus work-progress. Darunter stehen drei Gruppen, jede selbst aufklappbar:
 
 - **Kriterien:** die Akzeptanzkriterien des Features, je mit Kennung und Text; abgedeckte gelten als erledigt.
-- **Fragen und Entscheidungen:** die offenen Fachfragen des Features („Offen: …“), die Stellen mit „(Vorschlag, offen)“ und die Entscheidungen (ADRs), auf die das Feature verweist, mit ihrem Status. Angenommene, abgelehnte und ersetzte Entscheidungen gelten als erledigt.
+- **Fragen und Entscheidungen:** die offenen Fachfragen des Features („Offen: …“), die Stellen mit „(Vorschlag, offen)“ und die Entscheidungen (ADRs), auf die das Feature verweist, mit ihrem Status. Abgelehnte und ersetzte Entscheidungen gelten als erledigt, angenommene, sobald sie keine offenen Fragen mehr haben.
 - **Tasks:** die Intents zum Feature mit Status und darunter ihre Tasks. Zum Feature gehört ein Intent, der es mit `feature:` nennt oder mit `covers:` eines seiner Kriterien abdeckt (Vorschlag, offen; klärt die offene Frage aus nested-overview). Erledigte und abgebrochene Tasks und Intents gelten als erledigt.
 
 Eine Gruppe ohne Einträge entfällt. Was zu keinem Feature gehört (Intents ohne Feature, Entscheidungen, auf die kein Feature verweist, offene Fragen aus ADRs ohne Feature), steht unter „ohne Feature“ mit denselben Gruppen.
@@ -34,7 +34,7 @@ Die eigene Liste unter dem Baum entfällt: Entscheidungen, offene Tasks und unge
 ### Details per Klick
 - Ein Klick auf den Text einer Entscheidung, eines Intents oder einer offenen Frage klappt darunter ihre Details auf; ein zweiter Klick klappt sie zu. Ein Klick legt keinen Verweis mehr ins Eingabefeld; das ändert nested-overview AC-03 und work-progress AC-03.
 - **Entscheidung:** Status, Kontext, erwogene Optionen, Entscheidung mit Gründen, Folgen.
-- **Intent:** Ziel (Abschnitt „Bezug und Änderung“), Tasks mit Status und abgedeckten Kriterien, Pflichten je Task, Branch, Stand (Status und erledigte von allen Tasks).
+- **Intent:** Ziel (Abschnitt „Bezug und Änderung“), Tasks mit Status und abgedeckten Kriterien, Pflichten je Task, Branch, Stand (Status und erledigte von allen nicht abgebrochenen Tasks).
 - **Offene Frage:** der ganze Satz und wo er steht (Datei und Zeile).
 - Kriterien und Tasks haben keine eigenen Details; ein Klick auf sie legt wie bisher einen Verweis ins Eingabefeld (Vorschlag, offen).
 - In den Details stehen die Knöpfe:
@@ -78,7 +78,7 @@ Nicht dazu gehören: Suche im Baum, Ablehnen oder Umschreiben von Entscheidungen
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |
 | --- | --- |
-| Feature ohne Kriterien | Zeile ohne Balken mit Hinweis „keine Kriterien“ (work-progress), Gruppe „Kriterien“ entfällt |
+| Feature ohne Kriterien | Zeile ohne Balken mit Hinweis „keine Kriterien“ (work-progress), Gruppe „Kriterien“ entfällt; ohne Fragen und Intents gilt es nicht als erledigt und steht auch unter „Offen“ |
 | Entscheidung, auf die mehrere Features verweisen | steht bei jedem von ihnen; Annehmen wirkt überall |
 | Intent deckt Kriterien zweier Features ab | steht unter beiden; beim fremden Feature mit dem Hinweis „deckt hier nur Kriterien ab“ (Vorschlag, offen) |
 | Filter „Offen“, aber nichts mehr offen | Hinweis „nichts offen“ und wie man auf „Alle“ umschaltet |

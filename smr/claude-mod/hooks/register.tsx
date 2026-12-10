@@ -453,12 +453,16 @@ async function accept($: EngineInterface, id: string): Promise<void> {
   await update($, noticeAtom, () => result.notice)
   await update($, instructionAtom, () => result.instruction ?? '')
   await refresh($)
+  // Offene Details (auch die dieser Entscheidung) zeigen danach den neuen Status.
+  await refreshDetails($)
 }
 
 // ── Details per Klick (Feature feature-tree) ──────────────────────────────────
 
 /** Schlüssel, unter dem im Bereich steht, ob die Details einer Zeile aufgeklappt sind. */
 const detailsKey = (nodeKey: string) => `details:${nodeKey}`
+/** Kennung aus einem solchen Schlüssel, z. B. details:tree:…/adr:ADR-0003 → ADR-0003; sonst leer. */
+const detailsId = (key: string) => (key.startsWith('details:') ? (/\/(?:adr|intent):([^/]+)$/.exec(key)?.[1] ?? '') : '')
 
 /** Liest die Details einer Kennung aus `leno show <kennung> --json`; bis dahin „wird gelesen“. */
 async function loadDetails($: EngineInterface, id: string): Promise<void> {
@@ -481,13 +485,26 @@ async function toggleDetails($: EngineInterface, n: TreeNode): Promise<void> {
     isOpen = !m[key]
     return { ...m, [key]: isOpen }
   })
-  if (isOpen && n.show && !(await read($, detailsAtom))[n.show]) await loadDetails($, n.show)
+  if (!isOpen || !n.show) return
+  const known = (await read($, detailsAtom))[n.show]
+  // Fehlt der Eintrag oder schlug das Lesen fehl (nicht „nicht gefunden“), neu versuchen.
+  if (!known || (known.problem && !known.isMissing)) await loadDetails($, n.show)
 }
 
-/** Nach dem Neuladen: die schon gelesenen Details neu holen; bis dahin bleiben die alten stehen. */
+/**
+ * Nach dem Neuladen: die Details, die gerade aufgeklappt sind, neu holen; bis dahin bleiben die
+ * alten stehen. Die übrigen werden verworfen und beim nächsten Aufklappen neu geholt.
+ */
 async function refreshDetails($: EngineInterface): Promise<void> {
-  const ids = Object.keys(await read($, detailsAtom))
-  await Promise.all(ids.map(id => loadDetails($, id).catch(() => undefined)))
+  const expanded = await read($, expandedAtom)
+  const open = new Set(
+    Object.entries(expanded)
+      .filter(([, isOpen]) => isOpen)
+      .map(([key]) => detailsId(key))
+      .filter(id => SHOW_ID.test(id)),
+  )
+  await update($, detailsAtom, m => Object.fromEntries(Object.entries(m).filter(([id]) => open.has(id))))
+  await Promise.all([...open].map(id => loadDetails($, id).catch(() => undefined)))
 }
 
 const wrap = (n: number) => ((n % TABS.length) + TABS.length) % TABS.length
