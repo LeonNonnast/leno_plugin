@@ -2,14 +2,14 @@
 id: I-0013
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Workflow-Builder'
-status: planned         # planned | in_progress | review | done | cancelled
+status: in_progress       # planned | in_progress | review | done | cancelled
 feature: F-0015
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
   - id: T1
     title: Entscheidung zu Format und Ort der Ablauf-Vorlagen festgehalten
     duties: [adr:ADR-0007]
-    status: open
+    status: done
   - id: T2
     title: Abläufe aus dem Leno Guide und docs/workflows laden, repo-eigene ersetzen den Standard; leno workflows --json
     duties: [test]
