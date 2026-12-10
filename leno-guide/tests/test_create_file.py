@@ -17,7 +17,7 @@ import create
 # Typen, deren Skill und Vorlage noch nicht in diesem Plugin liegen.
 WITHOUT_TEMPLATE = [
     ('trd', ['--id', 'TRD-0001']), ('adr', ['--id', 'ADR-0001']),
-    ('intent', ['--id', 'I-0001']), ('readme', []), ('agents', []), ('changelog', []),
+    ('readme', []), ('agents', []), ('changelog', []),
 ]
 INTENT_TEMPLATE = ('---\nid: {{id}}\ntype: {{type}}\ntitle: {{title_yaml}}\nstatus: planned\n'
                    'tasks:\n  - id: T1\n    title: Ergebnis\n    duties: []\n    status: open\n---\n')
@@ -76,13 +76,21 @@ class CreateFiles(unittest.TestCase):
                 self.assertEqual(list(self.root.iterdir()), [])
 
     def test_intent_is_valid_and_matches_arguments(self):
-        # Ohne leno-intent im Plugin: eigene Projektvorlage, Prüfung über leno_common.
-        self.write('leno.yaml', 'files:\n  intent:\n    template: intent.md\n')
-        self.write('intent.md', INTENT_TEMPLATE)
+        # Standardvorlage aus dem Skill leno-intent.
         path = self.created('intent', '--id', 'I-0012', '--title', 'Fehler beheben', '--type', 'bugfix')
+        self.assertEqual(path, self.root / 'docs' / 'intents' / 'I-0012-fehler-beheben.md')
         data, errors = parse_intent(path.read_text(), str(path))
         self.assertEqual(errors, [])
         self.assertEqual((data['id'], data['type'], data['status']), ('I-0012', 'bugfix', 'planned'))
+        self.assertNotIn('{{', path.read_text())
+
+    def test_intent_with_project_template(self):
+        self.write('leno.yaml', 'files:\n  intent:\n    template: intent.md\n')
+        self.write('intent.md', INTENT_TEMPLATE)
+        path = self.created('intent', '--id', 'I-0013', '--title', 'Eigene Vorlage', '--type', 'docs')
+        data, errors = parse_intent(path.read_text(), str(path))
+        self.assertEqual(errors, [])
+        self.assertEqual((data['id'], data['type']), ('I-0013', 'docs'))
 
     def test_project_paths_templates_and_value_precedence(self):
         self.write('leno.yaml', '''concept: planning/CONCEPT.md

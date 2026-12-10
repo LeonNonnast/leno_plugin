@@ -12,7 +12,7 @@ Hier werden die Projekte `leno-guide` und `show_me_repo` ohne Git-Historie zusam
 | --- | --- |
 | `leno-guide/` | Plugin für Haltung und Vorgehen (Manifest folgt) |
 | `leno-guide/skills/<name>/` | ein Skill: `SKILL.md`, dazu `references/`, `templates/`, `scripts/` |
-| `leno-guide/skills/leno-guide/` | vorerst nur gemeinsame Werkzeuge (`scripts/`, `references/`); die `SKILL.md` folgt |
+| `leno-guide/skills/leno-guide/` | vorerst nur gemeinsame Werkzeuge (`scripts/`, `references/`); `scripts/leno_common.py` ist die einzige Quelle der Bausteine, die `create.py` und `leno-setup/scripts/leno_check.py` teilen; die `SKILL.md` folgt |
 | `leno-guide/tests/` | Tests der Skripte |
 | `docs/features/` | Features bzw. User Stories mit Akzeptanzkriterien, eine Datei je Feature ([Schema](leno-guide/skills/leno-core-function/SKILL.md)) |
 | `cli/` | Marketplace-CLI `leno` (Go) mit eigenem [CONCEPT.md](cli/CONCEPT.md) und [README](cli/README.md); ADRs und Features unter `cli/docs/` |
@@ -44,4 +44,6 @@ Geplant ist `smr/`, das ein Projekt sichtbar macht; wie Objekttypen erkannt, aus
 
 ## Git
 
-Gilt, sobald das Repo unter Git steht: Privates Repo. Beim `git init` eine `.gitignore` mit `__pycache__/` anlegen. Commits nur mit der globalen privaten Git-Identität. Keine Overrides per `-c user.email=…`, `--author` oder repo-lokalem `git config user.*`, keine geschäftliche Adresse als Autor oder Committer.
+Privates Repo. Commits nur mit der globalen privaten Git-Identität. Keine Overrides per `-c user.email=…`, `--author` oder repo-lokalem `git config user.*`, keine geschäftliche Adresse als Autor oder Committer.
+
+Die Leno-Commit-Prüfung (Intent → Task → Commit, Skill [leno-setup](leno-guide/skills/leno-setup/SKILL.md)) ist in diesem Repo noch nicht eingerichtet.

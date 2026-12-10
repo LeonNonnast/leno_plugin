@@ -19,11 +19,11 @@ Die Skriptpfade beziehen sich auf das Plugin. Aus der Projektwurzel mit absolute
 | Agentenorientierung | agents | – | AGENTS.md | agents |
 | Changelog | changelog | – | CHANGELOG.md | changelog |
 
-Bei Titel-basierten Dateinamen überschreibt `--slug export` den abgeleiteten Namen. IDs sind explizit, mindestens vierstellig und dürfen in der jeweiligen Ablage noch nicht existieren. Für Intents vorher die nächste freie ID mit `leno-setup/scripts/leno_check.py next-id` bestimmen (folgt mit dem Skill leno-setup; bis dahin die ID von Hand wählen). Die Dateierstellung legt keinen Branch an und verändert keine Git-Einstellungen.
+Bei Titel-basierten Dateinamen überschreibt `--slug export` den abgeleiteten Namen. IDs sind explizit, mindestens vierstellig und dürfen in der jeweiligen Ablage noch nicht existieren. Für Intents vorher die nächste freie ID mit `leno-setup/scripts/leno_check.py next-id` bestimmen (im eingerichteten Projekt: `.leno/leno_check.py next-id`). Die Dateierstellung legt keinen Branch an und verändert keine Git-Einstellungen.
 
 Alle Typen werden über dasselbe Skript aufgerufen. Die fachlichen Vorlagen bleiben beim jeweiligen Skill.
 
-**Stand in diesem Plugin:** Derzeit bringen `concept` (Skill `leno-problem-value`) und `feature` (Skill `leno-core-function`) eine Vorlage mit. Die übrigen Vorlagen folgen mit ihren Skills. Bis dahin bricht `create.py` für diese Typen mit einer Meldung ab, ohne eine Datei anzulegen; eine eigene Projektvorlage über `files.<typ>.template` in `leno.yaml` funktioniert bereits.
+**Stand in diesem Plugin:** Derzeit bringen `concept` (Skill `leno-problem-value`), `feature` (Skill `leno-core-function`) und `intent` (Skill `leno-intent`) eine Vorlage mit. Die übrigen Vorlagen folgen mit ihren Skills. Bis dahin bricht `create.py` für diese Typen mit einer Meldung ab, ohne eine Datei anzulegen; eine eigene Projektvorlage über `files.<typ>.template` in `leno.yaml` funktioniert bereits.
 
 ## Projektüberschreibung
 

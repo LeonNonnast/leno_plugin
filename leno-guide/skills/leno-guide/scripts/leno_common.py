@@ -1,13 +1,14 @@
 """Gemeinsame Bausteine der Leno-Werkzeuge (nur Standardbibliothek, Python >= 3.9).
 
-Unverändert aus leno-setup/scripts/leno_check.py übernommen, soweit create.py
-sie braucht: YAML-Teilmenge (parse_yaml, frontmatter), Standardwerte (DEFAULTS),
-Intent-Typen und -Status sowie parse_intent.
-
-Hinweis: Sobald leno-setup in dieses Plugin übernommen wird, soll leno_check.py
-diese Teile von hier importieren, statt eine eigene Kopie zu halten.
+Einzige Quelle für YAML-Teilmenge (parse_yaml, frontmatter), Standardwerte
+(DEFAULTS), Intent-Typen und -Status, parse_intent und die gemeinsame VERSION.
+Genutzt von leno-guide/scripts/create.py und leno-setup/scripts/leno_check.py.
+`leno_check.py install` kopiert diese Datei zusammen mit leno_check.py nach
+.leno/ im Zielprojekt; VERSION gilt für beide Dateien.
 """
 import re
+
+VERSION = '0.3.0'
 
 TYPES = ('feature', 'bugfix', 'refactoring', 'docs', 'patch')
 STATUSES = ('planned', 'in_progress', 'review', 'done', 'cancelled')
