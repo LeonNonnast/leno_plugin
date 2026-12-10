@@ -60,9 +60,7 @@ export const SELF_SHOW: Record<string, unknown> = {
     "intent": {
       "kind": "feature",
       "feature": "F-0016",
-      "branches": [
-        "feature/I-0015-feature-tree"
-      ],
+      "branches": [],
       "done": 8,
       "total": 8,
       "tasks": [

@@ -459,6 +459,7 @@ test('Reiter Arbeit zeigt den Baum aus der echten Ausgabe für dieses Repo (AC-1
     for (const n of ns) {
       if (!n.children.length) continue
       if ((await ui.find({ key: `toggle-${n.key}` }))?.text === '▸') await ui.press({ key: `toggle-${n.key}` })
+      expect((await ui.find({ key: `toggle-${n.key}` }))?.text).toBe('▾')
       await openAll(n.children)
     }
   }
@@ -543,6 +544,7 @@ test('Modell: Filter auf der echten Ausgabe – unter „Offen“ nichts Erledig
   expect(open.filter(n => closed.includes(n.key))).toEqual([])
   // Laufende Arbeit bleibt sichtbar: jeder Intent, der nicht erledigt oder abgebrochen ist.
   const running = allKeys(tree).filter(k => /\/intent:I-\d{4}$/.test(k) && !['done', 'cancelled'].includes(selfStatus(k.slice(k.lastIndexOf(':') + 1))))
+  expect(running.length).toBeGreaterThan(0)
   for (const k of running) expect(find(open, k)).toBeDefined()
 })
 
