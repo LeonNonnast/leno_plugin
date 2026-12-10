@@ -24,7 +24,7 @@ tasks:
   - id: T4
     title: Reiter und Befehl in der Beschreibung von smr und im Skill leno-cli erklärt
     duties: ["docs:smr/README.md", "docs:leno-guide/skills/leno-cli/SKILL.md"]
-    status: open
+    status: done
   - id: T5
     title: Test belegt, dass die Pflicht changelog dem Ort aus changelog in leno.yaml folgt (schon umgesetzt); leno-intent beschreibt die Datei aus changelog, Standard CHANGELOG.md
     duties: [test, "docs:leno-guide/skills/leno-intent/SKILL.md"]
