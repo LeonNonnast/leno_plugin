@@ -2,7 +2,7 @@
 id: I-0014
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Eingang für Ideen und Feedback'
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: review          # planned | in_progress | review | done | cancelled
 feature: F-0013
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:

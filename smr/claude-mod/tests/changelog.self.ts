@@ -132,7 +132,7 @@ export const CHANGELOG_SELF = {
       "hash": "fc12359e01318d2a7d5f5bf404060f16ba24ec91",
       "subject": "chore: I-0012 erledigt, Eintrag im Changelog"
     },
-    "count": 12,
+    "count": 15,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
@@ -142,10 +142,22 @@ export const CHANGELOG_SELF = {
         "title": "Eingang für Ideen und Feedback",
         "path": "docs/intents/I-0014-inbox.md",
         "line": 1,
-        "status": "in_progress",
+        "status": "review",
         "isKnown": true,
-        "count": 3,
+        "count": 6,
         "commits": [
+          {
+            "hash": "5450532ad76c9c4a1f6b8aa6b53664de35023535",
+            "subject": "docs: Eingang in leno-cli, smr und Planungsdateien beschrieben"
+          },
+          {
+            "hash": "b9bf5e1bcd4eb04883899b11bb84d7660b0ebbe3",
+            "subject": "feat: Ablauf „Eingang abarbeiten“ im Workflow-Builder"
+          },
+          {
+            "hash": "3090af66e6e0d38f2b8856e738ab0db6b2c6b0cb",
+            "subject": "feat: Kennzahl „Eingang: n neu“ und Reiter „Eingang“ im Mod"
+          },
           {
             "hash": "c2a4735694cb45b731fdabb95088c86f1e6db79d",
             "subject": "feat: Skill leno-guide mit Anweisung, Behinderungen selbst zu erfassen"

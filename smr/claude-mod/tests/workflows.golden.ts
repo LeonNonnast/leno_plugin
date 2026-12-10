@@ -135,7 +135,7 @@ export const WORKFLOWS = {
             },
             {
               "value": "I-0014",
-              "label": "I-0014 Eingang für Ideen und Feedback · in Arbeit"
+              "label": "I-0014 Eingang für Ideen und Feedback · in Prüfung"
             }
           ],
           "hint": ""
@@ -160,14 +160,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0007/T4",
               "label": "I-0007/T4 In diesem Repo „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“; braucht die Client-Konzepte mit uses aus I-0005 T1"
-            },
-            {
-              "value": "I-0014/T5",
-              "label": "I-0014/T5 Ablauf „Eingang abarbeiten“ im Workflow-Builder mit Statuswechsel im selben Commit und Push nur mit Remote und Zustimmung"
-            },
-            {
-              "value": "I-0014/T6",
-              "label": "I-0014/T6 Befehl im Skill leno-cli und Reiter in der Beschreibung von smr erklärt"
             }
           ],
           "hint": ""
@@ -418,7 +410,7 @@ export const WORKFLOWS = {
             },
             {
               "value": "I-0014",
-              "label": "I-0014 Eingang für Ideen und Feedback · in Arbeit"
+              "label": "I-0014 Eingang für Ideen und Feedback · in Prüfung"
             }
           ],
           "hint": ""
@@ -493,7 +485,7 @@ export const WORKFLOWS = {
             },
             {
               "value": "I-0014",
-              "label": "I-0014 Eingang für Ideen und Feedback · in Arbeit"
+              "label": "I-0014 Eingang für Ideen und Feedback · in Prüfung"
             }
           ],
           "hint": ""
@@ -559,7 +551,7 @@ export const WORKFLOWS = {
             },
             {
               "value": "I-0014",
-              "label": "I-0014 Eingang für Ideen und Feedback · in Arbeit"
+              "label": "I-0014 Eingang für Ideen und Feedback · in Prüfung"
             }
           ],
           "hint": ""
@@ -640,7 +632,7 @@ export const SKILLS = {
     },
     {
       "name": "leno-cli",
-      "description": "Leno Guide – Befehle der CLI leno, mit Anlass und Grund. Einziger Ort der Befehlsreferenz; andere Leno-Skills verweisen hierher. Verwenden, wenn eine Leno-Datei (Konzept, Feature, Intent, ADR) angelegt, eine Entscheidung angenommen, die Objekte eines Repos samt Beziehungen, seine Worktrees oder sein Changelog gelesen, Angaben geprüft, ein Intent samt Branch angelegt, der Stand des Branches abgefragt, die nächste Intent-ID gebraucht, die Leno-Prüfung eingerichtet oder ausgeführt, ein Auftrag an einen Agenten aus einem Ablauf zusammengesetzt oder nach verfügbaren Skills gefragt wird.",
+      "description": "Leno Guide – Befehle der CLI leno, mit Anlass und Grund. Einziger Ort der Befehlsreferenz; andere Leno-Skills verweisen hierher. Verwenden, wenn eine Leno-Datei (Konzept, Feature, Intent, ADR) angelegt, eine Entscheidung angenommen, die Objekte eines Repos samt Beziehungen, seine Worktrees oder sein Changelog gelesen, Angaben geprüft, ein Intent samt Branch angelegt, der Stand des Branches abgefragt, die nächste Intent-ID gebraucht, die Leno-Prüfung eingerichtet oder ausgeführt, ein Auftrag an einen Agenten aus einem Ablauf zusammengesetzt, nach verfügbaren Skills gefragt oder eine Idee bzw. ein Feedback im Eingang festgehalten wird.",
       "origin": "plugin",
       "plugin": "leno-guide",
       "path": "leno-guide/skills/leno-cli/SKILL.md"

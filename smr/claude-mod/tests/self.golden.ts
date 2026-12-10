@@ -19,7 +19,7 @@ export const SELF = {
       "key": "criteria_done",
       "label": "erledigte Akzeptanzkriterien",
       "labelOne": "erledigtes Akzeptanzkriterium",
-      "value": 113
+      "value": 115
     },
     {
       "key": "criteria",
@@ -43,7 +43,7 @@ export const SELF = {
       "key": "tasks",
       "label": "offene Tasks",
       "labelOne": "offener Task",
-      "value": 5
+      "value": 3
     },
     {
       "key": "findings",
@@ -3134,6 +3134,8 @@ export const SELF = {
             "AC-05",
             "AC-06",
             "AC-07",
+            "AC-08",
+            "AC-09",
             "AC-10",
             "AC-11"
           ],
@@ -4228,7 +4230,7 @@ export const SELF = {
         "title": "Eingang für Ideen und Feedback",
         "path": "docs/intents/I-0014-inbox.md",
         "line": 1,
-        "status": "in_progress",
+        "status": "review",
         "kind": "feature",
         "feature": "F-0013",
         "tasks": [
@@ -4259,13 +4261,13 @@ export const SELF = {
           {
             "id": "T5",
             "title": "Ablauf „Eingang abarbeiten“ im Workflow-Builder mit Statuswechsel im selben Commit und Push nur mit Remote und Zustimmung",
-            "status": "open",
+            "status": "done",
             "line": 29
           },
           {
             "id": "T6",
             "title": "Befehl im Skill leno-cli und Reiter in der Beschreibung von smr erklärt",
-            "status": "open",
+            "status": "done",
             "line": 34
           }
         ]
