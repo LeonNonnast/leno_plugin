@@ -3,7 +3,7 @@
 
 import type { ElementTable, RenderElement } from 'claude-code'
 
-import type { FilesState, Loaded, Target, WorkFilter } from '../../types'
+import type { FilesState, Loaded, ShowState, Target, TreeNode, WorkFilter } from '../../types'
 
 export interface TabContext {
   /** Elemente der Oberfläche, auf der gezeichnet wird. */
@@ -31,6 +31,10 @@ export interface TabContext {
   /** Reiter Arbeit: geltender Filter und Umschalten (Knopf mit der Taste f). */
   filter: WorkFilter
   toggleFilter: () => void
+  /** Reiter Arbeit: Details aus `leno show` je Kennung, ob die Details einer Zeile offen sind, auf- und zuklappen. */
+  details: Record<string, ShowState>
+  isDetailsOpen: (nodeKey: string) => boolean
+  toggleDetails: (n: TreeNode) => void
   /** Ergebnis der letzten Aktion im Bereich, z. B. von „annehmen“. */
   notice?: string
   /** Reiter Architektur: Weg der geöffneten Komponenten, öffnen und zurück. */

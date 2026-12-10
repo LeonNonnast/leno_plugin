@@ -118,6 +118,23 @@ export type TreeNode = {
 /** Filter des Reiters „Arbeit“: nur Offenes oder alles. */
 export type WorkFilter = 'open' | 'all'
 
+/** Abschnitt der Details aus `leno show` (Vertrag leno.show/1), je Zeile geprüft. */
+export type ShowSection = { name: string; lines: string[] }
+export type ShowTask = { id: string; title: string; status: string; covers: string[]; duties: string[] }
+export type ShowIntent = { branches: string[]; done: number; total: number; tasks: ShowTask[] }
+/** Details einer Entscheidung, eines Intents oder eines Features aus `leno show --json`. */
+export type ShowDetails = {
+  type: string
+  id: string
+  title: string
+  status: string
+  target?: Target
+  sections: ShowSection[]
+  intent?: ShowIntent
+}
+/** Was der Mod zu einer Kennung weiß: Details, „wird gelesen“ oder warum es keine gibt. */
+export type ShowState = { details?: ShowDetails; isLoading?: boolean; isMissing?: boolean; problem?: string }
+
 /** Inhalt des Reiters „Arbeit“. */
 export type Work = { tree: TreeNode[] }
 
@@ -244,6 +261,8 @@ declare module 'claude-code' {
       arch: string[]
       /** Filter des Reiters „Arbeit“; gilt, solange der Bereich offen ist. */
       filter: WorkFilter
+      /** Details aus `leno show` je Kennung; gelten bis zum nächsten Neuladen. */
+      details: Shaped<Record<string, ShowState>>
     }
   }
 }

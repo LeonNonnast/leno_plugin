@@ -9,9 +9,12 @@ import type { On } from 'claude-code'
 import { LENO_ABSENT, lenoNotInPath, lenoOldWithOther, parseObjects, parseOverview } from '../hooks/model'
 import { CHAIN, COVERS_ONLY, CRITERIA, FINDINGS, NOTHING_OPEN_HINT, NO_FEATURE, QUESTIONS, TASKS, barOf, barsOf, filterLine, filterSwitch, filterTree, treeOf } from '../hooks/work'
 import type { TreeNode } from '../hooks/work'
+import { NOT_DESCRIBED, NO_BRANCH, SHOW_LOADING, SHOW_OLD, detailLines, judgeShow } from '../hooks/show'
 import { GOLDEN } from './golden'
 // Echte Ausgabe von `leno overview --json` für dieses Repo (feature-tree AC-14, nested-overview AC-08).
 import { SELF } from './self.golden'
+// Echte Ausgabe von `leno show <kennung> --json` für dieses Repo (feature-tree AC-14).
+import { SELF_SHOW } from './self-show.golden'
 
 export const ROOT = '/repo'
 
@@ -536,6 +539,264 @@ test('Filter „Offen“, aber nichts offen: Hinweis „nichts offen“ und wie 
   expect(await ui.find({ type: 'Text', text: `  ${NOTHING_OPEN_HINT}` })).toBeDefined()
   await ui.press({ key: 'filter' })
   expect(await ui.find({ type: 'Text', text: /^Leer\s+keine Kriterien$/ })).toBeDefined()
+  await ui.unmount()
+})
+
+// ── Details per Klick (AC-08 bis AC-11) ──────────────────────────────────────
+
+const done = (stdout: string, exitCode = 0) => ({ kind: 'done' as const, exitCode, stdout, stderr: '', isTruncated: false })
+const answer = (o: object, exitCode = 0): Answer => ({ exitCode, stdout: JSON.stringify(o) })
+
+/** Antwort von `leno show` für ADR-0003 und I-0006 aus DATA. */
+export const SHOW: Record<string, Answer> = {
+  'ADR-0003': answer({
+    format: 'leno.show/1', found: true, message: '', type: 'adr', id: 'ADR-0003', title: 'Erkennen', path: 'docs/adr/ADR-0003.md', line: 1, status: 'vorgeschlagen',
+    sections: [
+      { name: 'Entscheidungsfrage und Kontext', line: 5, text: 'Woran erkennt man es?\n\nZweiter Absatz.' },
+      { name: 'Erwogene Alternativen', line: 9, text: '- A – Kopf\n- B – Name' },
+      { name: 'Entscheidung und Gründe', line: 12, text: 'A, weil eindeutig.' },
+      { name: 'Folgen und Neubewertung', line: 0, text: '' },
+    ],
+    intent: null,
+  }),
+  'I-0006': answer({
+    format: 'leno.show/1', found: true, message: '', type: 'intent', id: 'I-0006', title: 'Arbeit', path: 'docs/intents/I-0006.md', line: 1, status: 'in_progress',
+    sections: [{ name: 'Bezug und Änderung', line: 30, text: 'Setzt Export um.' }, { name: 'Offene Arbeitsfragen', line: 0, text: '' }],
+    intent: {
+      kind: 'feature', feature: 'a', branches: ['feature/I-0006-arbeit'], done: 1, total: 4,
+      tasks: [
+        { id: 'T1', title: 'Fortschritt', status: 'done', line: 8, covers: ['AC-01'], duties: ['test'] },
+        { id: 'T2', title: 'Liste', status: 'in_progress', line: 12, covers: [], duties: [] },
+      ],
+    },
+  }),
+}
+
+test('Modell: Details aus leno show – Entscheidung mit Status und Abschnitten, Intent mit Stand, Branch, Tasks und Pflichten (AC-09, AC-11)', () => {
+  const adr = judgeShow(done(SHOW['ADR-0003']!.stdout)).details!
+  expect(adr.target).toEqual({ path: 'docs/adr/ADR-0003.md', line: 1 })
+  expect(detailLines(adr).map(l => (l.isHead ? `# ${l.text}` : l.text))).toEqual([
+    'Status: vorgeschlagen',
+    '# Entscheidungsfrage und Kontext',
+    'Woran erkennt man es?',
+    '',
+    'Zweiter Absatz.',
+    '# Erwogene Alternativen',
+    '- A – Kopf',
+    '- B – Name',
+    '# Entscheidung und Gründe',
+    'A, weil eindeutig.',
+    '# Folgen und Neubewertung',
+    NOT_DESCRIBED,
+  ])
+  const intent = judgeShow(done(SHOW['I-0006']!.stdout)).details!
+  expect(detailLines(intent).map(l => (l.isHead ? `# ${l.text}` : l.text))).toEqual([
+    'Stand: in Arbeit · 1 von 4 Tasks erledigt',
+    'Branch: feature/I-0006-arbeit',
+    '# Bezug und Änderung',
+    'Setzt Export um.',
+    '# Offene Arbeitsfragen',
+    NOT_DESCRIBED,
+    '# Tasks',
+    'T1 Fortschritt · erledigt · deckt AC-01 · Pflichten: test',
+    'T2 Liste · in Arbeit · keine Pflichten',
+  ])
+  // Ohne Branch: „kein Branch“.
+  const lone = JSON.parse(SHOW['I-0006']!.stdout)
+  lone.intent.branches = []
+  expect(detailLines(judgeShow(done(JSON.stringify(lone))).details!)[1]?.text).toBe(`Branch: ${NO_BRANCH}`)
+})
+
+test('Modell: leno show – nicht gefunden, zu alt, unlesbar, fremde Fassung, Steuerzeichen', () => {
+  expect(judgeShow(done(JSON.stringify({ format: 'leno.show/1', found: false, message: 'ADR-0099 gibt es nicht.' }), 1))).toEqual({ isMissing: true, problem: 'nicht gefunden: ADR-0099 gibt es nicht.' })
+  expect(judgeShow(done('', 2))).toEqual({ problem: SHOW_OLD })
+  expect(SHOW_OLD).toMatch(/leno ist zu alt/)
+  expect(judgeShow(done('kaputt', 1)).problem).toMatch(/keine lesbaren Details/)
+  expect(judgeShow(done(JSON.stringify({ format: 'leno.show/2', found: true }))).problem).toMatch(/neueren Fassung/)
+  expect(judgeShow({ kind: 'absent' }).problem).toMatch(/nicht ausführen/)
+  const odd = judgeShow(done(JSON.stringify({ format: 'leno.show/1', found: true, type: 'adr', id: 'ADR-1', title: 'A\u001b[31m', path: '../x', line: 1, sections: [{ name: 'K', text: 'a\u2028b\n\n\n\nc' }] }))).details!
+  expect(odd.title).toBe('A [31m')
+  expect(odd.target).toBeUndefined()
+  expect(odd.sections[0]?.lines).toEqual(['a b', '', 'c'])
+})
+
+test('Modell: echte Ausgabe von leno show für dieses Repo ergibt die Details (AC-11, AC-14)', () => {
+  const adr = judgeShow(done(JSON.stringify(SELF_SHOW['ADR-0003']))).details!
+  const lines = detailLines(adr)
+  expect(adr.id).toBe('ADR-0003')
+  expect(lines[0]?.text).toMatch(/^Status: /)
+  expect(lines.filter(l => l.isHead).map(l => l.text)).toEqual(['Entscheidungsfrage und Kontext', 'Erwogene Alternativen', 'Entscheidung und Gründe', 'Folgen und Neubewertung'])
+  const intent = judgeShow(done(JSON.stringify(SELF_SHOW['I-0015']))).details!
+  const il = detailLines(intent).map(l => l.text)
+  expect(il[0]).toMatch(/^Stand: .* · \d+ von 8 Tasks erledigt$/)
+  expect(il[1]).toMatch(/^Branch: /)
+  expect(il).toContain('Bezug und Änderung')
+  expect(il.some(l => /^T2 .* · deckt AC-11 · Pflichten: test, file:smr\/contract\/README\.md$/.test(l))).toBe(true)
+})
+
+test('Details: Klick auf eine Entscheidung klappt sie auf und zu, ohne etwas ins Eingabefeld zu legen (AC-08 bis AC-10)', async ($, on) => {
+  const { box, runs } = engine(on, { objects: [json()], show: SHOW })
+  const ui = await openWork($)
+  await ui.press({ key: 'toggle-tree:none' })
+  const row = 'row-tree:none/questions/adr:ADR-0003'
+  await ui.press({ key: row })
+  expect(runs).toContainEqual(['leno', 'show', 'ADR-0003', '--json'])
+  expect(await ui.find({ type: 'Text', text: 'Status: vorgeschlagen' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Entscheidungsfrage und Kontext' })).toMatchObject({ props: { bold: true } })
+  expect(await ui.find({ type: 'Text', text: 'A, weil eindeutig.' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: NOT_DESCRIBED })).toBeDefined()
+  expect(await ui.find({ key: 'accept-tree:none/questions/adr:ADR-0003' })).toBeDefined()
+  expect(await ui.find({ key: 'edit-tree:none/questions/adr:ADR-0003' })).toBeDefined()
+  expect(await ui.find({ key: 'ref-tree:none/questions/adr:ADR-0003' })).toBeDefined()
+  expect(box.text).toBe('')
+  // Nur [@ in den Chat] legt den Verweis ins Eingabefeld; [bearbeiten] eine Anweisung.
+  await ui.press({ key: 'ref-tree:none/questions/adr:ADR-0003' })
+  expect(box.text).toBe('@file:docs/adr/ADR-0003.md:1 ')
+  await ui.press({ key: 'edit-tree:none/questions/adr:ADR-0003' })
+  expect(box.text).toBe('@file:docs/adr/ADR-0003.md:1 Bearbeite @file:docs/adr/ADR-0003.md:1 ')
+  // Zweiter Klick klappt zu.
+  await ui.press({ key: row })
+  expect(await ui.find({ type: 'Text', text: 'Status: vorgeschlagen' })).toBeUndefined()
+  expect(runs.some(r => r[1] === 'adr')).toBe(false)
+  await ui.unmount()
+})
+
+test('Details: Intent mit Stand, Branch und Tasks; kein [annehmen]', async ($, on) => {
+  engine(on, { objects: [json()], show: SHOW })
+  const ui = await openWork($)
+  await ui.press({ key: 'row-tree:feature:a/tasks/intent:I-0006' })
+  expect(await ui.find({ type: 'Text', text: 'Branch: feature/I-0006-arbeit' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'T1 Fortschritt · erledigt · deckt AC-01 · Pflichten: test' })).toMatchObject({ props: { dimColor: true } })
+  expect(await ui.find({ key: 'accept-tree:feature:a/tasks/intent:I-0006' })).toBeUndefined()
+  expect(await ui.find({ key: 'edit-tree:feature:a/tasks/intent:I-0006' })).toBeDefined()
+  // Die Tasks des Intents stehen weiter darunter im Baum.
+  expect(await ui.find({ key: 'row-tree:feature:a/tasks/intent:I-0006/task:T2' })).toBeDefined()
+  await ui.unmount()
+})
+
+test('Details: offene Frage zeigt den ganzen Satz und wo er steht, ohne leno zu fragen', async ($, on) => {
+  const { box, runs } = engine(on, { objects: [json()], show: SHOW })
+  const ui = await openWork($)
+  await ui.press({ key: 'toggle-tree:feature:a/questions' })
+  await ui.press({ key: 'row-tree:feature:a/questions/q:20' })
+  expect(await ui.find({ type: 'Text', text: 'steht in docs/features/a.md:20' })).toBeDefined()
+  expect(runs.some(r => r[1] === 'show')).toBe(false)
+  expect(await ui.find({ key: 'accept-tree:feature:a/questions/q:20' })).toBeUndefined()
+  await ui.press({ key: 'edit-tree:feature:a/questions/q:20' })
+  expect(box.text).toBe('Bearbeite @file:docs/features/a.md:20 ')
+  await ui.unmount()
+})
+
+test('Details: leno kennt die Kennung nicht – „nicht gefunden“, nur [@ in den Chat]', async ($, on) => {
+  engine(on, { objects: [json()], show: { 'ADR-0003': answer({ format: 'leno.show/1', found: false, message: 'ADR-0003 gibt es nicht.' }, 1) } })
+  const ui = await openWork($)
+  await ui.press({ key: 'toggle-tree:none' })
+  await ui.press({ key: 'row-tree:none/questions/adr:ADR-0003' })
+  expect(await ui.find({ type: 'Text', text: 'nicht gefunden: ADR-0003 gibt es nicht.' })).toBeDefined()
+  expect(await ui.find({ key: 'accept-tree:none/questions/adr:ADR-0003' })).toBeUndefined()
+  expect(await ui.find({ key: 'edit-tree:none/questions/adr:ADR-0003' })).toBeUndefined()
+  expect(await ui.find({ key: 'ref-tree:none/questions/adr:ADR-0003' })).toBeDefined()
+  await ui.unmount()
+})
+
+test('Details: leno zu alt für show – Hinweis, der Baum bleibt nutzbar', async ($, on) => {
+  const { box } = engine(on, { objects: [json()] })
+  const ui = await openWork($)
+  await ui.press({ key: 'row-tree:feature:a/tasks/intent:I-0006' })
+  expect(await ui.find({ type: 'Text', text: SHOW_OLD })).toBeDefined()
+  await ui.press({ key: 'row-tree:feature:a/tasks/intent:I-0006/task:T2' })
+  expect(box.text).toBe('@file:docs/intents/I-0006.md:12 ')
+  await ui.unmount()
+})
+
+test('Details: werden beim Neu laden neu geholt; bis dahin bleiben die alten stehen', async ($, on) => {
+  const { runs } = engine(on, { objects: [json()], show: SHOW })
+  const ui = await openWork($)
+  await ui.press({ key: 'row-tree:feature:a/tasks/intent:I-0006' })
+  const shows = () => runs.filter(r => r[1] === 'show').length
+  expect(shows()).toBe(1)
+  // Zu- und wieder aufklappen: aus dem Speicher, kein neuer Aufruf.
+  await ui.press({ key: 'row-tree:feature:a/tasks/intent:I-0006' })
+  await ui.press({ key: 'row-tree:feature:a/tasks/intent:I-0006' })
+  expect(shows()).toBe(1)
+  await ui.press({ key: 'reload' })
+  expect(shows()).toBe(2)
+  expect(await ui.find({ type: 'Text', text: 'Branch: feature/I-0006-arbeit' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: SHOW_LOADING })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('„annehmen“ in den Details ruft leno adr accept auf, zeigt das Ergebnis und liest neu (work-progress AC-04)', async ($, on) => {
+  const accepted = json({ objects: DATA.objects.map(o => (o.id === 'ADR-0003' ? { ...o, status: 'angenommen' } : o)) })
+  const { runs, fills } = engine(on, {
+    // Sitzungsstart und Öffnen lesen je einmal, nach dem Annehmen kommt der neue Stand.
+    objects: [json(), json(), accepted],
+    show: SHOW,
+    accept: { exitCode: 0, stdout: 'ADR-0003 angenommen: Statuszeile docs/adr/ADR-0003.md:3 von „vorgeschlagen“ auf „angenommen“ gesetzt, sonst nichts geändert.\nPrüfung: keine Meldungen.\n' },
+  })
+  const ui = await openWork($)
+  await ui.press({ key: 'toggle-tree:none' })
+  await ui.press({ key: 'row-tree:none/questions/adr:ADR-0003' })
+  await ui.press({ key: 'accept-tree:none/questions/adr:ADR-0003' })
+  expect(runs.filter(r => r[0] === 'leno' && r[1] === 'adr').at(-1)).toEqual(['leno', 'adr', 'accept', 'ADR-0003'])
+  expect(await ui.find({ type: 'Text', text: /ADR-0003 angenommen: Statuszeile .* · Prüfung: keine Meldungen\./ })).toBeDefined()
+  // Neu gelesen: angenommen ist erledigt, unter „Offen“ steht sie nicht mehr.
+  expect(await ui.find({ key: 'row-tree:none/questions/adr:ADR-0003' })).toBeUndefined()
+  expect(fills).toEqual([])
+  await ui.unmount()
+})
+
+test('„annehmen“ bricht ab: Meldung von leno erscheint, die Entscheidung bleibt', async ($, on) => {
+  engine(on, {
+    objects: [json()],
+    show: SHOW,
+    accept: { exitCode: 1, stdout: '', stderr: 'leno adr accept: docs/adr/ADR-0003.md:3: „Entscheidungsstatus vorgeschlagen“ ist keine lesbare Statuszeile; Datei unverändert.\n' },
+  })
+  const ui = await openWork($)
+  await ui.press({ key: 'toggle-tree:none' })
+  await ui.press({ key: 'row-tree:none/questions/adr:ADR-0003' })
+  await ui.press({ key: 'accept-tree:none/questions/adr:ADR-0003' })
+  expect(await ui.find({ type: 'Text', text: /^ADR-0003: docs\/adr\/ADR-0003\.md:3: .*Datei unverändert\.$/ })).toBeDefined()
+  expect(await ui.find({ key: 'accept-tree:none/questions/adr:ADR-0003' })).toBeDefined()
+  // Die Meldung verschwindet beim Neu laden und beim Reiterwechsel.
+  await ui.press({ key: 'reload' })
+  expect(await ui.find({ type: 'Text', text: /Datei unverändert/ })).toBeUndefined()
+  await ui.press({ key: 'accept-tree:none/questions/adr:ADR-0003' })
+  await ui.press({ key: 'tab-start' })
+  await ui.press({ key: 'tab-work' })
+  expect(await ui.find({ type: 'Text', text: /Datei unverändert/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('„annehmen“ ohne leno: Hinweis statt Absturz', async ($, on) => {
+  engine(on, { objects: [json()], show: SHOW, accept: 'absent' })
+  const ui = await openWork($)
+  await ui.press({ key: 'toggle-tree:none' })
+  await ui.press({ key: 'row-tree:none/questions/adr:ADR-0003' })
+  await ui.press({ key: 'accept-tree:none/questions/adr:ADR-0003' })
+  expect(await ui.find({ type: 'Text', text: /ADR-0003 nicht angenommen: leno ließ sich nicht ausführen\./ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('Details aus der echten Ausgabe von leno für dieses Repo: Entscheidung und Intent (AC-14)', async ($, on) => {
+  const real = Object.fromEntries(Object.entries(SELF_SHOW).map(([id, o]) => [id, answer(o as object)]))
+  engine(on, { objects: [JSON.stringify(SELF.objects)], show: real })
+  const ui = await openWork($)
+  const tree = treeOf(parseOverview(JSON.stringify(SELF)).objects!)
+  // ADR-0003 beim ersten Feature, das darauf verweist.
+  const adr = allKeys(tree).find(k => k.endsWith('/questions/adr:ADR-0003'))!
+  const feature = adr.split('/')[0]!
+  if (!find(tree, feature)!.isOpenAtStart) await ui.press({ key: `toggle-${feature}` })
+  if (!find(tree, `${feature}/questions`)!.isOpenAtStart) await ui.press({ key: `toggle-${feature}/questions` })
+  await ui.press({ key: `row-${adr}` })
+  expect(await ui.find({ type: 'Text', text: 'Erwogene Alternativen' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^- C – Rangfolge aus Kopf/ })).toBeDefined()
+  expect(await ui.find({ key: `ref-${adr}` })).toBeDefined()
+  // I-0015 unter F-0016: Stand, Branch und Tasks.
+  await ui.press({ key: 'row-tree:feature:F-0016/tasks/intent:I-0015' })
+  expect(await ui.find({ type: 'Text', text: /^Stand: .* von 8 Tasks erledigt$/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^Branch: / })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^T6 .* · deckt AC-08, AC-09, AC-10 · Pflichten: test$/ })).toBeDefined()
   await ui.unmount()
 })
 

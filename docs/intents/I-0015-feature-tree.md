@@ -37,7 +37,7 @@ tasks:
     title: Details per Klick aus leno show mit den Knöpfen [annehmen], [bearbeiten] und [@ in den Chat]; der Verweis kommt nur noch über den Knopf
     duties: [test]
     covers: [AC-08, AC-09, AC-10]
-    status: open
+    status: done
   - id: T7
     title: Mod zeigt nach dem Annehmen den nächsten Schritt aus leno und den Knopf [Commit-Anweisung in den Chat]
     duties: [test]
@@ -61,4 +61,4 @@ Reihenfolge: T2 vor T6; T3 vor T7; T4 vor T5 und T6.
 
 ## Offene Arbeitsfragen
 - Form von `leno show`: entschieden im [Vertrag leno.show/1](../../smr/contract/README.md#vertrag-lenoshow1).
-- Ob der Mod `leno show` beim Aufklappen einzeln aufruft oder die Details beim Laden für alle sichtbaren Entscheidungen und Intents holt (Vorschlag, offen: einzeln beim Aufklappen, Ergebnis bis zum nächsten Neuladen behalten).
+- Wann der Mod `leno show` aufruft: festgehalten im Feature, Abschnitt [Details aus leno](../features/F-0016-feature-tree.md#details-aus-leno).

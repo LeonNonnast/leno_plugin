@@ -17,13 +17,14 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
-import type { FilesState, Loaded, Place, Target, WorkFilter } from '../types'
+import type { FilesState, Loaded, Place, ShowState, Target, TreeNode, WorkFilter } from '../types'
 import { FILES_LIMIT, FILES_TIMEOUT_MS, FLASH_MS, SETTLE_MS, judgeFiles, nextFiles, relativeTo } from './files'
 import type { FilesRun } from './files'
 import { LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded, judgeOverview, lenoMissing, lenoNotInPath, lenoOldFor, lenoOldWithOther, plainText, refOf, str, viewOf } from './model'
 import { TABS, stepTab } from './tabs'
 import { allRepos, repoPicker } from './tabs/all'
-import { ADR_ID, nextFilter, workOf } from './work'
+import { SHOW_TIMEOUT_MS, judgeShow } from './show'
+import { ADR_ID, SHOW_ID, nextFilter, workOf } from './work'
 import { activeKpi, judgeWorktrees, worktreeRef, worktreesOf } from './worktrees'
 import { ALL, allStatus, chosenRepo, hasChoice, judgeWorkspace, nextWorkspace, prefixOf, refIn, repoDir, workspaceText } from './workspace'
 
@@ -49,6 +50,8 @@ const expandedAtom = atom({ plugin: 'project-overview', key: 'expanded' } as con
 const noticeAtom = atom({ plugin: 'project-overview', key: 'notice' } as const, '')
 /** Filter des Reiters „Arbeit“: beim Öffnen „Offen“ (Vorschlag, offen), danach bleibt die Wahl. */
 const filterAtom = atom({ plugin: 'project-overview', key: 'filter' } as const, 'open' as WorkFilter)
+/** Details aus `leno show` je Kennung (Reiter Arbeit); gelten bis zum nächsten Neuladen (Vorschlag, offen). */
+const detailsAtom = atom({ plugin: 'project-overview', key: 'details' } as const, {} as Record<string, ShowState>, { shape: 'details-1' })
 /** Reiter Architektur: Weg der geöffneten Komponenten (zuletzt geöffnete zuletzt). */
 const archAtom = atom({ plugin: 'project-overview', key: 'arch' } as const, [] as string[])
 
@@ -410,6 +413,7 @@ async function selectRepo($: EngineInterface, path: string): Promise<void> {
   await update($, filesAtom, () => null)
   await update($, archAtom, () => [])
   await update($, expandedAtom, () => ({}))
+  await update($, detailsAtom, () => ({}))
   await clearNotice($)
   await refreshRepo($)
 }
@@ -449,6 +453,41 @@ async function accept($: EngineInterface, id: string): Promise<void> {
   await refresh($)
 }
 
+// ── Details per Klick (Feature feature-tree) ──────────────────────────────────
+
+/** Schlüssel, unter dem im Bereich steht, ob die Details einer Zeile aufgeklappt sind. */
+const detailsKey = (nodeKey: string) => `details:${nodeKey}`
+
+/** Liest die Details einer Kennung aus `leno show <kennung> --json`; bis dahin „wird gelesen“. */
+async function loadDetails($: EngineInterface, id: string): Promise<void> {
+  if (!SHOW_ID.test(id)) return
+  const mine = epoch
+  const where = await whereOf($)
+  if (where.isAll) return
+  const known = (await read($, detailsAtom))[id]
+  if (!known) await update($, detailsAtom, m => ({ ...m, [id]: { isLoading: true } }))
+  const state = judgeShow((await lenoRun($, ['show', id, '--json'], where.root, SHOW_TIMEOUT_MS)).run)
+  if (mine !== epoch) return
+  await update($, detailsAtom, m => ({ ...m, [id]: state }))
+}
+
+/** Klappt die Details einer Zeile auf oder zu; beim Aufklappen holt es sie, wenn sie fehlen. */
+async function toggleDetails($: EngineInterface, n: TreeNode): Promise<void> {
+  const key = detailsKey(n.key)
+  let isOpen = false
+  await update($, expandedAtom, m => {
+    isOpen = !m[key]
+    return { ...m, [key]: isOpen }
+  })
+  if (isOpen && n.show && !(await read($, detailsAtom))[n.show]) await loadDetails($, n.show)
+}
+
+/** Nach dem Neuladen: die schon gelesenen Details neu holen; bis dahin bleiben die alten stehen. */
+async function refreshDetails($: EngineInterface): Promise<void> {
+  const ids = Object.keys(await read($, detailsAtom))
+  await Promise.all(ids.map(id => loadDetails($, id).catch(() => undefined)))
+}
+
 const wrap = (n: number) => ((n % TABS.length) + TABS.length) % TABS.length
 
 const selectTab = async ($: EngineInterface, n: number) => {
@@ -459,7 +498,9 @@ const selectTab = async ($: EngineInterface, n: number) => {
 /** Neu laden von außen (Knopf, Sitzung, Antwort): alte Meldung weg, dann lesen. */
 async function reload($: EngineInterface): Promise<Loaded> {
   await clearNotice($)
-  return refreshAll($)
+  const now = await refreshAll($)
+  await refreshDetails($)
+  return now
 }
 
 export const register: Register = on => {
@@ -596,6 +637,9 @@ export const register: Register = on => {
         accept: id => void accept($, id).catch(() => undefined),
         notice: await read($, noticeAtom),
         filter: await read($, filterAtom),
+        details: tab.key === 'work' ? await read($, detailsAtom) : {},
+        isDetailsOpen: key => chosen[detailsKey(key)] === true,
+        toggleDetails: n => void toggleDetails($, n).catch(() => undefined),
         toggleFilter: () => void update($, filterAtom, nextFilter),
         arch: {
           path: await read($, archAtom),
