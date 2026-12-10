@@ -2,7 +2,7 @@
 id: I-0001
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Arbeiten mit Intents über leno"
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: review          # planned | in_progress | review | done | cancelled
 feature: F-0005
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -42,7 +42,7 @@ tasks:
     title: Plugin leno-guide bekommt Manifest und Eintrag im Marketplace, damit Sperre und Sitzungshinweis in Claude Code wirken
     duties: [test, "file:leno-guide/.claude-plugin/plugin.json"]
     covers: [AC-06, AC-09]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
@@ -55,5 +55,5 @@ Setzt das Feature [Arbeiten mit Intents über leno](../features/F-0005-intent-wo
 - Aus Leons Ideensammlung vom 2026-12-10 (Punkt 7) gehören hierher: `feature:` und `covers:` in Vorlage und Schema (T2; ausgewertet für den Fortschrittsbalken wird schon seit [I-0006](I-0006-work-progress.md)), Intent in einem Schritt anlegen (T3) und Skills auf `leno` statt Python umstellen (T7, für leno-setup zusammen mit [I-0004](I-0004-object-model.md) T11).
 - Mehrere Ablagen: In diesem Repo gibt es seit [I-0003](I-0003-docs-layout.md) nur noch `docs/`; für andere Repos bleibt die Frage im Feature offen.
 - Umgesetzt als Vorschlag, offen: `leno intent new` zweigt vom aktuellen Stand ab (nicht von `base_branch`) und lehnt ungesicherte Änderungen an bekannten Dateien ab; neue, noch nicht erfasste Dateien gehen mit. Wo Features gesucht werden, steht im [Feature](../features/F-0005-intent-workflow.md) (offene Fachfragen).
-- T8: Ohne Manifest lädt Claude Code die Hooks aus `leno-guide/hooks/hooks.json` nicht; AC-06 und AC-09 sind deshalb erst mit T8 zu beobachten. `leno intent guard` und `leno intent hook` funktionieren schon (T5). Wie das Manifest aussieht und ob leno-guide in den Marketplace gehört, entscheidet Leon (Vorschlag, offen).
+- T8: leno-guide hat Manifeste für Claude Code und Codex und steht in beiden Marketplaces (`.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`); Installation im [README](../../leno-guide/README.md). Claude Code lädt `hooks/hooks.json` damit nach der Installation; beobachtet wurden AC-06 und AC-09 in einer echten Sitzung noch nicht, weil das Plugin nicht in Leons Sitzung installiert wurde. Das Codex-Manifest nennt nur die Skills; Hooks aus Plugins in Codex bleiben ungeprüft. Links der Skills auf Dateien außerhalb von `leno-guide/` (z. B. Features, Verträge unter `smr/contract/`) zeigen nach der Installation ins Leere, weil nur der Plugin-Ordner kopiert wird (Vorschlag, offen: verlinkte Inhalte ins Plugin holen oder als Repo-Verweis kennzeichnen).
 - Folgt: Python-Prüfung (`leno-setup/scripts/leno_check.py`, `leno_common.py`) samt Tests entfernen, sobald kein Repo sie mehr nutzt ([ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md)); prüfen, ob Codex Hooks aus Plugins lädt.
