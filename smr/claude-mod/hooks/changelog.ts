@@ -64,7 +64,8 @@ export function parseChangelog(text: string): { data?: ChangelogData; problem?: 
   for (const g of arr(p.groups)) {
     if (!isObj(g)) continue
     // Eine Kennung, die nicht wie ein Intent aussieht, zeigt der Reiter nicht als Gruppe eines Intents.
-    const intent = g.intent === null || g.intent === undefined ? '' : str(g.intent)
+    // Groß geschrieben wie in den Intents, auch wenn ein älteres leno sie so liefert, wie sie im Commit steht.
+    const intent = g.intent === null || g.intent === undefined ? '' : str(g.intent).toUpperCase()
     if (intent && !INTENT_ID.test(intent)) continue
     const isKnown = !!intent && g.isKnown === true
     groups.push({
@@ -124,10 +125,13 @@ export function nextChangelog(prev: ChangelogState | null, now: { data?: Changel
 const commits = (n: number) => `${n} Commit${n === 1 ? '' : 's'}`
 const short = (h: string) => h.slice(0, 7)
 
-/** Kopfzeile von „Noch nicht im Changelog“, z. B. „3 Commits seit abc1234“. */
+/**
+ * Kopfzeile von „Noch nicht im Changelog“, z. B. „3 Commits seit abc1234“. Ist die Zahl begrenzt,
+ * sind es mehr („mehr als 200 Commits“), wie in der Textausgabe von `leno changelog`.
+ */
 export function pendingHead(d: ChangelogData): string {
   const since = d.since ? `seit ${short(d.since.hash)} (${d.since.subject})` : 'seit Beginn'
-  return `${commits(d.count)} ${since}`
+  return `${d.isLimited ? `mehr als ${d.count} Commits` : commits(d.count)} ${since}`
 }
 
 /** Zeile einer Gruppe: Kennung und Titel, dahinter Status, Anzahl und letzter Commit. */
@@ -149,7 +153,9 @@ export function promptOf(d: ChangelogData, g: ChangelogGroup, ref: (t: Target) =
   const verb = d.exists ? `Ergänze ${file} um` : `Lege ${file} an und ergänze`
   if (!g.intent) {
     const since = d.since ? ` seit ${short(d.since.hash)}` : ''
-    return `${verb} die ${commits(g.count)} ohne Intent${since}`
+    // „den Commit“ bei einem, sonst „die 3 Commits“.
+    const what = g.count === 1 ? 'den Commit' : `die ${commits(g.count)}`
+    return `${verb} ${what} ohne Intent${since}`
   }
   if (!g.isKnown) return `${verb} ${g.intent} (Intent nicht gefunden)`
   const title = g.title ? ` (${g.title})` : ''

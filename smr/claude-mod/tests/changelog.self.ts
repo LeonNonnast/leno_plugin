@@ -123,7 +123,7 @@ export const CHANGELOG_SELF = {
       "hash": "ab2843cb29482153f58b781a06a9e678dfbecf79",
       "subject": "docs: CHANGELOG.md mit den Intents I-0001 bis I-0011 angelegt"
     },
-    "count": 1,
+    "count": 5,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
@@ -133,13 +133,40 @@ export const CHANGELOG_SELF = {
         "title": "Changelog im Mod",
         "path": "docs/intents/I-0012-changelog-view.md",
         "line": 1,
-        "status": "in_progress",
+        "status": "review",
         "isKnown": true,
-        "count": 1,
+        "count": 4,
         "commits": [
+          {
+            "hash": "1c04580d8a86ddff2162430a906570f20cab7cf2",
+            "subject": "test: Pflicht changelog folgt dem Ort aus leno.yaml; leno-intent beschreibt es"
+          },
+          {
+            "hash": "c2e09cec613b0a0e7d7dbdf4a04037b7c5165da5",
+            "subject": "docs: Reiter und Befehl „changelog“ in smr und leno-cli erklärt"
+          },
+          {
+            "hash": "13f845cbdece143b8780c0c07b2b2471d673f487",
+            "subject": "test: Reiter „Changelog“ mit der echten Ausgabe von leno für dieses Repo"
+          },
           {
             "hash": "421390165075d04463fc85bc95de88d45e102ee3",
             "subject": "feat: Reiter „Changelog“ im Mod"
+          }
+        ]
+      },
+      {
+        "intent": null,
+        "title": "ohne Intent",
+        "path": null,
+        "line": 0,
+        "status": null,
+        "isKnown": false,
+        "count": 1,
+        "commits": [
+          {
+            "hash": "43a92f25399a50f60efc7bc05aa47b9bad027882",
+            "subject": "chore: I-0012 zur Prüfung"
           }
         ]
       }

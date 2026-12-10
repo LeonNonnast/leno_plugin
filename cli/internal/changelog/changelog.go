@@ -21,6 +21,7 @@ import (
 
 	"github.com/LeonNonnast/my-plugins/cli/internal/check"
 	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
+	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
 	entry "github.com/LeonNonnast/my-plugins/cli/internal/objects/changelog"
 	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
@@ -92,14 +93,26 @@ func Read(root string, isRepo bool) (*Output, error) {
 	if out.Findings == nil {
 		out.Findings = []objects.Finding{}
 	}
-	if st, err := os.Stat(filepath.Join(root, filepath.FromSlash(path))); err == nil && !st.IsDir() {
-		out.Exists = true
+	isDir := false
+	if st, err := os.Stat(filepath.Join(root, filepath.FromSlash(path))); err == nil {
+		out.Exists, isDir = !st.IsDir(), st.IsDir()
 	}
-	if !isRepo {
+	switch {
+	case isDir:
+		// Ein Ordner ist kein Changelog; seine Historie sagte nichts über Einträge.
+		out.Pending.Notes = append(out.Pending.Notes, fmt.Sprintf("%s ist ein Ordner, keine Datei: Was noch nicht im Changelog steht, lässt sich nicht ermitteln. changelog in leno.yaml auf eine Datei zeigen lassen.", path))
+		return out, nil
+	case !isRepo:
 		out.Pending.Notes = append(out.Pending.Notes, "Kein Git-Repo: Was noch nicht im Changelog steht, lässt sich nicht ermitteln.")
 		return out, nil
 	}
-	return out, pending(gitx.Repo{Dir: root}, ix, path, &out.Pending)
+	if err := pending(gitx.Repo{Dir: root}, ix, path, &out.Pending); err != nil {
+		return out, err
+	}
+	if out.Exists && out.Pending.Since == nil && out.Pending.Count > 0 {
+		out.Pending.Notes = append(out.Pending.Notes, fmt.Sprintf("%s ist noch in keinem Commit: Gezählt wird seit Beginn.", path))
+	}
+	return out, nil
 }
 
 func pending(g gitx.Repo, ix *objects.Index, path string, p *Pending) error {
@@ -111,7 +124,8 @@ func pending(g gitx.Repo, ix *objects.Index, path string, p *Pending) error {
 		p.IsShallow = true
 		p.Notes = append(p.Notes, "Flacher Klon: Ältere Commits fehlen; gezeigt wird, was da ist.")
 	}
-	last, err := g.Must("log", "-1", "--format=%H%x1f%s", "--", path)
+	// --literal-pathspecs: der Pfad aus leno.yaml gilt wörtlich, ohne Muster wie * oder :(glob).
+	last, err := g.Must("--literal-pathspecs", "log", "-1", "--format=%H%x1f%s", "--", path)
 	if err != nil {
 		return err
 	}
@@ -198,6 +212,14 @@ func plural(n int, one, many string) string {
 	return fmt.Sprintf("%d %s", n, many)
 }
 
+// head nennt die Zahl der Commits; ist sie begrenzt, sind es mehr.
+func head(p Pending) string {
+	if p.IsLimited {
+		return fmt.Sprintf("mehr als %d Commits", p.Count)
+	}
+	return plural(p.Count, "Commit", "Commits")
+}
+
 func short(h string) string {
 	if len(h) > 7 {
 		return h[:7]
@@ -217,9 +239,9 @@ func (o *Output) Text(w io.Writer) {
 	fmt.Fprintln(w)
 	switch {
 	case p.Since != nil:
-		fmt.Fprintf(w, "Noch nicht im Changelog (%s seit %s „%s“)\n", plural(p.Count, "Commit", "Commits"), short(p.Since.Hash), c(p.Since.Subject))
+		fmt.Fprintf(w, "Noch nicht im Changelog (%s seit %s „%s“)\n", head(p), short(p.Since.Hash), c(p.Since.Subject))
 	default:
-		fmt.Fprintf(w, "Noch nicht im Changelog (%s seit Beginn)\n", plural(p.Count, "Commit", "Commits"))
+		fmt.Fprintf(w, "Noch nicht im Changelog (%s seit Beginn)\n", head(p))
 	}
 	if len(p.Groups) == 0 && len(p.Notes) == 0 {
 		fmt.Fprintln(w, "  nichts – alles steht im Changelog")
@@ -234,7 +256,7 @@ func (o *Output) Text(w io.Writer) {
 				title = "  Intent nicht gefunden"
 			}
 			if g.Status != nil {
-				title += "  [" + c(*g.Status) + "]"
+				title += "  [" + c(intent.StatusWord(*g.Status)) + "]"
 			}
 		}
 		fmt.Fprintf(w, "  %s%s  %s\n", name, title, plural(g.Count, "Commit", "Commits"))

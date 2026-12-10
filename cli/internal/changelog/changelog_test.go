@@ -153,7 +153,7 @@ func TestPendingSinceLastChangelogCommit(t *testing.T) {
 	}
 	b.Reset()
 	o.Text(&b)
-	for _, want := range []string{"Changelog: CHANGELOG.md\n", "Noch nicht im Changelog (6 Commits seit " + since[:7], "  I-0012  Changelog im Mod  [in_progress]  4 Commits\n",
+	for _, want := range []string{"Changelog: CHANGELOG.md\n", "Noch nicht im Changelog (6 Commits seit " + since[:7], "  I-0012  Changelog im Mod  [in Arbeit]  4 Commits\n",
 		"  I-11  Intent nicht gefunden  1 Commit\n", "  ohne Intent  1 Commit\n", "Einträge (1)\n  2026-12-10  (Zeile 3)\n    - Feature-IDs (I-0011)\n"} {
 		if !strings.Contains(b.String(), want) {
 			t.Errorf("Text ohne %q:\n%s", want, b.String())
@@ -171,9 +171,12 @@ func TestPendingWithoutChangelog(t *testing.T) {
 	if !o.Exists || o.Pending.Since != nil || o.Pending.Count != 2 || groups(o) != "I-0012 1, ohne 1" {
 		t.Errorf("%+v %s", o.Pending, groups(o))
 	}
+	if n := strings.Join(o.Pending.Notes, " "); n != "CHANGELOG.md ist noch in keinem Commit: Gezählt wird seit Beginn." {
+		t.Errorf("Hinweis bei nicht committeter Datei: %q", n)
+	}
 	os.Remove(filepath.Join(dir, "CHANGELOG.md"))
 	o = read(t, dir)
-	if o.Exists || len(o.Entries) != 0 || o.Pending.Count != 2 {
+	if o.Exists || len(o.Entries) != 0 || o.Pending.Count != 2 || len(o.Pending.Notes) != 0 {
 		t.Errorf("ohne Datei: %+v", o)
 	}
 	var b bytes.Buffer
@@ -226,6 +229,51 @@ func TestPendingLimit(t *testing.T) {
 	o := read(t, dir)
 	if o.Pending.Count != changelog.Limit || !o.Pending.IsLimited || len(o.Pending.Notes) != 1 || o.Pending.Groups[0].Commits[0].Subject != fmt.Sprintf("chore: %d", changelog.Limit+4) {
 		t.Errorf("%d %v %v", o.Pending.Count, o.Pending.IsLimited, o.Pending.Notes)
+	}
+	// Die Kopfzeile nennt die Zahl nicht, als wäre sie vollständig.
+	var b bytes.Buffer
+	o.Text(&b)
+	if want := fmt.Sprintf("(mehr als %d Commits seit Beginn)", changelog.Limit); !strings.Contains(b.String(), want) {
+		t.Errorf("Text ohne %q:\n%s", want, b.String())
+	}
+}
+
+func TestPendingLiteralPath(t *testing.T) {
+	// Zeichen wie [ und * im Pfad aus leno.yaml gelten wörtlich, nicht als Muster:
+	// docs/log[1].md passte sonst auch auf docs/log1.md.
+	dir := newRepo(t)
+	write(t, dir, "leno.yaml", "changelog: docs/log[1].md\n")
+	write(t, dir, "docs/log[1].md", "# Changelog\n")
+	since := commit(t, dir, "docs: Changelog")
+	write(t, dir, "docs/log1.md", "# Andere Datei\n")
+	commit(t, dir, "docs: andere Datei")
+	o := read(t, dir)
+	if o.Path != "docs/log[1].md" || o.Pending.Since == nil || o.Pending.Since.Hash != since || o.Pending.Count != 1 {
+		t.Errorf("%s %+v", o.Path, o.Pending)
+	}
+}
+
+func TestPendingDirectory(t *testing.T) {
+	// changelog: zeigt auf einen Ordner: keine Zählung über den ganzen Ordner, sondern ein Hinweis.
+	dir := newRepo(t)
+	write(t, dir, "leno.yaml", "changelog: docs\n")
+	commit(t, dir, "chore: Anfang")
+	o := read(t, dir)
+	if o.Exists || o.Pending.Since != nil || o.Pending.Count != 0 || len(o.Pending.Groups) != 0 ||
+		!strings.Contains(strings.Join(o.Pending.Notes, " "), "docs ist ein Ordner, keine Datei") {
+		t.Errorf("%+v", o.Pending)
+	}
+}
+
+func TestPendingLowerCaseTask(t *testing.T) {
+	// „task: i-0012/t1“ gehört zu I-0012, wie die Commit-Prüfung Groß- und Kleinschreibung ignoriert.
+	dir := newRepo(t)
+	commit(t, dir, "chore: Anfang")
+	commit(t, dir, "feat: klein\n\ntask: i-0012/t1")
+	commit(t, dir, "feat: groß\n\nTask: I-0012/T2\ntask: i-0012/t2")
+	o := read(t, dir)
+	if got := groups(o); got != "I-0012 2, ohne 1" || !o.Pending.Groups[0].IsKnown {
+		t.Errorf("Gruppen: %s", got)
 	}
 }
 

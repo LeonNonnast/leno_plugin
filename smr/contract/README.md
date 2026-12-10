@@ -155,13 +155,13 @@ Der Reiter „Changelog“ liest nur die Ausgabe von `leno changelog --json`: di
 
 | Feld | Inhalt |
 | --- | --- |
-| `since` | jüngster Commit, der die Datei geändert hat (`git log -1 -- <path>`), mit `hash` und `subject`; `null`, wenn es keinen gibt |
+| `since` | jüngster Commit, der die Datei geändert hat (`git log -1 -- <path>`, der Pfad gilt wörtlich, ohne Muster), mit `hash` und `subject`; `null`, wenn es keinen gibt |
 | `count` | Anzahl der Commits in `since..HEAD` ohne Merge-Commits, ohne `since` seit Beginn |
 | `limit`, `isLimited` | höchstens `limit` Commits (200; Vorschlag, offen), die jüngsten; `isLimited` ist `true`, wenn es mehr gibt |
 | `isShallow` | flacher Klon: ältere Commits fehlen |
 | `groups[]` | je Intent eine Gruppe, in der Reihenfolge ihres jüngsten Commits, zuletzt die Gruppe „ohne Intent“ |
-| `notes[]` | Hinweise in Alltagssprache, z. B. kein Git-Repo, noch keine Commits, flacher Klon, Obergrenze erreicht |
+| `notes[]` | Hinweise in Alltagssprache, z. B. kein Git-Repo, noch keine Commits, flacher Klon, Obergrenze erreicht, Datei noch in keinem Commit; ist `path` ein Ordner, bleibt `pending` leer bis auf einen Hinweis |
 
-Jede Gruppe hat `intent` (Kennung aus der Task-Zeile, `null` bei „ohne Intent“), `title`, `path` und `line` (Intent-Datei, `null` und 0, wenn es den Intent nicht gibt), `status` (oder `null`), `isKnown` (`false`: Intent nicht gefunden), `count` und `commits[]` mit `hash` und `subject`, jüngster zuerst. Ein Commit mit Task-Zeilen zu mehreren Intents steht in jeder dieser Gruppen. Erkannt wird eine Task-Zeile nach der Regel der Commit-Prüfung (`tasksIn` in [check.go](../../cli/internal/check/check.go)).
+Jede Gruppe hat `intent` (Kennung aus der Task-Zeile, groß geschrieben, `null` bei „ohne Intent“), `title`, `path` und `line` (Intent-Datei, `null` und 0, wenn es den Intent nicht gibt), `status` (oder `null`), `isKnown` (`false`: Intent nicht gefunden), `count` und `commits[]` mit `hash` und `subject`, jüngster zuerst. Ein Commit mit Task-Zeilen zu mehreren Intents steht in jeder dieser Gruppen. Erkannt wird eine Task-Zeile nach der Regel der Commit-Prüfung (`tasksIn` in [check.go](../../cli/internal/check/check.go)).
 
 Den Prompt für das Eingabefeld baut der Mod aus `path`, `intent`, `title` und dem Verweis auf die Intent-Datei; Titel und Kennungen bereinigt er wie alle Texte (Steuerzeichen werden zu Leerzeichen). Fehlt `leno` oder kennt es `changelog` noch nicht (Exit-Code 2), sagt der Reiter, wie man `leno` einrichtet oder aktualisiert.

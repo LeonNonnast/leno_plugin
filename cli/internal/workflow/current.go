@@ -104,18 +104,8 @@ func (s *State) Free() bool { return s.State == Active || s.State == Exempt || !
 // ErrNoRepo: kein Git-Repository.
 var ErrNoRepo = fmt.Errorf("Kein Git-Repository – hier gibt es keinen Stand eines Branches.")
 
-var statusWords = map[string]string{
-	"open": "offen", "in_progress": "in Arbeit", "done": "erledigt", "cancelled": "abgebrochen",
-	"planned": "geplant", "review": "im Review",
-}
-
-// Word liefert einen Status in Alltagssprache.
-func Word(status string) string {
-	if w, ok := statusWords[status]; ok {
-		return w
-	}
-	return status
-}
+// Word liefert einen Status in Alltagssprache (intent.StatusWord).
+func Word(status string) string { return intent.StatusWord(status) }
 
 // Current ermittelt den Stand des Branches im Repo, das dir enthält.
 func Current(dir string) (*State, error) { return current(dir, true) }

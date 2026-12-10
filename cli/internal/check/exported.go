@@ -1,6 +1,9 @@
 package check
 
 import (
+	"sort"
+	"strings"
+
 	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
 	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
 	"github.com/LeonNonnast/my-plugins/cli/internal/pytext"
@@ -59,12 +62,17 @@ func ResolveBase(g gitx.Repo, cfg *intent.Config) string { return resolveBase(g,
 // Commit-Nachricht, jeden einmal und sortiert. Dieselbe Regel wie die
 // Commit-Prüfung (eigene Zeile an beliebiger Stelle, Groß- und
 // Kleinschreibung egal); der Reiter „Changelog“ ordnet Commits danach zu.
+// Die Kennung kommt groß geschrieben zurück („task: i-0001/t1“ ergibt
+// I-0001), so wie sie in den Intents steht.
 func TaskIntents(msg string) []string {
+	seen := map[string]bool{}
 	var out []string
 	for _, r := range tasksIn(CleanMessage(msg)) {
-		if len(out) == 0 || out[len(out)-1] != r.Intent {
-			out = append(out, r.Intent)
+		if id := strings.ToUpper(r.Intent); !seen[id] {
+			seen[id] = true
+			out = append(out, id)
 		}
 	}
+	sort.Strings(out)
 	return out
 }

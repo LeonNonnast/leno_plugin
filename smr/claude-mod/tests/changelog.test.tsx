@@ -70,6 +70,9 @@ test('Modell: Einträge, Gruppen und Meldungen werden geprüft übernommen', () 
     ['group:I-11', false, 1],
     ['group:none', false, 1],
   ])
+  // Eine klein geschriebene Kennung (älteres leno) gilt als Intent, groß geschrieben.
+  const lower = parseChangelog(json({}, { groups: [{ ...DATA.pending.groups[1], intent: 'i-0001' }] })).data!
+  expect(lower.groups.map(g => g.key)).toEqual(['group:I-0001'])
   // Titel ohne Steuer-, Zeilentrenn- und Richtungszeichen.
   expect(d.groups[0]!.title).toBe('Feature-IDs und verschachtelte Übersicht')
   expect(d.groups[1]!.target).toBeUndefined()
@@ -103,6 +106,8 @@ test('Modell: Zeilen der Gruppen in Alltagssprache', () => {
   const d = parseChangelog(json()).data!
   expect(pendingHead(d)).toBe('4 Commits seit abcdef0 (docs: Changelog)')
   expect(pendingHead(parseChangelog(NONE).data!)).toBe('3 Commits seit Beginn')
+  // Begrenzt: Die Zahl ist nicht vollständig.
+  expect(pendingHead(parseChangelog(json({}, { since: null, count: 200, isLimited: true })).data!)).toBe('mehr als 200 Commits seit Beginn')
   expect(d.groups.map(groupText)).toEqual([
     { text: 'I-0011 Feature-IDs und verschachtelte Übersicht', note: 'in Prüfung · 2 Commits · zuletzt: fix: Review' },
     { text: 'I-11', note: 'Intent nicht gefunden · 1 Commit · zuletzt: chore: alt' },
@@ -115,13 +120,14 @@ test('Modell: Prompt zum Ergänzen, bereinigt, mit Verweis auf den Intent (AC-03
   const [known, unknown, none] = d.groups
   expect(promptOf(d, known!)).toBe('Ergänze CHANGELOG.md um I-0011 (Feature-IDs und verschachtelte Übersicht) @file:docs/intents/I-0011-feature-ids.md:1')
   expect(promptOf(d, unknown!)).toBe('Ergänze CHANGELOG.md um I-11 (Intent nicht gefunden)')
-  expect(promptOf(d, none!)).toBe('Ergänze CHANGELOG.md um die 1 Commit ohne Intent seit abcdef0')
+  expect(promptOf(d, none!)).toBe('Ergänze CHANGELOG.md um den Commit ohne Intent seit abcdef0')
+  expect(promptOf(d, { ...none!, count: 3 })).toBe('Ergänze CHANGELOG.md um die 3 Commits ohne Intent seit abcdef0')
   // Im Arbeitsordner mit dem Ordner des Repos davor.
   expect(promptOf(d, known!, refIn('alpha/'), 'alpha/')).toBe('Ergänze alpha/CHANGELOG.md um I-0011 (Feature-IDs und verschachtelte Übersicht) @file:alpha/docs/intents/I-0011-feature-ids.md:1')
   // Kein Changelog: Der Klick schlägt vor, es anzulegen.
   const n = parseChangelog(NONE).data!
   expect(promptOf(n, n.groups[0]!)).toBe('Lege CHANGELOG.md an und ergänze I-0011 (Feature-IDs und verschachtelte Übersicht) @file:docs/intents/I-0011-feature-ids.md:1')
-  expect(promptOf(n, n.groups[2]!)).toBe('Lege CHANGELOG.md an und ergänze die 1 Commit ohne Intent')
+  expect(promptOf(n, n.groups[2]!)).toBe('Lege CHANGELOG.md an und ergänze den Commit ohne Intent')
   for (const g of d.groups) expect(promptOf(d, g)).not.toMatch(/[\u0000-\u001f‮]/)
 })
 
@@ -187,9 +193,9 @@ test('Reiter Changelog zeigt die echte Ausgabe von leno für dieses Repo (AC-01,
   const d = parseChangelog(JSON.stringify(CHANGELOG_SELF)).data!
   expect(d.exists).toBe(true)
   expect(await ui.find({ type: 'Text', text: /^Noch nicht im Changelog$/ })).toBeDefined()
-  // Jede Gruppe der echten Ausgabe steht als Zeile da; I-0012 gehört dazu, solange es nicht im Changelog steht.
+  // Jede Gruppe der echten Ausgabe steht als Zeile da, mit Kopfzeile aus derselben Ausgabe.
   for (const g of d.groups) expect(await ui.find({ key: `row-${g.key}` })).toBeDefined()
-  expect(d.groups.some(g => g.intent === 'I-0012' && g.isKnown)).toBe(true)
+  expect(await ui.find({ type: 'Text', text: `  ${pendingHead(d)}` })).toBeDefined()
   // Einträge neueste zuerst, je mit Überschrift und Punkten.
   expect(d.entries[0]!.title).toBe('2026-12-10')
   expect(await ui.find({ key: 'row-entry:0' })).toBeDefined()
@@ -200,11 +206,15 @@ test('Reiter Changelog zeigt die echte Ausgabe von leno für dieses Repo (AC-01,
 })
 
 test('Klick auf eine Gruppe legt den Prompt ins Eingabefeld, ohne abzuschicken (AC-03)', async ($, on) => {
-  const { fills, box } = engine(on, { changelog: { exitCode: 0, stdout: JSON.stringify(CHANGELOG_SELF) } })
+  // Aus der echten Ausgabe, wenn darin ein bekannter Intent fehlt; sonst (alles im Changelog) aus den Beispieldaten.
+  const self = parseChangelog(JSON.stringify(CHANGELOG_SELF)).data!
+  const stdout = self.groups.some(g => g.isKnown && g.target) ? JSON.stringify(CHANGELOG_SELF) : json()
+  const g = parseChangelog(stdout).data!.groups.find(g => g.isKnown && g.target)!
+  const { fills, box } = engine(on, { changelog: { exitCode: 0, stdout } })
   const ui = await openChangelog($)
-  await ui.press({ key: 'row-group:I-0012' })
-  expect(fills).toEqual(['Ergänze CHANGELOG.md um I-0012 (Changelog im Mod) @file:docs/intents/I-0012-changelog-view.md:1 '])
-  expect(box.text).toMatch(/^Ergänze CHANGELOG\.md um I-0012/)
+  await ui.press({ key: `row-${g.key}` })
+  expect(fills).toEqual([`Ergänze CHANGELOG.md um ${g.intent} (${g.title}) @file:${g.target!.path}:${g.target!.line} `])
+  expect(box.text.startsWith(`Ergänze CHANGELOG.md um ${g.intent}`)).toBe(true)
   await ui.unmount()
 })
 
@@ -227,7 +237,7 @@ test('Kein Changelog: Der Reiter sagt es, zeigt die Commits seit Beginn und schl
   expect(await ui.find({ type: 'Text', text: /3 Commits seit Beginn/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /schlägt vor, CHANGELOG\.md anzulegen/ })).toBeDefined()
   await ui.press({ key: 'row-group:none' })
-  expect(fills).toEqual(['Lege CHANGELOG.md an und ergänze die 1 Commit ohne Intent '])
+  expect(fills).toEqual(['Lege CHANGELOG.md an und ergänze den Commit ohne Intent '])
   await ui.unmount()
 })
 
