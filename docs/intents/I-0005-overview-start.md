@@ -2,7 +2,7 @@
 id: I-0005
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Startseite der Projektübersicht"
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: review          # planned | in_progress | review | done | cancelled
 feature: overview-start
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
