@@ -313,3 +313,14 @@ func derive(ix *objects.Index) {
 		o.Fields = f
 	}
 }
+
+// CriteriaIn liefert die Kennungen der Akzeptanzkriterien aus dem Text eines
+// Features, ohne Scan (z. B. aus einem Commit für die Commit-Prüfung).
+func CriteriaIn(text string) []string {
+	s, ok := objects.ParseDoc(text).Section(Criteria)
+	if !ok {
+		return nil
+	}
+	f := Fields{Criteria: criteria(s, func(int, string, string) {})}
+	return f.CriterionIDs()
+}

@@ -1,5 +1,6 @@
 // Package check prüft die Leno-Arbeitsweise Intent → Task → Commit
-// (Regeln L0–L4, L6). Regeln und Meldungen entsprechen leno_check.py.
+// (Regeln L0–L4, L6, L7). Regeln und Meldungen entsprechen leno_check.py;
+// L7 (Bezüge auf Feature und Akzeptanzkriterien) gibt es nur hier (ADR-0004).
 package check
 
 import (
@@ -284,6 +285,9 @@ func Check(snap *Snapshot, branch string, cfg *intent.Config) ([]Finding, []stri
 			"id im Frontmatter oder Branchnamen angleichen."})
 		return out, notes
 	}
+
+	// L7 – Bezüge auf Feature und Akzeptanzkriterien
+	out = append(out, references(path, text, snap, cfg)...)
 
 	var prev *intent.Intent
 	if prevText, ok := snap.ReadPrev(path); ok && prevText != "" {

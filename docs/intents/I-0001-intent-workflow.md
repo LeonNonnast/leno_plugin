@@ -18,12 +18,12 @@ tasks:
     title: Intent in einem Schritt anlegen, Verweise auf Features und Akzeptanzkriterien geprüft
     duties: [test]
     covers: [AC-01, AC-02, AC-03, AC-11]
-    status: open
+    status: done
   - id: T4
     title: Stand des Branches, Fortschritt je Feature und genutzte Ausnahmen anzeigen
     duties: [test]
     covers: [AC-04, AC-05, AC-10, AC-11]
-    status: open
+    status: done
   - id: T5
     title: Änderungen ohne aktiven Intent vor dem Schreiben abfangen, mit Agenten-Hook und Sitzungshinweis
     duties: [test]
