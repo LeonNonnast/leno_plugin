@@ -20,7 +20,7 @@ tasks:
     title: Reiter „Changelog“ im Mod mit Einträgen, offenen Gruppen und Klick ins Eingabefeld
     duties: [test]
     covers: [AC-01, AC-03, AC-06, AC-07]
-    status: open
+    status: in_progress
   - id: T4
     title: Reiter und Befehl in der Beschreibung von smr und im Skill leno-cli erklärt
     duties: ["docs:smr/README.md", "docs:leno-guide/skills/leno-cli/SKILL.md"]
@@ -38,5 +38,5 @@ Setzt das Feature [Changelog im Mod](../features/F-0011-changelog-view.md) um. B
 Abhängigkeit: beginnt nach [I-0011](I-0011-feature-ids.md), weil die Gruppen Intents und Features mit Kennung zeigen und der Reiter neben dem Baum aus nested-overview steht.
 
 ## Offene Arbeitsfragen
-- Dieses Repo hat noch kein `CHANGELOG.md`; die Tests auf den echten Ausgaben zeigen also zuerst den Fall „kein Changelog“. Ob T3 einen ersten Eintrag anlegt (Pflicht `changelog`), ist offen (Vorschlag, offen: ja, mit den Intents I-0001 bis I-0011).
+- Erster Eintrag in `CHANGELOG.md` mit den Intents I-0001 bis I-0011 angelegt (in T3, nach dem Vorschlag); offene Tasks von I-0001, I-0003, I-0004 und I-0007 stehen dort nicht gesondert (Vorschlag, offen).
 - Obergrenze der Commits ohne Changelog: 200 (Vorschlag, offen, siehe Feature AC-05).
