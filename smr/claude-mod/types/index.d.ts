@@ -29,8 +29,38 @@ export type Loaded = {
   problem?: string
 }
 
+/** Art einer Änderung nach leno.files/1. */
+export type FileChange = 'added' | 'modified' | 'deleted' | 'renamed'
+
+/** Eine geänderte Datei im Reiter „Dateien“. */
+export type FileRow = {
+  /** Pfad relativ zum Repo (nur Anzeige, wenn nicht klickbar). */
+  path: string
+  /** Alter Pfad bei Umbenennung. */
+  from?: string
+  change: FileChange
+  /** Ein Klick legt einen Verweis ins Eingabefeld (nicht bei gelöschten oder unzulässigen Pfaden). */
+  isClickable: boolean
+}
+
+/** Was der Reiter „Dateien“ zuletzt gelesen hat. */
+export type FilesState = {
+  /** Letzte gelesene Liste (höchstens so viele, wie der Mod holt); fehlt, solange keine gelesen wurde. */
+  files?: FileRow[]
+  /** false: kein Git-Repo. */
+  isRepo: boolean
+  /** Gesamtzahl der geänderten Dateien. */
+  count: number
+  /** Grund, warum der letzte Lauf keine Liste brachte. */
+  problem?: string
+  /** Die Liste stammt aus einem früheren Lauf. */
+  isStale: boolean
+  /** Pfade, die gerade aufleuchten. */
+  flash: string[]
+}
+
 declare module 'claude-code' {
   interface PluginState {
-    'project-overview': { loaded: Shaped<Loaded | null>; root: string; tab: number }
+    'project-overview': { loaded: Shaped<Loaded | null>; files: Shaped<FilesState | null>; root: string; tab: number }
   }
 }

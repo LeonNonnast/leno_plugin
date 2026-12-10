@@ -3,13 +3,15 @@
 
 import type { ElementTable, RenderElement } from 'claude-code'
 
-import type { Loaded, Target } from '../../types'
+import type { FilesState, Loaded, Target } from '../../types'
 
 export interface TabContext {
   /** Elemente der Oberfläche, auf der gezeichnet wird. */
   ui: ElementTable
   /** Was zuletzt aus leno gelesen wurde (immer mit Ansicht, sonst zeichnet register.tsx den Hinweis). */
   loaded: Loaded
+  /** Was zuletzt aus `leno files` gelesen wurde (null, solange noch nichts da ist). */
+  files: FilesState | null
   /** Legt einen Verweis auf Datei und Zeile ins Eingabefeld des Chats. */
   toChat: (t: Target) => void
 }

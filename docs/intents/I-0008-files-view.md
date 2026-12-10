@@ -15,12 +15,12 @@ tasks:
     title: Reiter „Dateien“ im Mod mit Zeichen, Aufleuchten und Klick
     duties: [test]
     covers: [AC-01, AC-04, AC-06]
-    status: open
+    status: done
   - id: T3
     title: Liste lädt nach Datei-Schreiben und nach jeder Antwort neu
-    duties: [test, "file:smr/claude-mod/hooks/hooks.json"]
+    duties: [test, "file:smr/claude-mod/hooks/register.tsx"]
     covers: [AC-02, AC-03]
-    status: open
+    status: done
   - id: T4
     title: Reiter „Dateien“ in der Beschreibung von smr erklärt
     duties: ["docs:smr/README.md"]
@@ -33,4 +33,5 @@ Setzt das Feature [Geänderte Dateien live](../features/files-view.md) um. Branc
 Abhängigkeit: beginnt nach [I-0004](I-0004-object-model.md).
 
 ## Offene Arbeitsfragen
-- Neu laden nach Datei-Schreiben über einen PostToolUse-Hook auf Edit und Write; nach jeder Antwort über das Ende der Antwort im Mod.
+- Geklärt: Neu laden nach Datei-Schreiben über das Ereignis PostToolUse (Edit, Write, NotebookEdit), das das Hooks-Modul des Mods selbst hört (`classic.PostToolUse` in `register.tsx`); ein Eintrag in `hooks/hooks.json` ist dafür nicht nötig, deshalb nennt T3 `register.tsx` statt `hooks.json` als Pflicht. Mehrere Schreibvorgänge innerhalb von 250 ms ergeben einen Lauf. Nach jeder Antwort über das Ende der Antwort im Mod.
+- Vorschlag, offen: Zeichen `+`, `M`, `−`, `R`, Aufleuchten etwa zwei Sekunden, neue Ordner als einzelne Dateien, höchstens 50 Zeilen im Reiter, gelöschte Dateien ohne Klickziel.

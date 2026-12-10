@@ -80,6 +80,8 @@ function engine(on: On, opts: { leno?: Leno[] }) {
       calls.git++
       return res({ exitCode: 0, stdout: `${ROOT}\n` })
     }
+    // Den Reiter „Dateien“ prüft files.test.tsx; hier liefert leno files nur eine leere Liste.
+    if (e.argv[1] === 'files') return res({ exitCode: 0, stdout: '{"format":"leno.files/1","isRepo":true,"count":0,"files":[]}' })
     const answers = opts.leno ?? ['absent']
     const a = answers[Math.min(calls.leno++, answers.length - 1)]!
     // `{ deny }` lässt den Aufruf ablehnen, wie die Engine es bei fehlendem Programm oder Frist tut.
@@ -196,7 +198,7 @@ test('Daten von leno: Reiter Start zeigt die Übersicht, auf jeder Oberfläche',
   expect(statuses.at(-1)).toBe('I-0002 · 1/2 Schritte')
 })
 
-test('Reiter: 1 bis 5 wählen, Platzhalter „folgt“', async ($, on) => {
+test('Reiter: 1 bis 5 wählen, Platzhalter „folgt“, Dateien ohne Änderungen', async ($, on) => {
   engine(on, { leno: [{ exitCode: 0, stdout: json() }] })
   await open($)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
@@ -206,7 +208,7 @@ test('Reiter: 1 bis 5 wählen, Platzhalter „folgt“', async ($, on) => {
   await ui.press({ key: 'tab-work' })
   expect(await ui.find({ type: 'Text', text: /Arbeit und Fortschritt folgt \(I-0006\)/ })).toBeDefined()
   await ui.press({ key: 'tab-files' })
-  expect(await ui.find({ type: 'Text', text: /geänderten Dateien folgt \(I-0008\)/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /keine Änderungen/ })).toBeDefined()
   await ui.press({ key: 'tab-worktrees' })
   expect(await ui.find({ type: 'Text', text: /Worktrees folgt \(I-0009\)/ })).toBeDefined()
   await ui.press({ key: 'tab-start' })
