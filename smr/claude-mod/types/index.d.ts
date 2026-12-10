@@ -158,6 +158,13 @@ export type InboxGroup = { key: string; title: string; rows: InboxRow[] }
 /** Inhalt des Reiters „Eingang“; `isKnown` ist false, wenn leno den Eingang noch nicht ausliest. */
 export type Inbox = { isKnown: boolean; fresh: number; groups: InboxGroup[] }
 
+/**
+ * Nächster Schritt für neue, noch nicht committete Einträge im Eingang aus `leno note next --json`
+ * (Feature inbox, AC-13): Kennungen, Schritt in einer Zeile und, ohne aktiven Intent, die
+ * Commit-Anweisung für den Knopf. null im Zustand heißt: nichts anstehend oder leno kennt es nicht.
+ */
+export type InboxNext = { ids: string[]; text: string; instruction?: string }
+
 /** Ein Worktree aus `leno worktrees --json` (Vertrag leno.worktrees/1), geprüft. */
 export type Worktree = {
   /** Absoluter Ordner; leer, wenn er als Klickziel unzulässig ist. */
@@ -377,6 +384,8 @@ declare module 'claude-code' {
       place: Shaped<Place | null>
       workspace: Shaped<WorkspaceState | null>
       changelog: Shaped<ChangelogState | null>
+      /** Reiter „Eingang“: nächster Schritt für noch nicht committete Einträge. */
+      inboxNext: Shaped<InboxNext | null>
       /** Gewähltes Repo (Ordner) im Arbeitsordner; leer heißt „alle“. */
       repo: string
       /** Suche über der Auswahl der Repos. */

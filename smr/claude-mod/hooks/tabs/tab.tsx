@@ -3,7 +3,7 @@
 
 import type { ElementTable, RenderElement } from 'claude-code'
 
-import type { Builder, ChangelogState, FilesState, Loaded, ShowState, Target, TreeNode, WorkFilter, WorkflowsState } from '../../types'
+import type { Builder, ChangelogState, FilesState, InboxNext, Loaded, ShowState, Target, TreeNode, WorkFilter, WorkflowsState } from '../../types'
 
 export interface TabContext {
   /** Elemente der Oberfläche, auf der gezeichnet wird. */
@@ -45,6 +45,8 @@ export interface TabContext {
   toChatWorktree: (dir: string) => void
   /** Was zuletzt aus `leno changelog` gelesen wurde (null, solange noch nichts da ist). */
   changelog?: ChangelogState | null
+  /** Reiter „Eingang“: nächster Schritt für noch nicht committete Einträge (null: keiner). */
+  inboxNext?: InboxNext | null
   /** Im Arbeitsordner der Ordner des Repos mit „/“ davor (für Pfade in Prompts), sonst leer. */
   prefix?: string
   /** Reiter „Abläufe“: Liste aus leno, was gewählt ist, und die Aktionen dazu. */

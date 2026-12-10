@@ -22,7 +22,7 @@ tasks:
     title: Reiter „Eingang“ zeigt den nächsten Schritt aus leno note next und den Knopf [Commit-Anweisung in den Chat]
     duties: [test]
     covers: [F-0013/AC-13]
-    status: open
+    status: done
   - id: T4
     title: Nacharbeit an erledigten Intents – Ablehnung nennt den Folge-Intent, leno intent new --followup, Regel im Skill leno-intent
     duties: [test, "docs:leno-guide/skills/leno-intent/SKILL.md"]
