@@ -33,7 +33,7 @@ tasks:
     title: Commit- und CI-Prüfung laufen über leno
     duties: [test]
     covers: [AC-08, AC-11]
-    status: in_progress
+    status: done
   - id: T7
     title: Nutzung in README und Skills beschrieben; leno-setup beschreibt die Einrichtung über leno statt über leno_check.py (zusammen mit I-0004 T11)
     duties: ["docs:cli/README.md", "docs:leno-guide/skills/leno-intent/SKILL.md", "docs:leno-guide/skills/leno-setup/SKILL.md"]

@@ -332,3 +332,39 @@ func TestIntentHooks(t *testing.T) {
 		t.Fatalf("unbekannter Hook: %d", code)
 	}
 }
+
+// AC-11: Die Commit- und CI-Prüfung liefert dieselbe Auskunft als JSON.
+func TestCheckJSON(t *testing.T) {
+	r := newRepo(t, goFlavor)
+	r.git("switch", "-q", "-c", "feature/I-0001-export")
+	r.write("docs/intents/I-0001-export.md", feat("in_progress"))
+	r.write("src/app.py", "x = 1\n")
+	r.commit("feat: ok\n\nTask: I-0001/T1", true)
+	r.write("src/app.py", "x = 2\n")
+	r.commit("feat: ohne Trailer", false)
+	code, out, errOut := r.leno("check", "range", "main..HEAD", "--branch", "feature/I-0001-export", "--json")
+	var res struct {
+		Format  string `json:"format"`
+		OK      bool   `json:"ok"`
+		Checked int    `json:"checked"`
+		Commits []struct {
+			Commit, Subject string
+			Findings        []struct{ Rule, Text, Next string }
+		} `json:"commits"`
+	}
+	if err := json.Unmarshal([]byte(out), &res); err != nil || code != 1 || errOut != "" {
+		t.Fatalf("%d %v %q %s", code, err, errOut, out)
+	}
+	if res.Format != "leno.check/1" || res.OK || res.Checked != 2 || len(res.Commits) != 1 ||
+		res.Commits[0].Subject != "feat: ohne Trailer" || res.Commits[0].Commit == "" ||
+		res.Commits[0].Findings[0].Rule != "L2" || res.Commits[0].Findings[0].Next == "" {
+		t.Fatalf("%+v", res)
+	}
+	msg := filepath.Join(r.path, "msg.txt")
+	os.WriteFile(msg, []byte("feat: x\n\nTask: I-0001/T1\n"), 0o644)
+	r.write("src/app.py", "x = 3\n")
+	code, out, _ = r.leno("check", "commit-msg", msg, "--json")
+	if code != 0 || !strings.Contains(out, `"ok": true`) || !strings.Contains(out, `"checked": 1`) {
+		t.Fatalf("commit-msg: %d %s", code, out)
+	}
+}
