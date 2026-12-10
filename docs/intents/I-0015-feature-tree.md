@@ -22,7 +22,7 @@ tasks:
     title: leno adr accept nennt nach dem Annehmen den nächsten Schritt (Branch mit aktivem Intent oder Basis), im Text und mit --json im Feld next; committet nie selbst
     duties: [test]
     covers: [AC-12]
-    status: open
+    status: done
   - id: T4
     title: Reiter „Arbeit“ als Baum je Feature mit den Gruppen Kriterien, Fragen und Entscheidungen, Tasks; „ohne Feature“, Gruppe Prüfmeldungen, Liste „Zu erledigen“ entfällt, Erledigtes ausgegraut; Tests aus der echten Ausgabe von leno
     duties: [test]

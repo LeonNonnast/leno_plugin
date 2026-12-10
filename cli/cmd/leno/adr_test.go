@@ -4,10 +4,14 @@ package main
 // Statuszeile, prüft danach, lässt die Datei bei jedem Abbruch unverändert.
 
 import (
+	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
 )
 
 // adrRepo legt ein Repo ohne Git mit den angegebenen ADR-Dateien an.
@@ -186,5 +190,134 @@ func TestAdrAcceptUsage(t *testing.T) {
 	}
 	if _, out, _ := call("help"); !strings.Contains(out, "leno adr accept <id>") {
 		t.Errorf("Hilfe nennt adr accept nicht:\n%s", out)
+	}
+}
+
+// Nach dem Annehmen nennt leno den nächsten Schritt und committet nie selbst
+// (Feature feature-tree, AC-12).
+
+type acceptJSON struct {
+	Format, ID, Path, From, Message string
+	Changed                         bool
+	Line                            int
+	Findings                        []struct{ Path, Kind, Message string }
+	Next                            *struct{ Kind, Text, Branch, Instruction string }
+}
+
+func acceptRun(t *testing.T, dir, id string) (int, acceptJSON, string) {
+	t.Helper()
+	code, out, errOut := call("--root", dir, "adr", "accept", id, "--json")
+	var a acceptJSON
+	if err := json.Unmarshal([]byte(out), &a); err != nil {
+		t.Fatalf("kein JSON (%v): %q err=%q", err, out, errOut)
+	}
+	return code, a, out
+}
+
+const proposedADR = "# ADR-0003 – Erkennen\n\nEntscheidungsstatus: vorgeschlagen · Datum: 2026-12-10\n\n## Entscheidungsfrage und Kontext\nText.\n\n## Erwogene Alternativen\nA.\n\n## Entscheidung und Gründe\nA.\n\n## Folgen und Neubewertung\nKeine.\n"
+
+// acceptGitRepo: Repo mit leno.yaml, ADR und Intent I-0001 (Tasks nach tasks) auf main, alles committet.
+func acceptGitRepo(t *testing.T, tasks string) string {
+	t.Helper()
+	dir := t.TempDir()
+	gitIn(t, dir, "init", "-q", "-b", "main")
+	write(t, dir, "leno.yaml", intent.DefaultConfigText)
+	write(t, dir, "docs/adr/ADR-0003-detect.md", proposedADR)
+	write(t, dir, "docs/intents/I-0001-x.md", "---\nid: I-0001\ntype: docs\ntitle: X\nstatus: in_progress\ntasks:\n"+tasks+"---\n\n## Bezug und Änderung\nX.\n")
+	gitIn(t, dir, "add", ".")
+	gitIn(t, dir, "commit", "-q", "-m", "start")
+	return dir
+}
+
+func headOf(t *testing.T, dir string) string {
+	t.Helper()
+	cmd := exec.Command("git", "rev-parse", "HEAD")
+	cmd.Dir = dir
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(out)
+}
+
+func TestAdrAcceptOnBaseSuggestsShortBranch(t *testing.T) {
+	dir := acceptGitRepo(t, "  - id: T1\n    title: A\n    status: open\n")
+	before := headOf(t, dir)
+	code, a, raw := acceptRun(t, dir, "ADR-0003")
+	if code != 0 || a.Format != "leno.adr-accept/1" || !a.Changed || a.Path != "docs/adr/ADR-0003-detect.md" || a.Line != 3 || a.Next == nil {
+		t.Fatalf("code=%d %s", code, raw)
+	}
+	n := a.Next
+	exempt := "Leno-Exempt: all – Entscheidung ADR-0003 angenommen, nur die Statuszeile, gehört zu keinem Intent"
+	if n.Kind != "branch" || n.Branch != "docs/ADR-0003-accepted" || !strings.Contains(n.Text, "auf der Basis „main“") ||
+		!strings.Contains(n.Text, exempt) || !strings.Contains(n.Instruction, "docs/adr/ADR-0003-detect.md") ||
+		!strings.Contains(n.Instruction, exempt) || !strings.Contains(n.Instruction, "merge den Branch in main") {
+		t.Errorf("next: %+v", n)
+	}
+	// Kein Commit, kein Branchwechsel: leno committet nie selbst.
+	if headOf(t, dir) != before {
+		t.Error("HEAD hat sich geändert")
+	}
+	cmd := exec.Command("git", "symbolic-ref", "--short", "HEAD")
+	cmd.Dir = dir
+	if out, _ := cmd.Output(); strings.TrimSpace(string(out)) != "main" {
+		t.Errorf("Branch gewechselt: %q", out)
+	}
+	// Schon angenommen: nichts geändert, kein nächster Schritt.
+	code, a, raw = acceptRun(t, dir, "ADR-0003")
+	if code != 0 || a.Changed || a.Next != nil || a.Message != "ADR-0003 ist schon angenommen; nichts geändert." {
+		t.Errorf("zweiter Aufruf: code=%d %s", code, raw)
+	}
+	if _, out, _ := call("--root", dir, "adr", "accept", "ADR-0003"); strings.Contains(out, "Weiter") {
+		t.Errorf("Text ohne Änderung nennt einen Schritt:\n%s", out)
+	}
+}
+
+func TestAdrAcceptOnIntentBranchSuggestsTask(t *testing.T) {
+	cases := []struct{ name, tasks, want string }{
+		{"ein Task in Arbeit", "  - id: T1\n    title: A\n    status: done\n  - id: T2\n    title: B\n    status: in_progress\n  - id: T3\n    title: C\n    status: open\n",
+			"committen mit der Zeile 'Task: I-0001/T2'"},
+		{"keiner in Arbeit", "  - id: T1\n    title: A\n    status: open\n  - id: T2\n    title: B\n    status: open\n",
+			"Task wählen: T1, T2 (Zeile 'Task: I-0001/<Task>')"},
+		{"zwei in Arbeit", "  - id: T1\n    title: A\n    status: in_progress\n  - id: T2\n    title: B\n    status: in_progress\n",
+			"Task wählen: T1, T2"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			dir := acceptGitRepo(t, c.tasks)
+			gitIn(t, dir, "switch", "-q", "-c", "feature/I-0001-x")
+			code, a, raw := acceptRun(t, dir, "ADR-0003")
+			if code != 0 || a.Next == nil || a.Next.Kind != "commit" || !strings.Contains(a.Next.Text, c.want) || a.Next.Instruction != "" {
+				t.Errorf("code=%d %s", code, raw)
+			}
+			// Text: derselbe Schritt hinter „→ Weiter:“.
+			gitIn(t, dir, "checkout", "-q", "--", ".")
+			_, out, _ := call("--root", dir, "adr", "accept", "ADR-0003")
+			if !strings.Contains(out, "→ Weiter: Änderung an docs/adr/ADR-0003-detect.md committen") {
+				t.Errorf("Text:\n%s", out)
+			}
+		})
+	}
+}
+
+func TestAdrAcceptOnBranchWithoutActiveIntent(t *testing.T) {
+	dir := acceptGitRepo(t, "  - id: T1\n    title: A\n    status: open\n")
+	gitIn(t, dir, "switch", "-q", "-c", "spike/ohne-intent")
+	_, a, raw := acceptRun(t, dir, "ADR-0003")
+	if a.Next == nil || a.Next.Kind != "branch" || !strings.Contains(a.Next.Text, "auf „spike/ohne-intent“") || !strings.Contains(a.Next.Text, "in main mergen") {
+		t.Errorf("%s", raw)
+	}
+}
+
+func TestAdrAcceptWithoutGit(t *testing.T) {
+	dir := adrRepo(t, map[string]string{"ADR-0003-detect.md": proposedADR})
+	_, a, raw := acceptRun(t, dir, "ADR-0003")
+	if a.Next == nil || a.Next.Kind != "none" || !strings.Contains(a.Next.Text, "Kein Git-Repository") {
+		t.Errorf("%s", raw)
+	}
+	// Abbruch mit --json: Meldung im JSON, Exit 1, Datei unverändert.
+	code, a, raw := acceptRun(t, dir, "ADR-0099")
+	if code != 1 || a.Changed || a.Message != "ADR-0099 gibt es nicht." || a.Next != nil || a.Findings == nil {
+		t.Errorf("code=%d %s", code, raw)
 	}
 }
