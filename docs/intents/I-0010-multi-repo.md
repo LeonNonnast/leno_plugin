@@ -2,7 +2,7 @@
 id: I-0010
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Mehrere Repos in einem Arbeitsordner"
-status: planned         # planned | in_progress | review | done | cancelled
+status: in_progress     # planned | in_progress | review | done | cancelled
 feature: multi-repo
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -10,7 +10,7 @@ tasks:
     title: leno overview --workspace liefert die Übersicht je Repo und als Summe
     duties: [test]
     covers: [AC-01, AC-03, AC-04]
-    status: open
+    status: done
   - id: T2
     title: Auswahl der Repos oben rechts im Mod, gilt für alle Reiter
     duties: [test]

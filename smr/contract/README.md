@@ -80,6 +80,22 @@ Die Kennzahl „aktive Worktrees“ ergänzt der Mod aus `leno worktrees --json`
 
 Fehlt `leno` oder kennt es `overview` noch nicht (Exit-Code 2), sagt der Mod, wie man `leno` einrichtet; sonst gelten die Regeln aus „Was die Oberflächen absichern“.
 
+## Vertrag leno.workspace/1
+
+`leno overview --workspace --json` liefert in einem Arbeitsordner mit mehreren Repos die Startseite je Repo und die Summe der Kennzahlen in einem Aufruf ([multi-repo](../../docs/features/multi-repo.md)). Golden-Test: [testdata](../../cli/internal/workspace/testdata/) in der CLI. Repos sind die direkten Unterordner mit `.git` (Ordner oder Datei), nach Namen sortiert; versteckte Ordner und Verweise zählen nicht (Vorschlag, offen). Pfade sind relativ zum Arbeitsordner mit `/`, keine Zeitstempel.
+
+| Feld | Inhalt |
+| --- | --- |
+| `format` | `leno.workspace/1`; Regeln wie bei `leno.objects/1` |
+| `name` | letzter Teil des Arbeitsordners |
+| `isWorkspace` | `false`, wenn der Ordner selbst in einem Repo liegt; dann steht genau dieses Repo mit `path` `.` in `repos`, und die Oberfläche verhält sich wie bisher |
+| `message` | Hinweis zum ganzen Ordner, z. B. wenn er keine Repos enthält; sonst leer |
+| `kpis[]` | Summe der Kennzahlen aller Repos mit Übersicht, Felder wie in `leno.overview/1`, in der Reihenfolge ihres ersten Auftretens |
+| `missing[]` | Namen der Repos ohne lesbare Übersicht; sie fehlen in der Summe |
+| `repos[]` | je Repo `name`, `path`, `message` (warum es keine Übersicht gibt, sonst leer), `kpis[]` und `concepts[]` wie in `leno.overview/1` (leer, wenn `message` gesetzt ist) |
+
+Je Repo fehlt `objects`, damit die Ausgabe auch bei vielen Repos klein bleibt; die Objekte eines Repos liefert `leno overview --json` in dessen Ordner (Vorschlag, offen). Die Kennzahl „aktive Worktrees“ ist nicht Teil der Summe.
+
 ## Vertrag leno.worktrees/1
 
 Der Reiter „Worktrees“ liest nur die Ausgabe von `leno worktrees --json`. Was die Zustände bedeuten, beschreibt das Feature [Worktrees im Blick](../../docs/features/worktrees-view.md); hier steht nur die Form. Anders als `leno.objects/1` hängt die Ausgabe von der Uhr und von den Ordnern auf dem Rechner ab: Pfade sind absolut, Zeiten in UTC (RFC 3339). Reihenfolge: Haupt-Worktree zuerst, dann nach Pfad.
