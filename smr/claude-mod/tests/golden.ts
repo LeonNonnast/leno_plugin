@@ -3,12 +3,14 @@ export const GOLDEN = {
   "format": "leno.objects/1",
   "types": [
     "adr",
+    "component",
     "concept",
     "feature",
     "intent"
   ],
   "counts": {
     "adr": 3,
+    "component": 2,
     "concept": 4,
     "feature": 4,
     "intent": 3,
@@ -45,6 +47,41 @@ export const GOLDEN = {
           "text": "(Vorschlag, offen) Erst CSV, später JSON."
         }
       ]
+    },
+    {
+      "type": "component",
+      "id": "app",
+      "title": "app",
+      "path": "app/CONCEPT.md",
+      "line": 1,
+      "kind": "cli",
+      "kindFrom": "concept",
+      "dir": "app",
+      "concept": "app/CONCEPT.md",
+      "manifest": null,
+      "parent": null,
+      "children": [
+        {
+          "name": "Web-Oberfläche",
+          "part": "component",
+          "path": "app/web/CONCEPT.md",
+          "component": "app/web"
+        }
+      ]
+    },
+    {
+      "type": "component",
+      "id": "app/web",
+      "title": "Web-Oberfläche",
+      "path": "app/web/CONCEPT.md",
+      "line": 1,
+      "kind": "other",
+      "kindFrom": "none",
+      "dir": "app/web",
+      "concept": "app/web/CONCEPT.md",
+      "manifest": null,
+      "parent": "app",
+      "children": []
     },
     {
       "type": "concept",
@@ -437,6 +474,11 @@ export const GOLDEN = {
       "kind": "references",
       "from": "adr:ADR-0001",
       "to": "feature:export"
+    },
+    {
+      "kind": "uses",
+      "from": "component:app",
+      "to": "component:app/web"
     },
     {
       "kind": "references",

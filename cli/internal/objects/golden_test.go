@@ -4,9 +4,10 @@ package objects_test
 // Ausgabe in testdata/<name>.golden.json (Vertrag leno.objects/1, AC-04).
 // Neu schreiben: go test ./internal/objects -run "Golden|ModCopy" -update
 //
-// Der Mod prüft seine Darstellung an einer Kopie von repo.golden.json
-// (smr/claude-mod/tests/golden.ts); er darf nur Code-Dateien aus seinem
-// Ordner laden. TestModCopy hält die Kopie gleich, -update schreibt sie mit.
+// Der Mod prüft seine Darstellung an Kopien von repo.golden.json und
+// arch.golden.json (smr/claude-mod/tests/golden.ts, golden-arch.ts); er darf
+// nur Code-Dateien aus seinem Ordner laden. TestModCopy hält die Kopien
+// gleich, -update schreibt sie mit.
 
 import (
 	"bytes"
@@ -57,7 +58,7 @@ func copyTree(t *testing.T, src string) string {
 }
 
 func TestGolden(t *testing.T) {
-	for _, name := range []string{"repo", "conflict", "empty"} {
+	for _, name := range []string{"repo", "conflict", "empty", "arch", "components"} {
 		t.Run(name, func(t *testing.T) {
 			root := copyTree(t, filepath.Join("testdata", name))
 			got := scanJSON(t, root)
@@ -225,23 +226,31 @@ func TestFilterKeepsFindingsOfUnreadableFiles(t *testing.T) {
 	}
 }
 
-const modCopyHead = "// Erzeugt aus cli/internal/objects/testdata/repo.golden.json (TestModCopy); nicht von Hand ändern.\n" +
-	"export const GOLDEN = "
+// modCopies: Golden-Datei → Kopie im Mod und Name der Konstante.
+var modCopies = []struct{ golden, file, name string }{
+	{"repo.golden.json", "golden.ts", "GOLDEN"},
+	{"arch.golden.json", "golden-arch.ts", "ARCH_GOLDEN"},
+	{"components.golden.json", "golden-components.ts", "COMPONENTS_GOLDEN"},
+}
 
 func TestModCopy(t *testing.T) {
-	want, err := os.ReadFile(filepath.Join("testdata", "repo.golden.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	want = append([]byte(modCopyHead), want...)
-	cp := filepath.Join("..", "..", "..", "smr", "claude-mod", "tests", "golden.ts")
-	if *update {
-		if err := os.WriteFile(cp, want, 0o644); err != nil {
+	for _, c := range modCopies {
+		want, err := os.ReadFile(filepath.Join("testdata", c.golden))
+		if err != nil {
 			t.Fatal(err)
 		}
-	}
-	if got, err := os.ReadFile(cp); err != nil || !bytes.Equal(got, want) {
-		t.Errorf("%s weicht von testdata/repo.golden.json ab; mit -update neu schreiben (%v)", cp, err)
+		head := "// Erzeugt aus cli/internal/objects/testdata/" + c.golden + " (TestModCopy); nicht von Hand ändern.\n" +
+			"export const " + c.name + " = "
+		want = append([]byte(head), want...)
+		cp := filepath.Join("..", "..", "..", "smr", "claude-mod", "tests", c.file)
+		if *update {
+			if err := os.WriteFile(cp, want, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got, err := os.ReadFile(cp); err != nil || !bytes.Equal(got, want) {
+			t.Errorf("%s weicht von testdata/%s ab; mit -update neu schreiben (%v)", cp, c.golden, err)
+		}
 	}
 }
 

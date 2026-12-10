@@ -1,0 +1,6 @@
+{
+  "name": "named-pkg",
+  "displayName": "Benannt",
+  "engines": { "vscode": "^1.90.0" },
+  "dependencies": { "kaputt": null, "objekt": { "version": "1" } }
+}

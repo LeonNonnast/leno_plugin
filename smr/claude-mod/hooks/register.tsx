@@ -3,13 +3,13 @@
 // und alle Objekte in einem Aufruf); fehlt leno oder ist es zu alt, steht ein Hinweis da. Der Mod liest keine Markdown-Dateien.
 //
 // Jeder Reiter steht in hooks/tabs/<name>.tsx; hier liegen Laden, Reiterleiste und Tasten
-// (← und → blättern, 1 bis 5 wählen, r lädt neu).
+// (← und → blättern, 1 bis 5 wählen, r lädt neu; im Reiter Architektur Backspace zurück).
 
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Loaded, Target } from '../types'
-import { LENO_MISSING, LENO_TIMEOUT_MS, NO_DATA, isExpanded, judgeOverview, plainText, refOf, str, viewOf } from './model'
+import { LENO_MISSING, LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded, judgeOverview, plainText, refOf, str, viewOf } from './model'
 import type { LenoRun } from './model'
 import { TABS, stepTab } from './tabs'
 import { ADR_ID, workOf } from './work'
@@ -17,7 +17,7 @@ import { ADR_ID, workOf } from './work'
 const PANE = 'project-overview'
 const TITLE = 'Projektübersicht'
 
-const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-4' })
+const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-5' })
 /** Wurzel des Repos, einmal je Sitzung ermittelt. */
 const rootAtom = atom({ plugin: 'project-overview', key: 'root' } as const, '')
 /** Gewählter Reiter (Index in TABS). */
@@ -26,6 +26,8 @@ const tabAtom = atom({ plugin: 'project-overview', key: 'tab' } as const, 0)
 const expandedAtom = atom({ plugin: 'project-overview', key: 'expanded' } as const, {})
 /** Ergebnis der letzten Aktion im Bereich (z. B. „annehmen“). */
 const noticeAtom = atom({ plugin: 'project-overview', key: 'notice' } as const, '')
+/** Reiter Architektur: Weg der geöffneten Komponenten (zuletzt geöffnete zuletzt). */
+const archAtom = atom({ plugin: 'project-overview', key: 'arch' } as const, [] as string[])
 
 /** Wurzel des Git-Repos des Arbeitsordners (ohne Git der Arbeitsordner); nur beim ersten Mal gefragt. */
 async function rootOf($: EngineInterface): Promise<string> {
@@ -174,6 +176,14 @@ export const register: Register = on => {
     return {}
   })
 
+  // Backspace geht im Reiter Architektur eine Ebene zurück; oben bleibt alles, wie es ist.
+  on('ui.key', { component: 'Pane', requestId: PANE, key: 'backspace' }, async ($, e, next) => {
+    if (TABS[wrap(await read($, tabAtom))]?.key !== 'architecture') return next(e)
+    const now = await read($, loaded)
+    await update($, archAtom, p => archBack(now?.view?.architecture, p))
+    return {}
+  })
+
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const ui = $.ui.resolve(e)
     const { Box, Button, Text } = ui
@@ -209,6 +219,11 @@ export const register: Register = on => {
           fill: text => void fillChat($, text),
           accept: id => void accept($, id).catch(() => undefined),
           notice: await read($, noticeAtom),
+          arch: {
+            path: await read($, archAtom),
+            open: key => void update($, archAtom, p => archOpen(v.architecture, p, key)),
+            back: () => void update($, archAtom, p => archBack(v.architecture, p)),
+          },
         })}
         <Box flexDirection="row" gap={2} marginTop={1}>
           <Text dimColor>← → oder 1–5 wechseln den Reiter.</Text>

@@ -30,7 +30,7 @@ func runObjects(dir string, args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	if typ != "" {
-		if a, ok := objects.Lookup(typ); !ok || a.Read == nil {
+		if a, ok := objects.Lookup(typ); !ok || !a.Reads() {
 			fmt.Fprintf(stderr, "leno: Objekttyp „%s“ wird nicht ausgelesen; möglich: %s.\n", typ, strings.Join(readableTypes(), ", "))
 			return 2
 		}

@@ -2,12 +2,14 @@
   "format": "leno.objects/1",
   "types": [
     "adr",
+    "component",
     "concept",
     "feature",
     "intent"
   ],
   "counts": {
     "adr": 0,
+    "component": 0,
     "concept": 0,
     "feature": 0,
     "intent": 0,

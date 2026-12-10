@@ -34,6 +34,22 @@ Daraus entstehen Ausbaustufen, Anforderungen, Aufgaben und Entscheidungen; sie s
 - Das Konzept enthält Ausbaustufen, Qualitätsziele, Erfolgskriterien, offene Fragen oder Arbeitsstand.
 - Neue Erkenntnisse ändern nichts an Richtung oder nächstem Schritt.
 
+## Kopf des Konzepts: `kind` und `uses`
+
+Ein Ordner mit `CONCEPT.md` oder Manifest ist eine Komponente in der Architektur; wie sie erkannt wird, regelt [architecture-view](../../../docs/features/architecture-view.md). Was sich aus dem Manifest ableiten lässt, steht nicht im Konzept. Nur was sich nicht ableiten lässt, kommt in den YAML-Kopf über dem Titel – am Objekt, nicht im Text:
+
+- `kind:` die Art, wenn kein Manifest sie ergibt: `client`, `cli`, `plugin` oder `other` (Vorschlag, offen).
+- `uses:` die Komponenten, die dieser Teil nutzt, ohne dass ein Manifest es sagt, z. B. ein Client, der die CLI aufruft: Ordner relativ zum Repo als Liste, etwa `uses: [cli]` (Vorschlag, offen).
+
+```yaml
+---
+uses: [cli]
+---
+# Mod – Konzept
+```
+
+Der Kopf ist kein Teil des Konzepttexts; das Warnsignal „Komponenten im Konzept“ gilt für den Text darunter. Widerspricht `kind:` dem Manifest oder nennt `uses:` eine unbekannte Komponente, meldet die Prüfung das mit Datei und Zeile.
+
 ## Referenzen und Vorlagen
 
 - Quellen: `references/sources.md`

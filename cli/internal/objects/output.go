@@ -89,9 +89,16 @@ func (ix *Index) Filter(typ string) *Index {
 		}
 	}
 	// Meldungen folgen der Zuordnung der Datei, nicht dem Objekt: Auch eine
-	// Datei, die sich nicht auslesen ließ, behält ihre Meldungen.
+	// Datei, die sich nicht auslesen ließ, behält ihre Meldungen. Meldungen,
+	// die ein Adapter selbst gefunden hat (Discover), folgen seinem Typ.
 	out.Findings = nil
 	for _, f := range ix.Findings {
+		if f.typ != "" {
+			if f.typ == typ {
+				out.Findings = append(out.Findings, f)
+			}
+			continue
+		}
 		for _, t := range ix.claimed[f.Path] {
 			if t == typ {
 				out.Findings = append(out.Findings, f)

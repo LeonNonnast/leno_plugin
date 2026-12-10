@@ -1,12 +1,14 @@
 # Feature: Architektur in zwei Ebenen
 
 ## Verhalten und Nutzen
-Als jemand, der ein Repo verstehen will, sehe ich seine Architektur immer in genau zwei Ebenen, z. B. „Clients (VS-Code-Ansicht, Mod) → CLI (Befehle)“, und kann eine Ebene tiefer oder zurück gehen. So bleibt das Bild überschaubar, egal wie groß das Repo ist. Problem und Richtung: [CONCEPT.md](../../CONCEPT.md), Funktionen „Verstehen“ und „Zeigen“; abgeleitet wird nach „Ableiten vor Erfassen“.
+Als jemand, der ein Repo verstehen will, sehe ich seine Architektur immer in genau zwei Ebenen, z. B. „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“, und kann eine Ebene tiefer oder zurück gehen. So bleibt das Bild überschaubar, egal wie groß das Repo ist. Problem und Richtung: [CONCEPT.md](../../CONCEPT.md), Funktionen „Verstehen“ und „Zeigen“; abgeleitet wird nach „Ableiten vor Erfassen“.
 
 ## Umfang und Grenzen
 
 ### Darstellung
 Der Reiter „Architektur“ zeigt zwei Ebenen. Oben stehen die Komponenten des Repos, gruppiert nach ihrer Art (z. B. Clients, CLI, Plugins), mit Pfeilen für die Beziehungen zwischen den Gruppen; darunter je Gruppe ihre Komponenten. Besteht eine Gruppe aus nur einer Komponente, stehen darunter deren Kinder (z. B. CLI → Befehle).
+
+Ein Ordner ohne eigene Art und ohne Manifest, der nur andere Komponenten umfasst (z. B. `smr/` um Mod und VS-Code-Ansicht), ist Rahmen und bildet oben keine eigene Gruppe; seine Komponenten stehen oben, und eine Beziehung auf ihn gilt für sie. Eine Komponente, die in einer anderen sichtbaren Komponente liegt, erscheint erst, wenn diese geöffnet wird (Vorschlag, offen).
 
 Eine Komponente lässt sich auswählen und öffnen; sie steht dann oben, ihre Kinder darunter. Zurück geht es zur vorigen Ansicht. Tasten (Vorschlag, offen): Enter öffnet, Backspace geht zurück.
 
@@ -37,7 +39,7 @@ Nicht dazu gehören: Abhängigkeiten zu Fremdpaketen, Diagramme als Bild, mehr a
 - AC-05: Beziehungen aus Manifesten erscheinen ohne zusätzliche Angabe; `uses:` im Konzeptkopf ergänzt nur, was sich nicht ableiten lässt.
 - AC-06: Eine `uses:`-Angabe auf eine unbekannte Komponente erscheint als Prüfmeldung mit Datei und Zeile.
 - AC-07: `leno objects --type component --json` liefert Komponenten mit Art, Kindern und Beziehungen.
-- AC-08: In diesem Repo zeigt die oberste Ebene „Clients (VS-Code-Ansicht, Mod) → CLI (Befehle)“.
+- AC-08: In diesem Repo zeigt die oberste Ebene „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“.
 
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |
@@ -54,6 +56,6 @@ Nicht dazu gehören: Abhängigkeiten zu Fremdpaketen, Diagramme als Bild, mehr a
 
 ## Verweise und offene Fachfragen
 - Arbeitsstand: [I-0007](../intents/I-0007-architecture-view.md); baut auf [object-model](object-model.md) und den Client-Konzepten aus [I-0005](../intents/I-0005-overview-start.md) auf.
-- Offen: Woran ist „Hooks für eine Oberfläche“ in `plugin.json` verlässlich erkennbar?
-- Offen: Kinder einer CLI – aus dem Code der Befehle oder aus `leno help`? Entscheidung ggf. als ADR.
-- Offen: genaue Form von `uses:` und `kind:` im Konzeptkopf (Liste von Pfaden oder Namen; erlaubte Arten).
+- Offen: Woran ist „Hooks für eine Oberfläche“ in `plugin.json` verlässlich erkennbar? Vorschlag in [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md): Die Hooks-Datei des Plugins nennt `modules` (Vorschlag, offen).
+- Offen: Kinder einer CLI – aus dem Code der Befehle oder aus `leno help`? Vorschlag in [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md): je Befehl eine Datei `cmd/<programm>/cmd_<name>.go` (Vorschlag, offen).
+- Offen: genaue Form von `uses:` und `kind:` im Konzeptkopf. Vorschlag, offen: `kind:` ist eine von `client`, `cli`, `plugin`, `other`; `uses:` ist eine Liste von Ordnern relativ zum Repo (z. B. `uses: [cli]`), ersatzweise relativ zum Ordner des Konzepts oder der eindeutige Name einer Komponente.

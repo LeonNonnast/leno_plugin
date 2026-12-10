@@ -15,6 +15,27 @@ export type Group = { key: string; title: string; rows: Row[] }
 /** Kennzahl; `labelOne` ist die Einzahl für den Wert 1 (fehlt sie, gilt `label`). */
 export type Kpi = { key: string; label: string; labelOne?: string; value: number }
 
+/** Teil einer Komponente: Unterkomponente (opens), Befehl, Programm oder Paket. */
+export type ArchPart = { name: string; part: string; opens?: string; target?: Target }
+
+/** Komponente für den Reiter „Architektur“; key ist component:<ordner>. */
+export type ArchComponent = {
+  key: string
+  name: string
+  /** client, cli, plugin, other */
+  kind: string
+  /** umgebende Komponente (key) oder leer */
+  parent: string
+  /** Rahmen: ohne eigene Art und ohne Manifest, umfasst nur andere Komponenten (z. B. smr) */
+  frame: boolean
+  parts: ArchPart[]
+  /** Komponenten (key), die diese nutzt */
+  uses: string[]
+  target?: Target
+}
+
+export type Architecture = { components: ArchComponent[] }
+
 /** Fertig aufbereitete Übersicht, wie Mod und VS-Code-Ansicht sie zeigen. */
 export type View = {
   isPreview: boolean
@@ -22,6 +43,8 @@ export type View = {
   groups: Group[]
   /** Kurzfassung für die Statuszeile. */
   status: string
+  /** Komponenten für den Reiter „Architektur“; fehlt, wenn leno keine Komponenten ausliest. */
+  architecture?: Architecture
 }
 
 /** Ein Teil eines Konzepts auf der Startseite (Idee, Vision, Mission, Strategie). */
@@ -89,6 +112,6 @@ export type Loaded = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'project-overview': { loaded: Shaped<Loaded | null>; root: string; tab: number; expanded: Record<string, boolean>; notice: string }
+    'project-overview': { loaded: Shaped<Loaded | null>; root: string; tab: number; expanded: Record<string, boolean>; notice: string; arch: string[] }
   }
 }

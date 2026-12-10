@@ -22,6 +22,8 @@ export interface TabContext {
   accept?: (id: string) => void
   /** Ergebnis der letzten Aktion im Bereich, z. B. von „annehmen“. */
   notice?: string
+  /** Reiter Architektur: Weg der geöffneten Komponenten, öffnen und zurück. */
+  arch: { path: readonly string[]; open: (key: string) => void; back: () => void }
 }
 
 export interface Tab {

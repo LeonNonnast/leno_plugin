@@ -9,7 +9,7 @@ Gleiche Dateien ergeben Zeichen für Zeichen dieselbe Ausgabe, auf jedem Rechner
 | Feld | Inhalt |
 | --- | --- |
 | `format` | `leno.objects/1`. Eine neue Fassung bekommt eine neue Nummer; ein Client, der sie nicht kennt, zeigt einen Hinweis statt Daten. Zusätzliche Felder ergeben keine neue Fassung, Clients übergehen Felder, die sie nicht kennen (Vorschlag, offen). |
-| `types` | Typen, die `leno` ausliest, z. B. `["adr", "concept", "feature", "intent"]`. Nur für sie gibt es Kennzahlen; ein Typ ohne Adapter fehlt hier und in `objects`. |
+| `types` | Typen, die `leno` ausliest, z. B. `["adr", "component", "concept", "feature", "intent"]`. Nur für sie gibt es Kennzahlen; ein Typ ohne Adapter fehlt hier und in `objects`. |
 | `counts` | Anzahl je Typ aus `types` und `findings` |
 | `objects[]` | die Objekte, siehe unten |
 | `relations[]` | Beziehungen: `kind`, `from`, `to` |
@@ -23,6 +23,9 @@ Jedes Objekt hat `type`, `id`, `title`, `path` (relativ zum Repo), `line` und, w
 | `adr` | `ADR-0001` | `status`: Wortlaut ohne Zusatz in Klammern, z. B. `angenommen`; `open[]` (siehe unten) |
 | `concept` | Ordner relativ zum Repo, `.` im Stamm | `title` nach der Titelregel aus [overview-start](../../docs/features/overview-start.md); `folder`, `depth` (0 im Stamm), `kind` (aus dem Kopf oder `null`), `uses[]` (aus dem Kopf); `idea` mit `text`, `problem`, `goal` (leer, wenn der Teil fehlt) und `line` (Zeile von „Ziel“, sonst von „Problem“; 0, wenn beides fehlt); `sections[]` mit `name`, `line`, `text` (ohne Kommentare, Platzhalterzeilen der Vorlage wie `[Wohin soll es gehen?]` und Hervorhebungen, Zeilen bleiben erhalten; leer heißt: Abschnitt ist leer); `message`: warum die Datei nicht ausgelesen werden konnte (z. B. `Datei nicht lesbar.`, dann Titel aus dem Ordner, `line` 1, keine Abschnitte), sonst leer |
 | `intent` | `I-0001` | `status`, `kind` (feature, bugfix, refactoring, docs, patch), `feature` (Wortlaut aus `feature:` oder `null`), `tasks[]` mit `id`, `title`, `status`, `line` |
+| `component` | Ordner relativ zum Repo, z. B. `smr/claude-mod` | `kind` (`client`, `cli`, `plugin`, `other`), `kindFrom` (`manifest`, `concept`, `none`), `dir`, `concept` und `manifest` (Pfad oder `null`), `parent` (ID der umgebenden Komponente oder `null`), `children[]` mit `name`, `part` (`component`, `command`, `program`, `package`), `path` (Datei oder leer), `component` (ID, wenn das Kind selbst Komponente ist, sonst `null`) |
+
+Eine Komponente hat keine eigene Markdown-Datei: `path` ist ihr `CONCEPT.md`, sonst ihr erstes Manifest; `title` ist der Konzepttitel ohne „– Konzept“, sonst der Name aus dem Manifest, sonst der Ordnername. Erkennen und Regeln: [architecture-view](../../docs/features/architecture-view.md).
 
 ### Fortschritt und offene Fragen
 
@@ -37,13 +40,14 @@ Ein Objekt heißt in `from` und `to` `<typ>:<id>`, ein Teil davon `<typ>:<id>#<t
 | --- | --- | --- |
 | `implements` | Intent setzt ein Feature um (`feature:` im Intent) | `intent:I-0004` → `feature:object-model` |
 | `covers` | Task deckt ein Akzeptanzkriterium ab (`covers:` im Task) | `intent:I-0004#T1` → `feature:object-model#AC-01` |
+| `uses` | Komponente nutzt eine andere: aus einem Manifest abgeleitet oder aus `uses:` im Konzeptkopf | `component:smr/claude-mod` → `component:cli` |
 | `references` | Link in der Datei auf die Datei eines anderen Objekts, sofern nicht schon eine der Beziehungen oben | `feature:object-model` → `adr:ADR-0005` |
 
-Nennt ein Intent ein Feature oder Kriterium, das es nicht gibt, fehlt die Beziehung; dafür gibt es eine Meldung mit Datei und Zeile.
+Nennt ein Intent ein Feature oder Kriterium, das es nicht gibt, oder `uses:` eine Komponente, die es nicht gibt, fehlt die Beziehung; dafür gibt es eine Meldung mit Datei und Zeile.
 
 ## Erkennen
 
-Rangfolge nach [ADR-0003](../../docs/adr/ADR-0003-concept-detection.md): Typangabe im YAML-Kopf (`object: <typ>`, `object: none` schließt aus; Name des Feldes: Vorschlag, offen), dann der Ordner aus `leno.yaml`, dann die Ablage-Konvention (`docs/features/*.md`, `docs/adr/ADR-*.md`, `docs/intents/I-*.md`, exakt `CONCEPT.md` in jedem Ordner). Versteckte Ordner, `node_modules`, `vendor` und `testdata` werden nicht gelesen.
+Rangfolge nach [ADR-0003](../../docs/adr/ADR-0003-concept-detection.md): Typangabe im YAML-Kopf (`object: <typ>`, `object: none` schließt aus; Name des Feldes: Vorschlag, offen), dann der Ordner aus `leno.yaml`, dann die Ablage-Konvention (`docs/features/*.md`, `docs/adr/ADR-*.md`, `docs/intents/I-*.md`, exakt `CONCEPT.md` in jedem Ordner). Versteckte Ordner, `node_modules`, `vendor` und `testdata` werden nicht gelesen; Komponenten suchen zusätzlich nicht in Build-Ordnern (`dist`, `build`, `out`, `target`; Vorschlag, offen). Komponenten werden nicht über diese Rangfolge erkannt, sondern am Ordner (Konzept oder Manifest).
 
 ## Was die Oberflächen absichern
 

@@ -1,6 +1,6 @@
 # smr – das Projekt sichtbar machen
 
-smr zeigt, was in einem Repo ansteht: die Vorhaben (`CONCEPT.md`), Features, Entscheidungen (ADRs) und die laufende Arbeit aus den Intents. Worum es geht, steht im [Konzept](CONCEPT.md). Erkannt und ausgelesen wird nur in `leno`; die Oberflächen zeigen die Ausgabe von `leno overview --json` bzw. `leno objects --json` an ([Verträge](contract/README.md)).
+smr zeigt, was in einem Repo ansteht: die Vorhaben (`CONCEPT.md`), Features, Entscheidungen (ADRs), die laufende Arbeit aus den Intents und die Architektur aus den Komponenten. Worum es geht, steht im [Konzept](CONCEPT.md). Erkannt und ausgelesen wird nur in `leno`; die Oberflächen zeigen die Ausgabe von `leno overview --json` bzw. `leno objects --json` an ([Verträge](contract/README.md)).
 
 | Ordner | Inhalt |
 | --- | --- |
@@ -16,7 +16,7 @@ Beide Oberflächen brauchen `leno` im `PATH` ([Bauen](../cli/README.md)), z. B. 
 claude --plugin-dir smr/claude-mod
 ```
 
-Im Chat `/project-overview` eingeben. Der Bereich hat fünf Reiter: Start, Architektur, Arbeit, Dateien, Worktrees; ← und → blättern, 1 bis 5 wählen direkt, r lädt neu. Architektur, Dateien und Worktrees sagen, mit welchem Intent ihr Inhalt folgt.
+Im Chat `/project-overview` eingeben. Der Bereich hat fünf Reiter: Start, Architektur, Arbeit, Dateien, Worktrees; ← und → blättern, 1 bis 5 wählen direkt, r lädt neu. Dateien und Worktrees sagen, mit welchem Intent ihr Inhalt folgt.
 
 ### Startseite
 
@@ -27,6 +27,10 @@ Der Reiter Start ist die Startseite ([overview-start](../docs/features/overview-
 - Darunter vorerst Features, Entscheidungen, offene Arbeit und Prüfmeldungen, bis die Reiter Arbeit, Dateien und Worktrees sie übernehmen.
 
 Der Titel eines Vorhabens ist die erste Überschrift seines Konzepts ohne „– Konzept“; heißt sie nur „Konzept“, steht der Ordner da, im Stamm der Name des Repos. Wer dort etwa „Gesamtvorhaben“ sehen will, schreibt `# Gesamtvorhaben – Konzept`. Ein neues Vorhaben entsteht mit `leno new concept` ([Befehle](../leno-guide/skills/leno-cli/SKILL.md)). Dieselbe Startseite als Text: `leno overview`. Ein Klick auf einen Abschnitt oder eine Zeile legt einen Verweis wie `@file:docs/intents/I-0002-project-overview.md:12` ins Eingabefeld, sodass du direkt dazu weiterfragen kannst. Die Statuszeile nennt den Intent in Arbeit und wie viele seiner Schritte erledigt sind.
+
+### Architektur
+
+Architektur zeigt die Teile des Repos immer in zwei Ebenen: oben die Gruppen nach Art mit Pfeilen, z. B. „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“, darunter je Gruppe ihre Komponenten oder, bei nur einer, deren Teile. Enter oder Klick öffnet eine Komponente mit ›; sie steht dann oben, ihre Teile darunter. Backspace oder z geht zurück. Ein Klick auf einen Eintrag ohne › (z. B. einen Befehl) oder auf die oberste Zeile einer geöffneten Komponente legt einen Verweis auf seine Datei ins Eingabefeld. Komponenten sind Ordner mit `CONCEPT.md` oder Manifest; was sich nicht ableiten lässt, steht als `kind:` und `uses:` im Kopf des Konzepts ([architecture-view](../docs/features/architecture-view.md)).
 
 ### Arbeit
 
