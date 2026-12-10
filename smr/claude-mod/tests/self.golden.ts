@@ -37,7 +37,7 @@ export const SELF = {
       "key": "intents",
       "label": "Intents in Arbeit",
       "labelOne": "Intent in Arbeit",
-      "value": 5
+      "value": 3
     },
     {
       "key": "tasks",
@@ -552,6 +552,30 @@ export const SELF = {
             "intents": [
               "I-0012"
             ]
+          },
+          {
+            "text": "Reiter „Abläufe“ setzt einen Auftrag an den Agenten Schritt für Schritt zusammen; `leno workflows`, `leno workflow render` und `leno skills` liefern dasselbe (I-0013).",
+            "line": 19,
+            "section": "",
+            "intents": [
+              "I-0013"
+            ]
+          },
+          {
+            "text": "Eingang für Ideen, Feedback und Fehler: `leno note add` hält sie fest, der Reiter „Eingang“ zeigt sie nach Status (I-0014).",
+            "line": 20,
+            "section": "",
+            "intents": [
+              "I-0014"
+            ]
+          },
+          {
+            "text": "Reiter „Arbeit“ als Baum je Feature mit Kriterien, Fragen und Entscheidungen und Tasks, Filter „Offen“/„Alle“ und Details per Klick aus `leno show`; nach „annehmen“ nennt `leno adr accept` den nächsten Schritt und committet nie selbst (I-0015).",
+            "line": 21,
+            "section": "",
+            "intents": [
+              "I-0015"
+            ]
           }
         ],
         "intents": [
@@ -566,7 +590,10 @@ export const SELF = {
           "I-0009",
           "I-0010",
           "I-0011",
-          "I-0012"
+          "I-0012",
+          "I-0013",
+          "I-0014",
+          "I-0015"
         ]
       },
       {
@@ -4000,7 +4027,7 @@ export const SELF = {
         "title": "Objektmodell und Befehle der CLI",
         "path": "docs/intents/I-0004-object-model.md",
         "line": 1,
-        "status": "in_progress",
+        "status": "done",
         "kind": "feature",
         "feature": "F-0007",
         "tasks": [
@@ -4294,7 +4321,7 @@ export const SELF = {
         "title": "Feature-IDs und verschachtelte Übersicht",
         "path": "docs/intents/I-0011-feature-ids.md",
         "line": 1,
-        "status": "review",
+        "status": "done",
         "kind": "feature",
         "feature": "F-0012",
         "tasks": [
@@ -4809,6 +4836,21 @@ export const SELF = {
         "kind": "references",
         "from": "changelog:2026-12-10",
         "to": "intent:I-0012"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0013"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0014"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0015"
       },
       {
         "kind": "uses",
@@ -6114,6 +6156,11 @@ export const SELF = {
         "kind": "references",
         "from": "intent:I-0011",
         "to": "intent:I-0013"
+      },
+      {
+        "kind": "references",
+        "from": "intent:I-0011",
+        "to": "intent:I-0015"
       },
       {
         "kind": "covers",

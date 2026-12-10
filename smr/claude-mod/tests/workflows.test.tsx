@@ -250,11 +250,17 @@ test('Reiter Abläufe: Auswahl ohne Möglichkeiten zeigt einen Hinweis statt ein
 
 test('Reiter Abläufe: gewählter Intent ohne offene Tasks zeigt einen Hinweis statt nur „keine Angabe“', async ($, on) => {
   // Echte Daten: ein offener Intent, zu dem es keine offenen Tasks gibt (z. B. einer zur Prüfung).
-  const ow = byName('open-work')
+  // Gibt es gerade keinen, kommt einer dazu; so hängt der Test nicht am Stand der Arbeit.
+  const data = structuredClone(WORKFLOWS)
+  const raw = data.workflows.find(w => w.name === 'open-work')!
+  const rawTasks = raw.fields.find(f => f.name === 'task')!.options.map(o => o.value)
+  const rawIntents = raw.fields.find(f => f.name === 'intent')!.options
+  if (rawIntents.every(o => rawTasks.some(t => t.startsWith(`${o.value}/`)))) rawIntents.push({ value: 'I-9999', label: 'I-9999 Zur Prüfung · in Prüfung' })
+  const ow = parseWorkflows(JSON.stringify(data)).list!.find(w => w.name === 'open-work')!
   const tasks = ow.fields.find(f => f.name === 'task')!.options.map(o => o.value)
   const bare = ow.fields.find(f => f.name === 'intent')!.options.map(o => o.value).find(i => !tasks.some(t => t.startsWith(`${i}/`)))
   expect(bare).toBeDefined()
-  engine(on)
+  engine(on, { workflows: { exitCode: 0, stdout: JSON.stringify(data) } })
   const ui = await openFlows($)
   await ui.press({ key: 'wf-open-work' })
   await ui.press({ key: 'wf-next' })
