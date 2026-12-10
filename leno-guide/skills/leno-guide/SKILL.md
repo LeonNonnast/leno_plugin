@@ -7,11 +7,11 @@ description: Leno Guide – Einstieg in Haltung und Vorgehen: die Leno-Fragen (N
 
 ## Haltung
 
-**Erst verstehen, dann umsetzen.** Vor dem Wie stehen Nutzen, Kern und kleinster erster Stand. Die Blickwinkel unten stellen die Fragen dazu zur richtigen Zeit; Vision und Richtung stehen im [Konzept](../../../CONCEPT.md).
+**Erst verstehen, dann umsetzen.** Vor dem Wie stehen Nutzen, Kern und kleinster erster Stand. Die Blickwinkel unten stellen die Fragen dazu zur richtigen Zeit; Vision und Richtung des Leno Guide stehen im Konzept (im Repo my-plugins: `CONCEPT.md`).
 
 **Eine Information, ein Ort.** Jede Angabe steht genau einmal, dort, wo sie gilt; alles andere verlinkt sie. Welche Frage in welches Dokument gehört, steht in [session-start.md](references/session-start.md); Befehle beschreibt nur [leno-cli](../leno-cli/SKILL.md).
 
-**Aus der Nutzung lernen.** Was beim Arbeiten auffällt – eine Idee, ein Haken –, geht nicht verloren, sondern landet im Eingang und wird später abgearbeitet ([Eingang für Ideen und Feedback](../../../docs/features/F-0013-inbox.md)).
+**Aus der Nutzung lernen.** Was beim Arbeiten auffällt – eine Idee, ein Haken –, geht nicht verloren, sondern landet im Eingang und wird später abgearbeitet (Abschnitt „Wenn Leno selbst dich behindert“ unten, Befehl in [leno-cli](../leno-cli/SKILL.md)).
 
 ## Leno-Fragen
 
