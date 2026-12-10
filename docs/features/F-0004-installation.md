@@ -33,7 +33,11 @@ Nicht dazu gehören: das Einrichten in einzelnen Projekten (z. B. Leno-Prüfung 
 | Plugin im Client schon von Hand installiert | Wird erkannt und übernommen, nicht doppelt installiert |
 | Installation bricht mittendrin ab | Erneuter Aufruf setzt sauber fort |
 | Ein Plugin gibt es für einen Client nicht (z. B. Mod nur Claude Code) | Wird für diesen Client übersprungen und so gemeldet; ein Mod ist erkennbar wie in [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md) |
-| Marketplace gleichen Namens ist im Client aus einem anderen Ordner eingetragen | Bleibt unverändert; Meldung mit beiden Orten und dem nächsten Schritt, der Client wird übersprungen (Vorschlag, offen) |
+| Marketplace gleichen Namens ist im Client aus einem anderen Ordner eingetragen | Bleibt beim Einrichten und Entfernen unverändert; Meldung mit beiden Orten und dem nächsten Schritt, der Client wird übersprungen. Entfernen ohne Blick auf den Ort nur, wenn der Name ausdrücklich genannt ist (Vorschlag, offen) |
+| Ordner des Marketplace gibt es nicht mehr | Entfernen geht über den Namen des Marketplace; fehlt er, nennt die Meldung die eingetragenen Namen |
+| Plugin ohne Versionsangabe | Wird installiert; ob es eine neuere Fassung gibt, ist nicht erkennbar, das wird gemeldet. Aktualisiert wird nur, wenn sich die Version ändert (Vorschlag, offen) |
+| Name eines Plugins oder des Marketplace mit unzulässigen Zeichen | Wird übersprungen bzw. abgelehnt und so gemeldet; zulässig sind Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich, vorne Buchstabe oder Ziffer (Vorschlag, offen) |
+| Stand nach dem Ändern nicht lesbar | Gilt nicht als erledigt; Meldung, dass der Stand nicht prüfbar ist |
 | Aufruf ohne Bestätigung | Zeigt nur, was geschehen würde; nichts wird verändert |
 | Keine Schreibrechte im Konfigurationsordner eines Clients | Meldung mit betroffenem Ordner, übrige Clients werden eingerichtet |
 
