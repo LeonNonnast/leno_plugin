@@ -128,6 +128,10 @@ export const WORKFLOWS = {
             {
               "value": "I-0007",
               "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
+            },
+            {
+              "value": "I-0017",
+              "label": "I-0017 Nacharbeiten an der Commit-Prüfung und am Eingang · in Prüfung"
             }
           ],
           "hint": ""
@@ -298,10 +302,6 @@ export const WORKFLOWS = {
             {
               "value": "N-0001",
               "label": "N-0001 Den Ort des Marketplace-Repos für Feedback zum Plugin aus der Installation lese…"
-            },
-            {
-              "value": "N-0003",
-              "label": "N-0003 Beim Ergänzen einer Task-Zeile mit git commit --amend meldet L3 „keine Testdate…"
             }
           ],
           "hint": ""
@@ -387,6 +387,10 @@ export const WORKFLOWS = {
             {
               "value": "I-0007",
               "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
+            },
+            {
+              "value": "I-0017",
+              "label": "I-0017 Nacharbeiten an der Commit-Prüfung und am Eingang · in Prüfung"
             }
           ],
           "hint": ""
@@ -450,6 +454,10 @@ export const WORKFLOWS = {
             {
               "value": "I-0007",
               "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
+            },
+            {
+              "value": "I-0017",
+              "label": "I-0017 Nacharbeiten an der Commit-Prüfung und am Eingang · in Prüfung"
             }
           ],
           "hint": ""
@@ -504,6 +512,10 @@ export const WORKFLOWS = {
             {
               "value": "I-0007",
               "label": "I-0007 Architektur in zwei Ebenen · in Arbeit"
+            },
+            {
+              "value": "I-0017",
+              "label": "I-0017 Nacharbeiten an der Commit-Prüfung und am Eingang · in Prüfung"
             }
           ],
           "hint": ""

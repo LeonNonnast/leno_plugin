@@ -2,7 +2,7 @@
 id: I-0017
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Nacharbeiten an der Commit-Prüfung und am Eingang'
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: review          # planned | in_progress | review | done | cancelled
 feature: F-0005
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -43,7 +43,7 @@ tasks:
     duties:
       - "docs:leno-guide/skills/leno-cli/SKILL.md"
       - changelog
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung

@@ -133,6 +133,22 @@ export const CHANGELOG_SELF = {
           "intents": [
             "I-0015"
           ]
+        },
+        {
+          "text": "Nach dem Erfassen nennt `leno note add` den nächsten Schritt wie `leno adr accept`; `leno note next` und der Reiter „Eingang“ zeigen ihn für noch nicht committete Einträge, ohne aktiven Intent mit Knopf für die Commit-Anweisung (I-0017).",
+          "line": 22,
+          "section": "",
+          "intents": [
+            "I-0017"
+          ]
+        },
+        {
+          "text": "Nacharbeit an erledigten Intents über einen Folge-Intent (`leno intent new --followup`); die Commit-Prüfung nennt diesen Weg und prüft bei `git commit --amend` den ganzen Commit (I-0017).",
+          "line": 23,
+          "section": "",
+          "intents": [
+            "I-0017"
+          ]
         }
       ],
       "intents": [
@@ -150,7 +166,8 @@ export const CHANGELOG_SELF = {
         "I-0012",
         "I-0013",
         "I-0014",
-        "I-0015"
+        "I-0015",
+        "I-0017"
       ]
     }
   ],
@@ -159,11 +176,96 @@ export const CHANGELOG_SELF = {
       "hash": "4ba86ff863feceeebbe1d86b3b36ed34e503d7ef",
       "subject": "docs: Changelog um I-0013, I-0014 und I-0015 ergänzt"
     },
-    "count": 0,
+    "count": 9,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
-    "groups": [],
+    "groups": [
+      {
+        "intent": "I-0017",
+        "title": "Nacharbeiten an der Commit-Prüfung und am Eingang",
+        "path": "docs/intents/I-0017-followups.md",
+        "line": 1,
+        "status": "review",
+        "isKnown": true,
+        "count": 7,
+        "commits": [
+          {
+            "hash": "79537d039980aee902ba032becaab7f7fc60902f",
+            "subject": "test: Testdaten aus leno show ohne Branch-Liste"
+          },
+          {
+            "hash": "31da4b4730990c11a6cfc57a1d1924d1619f6fdf",
+            "subject": "fix: L3 prüft bei git commit --amend den ganzen Commit (N-0003)"
+          },
+          {
+            "hash": "58d1b74a6cc68eaf62d3941a14302f7d73c956c6",
+            "subject": "fix: Skill leno-intent nennt den Aufruf nur über leno-cli"
+          },
+          {
+            "hash": "ec50a369827320bd7ebd40830498bb71f4e47ad3",
+            "subject": "feat: Folge-Intent für Nacharbeit an erledigten Intents"
+          },
+          {
+            "hash": "1badf35fe5db9281dc0a8c53cfcb0d9c59335ef0",
+            "subject": "feat: Reiter Eingang zeigt den nächsten Schritt nach dem Erfassen"
+          },
+          {
+            "hash": "f13b14077a59cdc48d3c20ab3fb05d802d5b8d84",
+            "subject": "feat: leno note add nennt den nächsten Schritt, leno note next"
+          },
+          {
+            "hash": "b4f723500999fba8c27bb0d894be530e0bcd3cc6",
+            "subject": "docs: Intent I-0017 geplant, Kriterien für die Nacharbeiten ergänzt"
+          }
+        ]
+      },
+      {
+        "intent": "I-0004",
+        "title": "Objektmodell und Befehle der CLI",
+        "path": "docs/intents/I-0004-object-model.md",
+        "line": 1,
+        "status": "done",
+        "isKnown": true,
+        "count": 1,
+        "commits": [
+          {
+            "hash": "ac5815177621cd84b951621bbfcfe54a71ddc3ae",
+            "subject": "test: Testdaten des Mods nach den Statuskorrekturen neu erzeugt"
+          }
+        ]
+      },
+      {
+        "intent": "I-0011",
+        "title": "Feature-IDs und verschachtelte Übersicht",
+        "path": "docs/intents/I-0011-feature-ids.md",
+        "line": 1,
+        "status": "done",
+        "isKnown": true,
+        "count": 1,
+        "commits": [
+          {
+            "hash": "ac5815177621cd84b951621bbfcfe54a71ddc3ae",
+            "subject": "test: Testdaten des Mods nach den Statuskorrekturen neu erzeugt"
+          }
+        ]
+      },
+      {
+        "intent": null,
+        "title": "ohne Intent",
+        "path": null,
+        "line": 0,
+        "status": null,
+        "isKnown": false,
+        "count": 1,
+        "commits": [
+          {
+            "hash": "88d33866ecd2e40603f94cafe34885a4c8e8e39e",
+            "subject": "fix: Review-Befunde aus dem Merge von I-0015 behoben"
+          }
+        ]
+      }
+    ],
     "notes": []
   },
   "findings": []

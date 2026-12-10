@@ -72,7 +72,7 @@ class Skills(unittest.TestCase):
                 self.assertIsNone(call.search(path.read_text(encoding='utf-8')))
         cli = (ROOT / 'skills' / 'leno-cli' / 'SKILL.md').read_text(encoding='utf-8')
         for cmd in ('objects', 'validate', 'new', 'template', 'intent status', 'intent next-id', 'intent new', 'intent current',
-                    'intent guard', 'intent hook', 'setup', 'check commit-msg', 'check range', 'adr accept', 'note add'):
+                    'intent guard', 'intent hook', 'setup', 'check commit-msg', 'check range', 'adr accept', 'note add', 'note next'):
             with self.subTest(cmd=cmd):
                 self.assertIn(f'`leno {cmd}', cli)
 
