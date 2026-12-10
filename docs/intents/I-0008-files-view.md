@@ -2,7 +2,7 @@
 id: I-0008
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Geänderte Dateien live"
-status: review          # planned | in_progress | review | done | cancelled
+status: done            # planned | in_progress | review | done | cancelled
 feature: files-view
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -30,7 +30,7 @@ tasks:
 ## Bezug und Änderung
 Setzt das Feature [Geänderte Dateien live](../features/files-view.md) um. Branch: `feature/I-0008-files-view`.
 
-Abhängigkeit: beginnt nach [I-0004](I-0004-object-model.md).
+Abhängigkeit: beginnt nach [I-0004](I-0004-object-model.md). Abgeschlossen nach dem Review (Commit `4f205f1`); alle Tasks erledigt.
 
 ## Offene Arbeitsfragen
 - Geklärt: Neu laden nach Datei-Schreiben über das Ereignis PostToolUse (Edit, Write, NotebookEdit), das das Hooks-Modul des Mods selbst hört (`classic.PostToolUse` in `register.tsx`); ein Eintrag in `hooks/hooks.json` ist dafür nicht nötig, deshalb nennt T3 `register.tsx` statt `hooks.json` als Pflicht. Mehrere Schreibvorgänge innerhalb von 250 ms ergeben einen Lauf. Nach jeder Antwort über das Ende der Antwort im Mod.

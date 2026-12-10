@@ -1,0 +1,93 @@
+---
+id: I-0011
+type: feature           # feature | bugfix | refactoring | docs | patch
+title: 'Feature-IDs und verschachtelte Übersicht'
+status: planned         # planned | in_progress | review | done | cancelled
+feature: feature-ids
+taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
+tasks:
+  - id: T1
+    title: Planung angelegt – Features und Intents I-0011 bis I-0014 aus den gesammelten Ideen, Lücken der Abschlussprüfung als Tasks, Status der Intents I-0002 bis I-0010 aufgeräumt
+    duties:
+      - "file:docs/features/feature-ids.md"
+      - "file:docs/features/nested-overview.md"
+      - "file:docs/features/changelog-view.md"
+      - "file:docs/features/workflow-builder.md"
+      - "file:docs/features/inbox.md"
+      - "file:docs/intents/I-0012-changelog-view.md"
+      - "file:docs/intents/I-0013-workflow-builder.md"
+      - "file:docs/intents/I-0014-inbox.md"
+    status: done
+  - id: T2
+    title: Objekttyp Feature liest und prüft die Kennung (fehlend, doppelt, falsche Form, Datei und Kopf ungleich); Intents nennen ihr Feature mit Kennung
+    duties: [test, "file:smr/contract/README.md"]
+    covers: [AC-02, AC-03, AC-04]
+    status: open
+  - id: T3
+    title: leno new feature vergibt die nächste freie Kennung über alle Branches; Vorlage mit Kopf per go:embed
+    duties: [test, "file:cli/internal/objects/feature/template.md"]
+    covers: [AC-01]
+    status: open
+  - id: T4
+    title: leno migrate feature-ids zeigt zuerst, was es ändert, und stellt nach Bestätigung um
+    duties: [test]
+    covers: [AC-05, AC-06]
+    status: open
+  - id: T5
+    title: covers nennt Kriterien anderer Features mit Kennung (F-xxxx/AC-yy)
+    duties: [test]
+    covers: [AC-10]
+    status: open
+  - id: T6
+    title: Dieses Repo mit leno migrate feature-ids umgestellt; Golden-Ausgaben und Kopien im Mod neu, Mod zeigt die Kennung vor dem Titel
+    duties: [test]
+    covers: [AC-07, AC-09]
+    status: open
+  - id: T7
+    title: Skills leno-core-function, leno-intent, leno-cli und add-object-type beschreiben die Kennung, je nur ihren Teil
+    duties:
+      - "docs:leno-guide/skills/leno-core-function/SKILL.md"
+      - "docs:leno-guide/skills/leno-intent/SKILL.md"
+      - "docs:leno-guide/skills/leno-cli/SKILL.md"
+      - "file:.agents/skills/add-object-type/SKILL.md"
+    covers: [AC-08]
+    status: open
+  - id: T8
+    title: Reiter „Arbeit“ als Baum Feature → Intent → Task mit Entscheidungen, „ohne Feature“, Zeichen links und sauberem Umbruch (nested-overview AC-01 bis AC-05, AC-08)
+    duties: [test]
+    status: open
+  - id: T9
+    title: Mod findet leno auch in ~/go/bin und trennt die Hinweise „nicht im PATH“, „nicht installiert“ und „zu alt“ (nested-overview AC-06, AC-07)
+    duties: [test]
+    status: open
+  - id: T10
+    title: Startseite zeigt die Kennzahlen erledigte Akzeptanzkriterien und geänderte Dateien (Lücke zu overview-start AC-01)
+    duties: [test, "file:smr/contract/README.md"]
+    status: open
+  - id: T11
+    title: AGENTS.md nennt in der Zeile zu smr alle Verträge, auch leno.workspace/1 und leno.worktrees/1
+    duties: ["docs:AGENTS.md"]
+    status: open
+  - id: T12
+    title: Kennung, Baum und Suche nach leno in der Beschreibung von smr und der CLI erklärt
+    duties: ["docs:smr/README.md", "docs:cli/README.md"]
+    status: open
+---
+
+## Bezug und Änderung
+Setzt die Features [Feature-IDs](../features/feature-ids.md) und [Verschachtelte Übersicht](../features/nested-overview.md) um. Branch: `feature/I-0011-feature-ids`. Die Ideen dazu stammen aus Leons Sammlung vom 2026-12-10; T1 hat sie in Features und Intents überführt.
+
+`feature:` nennt nur feature-ids, weil ein Intent bisher genau ein Feature nennt und `covers:` nur dessen Kriterien kennt. Die Tasks zu nested-overview (T8, T9) nennen ihre Kriterien deshalb im Titel; sobald T5 umgesetzt ist, bekommen sie `covers: [F-xxxx/AC-yy]`.
+
+Zusätzlich schließt dieser Intent zwei Lücken aus der Abschlussprüfung von I-0005 bis I-0010:
+
+- T10: Die Startseite zeigt die Kennzahlen „Features mit erledigten Akzeptanzkriterien“ und „geänderte Dateien“ aus [overview-start](../features/overview-start.md) AC-01 noch nicht (`leno overview --json` liefert keine solchen `kpis`), obwohl [I-0006](I-0006-work-progress.md) und [I-0008](I-0008-files-view.md) die Werte inzwischen liefern.
+- T11: Die Zeile zu `smr/` in [AGENTS.md](../../AGENTS.md) nennt unter `contract/` nur `leno objects`, `leno overview` und `leno files`, nicht `leno overview --workspace` ([multi-repo](../features/multi-repo.md)) und `leno worktrees`.
+
+Nicht hierher gehört das Architektur-Beispiel „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“: Es ist als [I-0007](I-0007-architecture-view.md) T4 geplant und hängt an den Namen der Client-Konzepte und an [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md) (Begründung dort).
+
+Reihenfolge: T2 und T3 vor T4; T4 vor T6; T5 vor dem Nachtragen der `covers:` in T8 und T9. [I-0012](I-0012-changelog-view.md) und [I-0013](I-0013-workflow-builder.md) beginnen nach diesem Intent, weil sie Features mit Kennung zeigen.
+
+## Offene Arbeitsfragen
+- Kennungen in diesem Repo: Reihenfolge nach dem ersten Commit der Datei (Vorschlag, offen; siehe Feature).
+- Ob die Liste „Zu erledigen“ unter dem Baum bleibt oder in ihn wandert (Vorschlag, offen: bleibt darunter).

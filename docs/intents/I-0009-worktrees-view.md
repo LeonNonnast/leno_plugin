@@ -2,7 +2,7 @@
 id: I-0009
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Worktrees im Blick"
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: done            # planned | in_progress | review | done | cancelled
 feature: worktrees-view
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -25,4 +25,4 @@ tasks:
 ## Bezug und Änderung
 Setzt das Feature [Worktrees im Blick](../features/worktrees-view.md) um. Branch: `feature/I-0009-worktrees-view`.
 
-Abhängigkeit: beginnt nach [I-0004](I-0004-object-model.md); der Zustand „erledigt“ liest den Intent-Status über dessen Index.
+Abhängigkeit: beginnt nach [I-0004](I-0004-object-model.md); der Zustand „erledigt“ liest den Intent-Status über dessen Index. Abgeschlossen nach dem Review (Commit `ff06727`); alle Tasks erledigt.

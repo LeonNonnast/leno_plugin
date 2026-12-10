@@ -1,0 +1,56 @@
+# Feature: Changelog im Mod
+
+## Verhalten und Nutzen
+Als jemand, der wissen will, was sich im Projekt zuletzt getan hat, sehe ich im Mod einen Reiter „Changelog“: die Einträge aus `CHANGELOG.md` und darüber, was seit dem letzten Eintrag passiert ist, aber noch nicht im Changelog steht – je Intent zusammengefasst. Mit einem Klick bitte ich den Agenten, den fehlenden Eintrag zu ergänzen. Problem und Richtung: [CONCEPT.md](../../CONCEPT.md), Funktion „Zeigen“ („Was wurde dort getan?“).
+
+## Umfang und Grenzen
+
+### Einträge
+- Quelle ist `CHANGELOG.md` im Stamm des Repos (anderer Ort: `changelog:` in `leno.yaml`).
+- Ein Eintrag ist ein `##`-Abschnitt, z. B. `## 0.3.0 – 2026-12-10` oder `## 2026-12-10`, mit seinen Punkten. Neueste oben, wie in der Datei. Form nach „Keep a Changelog“ wird gelesen, ist aber nicht Pflicht (Vorschlag, offen).
+- Nennt ein Punkt einen Intent (`I-0011`), wird er als Verweis erkannt.
+
+### Noch nicht im Changelog
+- Alle Commits seit dem letzten Commit, der `CHANGELOG.md` geändert hat.
+- Je Intent eine Gruppe aus den Trailern `Task: I-xxxx/Tn`, mit Titel des Intents und Anzahl der Commits; Commits ohne Trailer stehen unter „ohne Intent“. Merge-Commits zählen nicht selbst, nur die Commits, die sie zusammenführen.
+- Ein Klick auf eine Gruppe legt einen Prompt ins Eingabefeld, z. B. „Ergänze CHANGELOG.md um I-0011 (Feature-IDs und verschachtelte Übersicht) @docs/intents/I-0011-feature-ids.md“. Abgeschickt wird erst mit Enter.
+
+### Objekttyp Changelog-Eintrag (`changelog`)
+Nach [object-model](object-model.md) und [add-object-type](../../.agents/skills/add-object-type/SKILL.md):
+
+- **Erkennen:** `CHANGELOG.md` im Stamm bzw. der Ort aus `leno.yaml`; jeder `##`-Abschnitt ist ein Eintrag.
+- **Auslesen:** Überschrift, Version und Datum (falls vorhanden), Punkte, genannte Intents, Zeile.
+- **Prüfen:** Eintrag ohne Punkte; genannter Intent, den es nicht gibt (Hinweis).
+- **Erzeugen:** entfällt; Einträge schreibt der Agent im Rahmen eines Tasks mit der Pflicht `changelog` ([leno-intent](../../leno-guide/skills/leno-intent/SKILL.md)).
+- **Darstellen:** im Reiter „Changelog“, wie oben.
+
+### Ein Aufruf
+`leno changelog --json` liefert Einträge und die Gruppen „noch nicht im Changelog“ in einem Aufruf (neuer Vertrag `leno.changelog/1` in [smr/contract](../../smr/contract/README.md)); ohne `--json` dasselbe lesbar.
+
+Nicht dazu gehören: den Changelog automatisch schreiben, Versionsnummern vergeben, ein Release ausliefern (Ablauf „Release“ im [workflow-builder](workflow-builder.md)).
+
+## Akzeptanzkriterien
+- AC-01: Der Reiter „Changelog“ zeigt die Einträge aus `CHANGELOG.md`, neueste zuerst, je mit Überschrift und Punkten.
+- AC-02: Über den Einträgen steht „Noch nicht im Changelog“: die Commits seit der letzten Änderung an `CHANGELOG.md`, je Intent mit Titel und Anzahl zusammengefasst; Commits ohne Task-Trailer unter „ohne Intent“.
+- AC-03: Ein Klick auf eine Gruppe legt einen Prompt zum Ergänzen des Changelogs mit Verweis auf den Intent ins Eingabefeld, ohne abzuschicken.
+- AC-04: `leno changelog --json` liefert Einträge und Gruppen in einem Aufruf nach dem Vertrag `leno.changelog/1`; ohne `--json` dasselbe lesbar.
+- AC-05: Gibt es kein `CHANGELOG.md`, sagt der Reiter das; unter „Noch nicht im Changelog“ stehen die Commits seit Beginn (höchstens die letzten 200, Vorschlag, offen), und der Klick schlägt vor, `CHANGELOG.md` anzulegen.
+- AC-06: Ein Klick auf einen Eintrag legt einen Verweis auf seine Zeile ins Eingabefeld.
+- AC-07: Die Tests des Mods zeigen den Reiter aus der echten Ausgabe von `leno` für dieses Repo.
+
+## Grenzfälle und Fehlerfälle
+| Situation | Erwartetes Verhalten |
+| --- | --- |
+| Commit mit Trailern zu mehreren Intents | erscheint in jeder dieser Gruppen |
+| Trailer nennt einen Intent, den es nicht mehr gibt | Gruppe mit der Kennung und dem Hinweis „Intent nicht gefunden“ |
+| `CHANGELOG.md` ohne `##`-Abschnitte | der ganze Text ist ein Eintrag, dazu ein Hinweis |
+| `CHANGELOG.md` nur in der Arbeitskopie geändert, nicht committet | maßgeblich ist der letzte Commit, der sie geändert hat (Vorschlag, offen) |
+| Flacher Klon ohne vollständige Historie | Hinweis, dass ältere Commits fehlen; Gruppen aus dem, was da ist |
+| Repo ohne Commits | leere Liste mit Hinweis |
+| Arbeitsordner mit mehreren Repos, Auswahl „alle“ | Hinweis, dass ein Repo gewählt werden muss ([multi-repo](multi-repo.md)) |
+| `leno` kennt `changelog` noch nicht | Hinweis „leno ist zu alt“ wie bei den anderen Reitern |
+
+## Verweise und offene Fachfragen
+- Arbeitsstand: [I-0012](../intents/I-0012-changelog-view.md).
+- Offen: Format des Changelogs festlegen („Keep a Changelog“ oder freie `##`-Abschnitte)? Vorschlag: frei lesen, im Leno Guide „Keep a Changelog“ empfehlen.
+- Offen: Platz des Reiters. Vorschlag: nach „Arbeit“.
