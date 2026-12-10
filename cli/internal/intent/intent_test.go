@@ -58,12 +58,34 @@ func TestParse(t *testing.T) {
 		{"---\ntype: docs\nstatus: planned\ntasks:\n  - id: T1\n    status: open\n  - id: T1\n    status: open\n---\n", "Task-ID T1 ist doppelt vergeben."},
 		{"---\ntype: docs\nstatus: planned\ntasks:\n  - id: T1\n    status: fertig\n---\n", "Task T1: status „fertig“ ungültig"},
 		{"---\ntype: docs\nstatus: planned\ntasks:\n  - id: T1\n    status: open\n    duties: [foo:bar]\n---\n", "Task T1: Pflicht „foo:bar“ unbekannt"},
+		{"---\ntype: docs\nstatus: planned\nfeature: [a, b]\n---\n", "feature „['a', 'b']“ muss ein einzelner Name sein"},
+		{"---\ntype: docs\nstatus: planned\ntasks:\n  - id: T1\n    status: open\n    covers: [AC-01, Export]\n---\n", "Task T1: covers „Export“ ist keine Kennung"},
 	}
 	for _, c := range cases {
 		_, errs := Parse(c.text)
 		if !strings.Contains(strings.Join(errs, "|"), c.want) {
 			t.Errorf("%q: %v, erwartet %q", c.text, errs, c.want)
 		}
+	}
+}
+
+// Feature-Bezug und abgedeckte Kriterien gehören zum Schema (I-0001 T2).
+func TestParseFeatureAndCovers(t *testing.T) {
+	text := "---\nid: I-0001\ntype: feature\ntitle: X\nstatus: planned\nfeature: export\ntasks:\n" +
+		"  - id: T1\n    covers: [AC-01, AC-02]\n    status: open\n  - id: T2\n    covers: AC-03\n    status: open\n  - id: T3\n    covers: []\n    status: open\n---\n"
+	in, errs := Parse(text)
+	if len(errs) > 0 || !in.Is("feature", "export") {
+		t.Fatalf("%v", errs)
+	}
+	got := [][]string{in.Tasks[0].Covers, in.Tasks[1].Covers, in.Tasks[2].Covers}
+	want := [][]string{{"AC-01", "AC-02"}, {"AC-03"}, {}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("covers %v, erwartet %v", got, want)
+	}
+	// covers bleibt aus der JSON-Ausgabe von `leno intent status` (wie Python).
+	b, _ := json.Marshal(in.Tasks[0])
+	if strings.Contains(string(b), "covers") {
+		t.Fatalf("covers in JSON: %s", b)
 	}
 }
 

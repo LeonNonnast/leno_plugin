@@ -13,7 +13,7 @@ tasks:
   - id: T2
     title: Intent-Vorlage und Schema kennen Feature-Bezug und abgedeckte Akzeptanzkriterien
     duties: ["file:cli/internal/objects/intent/template.md", test]
-    status: open
+    status: done
   - id: T3
     title: Intent in einem Schritt anlegen, Verweise auf Features und Akzeptanzkriterien geprüft
     duties: [test]

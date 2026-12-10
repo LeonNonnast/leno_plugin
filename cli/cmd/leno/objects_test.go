@@ -142,8 +142,23 @@ func TestNewEachType(t *testing.T) {
 		}
 	}
 	b, _ := os.ReadFile(filepath.Join(dir, "docs", "intents", "I-0001-export-csv.md"))
-	if in, errs := intent.Parse(string(b)); len(errs) > 0 || !in.Is("type", "bugfix") || !in.Is("status", "planned") {
+	if in, errs := intent.Parse(string(b)); len(errs) > 0 || !in.Is("type", "bugfix") || !in.Is("status", "planned") ||
+		in.Get("feature") != nil || len(in.Tasks) != 1 || len(in.Tasks[0].Covers) != 0 {
 		t.Errorf("Intent ungültig: %v", errs)
+	}
+	// Die Vorlage kennt feature: und covers: (I-0001 T2).
+	for _, want := range []string{"\nfeature: ", "\n    covers: []"} {
+		if !strings.Contains(string(b), want) {
+			t.Errorf("Vorlage ohne %q:\n%s", want, b)
+		}
+	}
+	if code, out, errOut := call("--root", dir, "new", "intent", "--title", "Mit Feature", "--set", "feature=export"); code != 0 {
+		t.Errorf("intent mit feature: %d %s %s", code, out, errOut)
+	} else {
+		b, _ := os.ReadFile(filepath.Join(dir, strings.TrimSpace(out)))
+		if in, errs := intent.Parse(string(b)); len(errs) > 0 || !in.Is("feature", "export") {
+			t.Errorf("feature nicht gesetzt: %v\n%s", errs, b)
+		}
 	}
 	// Neu angelegte Objekte erscheinen sofort, ohne Fehler.
 	if code, out, _ := call("--root", dir, "validate"); code != 0 {
