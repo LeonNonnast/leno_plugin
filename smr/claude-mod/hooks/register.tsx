@@ -297,10 +297,16 @@ async function refreshWorkspace($: EngineInterface): Promise<void> {
 /** Liest Übersicht und Dateien des gezeigten Repos neu. */
 const refreshRepo = ($: EngineInterface) => Promise.all([refresh($), refreshFiles($).catch(() => undefined)]).then(([now]) => now)
 
-/** Liest Repos des Arbeitsordners, dann Übersicht und Dateien neu. */
+/**
+ * Liest Repos des Arbeitsordners und Übersicht und Dateien neu. Beim ersten Mal erst die Repos, weil
+ * erst sie sagen, was die Reiter zeigen; danach beides gleichzeitig, damit viele Repos das gewählte
+ * nicht aufhalten.
+ */
 async function refreshAll($: EngineInterface): Promise<Loaded> {
-  await refreshWorkspace($).catch(() => undefined)
-  return refreshRepo($)
+  const ws = refreshWorkspace($).catch(() => undefined)
+  if (!(await read($, workspaceAtom))) await ws
+  const [, now] = await Promise.all([ws, refreshRepo($)])
+  return now
 }
 
 /**
