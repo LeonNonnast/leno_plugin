@@ -2,7 +2,7 @@
 // Erlaubt sind nur relative Imports und Typ-Imports (ein Test prüft das). Die Datei liegt im
 // Mod-Ordner, weil der Plugin-Cache von Claude Code nur diesen Ordner mitnimmt.
 //
-// Liest die Ausgabe von `leno objects --json` (Vertrag leno.objects/1) und `leno overview --json`
+// Liest die Ausgabe von `leno objects --json` (Vertrag leno.objects/2, auch noch /1) und `leno overview --json`
 // (Vertrag leno.overview/1, beide smr/contract/README.md) defensiv und baut daraus Kennzahlen,
 // Gruppen und die Startseite. Die Oberflächen lesen keine Markdown-Dateien;
 // erkannt, ausgelesen und verknüpft wird nur in leno.
@@ -11,8 +11,9 @@ import type { ArchComponent, ArchPart, Architecture, ConceptCard, ConceptPart, G
 
 export type { ArchComponent, ArchPart, Architecture, ConceptCard, ConceptPart, Group, Kpi, Row, StartPage, Target, View }
 
-/** Vertrag, den dieses Modell liest. */
-export const FORMAT = 'leno.objects/1'
+/** Vertrag, den dieses Modell liest; /1 nur, solange ein älteres leno ihn liefert (Feature-ID dort = Name). */
+export const FORMAT = 'leno.objects/2'
+const FORMATS = new Set([FORMAT, 'leno.objects/1'])
 
 export interface Task { id: string; title: string; status: string; line: number }
 export interface Criterion { id: string; line: number; text: string; isProposal: boolean }
@@ -164,7 +165,7 @@ export function parseObjects(text: string): ParseResult {
 
 function objectsOf(raw: unknown): ParseResult {
   if (!isObj(raw) || typeof raw.format !== 'string') return { problem: 'Die Daten haben ein unbekanntes Format.' }
-  if (raw.format !== FORMAT) {
+  if (!FORMATS.has(raw.format)) {
     // Neuere Fassung des Vertrags: lieber ein Hinweis als falsche Daten.
     return raw.format.startsWith('leno.objects/')
       ? { problem: `leno liefert eine neuere Fassung der Daten (${str(raw.format)}), die diese Ansicht noch nicht kennt. Bitte die Ansicht aktualisieren.` }

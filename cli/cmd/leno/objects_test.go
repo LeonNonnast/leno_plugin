@@ -45,7 +45,7 @@ func TestObjectsJSONMatchesGolden(t *testing.T) {
 		t.Fatalf("code=%d err=%q\n%s", code, errOut, out)
 	}
 	var d struct{ Format string }
-	if json.Unmarshal([]byte(out), &d) != nil || d.Format != "leno.objects/1" {
+	if json.Unmarshal([]byte(out), &d) != nil || d.Format != "leno.objects/2" {
 		t.Fatalf("format: %q", d.Format)
 	}
 }
@@ -121,7 +121,7 @@ func TestNewEachType(t *testing.T) {
 		path string
 		has  string
 	}{
-		{[]string{"feature", "--title", "Daten exportieren", "--slug", "export"}, "docs/features/export.md", "# Feature: Daten exportieren\n"},
+		{[]string{"feature", "--title", "Daten exportieren", "--slug", "export"}, "docs/features/F-0001-export.md", "---\nid: F-0001\n---\n# Feature: Daten exportieren\n"},
 		{[]string{"intent", "--title", "Export \"CSV\"", "--type", "bugfix"}, "docs/intents/I-0001-export-csv.md", "title: 'Export \"CSV\"'\n"},
 		{[]string{"adr", "--title", "Größe der Dateien"}, "docs/adr/ADR-0001-groesse-der-dateien.md", "# ADR-0001 – Größe der Dateien\n"},
 		{[]string{"adr", "--title=Zweite"}, "docs/adr/ADR-0002-zweite.md", "Entscheidungsstatus: vorgeschlagen"},
@@ -152,11 +152,11 @@ func TestNewEachType(t *testing.T) {
 			t.Errorf("Vorlage ohne %q:\n%s", want, b)
 		}
 	}
-	if code, out, errOut := call("--root", dir, "new", "intent", "--title", "Mit Feature", "--set", "feature=export"); code != 0 {
+	if code, out, errOut := call("--root", dir, "new", "intent", "--title", "Mit Feature", "--set", "feature=F-0001"); code != 0 {
 		t.Errorf("intent mit feature: %d %s %s", code, out, errOut)
 	} else {
 		b, _ := os.ReadFile(filepath.Join(dir, strings.TrimSpace(out)))
-		if in, errs := intent.Parse(string(b)); len(errs) > 0 || !in.Is("feature", "export") {
+		if in, errs := intent.Parse(string(b)); len(errs) > 0 || !in.Is("feature", "F-0001") {
 			t.Errorf("feature nicht gesetzt: %v\n%s", errs, b)
 		}
 	}
@@ -171,20 +171,21 @@ func TestNewRefuses(t *testing.T) {
 	if code, _, _ := call("--root", dir, "new", "feature", "--title", "X", "--slug", "x"); code != 0 {
 		t.Fatal("erstes Anlegen")
 	}
-	p := filepath.Join(dir, "docs", "features", "x.md")
+	p := filepath.Join(dir, "docs", "features", "F-0001-x.md")
 	os.WriteFile(p, []byte("eigener Inhalt"), 0o644)
 	for _, c := range []struct {
 		args []string
 		msg  string
 	}{
-		{[]string{"feature", "--title", "X", "--slug", "x"}, "gibt es schon"},
+		{[]string{"feature", "--title", "X", "--slug", "x", "--id", "F-0001"}, "gibt es schon"},
 		{[]string{"trd", "--title", "X"}, "keine Vorlage"},
 		{[]string{"feature"}, "ist --title nötig"},
 		{[]string{"feature", "--title", "X", "--slug", "Böse Datei"}, "--slug"},
 		{[]string{"concept", "--dir", "../draußen"}, "im Repo"},
 		{[]string{"feature", "--title", "X", "--dir", "plans"}, "--dir gilt nur für concept"},
 		{[]string{"adr", "--title", "X", "--id", "ADR-1"}, "ADR-0001"},
-		{[]string{"feature", "--title", "X", "--id", "I-0001"}, "--id gilt nicht"},
+		{[]string{"feature", "--title", "X", "--id", "I-0001"}, "F-0001"},
+		{[]string{"concept", "--title", "X", "--id", "I-0001"}, "--id gilt nicht"},
 		{[]string{"feature", "--title", "Zwei\nZeilen"}, "einzelne Zeile"},
 	} {
 		code, out, errOut := call(append([]string{"--root", dir, "new"}, c.args...)...)
@@ -225,11 +226,12 @@ files:
 		t.Fatalf("fehlender Wert: code=%d %s", code, errOut)
 	}
 	code, out, errOut := call("--root", dir, "new", "feature", "--title", "Eigen", "--set", "extra=mehr")
-	if code != 0 || out != "specs/eigen.md\n" {
+	if code != 0 || out != "specs/F-0001-eigen.md\n" {
 		t.Fatalf("code=%d %q %s", code, out, errOut)
 	}
-	b, _ := os.ReadFile(filepath.Join(dir, "specs", "eigen.md"))
-	if !strings.Contains(string(b), "Team Plattform, Leon, mehr") {
+	b, _ := os.ReadFile(filepath.Join(dir, "specs", "F-0001-eigen.md"))
+	// Die eigene Vorlage hat keinen Kopf; id: kommt trotzdem dazu.
+	if !strings.Contains(string(b), "Team Plattform, Leon, mehr") || !strings.HasPrefix(string(b), "---\nid: F-0001\n---\n# Feature: Eigen") {
 		t.Errorf("%s", b)
 	}
 	// Die Projektvorlage ist auch das Schema der Prüfung.
@@ -241,7 +243,7 @@ files:
 func TestTemplate(t *testing.T) {
 	dir := t.TempDir()
 	code, out, _ := call("--root", dir, "template", "feature")
-	if code != 0 || !strings.HasPrefix(out, "# Feature: {{title}}\n") || !strings.Contains(out, "\n## Akzeptanzkriterien\n") {
+	if code != 0 || !strings.HasPrefix(out, "---\nid: {{id}}\n---\n# Feature: {{title}}\n") || !strings.Contains(out, "\n## Akzeptanzkriterien\n") {
 		t.Fatalf("code=%d\n%s", code, out)
 	}
 	if code, _, errOut := call("--root", dir, "template", "trd"); code != 1 || !strings.Contains(errOut, "keine Vorlage") {

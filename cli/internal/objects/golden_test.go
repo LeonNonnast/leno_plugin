@@ -1,7 +1,7 @@
 package objects_test
 
 // Golden-Tests: feste Beispiel-Repos unter testdata/ ergeben genau die
-// Ausgabe in testdata/<name>.golden.json (Vertrag leno.objects/1, AC-04).
+// Ausgabe in testdata/<name>.golden.json (Vertrag leno.objects/2, AC-04).
 // Neu schreiben: go test ./internal/objects -run "Golden|ModCopy" -update
 //
 // Der Mod prüft seine Darstellung an Kopien von repo.golden.json und
@@ -58,7 +58,7 @@ func copyTree(t *testing.T, src string) string {
 }
 
 func TestGolden(t *testing.T) {
-	for _, name := range []string{"repo", "conflict", "empty", "arch", "components"} {
+	for _, name := range []string{"repo", "conflict", "empty", "arch", "components", "ids"} {
 		t.Run(name, func(t *testing.T) {
 			root := copyTree(t, filepath.Join("testdata", name))
 			got := scanJSON(t, root)

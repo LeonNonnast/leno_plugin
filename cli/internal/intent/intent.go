@@ -246,10 +246,25 @@ func truthy(v any) bool {
 
 var (
 	taskIDRE = regexp.MustCompile(`^T[0-9]+$`)
-	// Verweise auf Kriterien anderer Features (F-0005/AC-01) folgen mit dem
-	// Feature feature-ids (AC-10).
-	criterionRE = regexp.MustCompile(`^AC-[0-9]+$`)
+	// Ein Kriterium des eigenen Features (AC-01) oder eines anderen mit
+	// dessen Kennung (F-0005/AC-01; Feature feature-ids, AC-10).
+	criterionRE = regexp.MustCompile(`^(?:F-[0-9]{4,}/)?AC-[0-9]+$`)
 )
+
+// FeatureIDRE ist die Form einer Feature-Kennung (F-0003; Feature feature-ids).
+var FeatureIDRE = regexp.MustCompile(`^F-[0-9]{4,}$`)
+
+// IsFeatureID meldet, ob s eine Feature-Kennung wie F-0003 ist.
+func IsFeatureID(s string) bool { return FeatureIDRE.MatchString(s) }
+
+// SplitCriterion trennt „F-0005/AC-01“ in Kennung des Features und
+// Kriterium; ohne Präfix ist die Kennung leer (Feature des Intents).
+func SplitCriterion(c string) (feature, criterion string) {
+	if f, ac, ok := strings.Cut(c, "/"); ok {
+		return f, ac
+	}
+	return "", c
+}
 
 func in(v any, set []string) bool {
 	s, ok := v.(string)
@@ -282,7 +297,7 @@ func Parse(text string) (*Intent, []string) {
 	switch v := fm.Get("feature"); v.(type) {
 	case nil, string:
 	default:
-		refs = append(refs, RefProblem{"", fmt.Sprintf("feature „%s“ muss ein einzelner Name sein (Dateiname des Features ohne .md).", yamlsubset.Str(v))})
+		refs = append(refs, RefProblem{"", fmt.Sprintf("feature „%s“ muss eine einzelne Kennung sein (z. B. F-0003; vor der Umstellung der Dateiname des Features ohne .md).", yamlsubset.Str(v))})
 	}
 	var tasks []any
 	if v := fm.Get("tasks"); truthy(v) {
@@ -340,7 +355,7 @@ func Parse(text string) (*Intent, []string) {
 			s, ok := c.(string)
 			s = strings.TrimSpace(s)
 			if !ok || !criterionRE.MatchString(s) {
-				refs = append(refs, RefProblem{id, fmt.Sprintf("Task %s: covers „%s“ ist keine Kennung eines Akzeptanzkriteriums (AC-01, AC-02 …).", id, yamlsubset.Str(c))})
+				refs = append(refs, RefProblem{id, fmt.Sprintf("Task %s: covers „%s“ ist keine Kennung eines Akzeptanzkriteriums (AC-01 …, eines anderen Features F-0005/AC-01).", id, yamlsubset.Str(c))})
 				continue
 			}
 			cs = append(cs, s)

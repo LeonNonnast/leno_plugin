@@ -1,6 +1,6 @@
 // Erzeugt aus cli/internal/objects/testdata/arch.golden.json (TestModCopy); nicht von Hand ändern.
 export const ARCH_GOLDEN = {
-  "format": "leno.objects/1",
+  "format": "leno.objects/2",
   "types": [
     "adr",
     "component",

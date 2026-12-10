@@ -17,6 +17,12 @@
       "value": 5
     },
     {
+      "key": "criteria_done",
+      "label": "erledigte Akzeptanzkriterien",
+      "labelOne": "erledigtes Akzeptanzkriterium",
+      "value": 2
+    },
+    {
       "key": "criteria",
       "label": "Akzeptanzkriterien",
       "labelOne": "Akzeptanzkriterium",
@@ -44,7 +50,7 @@
       "key": "findings",
       "label": "Prüfmeldungen",
       "labelOne": "Prüfmeldung",
-      "value": 37
+      "value": 42
     }
   ],
   "missing": [],
@@ -66,6 +72,12 @@
           "label": "Features",
           "labelOne": "Feature",
           "value": 4
+        },
+        {
+          "key": "criteria_done",
+          "label": "erledigte Akzeptanzkriterien",
+          "labelOne": "erledigtes Akzeptanzkriterium",
+          "value": 2
         },
         {
           "key": "criteria",
@@ -95,7 +107,7 @@
           "key": "findings",
           "label": "Prüfmeldungen",
           "labelOne": "Prüfmeldung",
-          "value": 32
+          "value": 36
         }
       ]
     },
@@ -116,6 +128,12 @@
           "label": "Features",
           "labelOne": "Feature",
           "value": 1
+        },
+        {
+          "key": "criteria_done",
+          "label": "erledigte Akzeptanzkriterien",
+          "labelOne": "erledigtes Akzeptanzkriterium",
+          "value": 0
         },
         {
           "key": "criteria",
@@ -145,7 +163,7 @@
           "key": "findings",
           "label": "Prüfmeldungen",
           "labelOne": "Prüfmeldung",
-          "value": 5
+          "value": 6
         }
       ]
     }

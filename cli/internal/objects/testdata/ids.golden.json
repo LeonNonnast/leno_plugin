@@ -1,0 +1,329 @@
+{
+  "format": "leno.objects/2",
+  "types": [
+    "adr",
+    "component",
+    "concept",
+    "feature",
+    "intent"
+  ],
+  "counts": {
+    "adr": 0,
+    "component": 0,
+    "concept": 0,
+    "feature": 6,
+    "intent": 2,
+    "findings": 8
+  },
+  "objects": [
+    {
+      "type": "feature",
+      "id": "F-0001",
+      "title": "Export",
+      "path": "docs/features/F-0001-export.md",
+      "line": 4,
+      "slug": "export",
+      "story": "Daten exportieren.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Export startet.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-02",
+          "line": 11,
+          "text": "CSV.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": {
+        "covered": [
+          "AC-01"
+        ],
+        "total": 2
+      },
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0002",
+      "title": "Import",
+      "path": "docs/features/F-0002-import.md",
+      "line": 4,
+      "slug": "import",
+      "story": "Daten einlesen.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Import startet.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": {
+        "covered": [
+          "AC-01"
+        ],
+        "total": 1
+      },
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0004",
+      "title": "Kopf und Name passen nicht",
+      "path": "docs/features/F-0003-mismatch.md",
+      "line": 4,
+      "slug": "mismatch",
+      "story": "x",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "y",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": null,
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0005",
+      "title": "Ohne Kopf",
+      "path": "docs/features/F-0005-nohead.md",
+      "line": 1,
+      "slug": "nohead",
+      "story": "x",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 3
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 6
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 7,
+          "text": "y",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": null,
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0006",
+      "title": "Falsche Form",
+      "path": "docs/features/F-0006-badform.md",
+      "line": 4,
+      "slug": "badform",
+      "story": "x",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "y",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": null,
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "plain",
+      "title": "Noch ohne Kennung",
+      "path": "docs/features/plain.md",
+      "line": 1,
+      "slug": "plain",
+      "story": "x",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 3
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 6
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 7,
+          "text": "y",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": null,
+      "open": []
+    },
+    {
+      "type": "intent",
+      "id": "I-0001",
+      "title": "Export mit Kennung",
+      "path": "docs/intents/I-0001-export.md",
+      "line": 1,
+      "status": "in_progress",
+      "kind": "feature",
+      "feature": "F-0001",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Export",
+          "status": "done",
+          "line": 8
+        },
+        {
+          "id": "T2",
+          "title": "Fremdes Feature fehlt",
+          "status": "open",
+          "line": 12
+        }
+      ]
+    },
+    {
+      "type": "intent",
+      "id": "I-0002",
+      "title": "Alter Name",
+      "path": "docs/intents/I-0002-oldname.md",
+      "line": 1,
+      "status": "planned",
+      "kind": "feature",
+      "feature": "import",
+      "tasks": []
+    }
+  ],
+  "relations": [
+    {
+      "kind": "implements",
+      "from": "intent:I-0001",
+      "to": "feature:F-0001"
+    },
+    {
+      "kind": "covers",
+      "from": "intent:I-0001#T1",
+      "to": "feature:F-0001#AC-01"
+    },
+    {
+      "kind": "covers",
+      "from": "intent:I-0001#T1",
+      "to": "feature:F-0002#AC-01"
+    },
+    {
+      "kind": "implements",
+      "from": "intent:I-0002",
+      "to": "feature:F-0002"
+    }
+  ],
+  "findings": [
+    {
+      "path": "docs/features/F-0001-twin.md",
+      "line": 4,
+      "kind": "error",
+      "message": "Kennung F-0001 gibt es schon in docs/features/F-0001-export.md."
+    },
+    {
+      "path": "docs/features/F-0003-mismatch.md",
+      "line": 2,
+      "kind": "error",
+      "message": "Der Dateiname nennt F-0003, der Kopf F-0004; beides muss übereinstimmen."
+    },
+    {
+      "path": "docs/features/F-0005-nohead.md",
+      "line": 1,
+      "kind": "error",
+      "message": "Kennung fehlt im Kopf (id: …); F-0005 eintragen oder leno migrate feature-ids aufrufen."
+    },
+    {
+      "path": "docs/features/F-0006-badform.md",
+      "line": 2,
+      "kind": "error",
+      "message": "Kennung „F6“ hat die falsche Form; erwartet F- und vier Ziffern, z. B. F-0003."
+    },
+    {
+      "path": "docs/features/plain.md",
+      "line": 1,
+      "kind": "error",
+      "message": "Kennung fehlt im Kopf (id: …); die nächste freie Kennung eintragen oder leno migrate feature-ids aufrufen."
+    },
+    {
+      "path": "docs/intents/I-0001-export.md",
+      "line": 15,
+      "kind": "error",
+      "message": "Task T2 nennt AC-05; das gibt es im Feature „F-0002“ nicht."
+    },
+    {
+      "path": "docs/intents/I-0001-export.md",
+      "line": 15,
+      "kind": "error",
+      "message": "Task T2 nennt F-0009/AC-01; das Feature F-0009 gibt es nicht."
+    },
+    {
+      "path": "docs/intents/I-0002-oldname.md",
+      "line": 6,
+      "kind": "error",
+      "message": "feature: nennt den Namen „import“; Features heißen jetzt nach ihrer Kennung: feature: F-0002."
+    }
+  ]
+}

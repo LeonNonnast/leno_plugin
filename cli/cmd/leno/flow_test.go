@@ -352,7 +352,7 @@ var scenarios = []scenario{
 			}, commit: "feat: x\n\nTask: I-0001/T1", fail: "L7",
 				contains: []string{"docs/intents/I-0001-export.md:14: Task T2 nennt AC-09; das gibt es im Feature „export“ nicht.", "docs/features/export.md ergänzen"}},
 			{writes: []wfile{w("docs/intents/I-0001-export.md", refIntent("exprot", "[AC-01]"))},
-				commit: "feat: x\n\nTask: I-0001/T1", fail: "L7", contains: []string{"docs/intents/I-0001-export.md:6: Feature „exprot“ gibt es nicht. Gesucht: docs/features/exprot.md."}},
+				commit: "feat: x\n\nTask: I-0001/T1", fail: "L7", contains: []string{"docs/intents/I-0001-export.md:6: Feature „exprot“ gibt es nicht. Gesucht in: docs/features/."}},
 			{writes: []wfile{w("docs/intents/I-0001-export.md", refIntent("", "[AC-01]"))},
 				commit: "feat: x\n\nTask: I-0001/T1", fail: "L7", contains: []string{"der Intent aber kein Feature", "feature: setzen"}},
 			{writes: []wfile{w("docs/intents/I-0001-export.md", refIntent("export", "[AC-01, AC-02]"))},
@@ -373,6 +373,23 @@ var scenarios = []scenario{
 				contains: []string{"docs/intents/I-0001-export.md:14: Task T2: covers „AC1“ ist keine Kennung"}},
 			{writes: []wfile{w("docs/intents/I-0001-export.md", refIntent("[export, b]", "[AC-01]"))},
 				commit: "feat: x\n\nTask: I-0001/T1", fail: "L7", contains: []string{"docs/intents/I-0001-export.md:6: feature „"}},
+		}},
+	// Feature-Kennungen (feature-ids AC-03, AC-10): feature: nennt die
+	// Kennung, covers: auch Kriterien anderer Features.
+	{name: "l7_feature_ids", deviation: "L7 gibt es nur in leno; die Python-Prüfung ist eingefroren (ADR-0004)",
+		steps: []step{
+			{branch: "feature/I-0001-export", writes: []wfile{
+				w("docs/features/F-0001-export.md", "---\nid: F-0001\n---\n"+exportFeature),
+				w("docs/features/F-0002-import.md", "---\nid: F-0002\n---\n"+strings.Replace(exportFeature, "Export", "Import", 1)),
+				w("docs/intents/I-0001-export.md", refIntent("export", "[AC-01]")),
+				w("src/app.py", "x = 1\n"),
+			}, commit: "feat: x\n\nTask: I-0001/T1", fail: "L7",
+				contains: []string{"docs/intents/I-0001-export.md:6: feature: nennt den Namen „export“; Features heißen jetzt nach ihrer Kennung: feature: F-0001."}},
+			{writes: []wfile{w("docs/intents/I-0001-export.md", refIntent("F-0001", "[AC-01, F-0002/AC-02]"))},
+				commit: "feat: x\n\nTask: I-0001/T1"},
+			{writes: []wfile{w("docs/intents/I-0001-export.md", refIntent("F-0001", "[F-0009/AC-01, F-0002/AC-07]"))},
+				commit: "feat: x\n\nTask: I-0001/T1", fail: "L7",
+				contains: []string{"Task T2 nennt F-0009/AC-01; das Feature F-0009 gibt es nicht.", "Task T2 nennt AC-07; das gibt es im Feature „F-0002“ nicht."}},
 		}},
 	{name: "exempt_branch", steps: []step{
 		{branch: "release/1.0", writes: []wfile{

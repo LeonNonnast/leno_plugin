@@ -68,7 +68,7 @@ func TestParse(t *testing.T) {
 	// Formfehler in feature: und covers: sind Bezugsfehler (L7), keine
 	// Fehler von Parse: L1 bleibt wie in der Python-Prüfung.
 	refs := []struct{ text, task, want string }{
-		{"---\ntype: docs\nstatus: planned\nfeature: [a, b]\n---\n", "", "feature „['a', 'b']“ muss ein einzelner Name sein"},
+		{"---\ntype: docs\nstatus: planned\nfeature: [a, b]\n---\n", "", "feature „['a', 'b']“ muss eine einzelne Kennung sein"},
 		{"---\ntype: docs\nstatus: planned\ntasks:\n  - id: T1\n    status: open\n    covers: [AC-01, Export]\n---\n", "T1", "Task T1: covers „Export“ ist keine Kennung"},
 	}
 	for _, c := range refs {

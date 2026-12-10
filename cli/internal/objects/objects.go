@@ -4,7 +4,7 @@
 // Adapter gebaut werden, steht in objects/all.
 //
 // Ein Scan baut daraus den Index mit Beziehungen. Die Ausgabe folgt dem
-// Vertrag leno.objects/1 (smr/contract/README.md) und ist deterministisch:
+// Vertrag leno.objects/2 (smr/contract/README.md) und ist deterministisch:
 // gleiche Dateien ergeben Zeichen für Zeichen dieselbe Ausgabe.
 package objects
 
@@ -17,7 +17,7 @@ import (
 )
 
 // Format ist die Kennung des Vertrags.
-const Format = "leno.objects/1"
+const Format = "leno.objects/2"
 
 // Kinds der Prüfmeldungen.
 const (
@@ -81,12 +81,15 @@ type NewSpec struct {
 	// FileKey ist es eine einzelne Datei (concept).
 	DirKey  string
 	FileKey string
-	// Prefix der ID (ADR, I); leer: keine ID.
+	// Prefix der ID (ADR, I, F); leer: keine ID.
 	Prefix string
 	// NeedsTitle: --title ist Pflicht.
 	NeedsTitle bool
 	// NextID liefert die nächste freie ID; nil: aus den Dateien des Ordners.
 	NextID func(root string, cfg *intent.Config) (string, error)
+	// Finish (optional) ergänzt den erzeugten Text, z. B. die Kennung im
+	// Kopf, wenn eine eigene Vorlage keinen hat.
+	Finish func(text, id string) string
 	// Check prüft den erzeugten Text; ein Fehler bricht ohne Datei ab.
 	Check func(text string) error
 }

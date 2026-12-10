@@ -2,7 +2,7 @@
 id: I-0011
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Feature-IDs und verschachtelte Übersicht'
-status: planned         # planned | in_progress | review | done | cancelled
+status: in_progress     # planned | in_progress | review | done | cancelled
 feature: feature-ids
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -22,22 +22,22 @@ tasks:
     title: Objekttyp Feature liest und prüft die Kennung (fehlend, doppelt, falsche Form, Datei und Kopf ungleich); Intents nennen ihr Feature mit Kennung; Vertrag leno.objects/2 mit id = Kennung und neuem Feld slug in smr/contract/README.md
     duties: [test, "file:smr/contract/README.md"]
     covers: [AC-02, AC-03, AC-04]
-    status: open
+    status: done
   - id: T3
     title: leno new feature vergibt die nächste freie Kennung über alle Branches, gelöschte Kennungen nicht neu; Vorlage mit Kopf per go:embed
     duties: [test, "file:cli/internal/objects/feature/template.md"]
     covers: [AC-01, AC-11]
-    status: open
+    status: done
   - id: T4
     title: leno migrate feature-ids zeigt zuerst, was es ändert, und stellt nach Bestätigung um
     duties: [test]
     covers: [AC-05, AC-06]
-    status: open
+    status: done
   - id: T5
     title: covers nennt Kriterien anderer Features mit Kennung (F-xxxx/AC-yy)
     duties: [test]
     covers: [AC-10]
-    status: open
+    status: done
   - id: T6
     title: Dieses Repo mit leno migrate feature-ids umgestellt; Golden-Ausgaben und Kopien im Mod neu, Mod liest leno.objects/2 und zeigt die Kennung vor dem Titel
     duties: [test]
@@ -63,7 +63,7 @@ tasks:
   - id: T10
     title: Startseite zeigt die Kennzahlen erledigte Akzeptanzkriterien und geänderte Dateien (Lücke zu overview-start AC-01; nach T5 mit covers F-xxxx/AC-01 von overview-start)
     duties: [test, "file:smr/contract/README.md"]
-    status: open
+    status: in_progress
   - id: T11
     title: AGENTS.md nennt in der Zeile zu smr alle Verträge, auch leno.workspace/1 und leno.worktrees/1
     duties: ["docs:AGENTS.md"]
