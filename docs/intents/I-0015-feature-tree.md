@@ -32,7 +32,7 @@ tasks:
     title: Filter „Offen“/„Alle“ mit der Taste f, Anzeige des geltenden Filters
     duties: [test]
     covers: [AC-07]
-    status: open
+    status: done
   - id: T6
     title: Details per Klick aus leno show mit den Knöpfen [annehmen], [bearbeiten] und [@ in den Chat]; der Verweis kommt nur noch über den Knopf
     duties: [test]

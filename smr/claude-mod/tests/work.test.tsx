@@ -7,7 +7,7 @@ import { expect, mock, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
 import { LENO_ABSENT, lenoNotInPath, lenoOldWithOther, parseObjects, parseOverview } from '../hooks/model'
-import { CHAIN, COVERS_ONLY, CRITERIA, FINDINGS, NO_FEATURE, QUESTIONS, TASKS, barOf, barsOf, treeOf } from '../hooks/work'
+import { CHAIN, COVERS_ONLY, CRITERIA, FINDINGS, NOTHING_OPEN_HINT, NO_FEATURE, QUESTIONS, TASKS, barOf, barsOf, filterLine, filterSwitch, filterTree, treeOf } from '../hooks/work'
 import type { TreeNode } from '../hooks/work'
 import { GOLDEN } from './golden'
 // Echte Ausgabe von `leno overview --json` für dieses Repo (feature-tree AC-14, nested-overview AC-08).
@@ -347,6 +347,7 @@ test('Modell: Baum aus der echten Ausgabe von leno für dieses Repo (AC-14)', ()
 test('Reiter Arbeit: Kette, Baum je Feature mit Gruppen, „ohne Feature“, Prüfmeldungen; keine Liste „Zu erledigen“', async ($, on) => {
   engine(on, { objects: [json()] })
   const ui = await openWork($)
+  await ui.press({ key: 'filter' }) // „Alle“: auch Erledigtes
   expect(await ui.find({ type: 'Text', text: CHAIN })).toBeDefined()
   // Feature a hat einen Intent in Arbeit: offen, mit Balken; darunter die Gruppen.
   expect((await ui.find({ key: 'toggle-tree:feature:a' }))?.text).toBe('▾')
@@ -372,6 +373,7 @@ test('Reiter Arbeit: Kette, Baum je Feature mit Gruppen, „ohne Feature“, Pr�
 test('Baum: Erledigtes steht ausgegraut da (AC-06)', async ($, on) => {
   engine(on, { objects: [json()] })
   const ui = await openWork($)
+  await ui.press({ key: 'filter' }) // „Alle“: auch Erledigtes
   await ui.press({ key: 'toggle-tree:feature:a/criteria' })
   expect(await ui.find({ type: 'Text', text: /^AC-01 x\s+abgedeckt$/ })).toMatchObject({ props: { dimColor: true } })
   expect((await ui.find({ type: 'Text', text: /^AC-02 y$/ }))?.props.dimColor).toBeUndefined()
@@ -382,6 +384,7 @@ test('Baum: Erledigtes steht ausgegraut da (AC-06)', async ($, on) => {
 test('Baum: Zeichen und Gruppenname klappen, Klick auf Kriterium oder Task legt einen Verweis ins Eingabefeld', async ($, on) => {
   const { box } = engine(on, { objects: [json()] })
   const ui = await openWork($)
+  await ui.press({ key: 'filter' }) // „Alle“: auch Erledigtes
   await ui.press({ key: 'toggle-tree:none' })
   expect((await ui.find({ key: 'toggle-tree:none' }))?.text).toBe('▾')
   expect(await ui.find({ key: 'row-tree:none/tasks' })).toBeDefined()
@@ -431,6 +434,7 @@ test('Prüfmeldung ohne Datei: Klick legt ihren Text ins Eingabefeld', async ($,
 test('Reiter Arbeit zeigt den Baum aus der echten Ausgabe für dieses Repo (AC-14)', async ($, on) => {
   engine(on, { objects: [JSON.stringify(SELF.objects)] })
   const ui = await openWork($)
+  await ui.press({ key: 'filter' }) // „Alle“: auch Erledigtes
   const tree = treeOf(parseOverview(JSON.stringify(SELF)).objects!)
   expect((await ui.find({ key: 'toggle-tree:feature:F-0016' }))?.text).toBe('▾')
   expect((await ui.find({ key: 'toggle-tree:feature:F-0016/tasks' }))?.text).toBe('▾')
@@ -449,6 +453,89 @@ test('Reiter Arbeit zeigt den Baum aus der echten Ausgabe für dieses Repo (AC-1
   expect(rows.filter((k, n) => rows.indexOf(k) !== n)).toEqual([])
   expect(await ui.find({ key: 'row-tree:feature:F-0014/tasks/intent:I-0011' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: new RegExp(`I-0011 .*${COVERS_ONLY}`) })).toBeDefined()
+  await ui.unmount()
+})
+
+// ── Filter (AC-07) ────────────────────────────────────────────────────────────
+
+test('Modell: „Offen“ blendet Erledigtes aus, auch Features und Gruppen ohne Offenes; „Alle“ zeigt alles', () => {
+  const tree = treeOf(parseObjects(json()).objects!)
+  expect(filterTree(tree, 'all')).toBe(tree)
+  expect(flat(filterTree(tree, 'open'))).toEqual([
+    'Export',
+    `  ${CRITERIA}`,
+    '    AC-02 y',
+    '    AC-03 z',
+    '    AC-04 w',
+    `  ${QUESTIONS}`,
+    '    Offen: Wer entscheidet?',
+    `  ${TASKS}`,
+    '    I-0006 Arbeit',
+    '      T2 Liste',
+    '      T3 Später',
+    'Ohne Bezug',
+    `  ${CRITERIA}`,
+    '    AC-01 x',
+    NO_FEATURE,
+    `  ${QUESTIONS}`,
+    '    ADR-0003 Erkennen',
+    '      (Vorschlag, offen) Erst A.',
+    `  ${TASKS}`,
+    '    I-0007 Geplant',
+    '      T1 nicht laufend',
+    FINDINGS,
+    '  Task T1 nennt AC-99; das gibt es im Feature „a“ nicht.',
+  ])
+  // Alles erledigt: nichts bleibt.
+  const done = json({ objects: [DATA.objects[0], DATA.objects[5]], findings: [] })
+  expect(filterTree(treeOf(parseObjects(done).objects!), 'open')).toEqual([])
+})
+
+test('Modell: Filter auf der echten Ausgabe – unter „Offen“ nichts Erledigtes, erledigte Features fehlen (AC-07, AC-14)', () => {
+  const tree = treeOf(parseOverview(JSON.stringify(SELF)).objects!)
+  const open = filterTree(tree, 'open')
+  const every = (ns: TreeNode[], ok: (n: TreeNode) => boolean): boolean => ns.every(n => ok(n) && every(n.children, ok))
+  expect(every(open, n => !n.isDone)).toBe(true)
+  expect(open.length).toBeLessThan(tree.length + 1)
+  // Erledigte Intents wie I-0006 stehen nur unter „Alle“.
+  expect(allKeys(tree).some(k => k.endsWith('/intent:I-0006'))).toBe(true)
+  expect(allKeys(open).some(k => k.endsWith('/intent:I-0006'))).toBe(false)
+  // Ein Feature ohne Offenes fehlt unter „Offen“.
+  const closed = tree.filter(n => n.kind === 'feature' && n.isDone).map(n => n.key)
+  expect(open.filter(n => closed.includes(n.key))).toEqual([])
+  // Diese Arbeit bleibt sichtbar.
+  expect(find(open, 'tree:feature:F-0016/tasks/intent:I-0015')).toBeDefined()
+})
+
+test('Filter: beim Öffnen „Offen“, Taste f schaltet auf „Alle“ und zurück; der Reiter zeigt, welcher gilt', async ($, on) => {
+  engine(on, { objects: [json()] })
+  const ui = await openWork($)
+  expect(await ui.find({ type: 'Text', text: filterLine('open') })).toBeDefined()
+  // Der Knopf trägt die Taste f: Ein Druck auf f drückt ihn, solange der Bereich die Tasten hat.
+  expect((await ui.find({ key: 'filter' }))?.props).toMatchObject({ hotkey: 'f', label: filterSwitch('open') })
+  expect(await ui.find({ key: 'row-tree:feature:a/tasks/intent:I-0006/task:T1' })).toBeUndefined()
+  expect(await ui.find({ key: 'row-tree:feature:c' })).toBeUndefined()
+  await ui.press({ key: 'filter' })
+  expect(await ui.find({ type: 'Text', text: filterLine('all') })).toBeDefined()
+  expect((await ui.find({ key: 'filter' }))?.props.label).toBe(filterSwitch('all'))
+  expect(await ui.find({ key: 'row-tree:feature:a/tasks/intent:I-0006/task:T1' })).toBeDefined()
+  expect(await ui.find({ key: 'row-tree:feature:c' })).toBeDefined()
+  await ui.press({ key: 'filter' })
+  expect(await ui.find({ type: 'Text', text: filterLine('open') })).toBeDefined()
+  // Die Wahl bleibt beim Reiterwechsel.
+  await ui.press({ key: 'filter' })
+  await ui.press({ key: 'tab-start' })
+  await ui.press({ key: 'tab-work' })
+  expect(await ui.find({ type: 'Text', text: filterLine('all') })).toBeDefined()
+  await ui.unmount()
+})
+
+test('Filter „Offen“, aber nichts offen: Hinweis „nichts offen“ und wie man umschaltet', async ($, on) => {
+  engine(on, { objects: [json({ objects: [DATA.objects[0], DATA.objects[5]], findings: [] })] })
+  const ui = await openWork($)
+  expect(await ui.find({ type: 'Text', text: `  ${NOTHING_OPEN_HINT}` })).toBeDefined()
+  await ui.press({ key: 'filter' })
+  expect(await ui.find({ type: 'Text', text: /^Leer\s+keine Kriterien$/ })).toBeDefined()
   await ui.unmount()
 })
 

@@ -242,6 +242,8 @@ declare module 'claude-code' {
       expanded: Record<string, boolean>
       notice: string
       arch: string[]
+      /** Filter des Reiters „Arbeit“; gilt, solange der Bereich offen ist. */
+      filter: WorkFilter
     }
   }
 }

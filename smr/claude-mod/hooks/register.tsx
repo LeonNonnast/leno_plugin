@@ -17,13 +17,13 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
-import type { FilesState, Loaded, Place, Target } from '../types'
+import type { FilesState, Loaded, Place, Target, WorkFilter } from '../types'
 import { FILES_LIMIT, FILES_TIMEOUT_MS, FLASH_MS, SETTLE_MS, judgeFiles, nextFiles, relativeTo } from './files'
 import type { FilesRun } from './files'
 import { LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded, judgeOverview, lenoMissing, lenoNotInPath, lenoOldFor, lenoOldWithOther, plainText, refOf, str, viewOf } from './model'
 import { TABS, stepTab } from './tabs'
 import { allRepos, repoPicker } from './tabs/all'
-import { ADR_ID, workOf } from './work'
+import { ADR_ID, nextFilter, workOf } from './work'
 import { activeKpi, judgeWorktrees, worktreeRef, worktreesOf } from './worktrees'
 import { ALL, allStatus, chosenRepo, hasChoice, judgeWorkspace, nextWorkspace, prefixOf, refIn, repoDir, workspaceText } from './workspace'
 
@@ -47,6 +47,8 @@ const tabAtom = atom({ plugin: 'project-overview', key: 'tab' } as const, 0)
 const expandedAtom = atom({ plugin: 'project-overview', key: 'expanded' } as const, {})
 /** Ergebnis der letzten Aktion im Bereich (z. B. „annehmen“). */
 const noticeAtom = atom({ plugin: 'project-overview', key: 'notice' } as const, '')
+/** Filter des Reiters „Arbeit“: beim Öffnen „Offen“ (Vorschlag, offen), danach bleibt die Wahl. */
+const filterAtom = atom({ plugin: 'project-overview', key: 'filter' } as const, 'open' as WorkFilter)
 /** Reiter Architektur: Weg der geöffneten Komponenten (zuletzt geöffnete zuletzt). */
 const archAtom = atom({ plugin: 'project-overview', key: 'arch' } as const, [] as string[])
 
@@ -593,6 +595,8 @@ export const register: Register = on => {
         fill: text => void fillChat($, text),
         accept: id => void accept($, id).catch(() => undefined),
         notice: await read($, noticeAtom),
+        filter: await read($, filterAtom),
+        toggleFilter: () => void update($, filterAtom, nextFilter),
         arch: {
           path: await read($, archAtom),
           open: key => void update($, archAtom, p => archOpen(v?.architecture, p, key)),

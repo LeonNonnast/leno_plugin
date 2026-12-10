@@ -1,6 +1,7 @@
 // Reiter „Arbeit“ (Feature feature-tree): oben die Kette der Objekte, darunter je Feature ein Baum
 // mit den Gruppen „Kriterien“, „Fragen und Entscheidungen“ und „Tasks“, alles Übrige unter „ohne
-// Feature“ und darunter die Prüfmeldungen. Erledigtes steht ausgegraut da.
+// Feature“ und darunter die Prüfmeldungen. Erledigtes steht ausgegraut da; der Filter „Offen“
+// blendet es aus, „Alle“ zeigt es (Knopf mit der Taste f).
 //
 // Das Zeichen links (▸ zu, ▾ offen) klappt per Klick oder Enter; ein Klick auf den Text legt einen
 // Verweis ins Eingabefeld. Beim Öffnen sind die Features offen, an denen gerade gearbeitet wird.
@@ -10,7 +11,7 @@
 import type { RenderElement } from 'claude-code'
 
 import type { TreeNode } from '../../types'
-import { CHAIN, barOf, nodeRef } from '../work'
+import { CHAIN, NOTHING_OPEN_HINT, barOf, filterLine, filterSwitch, filterTree, nodeRef } from '../work'
 import type { Tab, TabContext } from './tab'
 
 const NODE_TONE: Record<NonNullable<TreeNode['tone']>, { dimColor?: boolean; color?: string }> = {
@@ -89,15 +90,20 @@ export const work: Tab = {
   key: 'work',
   label: 'Arbeit',
   render: c => {
-    const { ui, loaded, notice } = c
-    const { Box, Text } = ui
-    const tree = loaded.work?.tree ?? []
+    const { ui, loaded, notice, filter } = c
+    const { Box, Button, Text } = ui
+    const all = loaded.work?.tree ?? []
+    const tree = filterTree(all, filter)
     return (
       <Box flexDirection="column">
         <Text dimColor wrap="wrap">{CHAIN}</Text>
+        <Box marginTop={1} flexDirection="row" gap={2} flexWrap="wrap">
+          <Text>{filterLine(filter)}</Text>
+          <Button key="filter" label={filterSwitch(filter)} hotkey="f" plain dimColor onPress={c.toggleFilter} />
+        </Box>
 
         <Box flexDirection="column" marginTop={1}>
-          {tree.length === 0 ? <Text dimColor>  keine Features</Text> : null}
+          {all.length === 0 ? <Text dimColor>  keine Features</Text> : tree.length === 0 ? <Text dimColor>{`  ${NOTHING_OPEN_HINT}`}</Text> : null}
           {tree.flatMap(n => treeRows(c, n, 0))}
         </Box>
 

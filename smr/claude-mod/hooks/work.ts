@@ -266,9 +266,10 @@ export function filterTree(ns: TreeNode[], f: WorkFilter): TreeNode[] {
   })
 }
 
-/** Zeile oben im Reiter: welcher Filter gilt und wie man umschaltet. */
-export const filterLine = (f: WorkFilter) =>
-  f === 'open' ? 'Filter: Offen – Erledigtes ausgeblendet. f zeigt alle.' : 'Filter: Alle – Erledigtes ausgegraut. f zeigt nur Offenes.'
+/** Zeile oben im Reiter: welcher Filter gilt … */
+export const filterLine = (f: WorkFilter) => (f === 'open' ? 'Filter: Offen – Erledigtes ausgeblendet.' : 'Filter: Alle – Erledigtes ausgegraut.')
+/** … und wie man umschaltet (Knopf mit der Taste f). */
+export const filterSwitch = (f: WorkFilter) => (f === 'open' ? 'alle zeigen' : 'nur Offenes')
 export const nextFilter = (f: WorkFilter): WorkFilter => (f === 'open' ? 'all' : 'open')
 /** Hinweis, wenn unter „Offen“ nichts mehr steht. */
 export const NOTHING_OPEN_HINT = `${NOTHING_OPEN} · f zeigt alle`

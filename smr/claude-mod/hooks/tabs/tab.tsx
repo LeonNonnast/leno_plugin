@@ -3,7 +3,7 @@
 
 import type { ElementTable, RenderElement } from 'claude-code'
 
-import type { FilesState, Loaded, Target } from '../../types'
+import type { FilesState, Loaded, Target, WorkFilter } from '../../types'
 
 export interface TabContext {
   /** Elemente der Oberfläche, auf der gezeichnet wird. */
@@ -28,6 +28,9 @@ export interface TabContext {
   fill?: (text: string) => void
   /** Nimmt eine Entscheidung an (`leno adr accept <id>`) und lädt danach neu. */
   accept?: (id: string) => void
+  /** Reiter Arbeit: geltender Filter und Umschalten (Knopf mit der Taste f). */
+  filter: WorkFilter
+  toggleFilter: () => void
   /** Ergebnis der letzten Aktion im Bereich, z. B. von „annehmen“. */
   notice?: string
   /** Reiter Architektur: Weg der geöffneten Komponenten, öffnen und zurück. */
