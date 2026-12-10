@@ -1,12 +1,12 @@
 // Mod „Projektübersicht“: zeigt neben dem Chat, was im Repo ansteht, in Reitern (Start, Architektur,
-// Arbeit, Changelog, Dateien, Worktrees). Die Daten kommen aus `leno overview --json` (Kennzahlen,
+// Arbeit, Changelog, Dateien, Worktrees, Abläufe). Die Daten kommen aus `leno overview --json` (Kennzahlen,
 // Konzepte und alle Objekte in einem Aufruf), `leno worktrees --json`, für den Changelog aus
 // `leno changelog --json` (nur solange dieser Reiter offen ist) und für die geänderten Dateien aus
 // `leno files --json`; fehlt leno oder ist es zu alt, steht ein Hinweis da. Der Mod liest keine
 // Markdown-Dateien.
 //
 // Jeder Reiter steht in hooks/tabs/<name>.tsx; hier liegen Laden, Reiterleiste und Tasten
-// (← und → blättern, 1 bis 6 wählen, r lädt neu; im Reiter Architektur Backspace zurück). Neu
+// (← und → blättern, 1 bis 7 wählen, r lädt neu; im Reiter Architektur Backspace zurück). Neu
 // gelesen wird nach jeder Antwort, die geänderten Dateien zusätzlich kurz nach jedem Schreiben
 // einer Datei (Edit, Write).
 //
@@ -14,6 +14,9 @@
 // `leno overview --workspace --json` und zeigt oben rechts eine Auswahl der Repos und „alle“
 // (Feature multi-repo). Ein gewähltes Repo zeigen alle Reiter wie ein einzelnes; bei „alle“ zeigt
 // Start die Summe und jedes Repo.
+//
+// Der Reiter „Abläufe“ liest `leno workflows --json` und `leno skills --json`, sobald er gewählt
+// wird (und beim Neu laden, solange er gewählt ist); die Vorschau fragt `leno workflow render`.
 
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
@@ -26,6 +29,8 @@ import { LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded, judgeOverview
 import { TABS, stepTab } from './tabs'
 import { allRepos, repoPicker } from './tabs/all'
 import { ADR_ID, workOf } from './work'
+import { EMPTY_BUILDER, RENDER_TIMEOUT_MS, addPick, stepHasInput, chooseWorkflow, judgeRender, judgeWorkflows, objectPicks, promptText, renderArgs, skillPicks, stepsOf, toggleMulti, togglePick, withValue } from './workflows'
+import type { Builder } from './workflows'
 import { activeKpi, judgeWorktrees, worktreeRef, worktreesOf } from './worktrees'
 import { ALL, allStatus, chosenRepo, hasChoice, judgeWorkspace, nextWorkspace, prefixOf, refIn, repoDir, workspaceText } from './workspace'
 
@@ -53,6 +58,10 @@ const expandedAtom = atom({ plugin: 'project-overview', key: 'expanded' } as con
 const noticeAtom = atom({ plugin: 'project-overview', key: 'notice' } as const, '')
 /** Reiter Architektur: Weg der geöffneten Komponenten (zuletzt geöffnete zuletzt). */
 const archAtom = atom({ plugin: 'project-overview', key: 'arch' } as const, [] as string[])
+/** Reiter „Abläufe“: Liste aus leno; null, solange sie nicht gelesen ist. */
+const workflowsAtom = atom({ plugin: 'project-overview', key: 'workflows' } as const, null, { shape: 'workflows-1' })
+/** Reiter „Abläufe“: gewählter Ablauf, Schritt, Werte, Kontext und Vorschau. */
+const builderAtom = atom({ plugin: 'project-overview', key: 'builder' } as const, EMPTY_BUILDER, { shape: 'builder-1' })
 
 /**
  * Wurzel des Git-Repos des Arbeitsordners (ohne Git der Arbeitsordner). Quelle ist placeAtom, also
@@ -452,8 +461,11 @@ async function selectRepo($: EngineInterface, path: string): Promise<void> {
   await update($, changelogAtom, () => null)
   await update($, archAtom, () => [])
   await update($, expandedAtom, () => ({}))
+  await update($, workflowsAtom, () => null)
+  await update($, builderAtom, () => EMPTY_BUILDER)
   await clearNotice($)
   await Promise.all([refreshRepo($), refreshChangelog($).catch(() => undefined)])
+  if (await isFlowsTab($)) await refreshWorkflows($)
 }
 
 /** Hängt Text an das Eingabefeld des Chats an; vorhandener Text bleibt, nichts wird abgeschickt. */
@@ -498,20 +510,85 @@ const selectTab = async ($: EngineInterface, n: number) => {
   await update($, tabAtom, () => wrap(n))
   // Der Changelog wird erst gelesen, wenn jemand den Reiter öffnet.
   void refreshChangelog($).catch(() => undefined)
+  if (TABS[wrap(n)]?.key === 'workflows') await refreshWorkflows($).catch(() => undefined)
 }
 
 /** Neu laden von außen (Knopf, Sitzung, Antwort): alte Meldung weg, dann lesen. */
 async function reload($: EngineInterface): Promise<Loaded> {
   await clearNotice($)
   void refreshChangelog($).catch(() => undefined)
-  return refreshAll($)
+  const now = await refreshAll($)
+  if (await isFlowsTab($)) await refreshWorkflows($).catch(() => undefined)
+  return now
+}
+
+// ── Abläufe (Feature workflow-builder) ────────────────────────────────────────
+
+const isFlowsTab = async ($: EngineInterface) => TABS[wrap(await read($, tabAtom))]?.key === 'workflows'
+
+/** Liest Abläufe und Skills des gezeigten Repos; bei „alle“ nichts (der Reiter sagt, dass er ein Repo braucht). */
+async function refreshWorkflows($: EngineInterface): Promise<void> {
+  const mine = epoch
+  const where = await whereOf($)
+  if (where.isAll) return
+  const [wf, sk] = await Promise.all([
+    lenoRun($, ['workflows', '--json'], where.root, LENO_TIMEOUT_MS),
+    lenoRun($, ['skills', '--json'], where.root, LENO_TIMEOUT_MS),
+  ])
+  if (mine !== epoch) return
+  await update($, workflowsAtom, () => judgeWorkflows(wf.run, sk.run))
+}
+
+/** Ändert die Wahl; jede Änderung macht eine alte Vorschau ungültig. */
+const changeBuilder = ($: EngineInterface, f: (b: Builder) => Builder) =>
+  update($, builderAtom, b => ({ ...f(b), preview: undefined }))
+
+/** Der gewählte Ablauf aus der zuletzt gelesenen Liste. */
+async function chosenWorkflow($: EngineInterface) {
+  const b = await read($, builderAtom)
+  return (await read($, workflowsAtom))?.list?.find(w => w.name === b.name)
+}
+
+/** Zählt die Aufrufe von `leno workflow render`; nur der zuletzt gestartete darf die Vorschau füllen. */
+let renderSeq = 0
+
+/** Geht zu einem Schritt; in der Vorschau setzt leno den Prompt zusammen. */
+async function setStep($: EngineInterface, n: number): Promise<void> {
+  const w = await chosenWorkflow($)
+  if (!w) return
+  const steps = stepsOf(w)
+  const step = Math.min(Math.max(n, 0), steps.length - 1)
+  await changeBuilder($, b => ({ ...b, step }))
+  if (steps[step] !== 'preview') return
+  const b = await read($, builderAtom)
+  const args = renderArgs(w, b)
+  const mine = epoch
+  const request = ++renderSeq
+  await update($, builderAtom, x => ({ ...x, preview: { notes: [], isLoading: true, request } }))
+  const ran = await lenoRun($, args, (await whereOf($)).root, RENDER_TIMEOUT_MS)
+  if (mine !== epoch) return
+  // Nur der eigene Lauf, und nur, wenn sich die Wahl inzwischen nicht geändert hat: Jede Änderung
+  // verwirft die Vorschau, ein neuer Lauf bekommt eine neue Kennung.
+  await update($, builderAtom, x => (x.preview?.isLoading && x.preview.request === request ? { ...x, preview: judgeRender(ran.run) } : x))
+}
+
+/** Legt den Prompt der Vorschau ins Eingabefeld; abgeschickt wird nie von selbst (AC-12). */
+async function fillPrompt($: EngineInterface): Promise<void> {
+  const p = (await read($, builderAtom)).preview
+  if (p?.prompt) await fillChat($, promptText(p))
+}
+
+/** Ändert den Kontext des gewählten Ablaufs. */
+async function withWorkflow($: EngineInterface, f: (w: NonNullable<Awaited<ReturnType<typeof chosenWorkflow>>>, b: Builder) => Builder): Promise<void> {
+  const w = await chosenWorkflow($).catch(() => undefined)
+  if (w) await changeBuilder($, b => f(w, b)).catch(() => undefined)
 }
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'project-overview',
-      description: 'Projektübersicht neben dem Chat öffnen: Start, Architektur, Arbeit, Changelog, Dateien, Worktrees',
+      description: 'Projektübersicht neben dem Chat öffnen: Start, Architektur, Arbeit, Changelog, Dateien, Worktrees, Abläufe',
     })
     const started = await next(e)
     void reload($).catch(() => undefined)
@@ -544,7 +621,9 @@ export const register: Register = on => {
   })
 
   // ← und → blättern durch die Reiter, solange der Bereich die Tasten hat.
-  on('ui.key', { component: 'Pane', requestId: PANE, key: ['left', 'right'] }, async ($, e) => {
+  on('ui.key', { component: 'Pane', requestId: PANE, key: ['left', 'right'] }, async ($, e, next) => {
+    // Im Reiter „Abläufe“ bewegen ← und → in einem Textfeld den Cursor.
+    if ((await isFlowsTab($)) && stepHasInput(await chosenWorkflow($), await read($, builderAtom))) return next(e)
     await selectTab($, stepTab(wrap(await read($, tabAtom)), e.key === 'left' ? 'left' : 'right'))
     return {}
   })
@@ -622,6 +701,31 @@ export const register: Register = on => {
     const at = wrap(await read($, tabAtom))
     const tab = TABS[at]!
     const chosen = await read($, expandedAtom)
+    const flowsData = tab.key === 'workflows' ? await read($, workflowsAtom) : null
+    const builder = await read($, builderAtom)
+    const flows = flowsData
+      ? {
+          data: flowsData,
+          builder,
+          choose: (name: string) =>
+            void (async () => {
+              const w = (await read($, workflowsAtom))?.list?.find(x => x.name === name)
+              if (w) await update($, builderAtom, () => chooseWorkflow(w))
+            })().catch(() => undefined),
+          setStep: (n: number) => void setStep($, n).catch(() => undefined),
+          setValue: (field: string, value: string) => void withWorkflow($, (w, b) => withValue(w, b, field, value)),
+          toggleValue: (field: string, value: string) =>
+            void withWorkflow($, (w, b) => {
+              const fd = w.fields.find(x => x.name === field)
+              return fd ? withValue(w, b, field, toggleMulti(fd, b.values[field], value)) : b
+            }),
+          toggleSkill: (name: string) => void withWorkflow($, (w, b) => ({ ...b, skills: togglePick(skillPicks(w, b), name) })),
+          addSkill: (name: string) => void withWorkflow($, (w, b) => ({ ...b, skills: addPick(skillPicks(w, b), name) })),
+          toggleObject: (path: string) => void withWorkflow($, (w, b) => ({ ...b, objects: togglePick(objectPicks(w, b), path) })),
+          addObject: (path: string) => void withWorkflow($, (w, b) => ({ ...b, objects: addPick(objectPicks(w, b), path) })),
+          fill: () => void fillPrompt($).catch(() => undefined),
+        }
+      : undefined
     const ref = refIn(prefix)
     let body
     if (choice && isAll) body = allRepos(ui, choice, tab.key, path => void selectRepo($, path).catch(() => undefined))
@@ -642,6 +746,7 @@ export const register: Register = on => {
         changelog: tab.key === 'changelog' ? await read($, changelogAtom) : null,
         prefix,
         notice: await read($, noticeAtom),
+        ...(flows ? { flows } : {}),
         arch: {
           path: await read($, archAtom),
           open: key => void update($, archAtom, p => archOpen(v?.architecture, p, key)),

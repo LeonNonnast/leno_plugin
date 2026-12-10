@@ -267,6 +267,69 @@ export type ChangelogData = {
 /** Was der Reiter „Changelog“ zuletzt gelesen hat; beides, wenn ein späteres Lesen fehlschlug. */
 export type ChangelogState = { data?: ChangelogData; problem?: string }
 
+/** Ein Feld eines Ablaufs aus `leno workflows --json` (leno.workflows/1), geprüft. */
+export type WorkflowField = {
+  name: string
+  label: string
+  kind: 'line' | 'text' | 'choice' | 'feature' | 'intent' | 'task' | 'execution' | 'branch'
+  /** Schritt im Reiter „Abläufe“. */
+  step: 'select' | 'kind' | 'execution' | 'finish'
+  isRequired: boolean
+  isMultiple: boolean
+  default: string
+  /** Möglichkeiten (choice, execution, Auswahl aus leno). */
+  options: { value: string; label: string }[]
+  /** Warum eine Auswahl aus leno leer ist (z. B. keine offenen Tasks). */
+  hint: string
+}
+
+/** Ein Ablauf des Workflow-Builders. */
+export type Workflow = {
+  name: string
+  title: string
+  description: string
+  /** Repo-eigener Ablauf (sonst aus dem Leno Guide). */
+  isOwn: boolean
+  path: string
+  /** Setzt etwas um: Abschluss-Standard im Prompt. */
+  isImplementing: boolean
+  fields: WorkflowField[]
+  skills: string[]
+  objects: string[]
+}
+
+/** Ein verfügbarer Skill aus `leno skills --json`. */
+export type SkillInfo = { name: string; description: string; from: string }
+
+/** Reiter „Abläufe“: die Liste aus leno oder der Grund, warum es keine gibt. */
+export type WorkflowsState = {
+  list?: Workflow[]
+  skills?: SkillInfo[]
+  /** Prüfmeldungen zu repo-eigenen Abläufen, mit Datei und Zeile. */
+  findings: string[]
+  problem?: string
+}
+
+/** Ein Skill oder eine Datei im Kontext, an- oder abgewählt. */
+export type Pick = { name: string; isOn: boolean }
+
+/** Vorschau: der Prompt aus `leno workflow render` mit Hinweisen, oder die Meldung von leno. */
+/** Vorschau; `request` kennzeichnet den Lauf von `leno workflow render`, der sie füllen darf. */
+export type Preview = { prompt?: string; notes: string[]; problem?: string; isLoading?: boolean; request?: number }
+
+/** Was im Reiter „Abläufe“ gerade gewählt ist. */
+export type Builder = {
+  /** Name des Ablaufs; leer, solange keiner gewählt ist. */
+  name: string
+  /** Schritt (Index in den Schritten des Ablaufs). */
+  step: number
+  values: Record<string, string>
+  /** Kontext; null heißt: wie der Ablauf ihn vorauswählt. */
+  skills: Pick[] | null
+  objects: Pick[] | null
+  preview?: Preview
+}
+
 declare module 'claude-code' {
   interface PluginState {
     'project-overview': {
@@ -283,6 +346,9 @@ declare module 'claude-code' {
       expanded: Record<string, boolean>
       notice: string
       arch: string[]
+      /** Reiter „Abläufe“: Liste aus leno und was gerade gewählt ist. */
+      workflows: Shaped<WorkflowsState | null>
+      builder: Shaped<Builder>
     }
   }
 }
