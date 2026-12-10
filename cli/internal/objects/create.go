@@ -91,6 +91,11 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 	} else {
 		dir = path.Dir(ConfigPath(ctx.Config, spec.FileKey))
 	}
+	if o.Dir != "" && spec.DirKey != "" {
+		// Ein Objekt mit eigenem Ablageordner wird dort erkannt und gezählt;
+		// außerhalb fände leno es nicht, und Kennungen könnten doppelt vergeben werden.
+		return "", fmt.Errorf("--dir gilt nur für concept; „%s“ liegt immer in %s (leno.yaml: %s).", typ, dir, spec.DirKey)
+	}
 	if o.Dir != "" {
 		d, ok := cleanRel(filepath.ToSlash(o.Dir))
 		if !ok {
@@ -127,12 +132,7 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 			var err error = errors.New("")
 			if spec.NextID != nil {
 				// z. B. über alle Branches; ohne Git zählt nur der Ordner.
-				// Mit --dir wird im Zielordner gezählt.
-				cfg := *ctx.Config
-				if spec.DirKey != "" {
-					setConfigPath(&cfg, spec.DirKey, dir)
-				}
-				id, err = spec.NextID(ctx.Root, &cfg)
+				id, err = spec.NextID(ctx.Root, ctx.Config)
 			}
 			if err != nil {
 				if id, err = nextInDir(ctx.Root, dir, spec.Prefix); err != nil {
@@ -366,18 +366,4 @@ func contains(list []string, s string) bool {
 		}
 	}
 	return false
-}
-
-// setConfigPath ist das Gegenstück zu ConfigPath für die Ordner-Schlüssel.
-func setConfigPath(c *intent.Config, key, v string) {
-	switch key {
-	case "intents_dir":
-		c.IntentsDir = v
-	case "features_dir":
-		c.FeaturesDir = v
-	case "adr_dir":
-		c.AdrDir = v
-	case "trd_dir":
-		c.TrdDir = v
-	}
 }

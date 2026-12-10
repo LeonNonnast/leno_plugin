@@ -51,9 +51,9 @@ func TestNewRejectsUnsafeInput(t *testing.T) {
 		{[]string{"feature", "--title", "x", "--type", "bugfix"}, "nur für Intents"},
 		{[]string{"intent", "--title", "x", "--set", "owner=a\nfeature: y"}, "einzelne Zeile"},
 		{[]string{"adr", "--title", "b", "--id", "ADR-00001"}, "gibt es schon"},
-		{[]string{"feature", "--title", "T", "--dir", ".git/hooks"}, "versteckten Ordner"},
-		{[]string{"feature", "--title", "T", "--dir", "docs/.x"}, "versteckten Ordner"},
-		{[]string{"feature", "--title", "T", "--dir", "link/sub"}, "Link"},
+		{[]string{"concept", "--dir", ".git/hooks"}, "versteckten Ordner"},
+		{[]string{"concept", "--dir", "docs/.x"}, "versteckten Ordner"},
+		{[]string{"concept", "--dir", "link/sub"}, "Link"},
 	} {
 		code, out, errOut := call(append([]string{"--root", dir, "new"}, c.args...)...)
 		if code != 1 || out != "" || !strings.Contains(errOut, c.msg) {
@@ -65,17 +65,32 @@ func TestNewRejectsUnsafeInput(t *testing.T) {
 	}
 }
 
-func TestNewIntentCountsInDir(t *testing.T) {
-	if _, err := exec.LookPath("git"); err != nil {
-		t.Skip("git fehlt")
-	}
+// --dir gilt nur für concept: Feature, Intent und ADR liegen immer in ihrem
+// Ablageordner, damit leno objects, validate und der Hook sie finden und
+// keine Kennung doppelt vergeben wird.
+func TestNewDirOnlyForConcept(t *testing.T) {
 	dir := t.TempDir()
-	exec.Command("git", "init", "-q", "-b", "main", dir).Run()
-	os.MkdirAll(filepath.Join(dir, "plans"), 0o755)
-	os.WriteFile(filepath.Join(dir, "plans", "I-0007-alt.md"), nil, 0o644)
-	code, out, errOut := call("--root", dir, "new", "intent", "--title", "Neu", "--dir", "plans")
-	if code != 0 || out != "plans/I-0008-neu.md\n" {
+	for _, title := range []string{"Eins", "Zwei"} {
+		if code, _, errOut := call("--root", dir, "new", "intent", "--title", title); code != 0 {
+			t.Fatalf("intent %s: %s", title, errOut)
+		}
+	}
+	for _, typ := range []string{"intent", "feature", "adr"} {
+		code, out, errOut := call("--root", dir, "new", typ, "--title", "Drei", "--dir", "plans")
+		if code != 1 || out != "" || !strings.Contains(errOut, "--dir gilt nur für concept") {
+			t.Errorf("%s: code=%d out=%q err=%q", typ, code, out, errOut)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(dir, "plans")); !os.IsNotExist(err) {
+		t.Error("Ordner plans angelegt")
+	}
+	code, out, errOut := call("--root", dir, "new", "intent", "--title", "Drei")
+	if code != 0 || out != "docs/intents/I-0003-drei.md\n" {
 		t.Fatalf("code=%d out=%q err=%q", code, out, errOut)
+	}
+	_, js, _ := call("--root", dir, "objects", "--json")
+	if strings.Count(js, `"I-0001"`) > 1 {
+		t.Errorf("I-0001 doppelt:\n%s", js)
 	}
 }
 
