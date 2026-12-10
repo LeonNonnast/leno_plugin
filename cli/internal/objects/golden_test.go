@@ -164,8 +164,15 @@ func TestConflictAndConfig(t *testing.T) {
 			t.Errorf("Meldung fehlt: %q\n%s", want, got)
 		}
 	}
-	if len(ix.Objects) != 1 || ix.Objects[0].ID != "ADR-0002" || ix.Objects[0].Type != "adr" {
+	if adrs := ix.OfType("adr"); len(adrs) != 1 || adrs[0].ID != "ADR-0002" || len(ix.OfType("feature")) != 0 {
 		t.Errorf("nur ADR-0002 (per Kopf) erwartet: %+v", ix.Objects)
+	}
+	// Zwei Konzepte im selben Ordner: Widerspruch nach ADR-0003, das erste gilt.
+	if c := ix.OfType("concept"); len(c) != 1 || c[0].Path != "other/CONCEPT.md" {
+		t.Errorf("ein Konzept in other/ erwartet: %+v", c)
+	}
+	if !strings.Contains(got, "other/idea.md:4: Kennung other gibt es schon in other/CONCEPT.md.") {
+		t.Errorf("Widerspruch zweier Konzepte fehlt:\n%s", got)
 	}
 }
 

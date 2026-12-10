@@ -27,6 +27,38 @@ type Context struct {
 	Config *intent.Config
 	// ConfigText ist der Inhalt von leno.yaml; leer, wenn es keine gibt.
 	ConfigText string
+	// RepoName ist der Name des Repos: der Ordner des Haupt-Checkouts, auch
+	// in einem Worktree (Titel eines Konzepts im Stamm, Feature overview-start).
+	RepoName string
+}
+
+// repoName liefert den Ordnernamen des Haupt-Checkouts. In einem Worktree
+// ist .git eine Datei „gitdir: <haupt>/.git/worktrees/<name>“; dann gilt der
+// Ordner über diesem .git. Sonst der Name der Wurzel selbst.
+func repoName(root string) string {
+	abs, err := filepath.Abs(root)
+	if err != nil {
+		abs = root
+	}
+	name := filepath.Base(abs)
+	raw, err := os.ReadFile(filepath.Join(abs, ".git"))
+	if err != nil {
+		return name
+	}
+	line := strings.TrimSpace(strings.SplitN(string(raw), "\n", 2)[0])
+	dir, ok := strings.CutPrefix(line, "gitdir:")
+	if !ok {
+		return name
+	}
+	dir = filepath.Clean(strings.TrimSpace(dir))
+	if !filepath.IsAbs(dir) {
+		dir = filepath.Join(abs, dir)
+	}
+	// <haupt>/.git/worktrees/<name>
+	if parent := filepath.Dir(dir); filepath.Base(parent) == "worktrees" && filepath.Base(filepath.Dir(parent)) == ".git" {
+		return filepath.Base(filepath.Dir(filepath.Dir(parent)))
+	}
+	return name
 }
 
 // ConfigLine liefert die Zeile eines Schlüssels der obersten Ebene in leno.yaml (0: fehlt).
@@ -112,7 +144,7 @@ func normalize(s string) string { return pytext.UniversalNewlines(pytext.TrimBOM
 // Open liest Wurzel und leno.yaml. Ohne leno.yaml gelten die Standardwerte;
 // eine fehlerhafte leno.yaml ergibt eine Meldung und ebenfalls die Standardwerte.
 func Open(root string) (*Context, []Finding) {
-	ctx := &Context{Root: root}
+	ctx := &Context{Root: root, RepoName: repoName(root)}
 	raw, err := os.ReadFile(filepath.Join(root, "leno.yaml"))
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return withDefaults(ctx), []Finding{{Path: "leno.yaml", Kind: Error, Message: "leno.yaml nicht lesbar: " + err.Error()}}
@@ -360,7 +392,8 @@ func references(ix *Index) []Relation {
 // configTargets meldet Pfade aus leno.yaml, die es nicht gibt (nur Schlüssel,
 // die in leno.yaml stehen und ein Adapter nutzt). Ein fehlender Ordner ist
 // nur ein Hinweis: Ein frisch eingerichtetes Repo hat noch keine Objekte
-// (Grenzfall „Kein Objekt eines Typs im Repo“). Eine fehlende Datei ist ein Fehler.
+// (Grenzfall „Kein Objekt eines Typs im Repo“); ebenso ein fehlendes Konzept
+// (overview-start, „Repo ohne Konzept“). Eine andere fehlende Datei ist ein Fehler.
 func configTargets(ctx *Context, readable []*Adapter) []Finding {
 	if ctx.ConfigText == "" {
 		return nil
@@ -377,8 +410,8 @@ func configTargets(ctx *Context, readable []*Adapter) []Finding {
 			p := ConfigPath(ctx.Config, k)
 			if _, err := os.Stat(filepath.Join(ctx.Root, filepath.FromSlash(p))); err != nil {
 				kind := Error
-				if strings.HasSuffix(k, "_dir") {
-					kind = Hint
+				if strings.HasSuffix(k, "_dir") || k == "concept" {
+					kind = Hint // noch nicht angelegt; Konzept mit leno new concept
 				}
 				out = append(out, Finding{Path: "leno.yaml", Line: line, Kind: kind,
 					Message: fmt.Sprintf("%s verweist auf „%s“, das es im Repo nicht gibt.", k, p)})

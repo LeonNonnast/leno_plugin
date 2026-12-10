@@ -65,8 +65,8 @@ func TestObjectsByTypeAsList(t *testing.T) {
   ]`) {
 		t.Fatalf("code=%d\n%s", code, out)
 	}
-	if code, _, errOut := call("--root", dir, "objects", "--type", "concept"); code != 2 || !strings.Contains(errOut, "möglich: adr, feature, intent") {
-		t.Errorf("concept hat noch keinen Adapter: code=%d %s", code, errOut)
+	if code, _, errOut := call("--root", dir, "objects", "--type", "gibtsnicht"); code != 2 || !strings.Contains(errOut, "möglich: adr, concept, feature, intent") {
+		t.Errorf("unbekannter Typ: code=%d %s", code, errOut)
 	}
 	if code, _, errOut := call("--root", dir, "objects", "--yaml"); code != 2 || !strings.Contains(errOut, "leno help") {
 		t.Errorf("code=%d %s", code, errOut)

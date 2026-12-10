@@ -121,8 +121,8 @@ test('Modell: die echte Ausgabe von leno (Golden-Datei) ergibt Kennzahlen und Gr
   const o = parseObjects(JSON.stringify(GOLDEN)).objects!
   expect(o.items.length).toBe(GOLDEN.objects.length)
   const v = viewOf(o)
-  expect(v.kpis.map(k => `${k.value} ${k.label}`)).toEqual(['4 Features', '2 Entscheidungen', '2 offene Arbeit', '12 Prüfmeldungen'])
-  expect(v.groups.map(g => g.key)).toEqual(['features', 'adrs', 'work', 'hints'])
+  expect(v.kpis.map(k => `${k.value} ${k.label}`)).toEqual(['4 Vorhaben', '4 Features', '2 Entscheidungen', '2 offene Arbeit', '32 Prüfmeldungen'])
+  expect(v.groups.map(g => g.key)).toEqual(['concepts', 'features', 'adrs', 'work', 'hints'])
   const export_ = v.groups.find(g => g.key === 'features')!.rows.find(r => r.key === 'feature:export')!
   expect(export_.note).toBe('3 Kriterien · dazu: I-0001 (in Arbeit)')
   const work = v.groups.find(g => g.key === 'work')!

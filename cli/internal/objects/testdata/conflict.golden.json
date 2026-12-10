@@ -2,14 +2,16 @@
   "format": "leno.objects/1",
   "types": [
     "adr",
+    "concept",
     "feature",
     "intent"
   ],
   "counts": {
     "adr": 1,
+    "concept": 1,
     "feature": 0,
     "intent": 0,
-    "findings": 2
+    "findings": 15
   },
   "objects": [
     {
@@ -19,6 +21,30 @@
       "path": "docs/shared/ADR-0002-chosen.md",
       "line": 4,
       "status": "vorgeschlagen"
+    },
+    {
+      "type": "concept",
+      "id": "other",
+      "title": "Anderes",
+      "path": "other/CONCEPT.md",
+      "line": 1,
+      "folder": "other",
+      "depth": 1,
+      "kind": null,
+      "uses": [],
+      "idea": {
+        "text": "Eins.",
+        "problem": "",
+        "goal": "Eins.",
+        "line": 3
+      },
+      "sections": [
+        {
+          "name": "Ziel",
+          "line": 3,
+          "text": "Eins."
+        }
+      ]
     }
   ],
   "relations": [],
@@ -34,6 +60,84 @@
       "line": 3,
       "kind": "hint",
       "message": "intents_dir verweist auf „docs/plans“, das es im Repo nicht gibt."
+    },
+    {
+      "path": "other/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Lösungsansatz“ fehlt."
+    },
+    {
+      "path": "other/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Mission“ fehlt."
+    },
+    {
+      "path": "other/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Nutzen und Mehrwert“ fehlt."
+    },
+    {
+      "path": "other/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Problem“ fehlt."
+    },
+    {
+      "path": "other/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Strategie“ fehlt."
+    },
+    {
+      "path": "other/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Vision“ fehlt."
+    },
+    {
+      "path": "other/idea.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Lösungsansatz“ fehlt."
+    },
+    {
+      "path": "other/idea.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Mission“ fehlt."
+    },
+    {
+      "path": "other/idea.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Nutzen und Mehrwert“ fehlt."
+    },
+    {
+      "path": "other/idea.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Problem“ fehlt."
+    },
+    {
+      "path": "other/idea.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Strategie“ fehlt."
+    },
+    {
+      "path": "other/idea.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Vision“ fehlt."
+    },
+    {
+      "path": "other/idea.md",
+      "line": 4,
+      "kind": "error",
+      "message": "Kennung other gibt es schon in other/CONCEPT.md."
     }
   ]
 }

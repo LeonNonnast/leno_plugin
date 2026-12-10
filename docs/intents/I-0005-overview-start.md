@@ -15,7 +15,7 @@ tasks:
     title: Objekttyp Konzept vollständig, mit Titelregel, Ordnertiefe und Idee
     duties: [test]
     covers: [AC-03, AC-06, AC-08]
-    status: open
+    status: done
   - id: T3
     title: leno overview --json liefert Kennzahlen und Konzepte in einem Aufruf
     duties: [test, "file:smr/contract/README.md"]
