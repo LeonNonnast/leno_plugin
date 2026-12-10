@@ -28,6 +28,9 @@ Ein Agenten-Hook fragt `leno` vor jeder Dateiänderung, ob ein Intent aktiv ist.
 ### Prüfung bei Commit und in der CI
 Die bestehenden Regeln aus [leno-intent](../../leno-guide/skills/leno-intent/SKILL.md) laufen über dieselbe CLI: beim Commit über den Git-Hook, in der CI über alle Commits eines PRs. Die Logik lebt in `leno` ([ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md)).
 
+### Nacharbeit an erledigten Intents
+Ein erledigter oder abgebrochener Intent bleibt, wie er ist; neue Arbeit dazu, etwa ein Befund aus dem Review nach dem Merge, bekommt einen Folge-Intent, der den erledigten verlinkt (Vorschlag, offen). `leno intent new --followup I-xxxx "Titel"` legt ihn an und übernimmt das Feature des erledigten Intents. Die Commit-Prüfung lehnt einen Commit, der auf dem Branch eines erledigten Intents arbeitet oder eine Task-Zeile zu ihm trägt, weiter ab, nennt aber genau diesen Weg; eine begründete Ausnahme (`Leno-Exempt`) bleibt der Notausgang, etwa für eine reine Statuskorrektur nach dem Merge.
+
 ### Hinweis beim Sitzungsstart
 Zu Beginn einer Sitzung zeigt `leno` den Stand des Branches, z. B. „kein Intent aktiv“ oder „I-0002, T1 offen“.
 
@@ -45,6 +48,9 @@ Nicht dazu: Planung und Inhalt der Intents (bleibt beim Skill), Darstellung in M
 - AC-09: Beim Sitzungsstart erscheint der Stand des Branches als Hinweis.
 - AC-10: Jede genutzte Ausnahme (`Leno-Exempt`) ist im Stand sichtbar.
 - AC-11: Jede Meldung nennt in Alltagssprache den nächsten Schritt; auf Wunsch liefert jeder Befehl dieselbe Auskunft maschinenlesbar.
+- AC-12 (Vorschlag, offen): Arbeitet ein Commit auf dem Branch eines erledigten oder abgebrochenen Intents oder trägt er eine Task-Zeile zu einem solchen Intent, nennt die Ablehnung als nächsten Schritt einen Folge-Intent mit `leno intent new --followup <kennung>` und die begründete Ausnahme als Notausgang.
+- AC-13: `leno intent new --followup <kennung>` legt einen Intent an, der im Abschnitt „Bezug und Änderung“ auf den erledigten Intent verweist und ohne `--feature` dessen Feature übernimmt; einen unbekannten oder noch nicht erledigten Intent lehnt es ab, ohne etwas anzulegen.
+- AC-14: Wird ein Commit mit `git commit --amend` ergänzt, zählt die Commit-Prüfung für die Pflichten eines Tasks alle Dateien des ganzen Commits, nicht nur die neu hinzugefügten; kann `leno` ein Amend nicht erkennen, nennt die Meldung zu L3 diesen Fall und den Ausweg.
 
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |
@@ -55,7 +61,9 @@ Nicht dazu: Planung und Inhalt der Intents (bleibt beim Skill), Darstellung in M
 | Branch ohne Intent-ID, detached HEAD | gilt als „kein Intent aktiv“; Meldung nennt den Befehl zum Anlegen |
 | Branch fällt unter `exempt_branches` | keine Sperre, keine Prüfung; im Stand als Ausnahme sichtbar |
 | Branch nennt einen Intent, den es nicht gibt | Prüfung und Sperre melden den fehlenden Intent und den Befehl zum Anlegen |
-| Intent ist `done` oder `cancelled` | gilt nicht als aktiv; neue Änderungen brauchen einen neuen Intent |
+| Intent ist `done` oder `cancelled` | gilt nicht als aktiv; neue Änderungen brauchen einen neuen Intent, Nacharbeit einen Folge-Intent (`--followup`, Vorschlag, offen) |
+| Folge-Intent zu einem Intent, der noch `in_progress` oder `review` ist | wird abgelehnt; die Meldung nennt den Branch des Intents, auf dem weitergearbeitet wird |
+| `git commit --amend` ergänzt die Task-Zeile oder eine Datei | geprüft wird der ganze Commit gegen seinen Vorgänger, wie später in der CI |
 | Ausnahme per `Leno-Exempt` | wird angenommen, aber im Stand sichtbar gemacht |
 | Änderung über die Shell statt über Datei-Werkzeuge | der Hook greift nicht; Commit- und CI-Prüfung bleiben das Sicherheitsnetz |
 | `leno` fehlt oder bricht ab | Hook meldet das verständlich und lässt die Änderung durch (Vorschlag, offen); Commit- und CI-Prüfung bleiben das Sicherheitsnetz |
@@ -78,6 +86,7 @@ Nicht dazu: Planung und Inhalt der Intents (bleibt beim Skill), Darstellung in M
 - Offen: Welche Befehle meint AC-11 mit „jeder Befehl“? Vorschlag, umgesetzt: alle Befehle, die Auskunft geben (`intent new`, `current`, `guard`, `status`, `next-id`, `validate`, `check`), haben `--json`; die Hooks antworten ohnehin als JSON.
 - Offen: Verhalten, wenn `leno` fehlt oder abbricht – Vorschlag, umgesetzt: warnen und durchlassen, weil Commit- und CI-Prüfung ohnehin greifen und ein kaputtes Werkzeug die Arbeit nicht anhalten soll – Leon entscheidet.
 - Offen: Die Commit-Prüfung (L7) sucht Features nur in `features_dir`, `leno validate` auch über Kopf und Ablage-Konvention. Damit `leno intent new` keinen Intent anlegt, den die Commit-Prüfung ablehnt, nimmt es mit `--feature` nur Features aus `features_dir` an (Vorschlag, offen; betrifft AC-03 bei mehreren Ablagen).
+- Offen: Nacharbeit an erledigten Intents über einen Folge-Intent statt Wiederöffnen oder Ausnahme (Vorschlag, offen, siehe „Nacharbeit an erledigten Intents“ und [leno-intent](../../leno-guide/skills/leno-intent/SKILL.md)). Wiederöffnen hieße, dass ein schon gemergter Intent wieder Arbeit sammelt; die Ausnahme macht die Nacharbeit im Stand unsichtbar. Ob der Verweis ein eigenes Feld im Kopf bekommt (z. B. `followup:`), ist offen; vorerst steht er als Link im Text – Leon entscheidet.
 - Offen: Mehrere Ablagen in einem Repo – wie werden sie benannt, und gilt eine ID-Folge für alle?
 - Offen: Wem gehört die Einrichtung im Zielprojekt (Hooks, CI, `leno.yaml`)? Vorschlag: Feature [Installation](F-0004-installation.md) oder eigenes Feature „Projekt einrichten“.
 - Offen: endgültige Befehlsnamen; lädt Codex Hooks aus Plugins (ungeprüft, betrifft AC-06 und AC-09)?

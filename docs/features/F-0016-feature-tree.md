@@ -74,6 +74,7 @@ Nicht dazu gehören: Suche im Baum, Ablehnen oder Umschreiben von Entscheidungen
 - AC-12: Nach dem Annehmen nennt `leno adr accept` den nächsten Schritt: auf einem Branch mit aktivem Intent „committen mit `Task: I-xxxx/Tn`“, auf der Basis oder ohne aktiven Intent die Anweisung für einen kurzen Branch mit begründeter Ausnahme; mit `--json` im Feld `next`. Es committet nie selbst.
 - AC-13: Hat das Annehmen im Mod eine Änderung ohne aktiven Intent hinterlassen, zeigt der Mod den nächsten Schritt aus `leno` und den Knopf [Commit-Anweisung in den Chat], der die Anweisung ins Eingabefeld legt, ohne abzuschicken.
 - AC-14: Die Tests des Mods zeigen den Baum mit Gruppen, Filter und Details aus der echten Ausgabe von `leno` für dieses Repo.
+- AC-15: Die Testdaten des Mods aus `leno show` für dieses Repo hängen nicht von den gerade vorhandenen lokalen Branches ab: Sie entstehen ohne Branch-Liste, und dieselben Dateien ergeben dieselben Testdaten.
 
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |
