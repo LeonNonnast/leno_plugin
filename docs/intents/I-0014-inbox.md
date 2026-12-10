@@ -20,7 +20,7 @@ tasks:
     title: Skill leno-guide weist den Agenten an, Behinderungen durch Skill oder leno selbst zu erfassen, Feedback zum Plugin ohne Projektinhalte
     duties: ["file:leno-guide/skills/leno-guide/SKILL.md"]
     covers: [AC-05]
-    status: open
+    status: done
   - id: T4
     title: Kennzahl „Eingang n neu“ auf der Startseite und Reiter „Eingang“ im Mod
     duties: [test]
@@ -45,4 +45,4 @@ Abhängigkeit: beginnt nach [I-0013](I-0013-workflow-builder.md), weil das Abarb
 ## Offene Arbeitsfragen
 - Den Ort des Marketplace-Repos kennt `leno` erst mit der [Installation](../features/F-0004-installation.md); bis dahin eine Nutzereinstellung (Vorschlag, offen, siehe Feature).
 - Eingangseinträge als Planungsdateien der Leno-Prüfung (`inbox_dir` wie `intents_dir`) ändern die Prüfregel L1 (Vorschlag, offen; betrifft [intent-workflow](../features/F-0005-intent-workflow.md)).
-- T3 braucht die `SKILL.md` des Skills leno-guide, die es noch nicht gibt; T3 legt sie an, falls sie bis dahin fehlt.
+- T3 hat die `SKILL.md` des Skills leno-guide angelegt; `references/session-start.md` folgt weiterhin.
