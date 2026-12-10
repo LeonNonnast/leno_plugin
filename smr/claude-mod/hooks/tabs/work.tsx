@@ -138,7 +138,7 @@ export const work: Tab = {
   key: 'work',
   label: 'Arbeit',
   render: c => {
-    const { ui, loaded, notice, filter } = c
+    const { ui, loaded, notice, instruction, fill, filter } = c
     const { Box, Button, Text } = ui
     const all = loaded.work?.tree ?? []
     const tree = filterTree(all, filter)
@@ -156,12 +156,15 @@ export const work: Tab = {
         </Box>
 
         {notice ? (
-          <Box marginTop={1}>
+          <Box marginTop={1} flexDirection="column">
             <Text wrap="wrap">{notice}</Text>
+            {instruction && fill ? (
+              <Button key="commit-instruction" label="Commit-Anweisung in den Chat" plain onPress={() => fill(instruction)} />
+            ) : null}
           </Box>
         ) : null}
         <Text dimColor wrap="wrap">
-          ▸ und ▾ klappen auf und zu. Klick auf eine Entscheidung, einen Intent oder eine offene Frage zeigt die Details; dort legt „@ in den Chat“ den Verweis ins Eingabefeld, „bearbeiten“ eine fertige Anweisung, „annehmen“ setzt die Entscheidung auf angenommen. Klick auf ein Kriterium oder einen Task legt einen Verweis ins Eingabefeld. Abgeschickt wird erst von dir.
+          ▸ und ▾ klappen auf und zu. Klick auf eine Entscheidung, einen Intent oder eine offene Frage zeigt die Details; dort legt „@ in den Chat“ den Verweis ins Eingabefeld, „bearbeiten“ eine fertige Anweisung, „annehmen“ setzt die Entscheidung auf angenommen und nennt den nächsten Schritt; ohne aktiven Intent legt „Commit-Anweisung in den Chat“ die Anweisung dafür ins Eingabefeld. Klick auf ein Kriterium oder einen Task legt einen Verweis ins Eingabefeld. Abgeschickt wird erst von dir.
         </Text>
       </Box>
     )

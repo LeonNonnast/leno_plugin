@@ -20,11 +20,11 @@ import type { EngineInterface, Register, Timer } from 'claude-code'
 import type { FilesState, Loaded, Place, ShowState, Target, TreeNode, WorkFilter } from '../types'
 import { FILES_LIMIT, FILES_TIMEOUT_MS, FLASH_MS, SETTLE_MS, judgeFiles, nextFiles, relativeTo } from './files'
 import type { FilesRun } from './files'
-import { LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded, judgeOverview, lenoMissing, lenoNotInPath, lenoOldFor, lenoOldWithOther, plainText, refOf, str, viewOf } from './model'
+import { LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded, judgeOverview, lenoMissing, lenoNotInPath, lenoOldWithOther, plainText, refOf, viewOf } from './model'
 import { TABS, stepTab } from './tabs'
 import { allRepos, repoPicker } from './tabs/all'
 import { SHOW_TIMEOUT_MS, judgeShow } from './show'
-import { ADR_ID, SHOW_ID, nextFilter, workOf } from './work'
+import { ADR_ID, SHOW_ID, acceptedText, judgeAccept, nextFilter, workOf } from './work'
 import { activeKpi, judgeWorktrees, worktreeRef, worktreesOf } from './worktrees'
 import { ALL, allStatus, chosenRepo, hasChoice, judgeWorkspace, nextWorkspace, prefixOf, refIn, repoDir, workspaceText } from './workspace'
 
@@ -48,6 +48,8 @@ const tabAtom = atom({ plugin: 'project-overview', key: 'tab' } as const, 0)
 const expandedAtom = atom({ plugin: 'project-overview', key: 'expanded' } as const, {})
 /** Ergebnis der letzten Aktion im Bereich (z. B. „annehmen“). */
 const noticeAtom = atom({ plugin: 'project-overview', key: 'notice' } as const, '')
+/** Commit-Anweisung nach „annehmen“ ohne aktiven Intent (Knopf im Reiter Arbeit); gilt wie die Meldung. */
+const instructionAtom = atom({ plugin: 'project-overview', key: 'instruction' } as const, '')
 /** Filter des Reiters „Arbeit“: beim Öffnen „Offen“ (Vorschlag, offen), danach bleibt die Wahl. */
 const filterAtom = atom({ plugin: 'project-overview', key: 'filter' } as const, 'open' as WorkFilter)
 /** Details aus `leno show` je Kennung (Reiter Arbeit); gelten bis zum nächsten Neuladen (Vorschlag, offen). */
@@ -266,7 +268,10 @@ async function refreshOnce($: EngineInterface): Promise<Loaded> {
 // ── Geänderte Dateien ─────────────────────────────────────────────────────────
 
 /** Die Meldung von „annehmen“ gilt nur bis zum nächsten Neu laden, Reiter- oder Repowechsel. */
-const clearNotice = ($: EngineInterface) => update($, noticeAtom, () => '')
+async function clearNotice($: EngineInterface): Promise<void> {
+  await update($, noticeAtom, () => '')
+  await update($, instructionAtom, () => '')
+}
 
 /** Werkzeuge, nach denen die Liste neu gelesen wird: Der Agent hat eine Datei geschrieben. */
 const WRITING_TOOLS = ['Edit', 'Write', 'NotebookEdit']
@@ -433,23 +438,20 @@ const toChat = ($: EngineInterface, t: Target, prefix: string) => fillChat($, pr
 const ACCEPT_TIMEOUT_MS = 10000
 
 /**
- * Nimmt eine Entscheidung an: `leno adr accept <id>` ändert nur die Statuszeile und prüft danach.
- * Das Ergebnis steht im Bereich; danach wird neu gelesen.
+ * Nimmt eine Entscheidung an: `leno adr accept <id> --json` ändert nur die Statuszeile, prüft
+ * danach und nennt den nächsten Schritt; committet wird nie. Ohne aktiven Intent kommt dazu die
+ * Commit-Anweisung für den Knopf (Feature feature-tree, AC-13). Kennt leno `--json` noch nicht,
+ * gilt seine Textausgabe. Das Ergebnis steht im Bereich; danach wird neu gelesen.
  */
 async function accept($: EngineInterface, id: string): Promise<void> {
   if (!ADR_ID.test(id)) return
-  const say = (text: string) => update($, noticeAtom, () => text)
-  await say(`Nehme ${id} an …`)
-  const ran = (await lenoRun($, ['adr', 'accept', id], (await whereOf($)).root, ACCEPT_TIMEOUT_MS)).run
-  const r = ran.kind === 'done' ? ran : undefined
-  if (!r) await say(`${id} nicht angenommen: leno ließ sich nicht ausführen.`)
-  else if (r.exitCode === 2) await say(`${id} nicht angenommen: ${lenoOldFor('leno adr accept')}`)
-  else {
-    // Ausgabe von leno: was geändert wurde und das Ergebnis der Prüfung.
-    const lines = (r.exitCode === 0 ? r.stdout : `${r.stdout}\n${r.stderr}`).split('\n').map(str).filter(Boolean)
-    const text = lines.join(' · ').replace(/^leno adr accept: /, '')
-    await say(r.exitCode === 0 ? text : `${id}: ${text || `beendet mit Fehler ${r.exitCode}`}`)
-  }
+  await clearNotice($)
+  await update($, noticeAtom, () => `Nehme ${id} an …`)
+  const root = (await whereOf($)).root
+  const run = (await lenoRun($, ['adr', 'accept', id, '--json'], root, ACCEPT_TIMEOUT_MS)).run
+  const result = judgeAccept(id, run) ?? acceptedText(id, (await lenoRun($, ['adr', 'accept', id], root, ACCEPT_TIMEOUT_MS)).run)
+  await update($, noticeAtom, () => result.notice)
+  await update($, instructionAtom, () => result.instruction ?? '')
   await refresh($)
 }
 
@@ -636,6 +638,7 @@ export const register: Register = on => {
         fill: text => void fillChat($, text),
         accept: id => void accept($, id).catch(() => undefined),
         notice: await read($, noticeAtom),
+        instruction: await read($, instructionAtom),
         filter: await read($, filterAtom),
         details: tab.key === 'work' ? await read($, detailsAtom) : {},
         isDetailsOpen: key => chosen[detailsKey(key)] === true,

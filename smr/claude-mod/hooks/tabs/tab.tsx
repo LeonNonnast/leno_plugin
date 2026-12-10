@@ -37,6 +37,8 @@ export interface TabContext {
   toggleDetails: (n: TreeNode) => void
   /** Ergebnis der letzten Aktion im Bereich, z. B. von „annehmen“. */
   notice?: string
+  /** Nach „annehmen“ ohne aktiven Intent: Commit-Anweisung aus leno, die ein Knopf ins Eingabefeld legt. */
+  instruction?: string
   /** Reiter Architektur: Weg der geöffneten Komponenten, öffnen und zurück. */
   arch: { path: readonly string[]; open: (key: string) => void; back: () => void }
   /** Legt einen Verweis auf den Ordner eines Worktrees ins Eingabefeld des Chats. */

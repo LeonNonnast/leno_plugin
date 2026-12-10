@@ -258,6 +258,8 @@ declare module 'claude-code' {
       tab: number
       expanded: Record<string, boolean>
       notice: string
+      /** Commit-Anweisung nach „annehmen“ ohne aktiven Intent; leer, wenn es keine gibt. */
+      instruction: string
       arch: string[]
       /** Filter des Reiters „Arbeit“; gilt, solange der Bereich offen ist. */
       filter: WorkFilter

@@ -42,7 +42,7 @@ tasks:
     title: Mod zeigt nach dem Annehmen den nächsten Schritt aus leno und den Knopf [Commit-Anweisung in den Chat]
     duties: [test]
     covers: [AC-13]
-    status: open
+    status: done
   - id: T8
     title: leno show, nächster Schritt nach dem Annehmen und der neue Reiter „Arbeit“ in den Beschreibungen erklärt
     duties:

@@ -5,7 +5,8 @@
 // Keine Engine-Imports.
 
 import type { Bar, Target, TreeNode, Work, WorkFilter } from '../types'
-import { featureText, intentStatus, isRunning, refOf, taskStatus } from './model'
+import type { FilesRun } from './files'
+import { featureText, intentStatus, isRunning, lenoOldFor, refOf, str, taskStatus } from './model'
 import type { Item, Objects } from './model'
 
 export type { Bar, TreeNode, Work, WorkFilter }
@@ -284,3 +285,53 @@ export const editOf = (ref: string) => `Bearbeite ${ref}`
  * Text des Eintrags in Anführungszeichen.
  */
 export const nodeRef = (n: Pick<TreeNode, 'target' | 'text'>, ref: (t: Target) => string = refOf) => (n.target ? ref(n.target) : `„${n.text}“`)
+
+// ── Annehmen (Feature work-progress AC-04, feature-tree AC-13) ─────────────────
+
+/** Fassung der Ausgabe von `leno adr accept --json`. */
+export const ACCEPT_FORMAT = 'leno.adr-accept/1'
+
+/**
+ * Ergebnis von „annehmen“ für den Bereich: was leno geändert und geprüft hat und der nächste
+ * Schritt; `instruction` ist die Commit-Anweisung, die der Knopf ins Eingabefeld legt (nur, wenn
+ * kein Intent aktiv ist und leno einen kurzen Branch vorschlägt).
+ */
+export type Accepted = { notice: string; instruction?: string }
+
+/**
+ * Bewertet `leno adr accept <id> --json`. `undefined`: leno kennt `--json` hier noch nicht (Exit 2
+ * oder keine lesbare Ausgabe); dann gilt die Textausgabe (acceptedText).
+ */
+export function judgeAccept(id: string, run: FilesRun): Accepted | undefined {
+  if (run.kind !== 'done') return { notice: `${id} nicht angenommen: leno ließ sich nicht ausführen.` }
+  if (run.exitCode === 2) return undefined
+  let raw: unknown
+  try {
+    raw = JSON.parse(run.stdout)
+  } catch {
+    return undefined
+  }
+  if (typeof raw !== 'object' || raw === null || (raw as { format?: unknown }).format !== ACCEPT_FORMAT) return undefined
+  const o = raw as Record<string, unknown>
+  const message = str(o.message)
+  // Abbruch: nichts geändert, keine Datei; die Meldung sagt warum.
+  if (run.exitCode !== 0 && o.changed !== true && !str(o.path)) return { notice: `${id}: ${message || `beendet mit Fehler ${run.exitCode}`}` }
+  const findings = (Array.isArray(o.findings) ? o.findings : [])
+    .map(f => (typeof f === 'object' && f !== null ? (f as Record<string, unknown>) : {}))
+    .map(f => [str(f.path) + (typeof f.line === 'number' && f.line > 0 ? `:${f.line}` : ''), str(f.message)].filter(Boolean).join(': '))
+    .filter(Boolean)
+  const check = findings.length ? `Prüfung: ${findings.length} Meldung(en): ${findings.join('; ')}` : 'Prüfung: keine Meldungen.'
+  const next = typeof o.next === 'object' && o.next !== null ? (o.next as Record<string, unknown>) : undefined
+  const step = next && str(next.text) ? ` · Weiter: ${str(next.text)}` : ''
+  const instruction = next?.kind === 'branch' ? str(next.instruction) : ''
+  return { notice: `${message}${message ? ' · ' : ''}${check}${step}`, ...(instruction ? { instruction } : {}) }
+}
+
+/** Ergebnis aus der Textausgabe eines leno, das `--json` bei `adr accept` noch nicht kennt. */
+export function acceptedText(id: string, run: FilesRun): Accepted {
+  if (run.kind !== 'done') return { notice: `${id} nicht angenommen: leno ließ sich nicht ausführen.` }
+  if (run.exitCode === 2) return { notice: `${id} nicht angenommen: ${lenoOldFor('leno adr accept')}` }
+  const lines = (run.exitCode === 0 ? run.stdout : `${run.stdout}\n${run.stderr}`).split('\n').map(str).filter(Boolean)
+  const text = lines.join(' · ').replace(/^leno adr accept: /, '')
+  return { notice: run.exitCode === 0 ? text : `${id}: ${text || `beendet mit Fehler ${run.exitCode}`}` }
+}

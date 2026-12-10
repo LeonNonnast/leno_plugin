@@ -7,7 +7,7 @@ import { expect, mock, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
 import { LENO_ABSENT, lenoNotInPath, lenoOldWithOther, parseObjects, parseOverview } from '../hooks/model'
-import { CHAIN, COVERS_ONLY, CRITERIA, FINDINGS, NOTHING_OPEN_HINT, NO_FEATURE, QUESTIONS, TASKS, barOf, barsOf, filterLine, filterSwitch, filterTree, treeOf } from '../hooks/work'
+import { ACCEPT_FORMAT, CHAIN, COVERS_ONLY, CRITERIA, FINDINGS, NOTHING_OPEN_HINT, NO_FEATURE, QUESTIONS, TASKS, barOf, barsOf, filterLine, filterSwitch, filterTree, judgeAccept, treeOf } from '../hooks/work'
 import type { TreeNode } from '../hooks/work'
 import { NOT_DESCRIBED, NO_BRANCH, SHOW_LOADING, SHOW_OLD, detailLines, judgeShow } from '../hooks/show'
 import { GOLDEN } from './golden'
@@ -775,6 +775,80 @@ test('„annehmen“ ohne leno: Hinweis statt Absturz', async ($, on) => {
   await ui.press({ key: 'row-tree:none/questions/adr:ADR-0003' })
   await ui.press({ key: 'accept-tree:none/questions/adr:ADR-0003' })
   expect(await ui.find({ type: 'Text', text: /ADR-0003 nicht angenommen: leno ließ sich nicht ausführen\./ })).toBeDefined()
+  await ui.unmount()
+})
+
+// ── Nach dem Annehmen (AC-13) ────────────────────────────────────────────────
+
+const EXEMPT = 'Leno-Exempt: all – Entscheidung ADR-0003 angenommen, nur die Statuszeile, gehört zu keinem Intent'
+const INSTRUCTION = `Entscheidung ADR-0003 ist angenommen; die Änderung an docs/adr/ADR-0003.md gehört zu keinem Intent. Bringe nur diese Datei von main aus auf den kurzen Branch docs/ADR-0003-accepted, committe sie dort mit der Zeile „${EXEMPT}“, merge den Branch in main und lösche ihn.`
+
+/** Ausgabe von `leno adr accept --json` (leno.adr-accept/1) mit dem nächsten Schritt. */
+const acceptedJson = (next: object | null, findings: object[] = []): Answer =>
+  answer({
+    format: ACCEPT_FORMAT, id: 'ADR-0003', changed: true, path: 'docs/adr/ADR-0003.md', line: 3, from: 'vorgeschlagen',
+    message: 'ADR-0003 angenommen: Statuszeile docs/adr/ADR-0003.md:3 von „vorgeschlagen“ auf „angenommen“ gesetzt, sonst nichts geändert.',
+    findings, next,
+  })
+
+const ON_BASE = {
+  kind: 'branch',
+  text: `Kein aktiver Intent auf der Basis „main“: Änderung an docs/adr/ADR-0003.md auf den kurzen Branch docs/ADR-0003-accepted bringen, dort nur diese Datei mit „${EXEMPT}“ committen und in main mergen.`,
+  branch: 'docs/ADR-0003-accepted',
+  instruction: INSTRUCTION,
+}
+
+test('Modell: Ergebnis von leno adr accept --json – Meldung, Prüfung, nächster Schritt, Anweisung nur ohne aktiven Intent', () => {
+  const run = (a: Answer) => ({ kind: 'done' as const, exitCode: a.exitCode, stdout: a.stdout, stderr: '', isTruncated: false })
+  const base = judgeAccept('ADR-0003', run(acceptedJson(ON_BASE)))!
+  expect(base.notice).toBe(`ADR-0003 angenommen: Statuszeile docs/adr/ADR-0003.md:3 von „vorgeschlagen“ auf „angenommen“ gesetzt, sonst nichts geändert. · Prüfung: keine Meldungen. · Weiter: ${ON_BASE.text}`)
+  expect(base.instruction).toBe(INSTRUCTION)
+  const onIntent = judgeAccept('ADR-0003', run(acceptedJson({ kind: 'commit', text: "Änderung an docs/adr/ADR-0003.md committen mit der Zeile 'Task: I-0015/T7'.", branch: '', instruction: '' }, [{ path: 'docs/adr/ADR-0003.md', line: 1, kind: 'hint', message: 'Titel kurz' }])))!
+  expect(onIntent.notice).toMatch(/· Prüfung: 1 Meldung\(en\): docs\/adr\/ADR-0003\.md:1: Titel kurz · Weiter: Änderung an docs\/adr\/ADR-0003\.md committen mit der Zeile 'Task: I-0015\/T7'\.$/)
+  expect(onIntent.instruction).toBeUndefined()
+  // Schon angenommen: kein nächster Schritt.
+  const same = judgeAccept('ADR-0003', run(answer({ format: ACCEPT_FORMAT, id: 'ADR-0003', changed: false, path: 'docs/adr/ADR-0003.md', line: 3, from: 'angenommen', message: 'ADR-0003 ist schon angenommen; nichts geändert.', findings: [], next: null })))!
+  expect(same).toEqual({ notice: 'ADR-0003 ist schon angenommen; nichts geändert. · Prüfung: keine Meldungen.' })
+  // Abbruch: die Meldung von leno.
+  expect(judgeAccept('ADR-0003', run(answer({ format: ACCEPT_FORMAT, id: 'ADR-0003', changed: false, path: '', message: 'ADR-0003 gibt es nicht.', findings: [], next: null }, 1)))).toEqual({ notice: 'ADR-0003: ADR-0003 gibt es nicht.' })
+  // Altes leno ohne --json: undefined, dann gilt die Textausgabe.
+  expect(judgeAccept('ADR-0003', run({ exitCode: 2, stdout: '' }))).toBeUndefined()
+})
+
+test('„annehmen“ ohne aktiven Intent: nächster Schritt und Knopf, der die Commit-Anweisung ins Eingabefeld legt, ohne abzuschicken (AC-13)', async ($, on) => {
+  const accepted = json({ objects: DATA.objects.map(o => (o.id === 'ADR-0003' ? { ...o, status: 'angenommen' } : o)) })
+  const { box, runs } = engine(on, { objects: [json(), json(), accepted], show: SHOW, accept: { exitCode: 0, stdout: '' }, acceptJson: acceptedJson(ON_BASE), box: 'Vorher' })
+  const ui = await openWork($)
+  await ui.press({ key: 'toggle-tree:none' })
+  await ui.press({ key: 'row-tree:none/questions/adr:ADR-0003' })
+  await ui.press({ key: 'accept-tree:none/questions/adr:ADR-0003' })
+  // Mit --json, und nur ein Aufruf: leno kennt es.
+  expect(runs.filter(r => r[1] === 'adr')).toEqual([['leno', 'adr', 'accept', 'ADR-0003', '--json']])
+  expect(await ui.find({ type: 'Text', text: new RegExp(`· Weiter: Kein aktiver Intent auf der Basis „main“`) })).toBeDefined()
+  expect(box.text).toBe('Vorher')
+  await ui.press({ key: 'commit-instruction' })
+  expect(box.text).toBe(`Vorher ${INSTRUCTION} `)
+  // Kein git, kein Commit: der Mod ruft nach dem Annehmen nur leno.
+  expect(runs.filter(r => r[0] === 'git' && r[1] !== 'rev-parse')).toEqual([])
+  // Die Anweisung gilt wie die Meldung nur bis zum nächsten Neu laden.
+  await ui.press({ key: 'reload' })
+  expect(await ui.find({ key: 'commit-instruction' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('„annehmen“ auf einem Branch mit aktivem Intent: nächster Schritt nennt den Task, kein Knopf (AC-13)', async ($, on) => {
+  engine(on, {
+    objects: [json()],
+    show: SHOW,
+    accept: { exitCode: 0, stdout: '' },
+    acceptJson: acceptedJson({ kind: 'commit', text: "Änderung an docs/adr/ADR-0003.md committen mit der Zeile 'Task: I-0006/T2'.", branch: '', instruction: '' }),
+  })
+  const ui = await openWork($)
+  await ui.press({ key: 'toggle-tree:none' })
+  await ui.press({ key: 'row-tree:none/questions/adr:ADR-0003' })
+  await ui.press({ key: 'accept-tree:none/questions/adr:ADR-0003' })
+  expect(await ui.find({ type: 'Text', text: /Weiter: Änderung an docs\/adr\/ADR-0003\.md committen mit der Zeile 'Task: I-0006\/T2'\.$/ })).toBeDefined()
+  expect(await ui.find({ key: 'commit-instruction' })).toBeUndefined()
   await ui.unmount()
 })
 

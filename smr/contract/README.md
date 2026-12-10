@@ -150,3 +150,18 @@ Der Mod nutzt `path` nur als Klickziel, wenn er absolut ist (`/…` oder Laufwer
 | `intent` | nur beim Intent, sonst `null`: `kind`, `feature` (Wortlaut oder `null`), `branches[]`, `done` (erledigte Tasks), `total` (alle Tasks), `tasks[]` mit `id`, `title`, `status`, `line`, `covers[]`, `duties[]` |
 
 `branches[]` sind die lokalen Branches, deren Name die Kennung des Intents nennt, nach derselben Regel wie die Commit-Prüfung und `leno intent current` (`feature/I-0001-x` ja, `I-00011` nein), sortiert; leer heißt „kein Branch“, ebenso ohne Git. Die Oberflächen zeigen einen fehlenden oder leeren Abschnitt als „nicht beschrieben“ und sichern Texte wie oben ab.
+
+## Vertrag leno.adr-accept/1
+
+„annehmen“ im Reiter „Arbeit“ ruft `leno adr accept <id> --json` ([work-progress](../../docs/features/F-0009-work-progress.md) AC-04, [feature-tree](../../docs/features/F-0016-feature-tree.md) AC-12, AC-13). `leno` ändert nur die Statuszeile und committet nie selbst; die Ausgabe sagt, was geändert wurde, was die Prüfung meldet und wie die Änderung zu einem Commit kommt. Exit-Code 1 bei einem Abbruch (Datei unverändert) oder bei Fehlern der Prüfung; ein `leno`, das `--json` hier noch nicht kennt, endet mit 2, dann nutzt der Mod die Textausgabe.
+
+| Feld | Inhalt |
+| --- | --- |
+| `format` | `leno.adr-accept/1`; Regeln wie bei `leno.objects/2` |
+| `id`, `path`, `line`, `from` | Kennung, Datei, Zeile der Statuszeile und Status vorher; bei einem Abbruch ist `path` leer |
+| `changed` | `false`, wenn die Entscheidung schon angenommen war oder abgebrochen wurde |
+| `message` | was geschah, in Alltagssprache, bei einem Abbruch der Grund |
+| `findings[]` | Prüfmeldungen zur Datei danach, Felder wie in `leno.objects/2` |
+| `next` | nächster Schritt oder `null`, wenn nichts geändert wurde: `kind` (`commit`: auf diesem Branch committen, mit aktivem Intent samt Task oder auf einem ausgenommenen Branch; `branch`: kurzer Branch mit begründeter Ausnahme; `none`: kein Git-Repository), `text` (eine Zeile), `branch` (bei `branch` der Name `docs/<kennung>-accepted`, sonst leer), `instruction` (bei `branch` die Anweisung für den Chat, sonst leer) |
+
+Den Branch ordnet `leno` wie `leno intent current` zu. Auf der Basis oder ohne aktiven Intent nennt `instruction` nur die ADR-Datei und die Zeile `Leno-Exempt: all – Entscheidung <kennung> angenommen, nur die Statuszeile, gehört zu keinem Intent`; andere offene Änderungen bleiben, wo sie sind. Der Mod legt die Anweisung über den Knopf „Commit-Anweisung in den Chat“ ins Eingabefeld, abgeschickt wird erst vom Menschen.
