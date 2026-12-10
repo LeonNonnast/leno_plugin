@@ -1,0 +1,808 @@
+// Erzeugt aus cli/internal/overview/testdata/repo.golden.json (TestGolden); nicht von Hand ändern.
+export const OVERVIEW = {
+  "format": "leno.overview/1",
+  "kpis": [
+    {
+      "key": "concepts",
+      "label": "Vorhaben",
+      "value": 4
+    },
+    {
+      "key": "features",
+      "label": "Features",
+      "value": 4
+    },
+    {
+      "key": "criteria",
+      "label": "Akzeptanzkriterien",
+      "value": 6
+    },
+    {
+      "key": "decisions",
+      "label": "offene Entscheidungen",
+      "value": 0
+    },
+    {
+      "key": "intents",
+      "label": "Intents in Arbeit",
+      "value": 1
+    },
+    {
+      "key": "tasks",
+      "label": "offene Tasks",
+      "value": 2
+    },
+    {
+      "key": "findings",
+      "label": "Prüfmeldungen",
+      "value": 32
+    }
+  ],
+  "concepts": [
+    {
+      "type": "concept",
+      "id": ".",
+      "title": "Beispiel",
+      "path": "CONCEPT.md",
+      "line": 1,
+      "folder": ".",
+      "depth": 0,
+      "kind": null,
+      "uses": [],
+      "idea": {
+        "text": "Ein Beispiel für die Tests.",
+        "problem": "",
+        "goal": "Ein Beispiel für die Tests.",
+        "line": 3
+      },
+      "sections": [
+        {
+          "name": "Ziel",
+          "line": 3,
+          "text": "Ein Beispiel für die Tests. Der zweite Satz gehört nicht zur Idee."
+        }
+      ]
+    },
+    {
+      "type": "concept",
+      "id": "app",
+      "title": "app",
+      "path": "app/CONCEPT.md",
+      "line": 5,
+      "folder": "app",
+      "depth": 1,
+      "kind": "cli",
+      "uses": [
+        "app/web"
+      ],
+      "idea": {
+        "text": "Zu viel Handarbeit. → Die App erledigt die Arbeit, d. h. ohne Zutun.",
+        "problem": "Zu viel Handarbeit.",
+        "goal": "Die App erledigt die Arbeit, d. h. ohne Zutun.",
+        "line": 18
+      },
+      "sections": [
+        {
+          "name": "Vision",
+          "line": 7,
+          "text": "Alles läuft von selbst."
+        },
+        {
+          "name": "Mission",
+          "line": 10,
+          "text": "Wir bauen z. B. eine App für alle."
+        },
+        {
+          "name": "Problem",
+          "line": 14,
+          "text": "- Zu viel Handarbeit. Heute wird alles von Hand erledigt.\n- Zweiter Punkt."
+        },
+        {
+          "name": "Ziel",
+          "line": 18,
+          "text": "Die App erledigt die Arbeit, d. h. ohne Zutun. Danach nichts mehr."
+        },
+        {
+          "name": "Lösungsansatz",
+          "line": 21,
+          "text": "Eine App."
+        },
+        {
+          "name": "Nutzen und Mehrwert",
+          "line": 24,
+          "text": "Zeit."
+        },
+        {
+          "name": "Strategie",
+          "line": 27,
+          "text": "- Klein anfangen.\n- Nachfragen."
+        },
+        {
+          "name": "Notizen",
+          "line": 34,
+          "text": "Gehört nicht hierher."
+        }
+      ]
+    },
+    {
+      "type": "concept",
+      "id": "notes",
+      "title": "Notizen",
+      "path": "notes/vision.md",
+      "line": 4,
+      "folder": "notes",
+      "depth": 1,
+      "kind": null,
+      "uses": [],
+      "idea": {
+        "text": "Per Kopf als Konzept festgelegt.",
+        "problem": "",
+        "goal": "Per Kopf als Konzept festgelegt.",
+        "line": 6
+      },
+      "sections": [
+        {
+          "name": "Ziel",
+          "line": 6,
+          "text": "Per Kopf als Konzept festgelegt."
+        }
+      ]
+    },
+    {
+      "type": "concept",
+      "id": "app/web",
+      "title": "Web-Oberfläche",
+      "path": "app/web/CONCEPT.md",
+      "line": 1,
+      "folder": "app/web",
+      "depth": 2,
+      "kind": null,
+      "uses": [],
+      "idea": {
+        "text": "Niemand sieht den Stand.",
+        "problem": "Niemand sieht den Stand.",
+        "goal": "",
+        "line": 3
+      },
+      "sections": [
+        {
+          "name": "Problem",
+          "line": 3,
+          "text": "Niemand sieht den Stand."
+        },
+        {
+          "name": "Vision",
+          "line": 6,
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "objects": {
+    "format": "leno.objects/1",
+    "types": [
+      "adr",
+      "concept",
+      "feature",
+      "intent"
+    ],
+    "counts": {
+      "adr": 2,
+      "concept": 4,
+      "feature": 4,
+      "intent": 3,
+      "findings": 32
+    },
+    "objects": [
+      {
+        "type": "adr",
+        "id": "ADR-0001",
+        "title": "CSV als Exportformat",
+        "path": "docs/adr/ADR-0001-format.md",
+        "line": 1,
+        "status": "angenommen"
+      },
+      {
+        "type": "adr",
+        "id": "ADR-0002",
+        "title": "Offene Frage",
+        "path": "docs/adr/ADR-0002-open.md",
+        "line": 1
+      },
+      {
+        "type": "concept",
+        "id": ".",
+        "title": "Beispiel",
+        "path": "CONCEPT.md",
+        "line": 1,
+        "folder": ".",
+        "depth": 0,
+        "kind": null,
+        "uses": [],
+        "idea": {
+          "text": "Ein Beispiel für die Tests.",
+          "problem": "",
+          "goal": "Ein Beispiel für die Tests.",
+          "line": 3
+        },
+        "sections": [
+          {
+            "name": "Ziel",
+            "line": 3,
+            "text": "Ein Beispiel für die Tests. Der zweite Satz gehört nicht zur Idee."
+          }
+        ]
+      },
+      {
+        "type": "concept",
+        "id": "app",
+        "title": "app",
+        "path": "app/CONCEPT.md",
+        "line": 5,
+        "folder": "app",
+        "depth": 1,
+        "kind": "cli",
+        "uses": [
+          "app/web"
+        ],
+        "idea": {
+          "text": "Zu viel Handarbeit. → Die App erledigt die Arbeit, d. h. ohne Zutun.",
+          "problem": "Zu viel Handarbeit.",
+          "goal": "Die App erledigt die Arbeit, d. h. ohne Zutun.",
+          "line": 18
+        },
+        "sections": [
+          {
+            "name": "Vision",
+            "line": 7,
+            "text": "Alles läuft von selbst."
+          },
+          {
+            "name": "Mission",
+            "line": 10,
+            "text": "Wir bauen z. B. eine App für alle."
+          },
+          {
+            "name": "Problem",
+            "line": 14,
+            "text": "- Zu viel Handarbeit. Heute wird alles von Hand erledigt.\n- Zweiter Punkt."
+          },
+          {
+            "name": "Ziel",
+            "line": 18,
+            "text": "Die App erledigt die Arbeit, d. h. ohne Zutun. Danach nichts mehr."
+          },
+          {
+            "name": "Lösungsansatz",
+            "line": 21,
+            "text": "Eine App."
+          },
+          {
+            "name": "Nutzen und Mehrwert",
+            "line": 24,
+            "text": "Zeit."
+          },
+          {
+            "name": "Strategie",
+            "line": 27,
+            "text": "- Klein anfangen.\n- Nachfragen."
+          },
+          {
+            "name": "Notizen",
+            "line": 34,
+            "text": "Gehört nicht hierher."
+          }
+        ]
+      },
+      {
+        "type": "concept",
+        "id": "app/web",
+        "title": "Web-Oberfläche",
+        "path": "app/web/CONCEPT.md",
+        "line": 1,
+        "folder": "app/web",
+        "depth": 2,
+        "kind": null,
+        "uses": [],
+        "idea": {
+          "text": "Niemand sieht den Stand.",
+          "problem": "Niemand sieht den Stand.",
+          "goal": "",
+          "line": 3
+        },
+        "sections": [
+          {
+            "name": "Problem",
+            "line": 3,
+            "text": "Niemand sieht den Stand."
+          },
+          {
+            "name": "Vision",
+            "line": 6,
+            "text": ""
+          }
+        ]
+      },
+      {
+        "type": "concept",
+        "id": "notes",
+        "title": "Notizen",
+        "path": "notes/vision.md",
+        "line": 4,
+        "folder": "notes",
+        "depth": 1,
+        "kind": null,
+        "uses": [],
+        "idea": {
+          "text": "Per Kopf als Konzept festgelegt.",
+          "problem": "",
+          "goal": "Per Kopf als Konzept festgelegt.",
+          "line": 6
+        },
+        "sections": [
+          {
+            "name": "Ziel",
+            "line": 6,
+            "text": "Per Kopf als Konzept festgelegt."
+          }
+        ]
+      },
+      {
+        "type": "feature",
+        "id": "broken",
+        "title": "Kaputt",
+        "path": "docs/features/broken.md",
+        "line": 1,
+        "story": "Als Test will ich Fehler sehen.",
+        "concept": null,
+        "sections": [
+          {
+            "name": "Verhalten und Nutzen",
+            "line": 3
+          },
+          {
+            "name": "Kriterien",
+            "line": 6
+          }
+        ],
+        "criteria": [],
+        "cases": []
+      },
+      {
+        "type": "feature",
+        "id": "export",
+        "title": "Export",
+        "path": "docs/features/export.md",
+        "line": 1,
+        "story": "Als Nutzerin will ich Daten exportieren, damit ich sie weitergeben kann. Problem: [Konzept](../../CONCEPT.md).",
+        "concept": "CONCEPT.md",
+        "sections": [
+          {
+            "name": "Verhalten und Nutzen",
+            "line": 3
+          },
+          {
+            "name": "Umfang und Grenzen",
+            "line": 9
+          },
+          {
+            "name": "Akzeptanzkriterien",
+            "line": 16
+          },
+          {
+            "name": "Grenzfälle und Fehlerfälle",
+            "line": 22
+          },
+          {
+            "name": "Notizen",
+            "line": 28
+          },
+          {
+            "name": "Verweise und offene Fachfragen",
+            "line": 31
+          }
+        ],
+        "criteria": [
+          {
+            "id": "AC-01",
+            "line": 17,
+            "text": "Ein Klick erzeugt eine CSV-Datei.",
+            "isProposal": false
+          },
+          {
+            "id": "AC-02",
+            "line": 18,
+            "text": "Auch JSON ist möglich, wenn gewünscht.",
+            "isProposal": true
+          },
+          {
+            "id": "AC-03",
+            "line": 20,
+            "text": "Alte Exporte bleiben.",
+            "isProposal": false
+          }
+        ],
+        "cases": [
+          {
+            "situation": "Keine Daten",
+            "expected": "Leere Datei mit Kopfzeile",
+            "line": 25
+          },
+          {
+            "situation": "Wert mit `a|b`",
+            "expected": "Wert bleibt | erhalten",
+            "line": 26
+          }
+        ]
+      },
+      {
+        "type": "feature",
+        "id": "twice",
+        "title": "Doppelt",
+        "path": "docs/features/twice.md",
+        "line": 1,
+        "story": "Als Test will ich doppelte Kennungen sehen.",
+        "concept": null,
+        "sections": [
+          {
+            "name": "Verhalten und Nutzen",
+            "line": 3
+          },
+          {
+            "name": "Akzeptanzkriterien",
+            "line": 6
+          }
+        ],
+        "criteria": [
+          {
+            "id": "AC-01",
+            "line": 7,
+            "text": "erstes",
+            "isProposal": false
+          },
+          {
+            "id": "AC-01",
+            "line": 8,
+            "text": "zweites",
+            "isProposal": false
+          }
+        ],
+        "cases": []
+      },
+      {
+        "type": "feature",
+        "id": "import",
+        "title": "Import",
+        "path": "notes/import.md",
+        "line": 4,
+        "story": "Als Nutzerin will ich Daten importieren.",
+        "concept": null,
+        "sections": [
+          {
+            "name": "Verhalten und Nutzen",
+            "line": 6
+          },
+          {
+            "name": "Akzeptanzkriterien",
+            "line": 9
+          }
+        ],
+        "criteria": [
+          {
+            "id": "AC-01",
+            "line": 10,
+            "text": "Eine CSV-Datei wird gelesen.",
+            "isProposal": false
+          }
+        ],
+        "cases": []
+      },
+      {
+        "type": "intent",
+        "id": "I-0001",
+        "title": "Export umsetzen",
+        "path": "docs/intents/I-0001-export.md",
+        "line": 1,
+        "status": "in_progress",
+        "kind": "feature",
+        "feature": "export",
+        "tasks": [
+          {
+            "id": "T1",
+            "title": "CSV-Export",
+            "status": "done",
+            "line": 8
+          },
+          {
+            "id": "T2",
+            "title": "JSON prüfen",
+            "status": "open",
+            "line": 13
+          }
+        ]
+      },
+      {
+        "type": "intent",
+        "id": "I-0002",
+        "title": "Fehlendes Feature",
+        "path": "docs/intents/I-0002-missing.md",
+        "line": 1,
+        "status": "planned",
+        "kind": "bugfix",
+        "feature": "gibtsnicht",
+        "tasks": [
+          {
+            "id": "T1",
+            "title": "Etwas",
+            "status": "open",
+            "line": 8
+          }
+        ]
+      },
+      {
+        "type": "intent",
+        "id": "I-0003",
+        "title": "Ohne Feature",
+        "path": "docs/intents/I-0003-nofeature.md",
+        "line": 1,
+        "status": "done",
+        "kind": "docs",
+        "feature": null,
+        "tasks": [
+          {
+            "id": "T1",
+            "title": "Doku",
+            "status": "done",
+            "line": 7
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "kind": "references",
+        "from": "adr:ADR-0001",
+        "to": "adr:ADR-0002"
+      },
+      {
+        "kind": "references",
+        "from": "adr:ADR-0001",
+        "to": "feature:export"
+      },
+      {
+        "kind": "references",
+        "from": "concept:app",
+        "to": "concept:app/web"
+      },
+      {
+        "kind": "references",
+        "from": "feature:export",
+        "to": "adr:ADR-0001"
+      },
+      {
+        "kind": "references",
+        "from": "feature:export",
+        "to": "concept:."
+      },
+      {
+        "kind": "references",
+        "from": "feature:export",
+        "to": "intent:I-0001"
+      },
+      {
+        "kind": "implements",
+        "from": "intent:I-0001",
+        "to": "feature:export"
+      },
+      {
+        "kind": "references",
+        "from": "intent:I-0001",
+        "to": "adr:ADR-0001"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0001#T1",
+        "to": "feature:export#AC-01"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0001#T1",
+        "to": "feature:export#AC-03"
+      }
+    ],
+    "findings": [
+      {
+        "path": "CONCEPT.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Lösungsansatz“ fehlt."
+      },
+      {
+        "path": "CONCEPT.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Mission“ fehlt."
+      },
+      {
+        "path": "CONCEPT.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Nutzen und Mehrwert“ fehlt."
+      },
+      {
+        "path": "CONCEPT.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Problem“ fehlt."
+      },
+      {
+        "path": "CONCEPT.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Strategie“ fehlt."
+      },
+      {
+        "path": "CONCEPT.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Vision“ fehlt."
+      },
+      {
+        "path": "app/CONCEPT.md",
+        "line": 31,
+        "kind": "error",
+        "message": "Abschnitt „Strategie“ steht doppelt (zuerst in Zeile 27)."
+      },
+      {
+        "path": "app/CONCEPT.md",
+        "line": 34,
+        "kind": "hint",
+        "message": "Abschnitt „Notizen“ gehört nicht zum Schema der Vorlage."
+      },
+      {
+        "path": "app/web/CONCEPT.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Lösungsansatz“ fehlt."
+      },
+      {
+        "path": "app/web/CONCEPT.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Mission“ fehlt."
+      },
+      {
+        "path": "app/web/CONCEPT.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Nutzen und Mehrwert“ fehlt."
+      },
+      {
+        "path": "app/web/CONCEPT.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Strategie“ fehlt."
+      },
+      {
+        "path": "app/web/CONCEPT.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Ziel“ fehlt."
+      },
+      {
+        "path": "app/web/CONCEPT.md",
+        "line": 6,
+        "kind": "hint",
+        "message": "Abschnitt „Vision“ ist leer."
+      },
+      {
+        "path": "docs/adr/ADR-0002-open.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Status fehlt (Zeile „Entscheidungsstatus: …“)."
+      },
+      {
+        "path": "docs/features/broken.md",
+        "line": null,
+        "kind": "error",
+        "message": "Abschnitt „Akzeptanzkriterien“ fehlt."
+      },
+      {
+        "path": "docs/features/broken.md",
+        "line": 6,
+        "kind": "hint",
+        "message": "Abschnitt „Kriterien“ gehört nicht zum Schema der Vorlage."
+      },
+      {
+        "path": "docs/features/export.md",
+        "line": 28,
+        "kind": "hint",
+        "message": "Abschnitt „Notizen“ gehört nicht zum Schema der Vorlage."
+      },
+      {
+        "path": "docs/features/export.md",
+        "line": 31,
+        "kind": "hint",
+        "message": "Abschnitt „Verweise und offene Fachfragen“ ist leer."
+      },
+      {
+        "path": "docs/features/twice.md",
+        "line": 8,
+        "kind": "error",
+        "message": "Kennung AC-01 ist doppelt (zuerst in Zeile 7)."
+      },
+      {
+        "path": "docs/features/twice.md",
+        "line": 9,
+        "kind": "error",
+        "message": "Akzeptanzkriterium ohne Kennung (AC-01 …)."
+      },
+      {
+        "path": "docs/intents/I-0001-export.md",
+        "line": 16,
+        "kind": "error",
+        "message": "Task T2 nennt AC-99; das gibt es im Feature „export“ nicht."
+      },
+      {
+        "path": "docs/intents/I-0002-missing.md",
+        "line": 6,
+        "kind": "error",
+        "message": "Feature „gibtsnicht“ gibt es nicht."
+      },
+      {
+        "path": "docs/intents/I-0003-nofeature.md",
+        "line": 10,
+        "kind": "error",
+        "message": "Task T1 nennt AC-01, der Intent aber kein Feature (feature:)."
+      },
+      {
+        "path": "docs/intents/I-0004-broken.md",
+        "line": 1,
+        "kind": "error",
+        "message": "Kein YAML-Frontmatter zwischen zwei „---“-Zeilen gefunden."
+      },
+      {
+        "path": "notes/unknown.md",
+        "line": 2,
+        "kind": "hint",
+        "message": "Objekttyp „gibtsnicht“ im Kopf ist unbekannt."
+      },
+      {
+        "path": "notes/vision.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Lösungsansatz“ fehlt."
+      },
+      {
+        "path": "notes/vision.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Mission“ fehlt."
+      },
+      {
+        "path": "notes/vision.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Nutzen und Mehrwert“ fehlt."
+      },
+      {
+        "path": "notes/vision.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Problem“ fehlt."
+      },
+      {
+        "path": "notes/vision.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Strategie“ fehlt."
+      },
+      {
+        "path": "notes/vision.md",
+        "line": null,
+        "kind": "hint",
+        "message": "Abschnitt „Vision“ fehlt."
+      }
+    ]
+  }
+}

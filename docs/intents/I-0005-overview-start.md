@@ -20,7 +20,7 @@ tasks:
     title: leno overview --json liefert Kennzahlen und Konzepte in einem Aufruf
     duties: [test, "file:smr/contract/README.md"]
     covers: [AC-01, AC-05]
-    status: open
+    status: done
   - id: T4
     title: Startseite im Mod mit Kennzahlen und auf- und zuklappbaren Konzepten
     duties: [test]

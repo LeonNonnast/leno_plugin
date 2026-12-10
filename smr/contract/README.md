@@ -1,6 +1,6 @@
 # Vertrag leno.objects/1
 
-Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur die Ausgabe von `leno objects --json`. Was erkannt, ausgelesen und geprüft wird, beschreibt das Feature [Objektmodell und Befehle der CLI](../../docs/features/object-model.md); hier steht nur die Form der Ausgabe. Golden-Tests halten sie für feste Beispiel-Repos fest: [testdata](../../cli/internal/objects/testdata/) in der CLI.
+Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur die Ausgabe von `leno objects --json` oder, für die Startseite, von `leno overview --json` ([unten](#vertrag-lenooverview1)). Was erkannt, ausgelesen und geprüft wird, beschreibt das Feature [Objektmodell und Befehle der CLI](../../docs/features/object-model.md); hier steht nur die Form der Ausgabe. Golden-Tests halten sie für feste Beispiel-Repos fest: [testdata](../../cli/internal/objects/testdata/) in der CLI.
 
 Gleiche Dateien ergeben Zeichen für Zeichen dieselbe Ausgabe, auf jedem Rechner: Pfade relativ zum Repo mit `/`, keine Zeitstempel, feste Reihenfolge (Objekte nach Typ und Pfad, Beziehungen nach `from`, `kind`, `to`, Meldungen nach Datei, Zeile und Text).
 
@@ -9,7 +9,7 @@ Gleiche Dateien ergeben Zeichen für Zeichen dieselbe Ausgabe, auf jedem Rechner
 | Feld | Inhalt |
 | --- | --- |
 | `format` | `leno.objects/1`. Eine neue Fassung bekommt eine neue Nummer; ein Client, der sie nicht kennt, zeigt einen Hinweis statt Daten. |
-| `types` | Typen, die `leno` ausliest, z. B. `["adr", "feature", "intent"]`. Nur für sie gibt es Kennzahlen; ein Typ ohne Adapter (bis [I-0005](../../docs/intents/I-0005-overview-start.md) das Konzept) fehlt hier und in `objects`. |
+| `types` | Typen, die `leno` ausliest, z. B. `["adr", "concept", "feature", "intent"]`. Nur für sie gibt es Kennzahlen; ein Typ ohne Adapter fehlt hier und in `objects`. |
 | `counts` | Anzahl je Typ aus `types` und `findings` |
 | `objects[]` | die Objekte, siehe unten |
 | `relations[]` | Beziehungen: `kind`, `from`, `to` |
@@ -21,6 +21,7 @@ Jedes Objekt hat `type`, `id`, `title`, `path` (relativ zum Repo), `line` und, w
 | --- | --- | --- |
 | `feature` | Dateiname ohne `.md` | `story` (erster Absatz von „Verhalten und Nutzen“), `concept` (Pfad des verlinkten Konzepts oder `null`), `sections[]` mit `name`, `line`; `criteria[]` mit `id`, `line`, `text`, `isProposal`; `cases[]` mit `situation`, `expected`, `line` |
 | `adr` | `ADR-0001` | `status`: Wortlaut ohne Zusatz in Klammern, z. B. `angenommen` |
+| `concept` | Ordner relativ zum Repo, `.` im Stamm | `title` nach der Titelregel aus [overview-start](../../docs/features/overview-start.md); `folder`, `depth` (0 im Stamm), `kind` (aus dem Kopf oder `null`), `uses[]` (aus dem Kopf); `idea` mit `text`, `problem`, `goal` (leer, wenn der Teil fehlt) und `line`; `sections[]` mit `name`, `line`, `text` (ohne Kommentare und Hervorhebungen, Zeilen bleiben erhalten) |
 | `intent` | `I-0001` | `status`, `kind` (feature, bugfix, refactoring, docs, patch), `feature` (Wortlaut aus `feature:` oder `null`), `tasks[]` mit `id`, `title`, `status`, `line` |
 
 ## Beziehungen
@@ -37,10 +38,35 @@ Nennt ein Intent ein Feature oder Kriterium, das es nicht gibt, fehlt die Bezieh
 
 ## Erkennen
 
-Rangfolge nach [ADR-0003](../../docs/adr/ADR-0003-concept-detection.md): Typangabe im YAML-Kopf (`object: <typ>`, `object: none` schließt aus; Name des Feldes: Vorschlag, offen), dann der Ordner aus `leno.yaml`, dann die Ablage-Konvention (`docs/features/*.md`, `docs/adr/ADR-*.md`, `docs/intents/I-*.md`). Versteckte Ordner, `node_modules`, `vendor` und `testdata` werden nicht gelesen.
+Rangfolge nach [ADR-0003](../../docs/adr/ADR-0003-concept-detection.md): Typangabe im YAML-Kopf (`object: <typ>`, `object: none` schließt aus; Name des Feldes: Vorschlag, offen), dann der Ordner aus `leno.yaml`, dann die Ablage-Konvention (`docs/features/*.md`, `docs/adr/ADR-*.md`, `docs/intents/I-*.md`, exakt `CONCEPT.md` in jedem Ordner). Versteckte Ordner, `node_modules`, `vendor` und `testdata` werden nicht gelesen.
 
 ## Was die Oberflächen absichern
 
 - Pfade werden nur als Klickziel genutzt, wenn sie relativ sind: ohne `..`, ohne führendes `/`, `\` oder `~`, ohne Laufwerk oder Doppelpunkt, ohne Leerraum und Steuerzeichen. Sonst erscheint der Eintrag ohne Klickziel. VS Code prüft zusätzlich, dass der aufgelöste Pfad unter der Repo-Wurzel liegt.
 - Texte werden ohne Steuerzeichen und auf eine Zeile zusammengezogen angezeigt; Zeilennummern gelten nur als ganze Zahl ab 1.
 - Fehlt `leno` oder kennt es `objects` noch nicht (Exit-Code 2), sagt der Mod, wie man `leno` einrichtet. Endet `leno` mit einem anderen Fehler, braucht es zu lange, ist die Ausgabe zu groß oder nicht lesbar, steht „leno hat keine lesbare Übersicht geliefert“ mit dem Grund da.
+
+# Vertrag leno.overview/1
+
+`leno overview --json` liefert die Startseite der Projektübersicht ([overview-start](../../docs/features/overview-start.md)) in einem Aufruf. Golden-Test: [testdata](../../cli/internal/overview/testdata/) in der CLI.
+
+| Feld | Inhalt |
+| --- | --- |
+| `format` | `leno.overview/1`; Regeln wie bei `leno.objects/1` |
+| `kpis[]` | Kennzahlen in Anzeigereihenfolge, je `key`, `label`, `value`. Eine Kennzahl, deren Quelle es noch nicht gibt, fehlt, statt 0 zu zeigen. |
+| `concepts[]` | alle Konzepte wie in `objects` (Typ `concept`), sortiert nach `depth`, bei gleicher Tiefe nach `folder` |
+| `objects` | die vollständige Ausgabe von `leno objects --json` (`leno.objects/1`), damit eine Oberfläche nur einen Befehl braucht |
+
+| `key` | `label` | Wert |
+| --- | --- | --- |
+| `concepts` | Vorhaben | Anzahl der Konzepte |
+| `features` | Features | Anzahl der Features |
+| `criteria` | Akzeptanzkriterien | Akzeptanzkriterien aller Features; die erledigten folgen mit [work-progress](../../docs/features/work-progress.md) |
+| `decisions` | offene Entscheidungen | ADRs mit Status `vorgeschlagen` |
+| `intents` | Intents in Arbeit | Intents mit Status `in_progress` oder `review` |
+| `tasks` | offene Tasks | Tasks `open` oder `in_progress` in Intents, die nicht `done` oder `cancelled` sind |
+| `findings` | Prüfmeldungen | alle Meldungen aus `objects` |
+
+Geänderte Dateien und aktive Worktrees kommen mit [files-view](../../docs/features/files-view.md) und [worktrees-view](../../docs/features/worktrees-view.md) hinzu.
+
+Fehlt `leno` oder kennt es `overview` noch nicht (Exit-Code 2), sagt der Mod, wie man `leno` einrichtet; sonst gelten die Regeln aus „Was die Oberflächen absichern“.
