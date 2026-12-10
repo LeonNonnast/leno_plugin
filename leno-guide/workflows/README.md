@@ -23,6 +23,7 @@ fields:
     step: kind           # Schritt im Mod (optional), siehe unten
     options: [planen, umsetzen, prüfen]
     default: umsetzen
+    implements: [umsetzen]   # nur bei diesen Werten wird umgesetzt (optional, nur bei choice)
 skills: [leno-intent, leno-cli]   # vorausgewählt, abwählbar
 objects: [AGENTS.md]              # vorausgewählte Dateien, als @Datei genannt
 ---
@@ -46,7 +47,8 @@ Schritte (`step`) im Mod: `select` (Auswahl, Standard), `kind` (Art), `execution
 - Steuer-, Zeilentrenn- und Richtungszeichen in Werten, Titeln und im Text des Ablaufs werden zu Leerzeichen; Zeilenumbrüche bleiben nur bei `text` (Vorschlag, offen).
 - Ein leeres optionales Feld wird zu „–“; ein Feld mit `default` nur, wenn es ausdrücklich leer gesetzt ist (`--set feld=`), sonst gilt die Vorgabe.
 - Ein Task muss zu einem gewählten Intent gehören; Intents und Tasks müssen offen sein.
-- Danach hängt `leno` aus [guardrails.md](guardrails.md) an: den Kontext, bei `implements: true` den Abschluss und immer die Leitplanken. Ein Ablauf kann sie weder ersetzen noch weglassen. Ein Repo ergänzt eigene Leitplanken als Aufzählung in `docs/workflows/guardrails.md` (Vorschlag, offen).
+- Danach hängt `leno` aus [guardrails.md](guardrails.md) an: den Kontext, bei `implements: true` den Abschluss und immer die Leitplanken.
+- Hat ein Feld der Art `choice` eine Liste `implements`, setzt der Ablauf nur bei diesen Werten etwas um. Bei anderen Werten (z. B. Art „planen“ oder „prüfen“) entfallen der Abschluss, die „fertig“-Leitplanke und der Zusatz „… bei Umsetzung“, als hieße es `implements: false`. Ein Ablauf kann sie weder ersetzen noch weglassen. Ein Repo ergänzt eigene Leitplanken als Aufzählung in `docs/workflows/guardrails.md` (Vorschlag, offen).
 - Nur der Ablauf `release` führt auf den Basis-Branch; jeder andere Prompt sagt, dass dort nicht direkt committet wird.
 - Privat oder geschäftlich liest `leno` aus `~/.leno/config.yaml` (anderer Ort: Umgebungsvariable `LENO_CONFIG`) mit `private_paths` und `business_paths`, je eine Liste von Mustern wie `~/workspaces/private.*` (Vorschlag, offen). Passt keins, sagt die Leitplanke „vor dem ersten Commit fragen“.
 

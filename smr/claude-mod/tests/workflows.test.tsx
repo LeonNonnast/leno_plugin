@@ -248,6 +248,49 @@ test('Reiter Abläufe: Auswahl ohne Möglichkeiten zeigt einen Hinweis statt ein
   await ui.unmount()
 })
 
+test('Reiter Abläufe: gewählter Intent ohne offene Tasks zeigt einen Hinweis statt nur „keine Angabe“', async ($, on) => {
+  // Echte Daten: ein offener Intent, zu dem es keine offenen Tasks gibt (z. B. einer zur Prüfung).
+  const ow = byName('open-work')
+  const tasks = ow.fields.find(f => f.name === 'task')!.options.map(o => o.value)
+  const bare = ow.fields.find(f => f.name === 'intent')!.options.map(o => o.value).find(i => !tasks.some(t => t.startsWith(`${i}/`)))
+  expect(bare).toBeDefined()
+  engine(on)
+  const ui = await openFlows($)
+  await ui.press({ key: 'wf-open-work' })
+  await ui.press({ key: 'wf-next' })
+  expect(await ui.find({ key: 'field-task' })).toBeDefined()
+  await ui.press({ key: `multi-intent-${bare}` })
+  expect(await ui.find({ type: 'Text', text: /Der gewählte Intent hat keine offenen Tasks; hier gibt es nichts zu wählen\./ })).toBeDefined()
+  expect(await ui.find({ key: 'field-task' })).toBeUndefined()
+  // Ein zweiter Intent mit offenen Tasks bringt die Auswahl zurück.
+  const withTasks = ow.fields.find(f => f.name === 'intent')!.options.map(o => o.value).find(i => tasks.some(t => t.startsWith(`${i}/`)))!
+  await ui.press({ key: `multi-intent-${withTasks}` })
+  expect(await ui.find({ key: 'field-task' })).toBeDefined()
+  await ui.unmount()
+})
+
+test('Reiter Abläufe: Art „planen“ – Vorschau ohne Abschluss und ohne „Fertig“-Leitplanke', async ($, on) => {
+  const { runs } = engine(on)
+  let ui = await openFlows($)
+  await ui.press({ key: 'wf-open-work' })
+  await ui.press({ key: 'wf-next' })
+  await ui.press({ key: `multi-intent-${INTENT}` })
+  await ui.press({ key: 'wf-next' })
+  await ui.select({ key: 'field-kind', value: 'planen' })
+  for (let i = 0; i < 4; i++) await ui.press({ key: 'wf-next' })
+  await ui.unmount()
+  ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(runs.filter(r => r[1] === 'workflow')).toEqual([RENDERS[5]!.argv])
+  const prompt = (await ui.find({ key: 'prompt' }))?.text ?? ''
+  expect(prompt).toBe(rendered(5).prompt.trimEnd())
+  expect(prompt).toMatch(/Art: planen\./)
+  expect(prompt).toMatch(/- planen: das Vorgehen beschreiben/)
+  expect(prompt).not.toMatch(/Abschluss:/)
+  expect(prompt).not.toMatch(/„Fertig“ heißt/)
+  expect(prompt).not.toMatch(/Umsetzung, Test, Review und Doku laufen getrennt/)
+  await ui.unmount()
+})
+
 test('Reiter Abläufe: leno zu alt oder nicht installiert – Hinweis wie bei den anderen Reitern', async ($, on) => {
   engine(on, { workflows: { exitCode: 2, stdout: '' } })
   const ui = await openFlows($)

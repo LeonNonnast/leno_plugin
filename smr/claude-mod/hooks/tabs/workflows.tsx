@@ -18,11 +18,12 @@ function field(c: TabContext, f: FlowsApi, w: Workflow, fd: WorkflowField): Rend
   const label = `${fd.label}${fd.isRequired ? ' (Pflicht)' : ''}`
   const isChoice = fd.kind === 'choice' || fd.kind === 'execution' || fd.kind === 'feature' || fd.kind === 'intent' || fd.kind === 'task'
   const opts = optionsOf(w, f.builder, fd)
-  if (isChoice && fd.options.length === 0) {
+  const empty = isChoice ? noOptions(w, f.builder, fd) : undefined
+  if (empty) {
     return (
       <Box key={`fieldbox-${fd.name}`} flexDirection="column">
         <Text bold>{label}</Text>
-        <Text color="warning" wrap="wrap">{`  ${noOptions(fd)}`}</Text>
+        <Text color="warning" wrap="wrap">{`  ${empty}`}</Text>
       </Box>
     )
   }

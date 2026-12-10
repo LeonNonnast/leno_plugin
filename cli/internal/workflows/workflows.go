@@ -101,6 +101,10 @@ type Field struct {
 	Options  []Option `json:"options"`
 	// Hint sagt, warum ein Auswahlfeld keine Möglichkeiten hat.
 	Hint string `json:"hint"`
+	// ImplementsOn: Werte eines Felds der Art choice, bei denen ein Ablauf mit
+	// implements: true etwas umsetzt; bei anderen Werten entfallen Abschluss und
+	// „fertig“-Leitplanke. Leer heißt: der Wert ändert daran nichts.
+	ImplementsOn []string `json:"-"`
 }
 
 // Workflow ist ein gelesener Ablauf.
@@ -152,7 +156,7 @@ var (
 
 var (
 	headKeys  = []string{"title", "description", "order", "implements", "fields", "skills", "objects"}
-	fieldKeys = []string{"name", "label", "kind", "step", "required", "multiple", "default", "options"}
+	fieldKeys = []string{"name", "label", "kind", "step", "required", "multiple", "default", "options", "implements"}
 )
 
 func contains(list []string, s string) bool {
@@ -407,6 +411,17 @@ func parseFields(v any, text string, at int, bad func(int, string, ...any)) []Fi
 		}
 		if f.Kind == KindExecution {
 			f.Options = []Option{{ExecSelf, "selbst"}, {ExecSubagents, "über Subagenten (Umsetzung, Test, Review, Doku getrennt)"}}
+		}
+		if f.ImplementsOn, isOK = strList(m.Get("implements")); !isOK {
+			bad(line, "Feld „%s“: implements muss eine Liste von Möglichkeiten sein.", name)
+		}
+		if len(f.ImplementsOn) > 0 && f.Kind != KindChoice {
+			bad(line, "Feld „%s“: implements gibt es nur bei der Art choice.", name)
+		}
+		for _, v := range f.ImplementsOn {
+			if f.Kind == KindChoice && !hasOption(f.Options, v) {
+				bad(line, "Feld „%s“: implements „%s“ ist keine der Möglichkeiten.", name, v)
+			}
 		}
 		if f.Default != "" && len(f.Options) > 0 && !hasOption(f.Options, f.Default) {
 			bad(line, "Feld „%s“: default „%s“ ist keine der Möglichkeiten.", name, f.Default)

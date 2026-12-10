@@ -167,14 +167,16 @@ func TestWorkflowsDir(t *testing.T) {
 func TestParseErrors(t *testing.T) {
 	cases := map[string]string{
 		"---\ntitle: x\n": "Kein Kopf",
-		"---\ntitle: x\ndescription: y\nimplements: vielleicht\n---\nText\n":                                                                "„implements“ muss true oder false sein.",
-		"---\ntitle: x\ndescription: y\n---\nText\n":                                                                                        "„implements“ fehlt",
-		"---\ntitle: x\ndescription: y\nimplements: true\nfarbe: rot\n---\nText\n":                                                          "Unbekannte Angabe „farbe“",
-		"---\ntitle: x\ndescription: y\nimplements: true\n---\n\n":                                                                          "Text des Prompts fehlt",
-		"---\ntitle: x\ndescription: y\nimplements: true\nfields:\n  - name: a\n    label: A\n    kind: choice\n---\nT\n":                   "Art choice braucht options",
-		"---\ntitle: x\ndescription: y\nimplements: true\nfields:\n  - name: a\n    label: A\n    kind: line\n    multiple: true\n---\nT\n": "multiple gibt es nur",
-		"---\ntitle: x\ndescription: y\nimplements: true\nobjects: [../geheim]\n---\nT\n":                                                   "nur relative Pfade",
-		"---\ntitle: x\ndescription: y\nimplements: true\n  kaputt\n---\nT\n":                                                               "Kopf nicht lesbar",
+		"---\ntitle: x\ndescription: y\nimplements: vielleicht\n---\nText\n":                                                                                     "„implements“ muss true oder false sein.",
+		"---\ntitle: x\ndescription: y\n---\nText\n":                                                                                                             "„implements“ fehlt",
+		"---\ntitle: x\ndescription: y\nimplements: true\nfarbe: rot\n---\nText\n":                                                                               "Unbekannte Angabe „farbe“",
+		"---\ntitle: x\ndescription: y\nimplements: true\n---\n\n":                                                                                               "Text des Prompts fehlt",
+		"---\ntitle: x\ndescription: y\nimplements: true\nfields:\n  - name: a\n    label: A\n    kind: choice\n---\nT\n":                                        "Art choice braucht options",
+		"---\ntitle: x\ndescription: y\nimplements: true\nfields:\n  - name: a\n    label: A\n    kind: line\n    multiple: true\n---\nT\n":                      "multiple gibt es nur",
+		"---\ntitle: x\ndescription: y\nimplements: true\nfields:\n  - name: a\n    label: A\n    kind: choice\n    options: [x]\n    implements: [y]\n---\nT\n": "implements „y“ ist keine der Möglichkeiten",
+		"---\ntitle: x\ndescription: y\nimplements: true\nfields:\n  - name: a\n    label: A\n    kind: line\n    implements: [y]\n---\nT\n":                     "implements gibt es nur bei der Art choice",
+		"---\ntitle: x\ndescription: y\nimplements: true\nobjects: [../geheim]\n---\nT\n":                                                                        "nur relative Pfade",
+		"---\ntitle: x\ndescription: y\nimplements: true\n  kaputt\n---\nT\n":                                                                                    "Kopf nicht lesbar",
 	}
 	for text, want := range cases {
 		w, f := Parse("x", "x.md", text)
@@ -253,7 +255,7 @@ func mustRender(t *testing.T, l *List, e *Env, name string, in Input) *Result {
 // AC-03, AC-07, AC-10: fertiger Prompt, deterministisch, Abschluss und Leitplanken am Ende.
 func TestRenderImplements(t *testing.T) {
 	_, ix, l := repoWithObjects(t)
-	in := Input{Set: map[string]string{"intent": "I-0001", "task": "I-0001/T1", "kind": "planen"}}
+	in := Input{Set: map[string]string{"intent": "I-0001", "task": "I-0001/T1", "kind": "umsetzen"}}
 	a := mustRender(t, l, env(ix), "open-work", in)
 	b := mustRender(t, l, env(ix), "open-work", in)
 	if a.Prompt != b.Prompt {
@@ -261,7 +263,7 @@ func TestRenderImplements(t *testing.T) {
 	}
 	p := a.Prompt
 	for _, want := range []string{
-		"Bearbeite Offenes aus I-0001 „Fehler beheben“ (@docs/intents/I-0001-fix-bug.md). Art: planen. Task: I-0001/T1 „Ursache finden“ (@docs/intents/I-0001-fix-bug.md, Zeile 7)",
+		"Bearbeite Offenes aus I-0001 „Fehler beheben“ (@docs/intents/I-0001-fix-bug.md). Art: umsetzen. Task: I-0001/T1 „Ursache finden“ (@docs/intents/I-0001-fix-bug.md, Zeile 7)",
 		"Ausführung: über Subagenten.",
 		"- Skills: leno-intent, leno-cli\n- Dateien: @AGENTS.md",
 		"Eigener Branch je Intent (`<typ>/I-xxxx-<kurzname>`), hier `fix/I-0001-fix-bug`.",
@@ -288,6 +290,30 @@ func TestRenderImplements(t *testing.T) {
 		!strings.Contains(p, "Danach ein Pull Request auf den Entwicklungs-Branch `dev`.") ||
 		!strings.Contains(p, "Ziel-Branch: `dev`, nur über einen eigenen Branch.") || strings.Contains(p, "hier `fix/") {
 		t.Errorf("Remote/gemeinsam:\n%s", p)
+	}
+}
+
+// Art „planen“ oder „prüfen“ setzt nichts um: kein Abschluss, keine „fertig“-Leitplanke,
+// kein Zusatz „bei Umsetzung“; der Text sagt je Art, was zu tun ist.
+func TestRenderKindWithoutImplements(t *testing.T) {
+	_, ix, l := repoWithObjects(t)
+	for _, kind := range []string{"planen", "prüfen", ""} {
+		p := mustRender(t, l, env(ix), "open-work", Input{Set: map[string]string{"intent": "I-0001", "kind": kind}}).Prompt
+		for _, not := range []string{"Abschluss:", "„Fertig“ heißt", "Umsetzung, Test, Review und Doku laufen getrennt"} {
+			if strings.Contains(p, not) {
+				t.Errorf("%q: %q im Prompt\n%s", kind, not, p)
+			}
+		}
+		for _, want := range []string{"- planen: das Vorgehen beschreiben", "- prüfen: die Umsetzung gegen die Akzeptanzkriterien prüfen", "Auf `main` wird nicht direkt committet"} {
+			if !strings.Contains(p, want) {
+				t.Errorf("%q: fehlt %q\n%s", kind, want, p)
+			}
+		}
+	}
+	// Ohne Angabe gilt die Vorgabe „umsetzen“.
+	p := mustRender(t, l, env(ix), "open-work", Input{Set: map[string]string{"intent": "I-0001"}}).Prompt
+	if !strings.Contains(p, "Abschluss:") || !strings.Contains(p, "„Fertig“ heißt") {
+		t.Errorf("Vorgabe umsetzen:\n%s", p)
 	}
 }
 

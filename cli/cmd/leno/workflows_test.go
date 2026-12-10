@@ -216,6 +216,7 @@ func TestModWorkflows(t *testing.T) {
 			{"workflow", "render", "open-work", "--set", "intent=" + intent, "--set", "kind=umsetzen", "--set", "execution=self", "--skills", "leno-intent,leno-cli,add-object-type", "--objects", "", "--json"},
 			{"workflow", "render", "review", "--set", "intent=" + intent, "--set", "execution=self", "--skills", "leno-intent,leno-cli", "--objects", "AGENTS.md", "--json"},
 			{"workflow", "render", "open-work", "--set", "intent=" + intent + "," + second, "--set", "kind=umsetzen", "--set", "execution=subagents", "--set", "branch=feature/sammel", "--skills", "leno-intent,leno-cli", "--objects", "AGENTS.md", "--json"},
+			{"workflow", "render", "open-work", "--set", "intent=" + intent, "--set", "kind=planen", "--set", "execution=subagents", "--skills", "leno-intent,leno-cli", "--objects", "AGENTS.md", "--json"},
 		} {
 			code, out, errOut := call(append([]string{"--root", root}, argv...)...)
 			renders = append(renders, modRender{Argv: append([]string{"leno"}, argv...), ExitCode: code, Stdout: out, Stderr: errOut})

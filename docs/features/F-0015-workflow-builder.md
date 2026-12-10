@@ -41,7 +41,7 @@ Skills und Objekte werden im Prompt nur genannt, nicht kopiert: Skills mit Namen
 - Privat oder geschäftlich, abgeleitet aus dem Pfad des Repos; davon hängen Git-Identität und Konto ab. Ist es nicht erkennbar: vor dem ersten Commit fragen.
 - Ziel-Branch ausdrücklich nennen.
 - Umfang genau: nur das Gewählte, nichts darüber hinaus.
-- Nur bei Abläufen, die etwas umsetzen: „Fertig“ heißt Tests grün, installiert bzw. gestartet, Adresse (URL) oder Aufruf genannt. Ob ein Ablauf etwas umsetzt, steht in seiner Vorlage (Vorschlag, offen); dieselbe Angabe entscheidet über den Abschluss-Standard.
+- Nur bei Abläufen, die etwas umsetzen: „Fertig“ heißt Tests grün, installiert bzw. gestartet, Adresse (URL) oder Aufruf genannt. Ob ein Ablauf etwas umsetzt, steht in seiner Vorlage (Vorschlag, offen); dieselbe Angabe entscheidet über den Abschluss-Standard. Bei einer Auswahl wie „Art“ kann die Vorlage das auf bestimmte Werte beschränken, z. B. nur „umsetzen“, nicht „planen“ oder „prüfen“ ([Aufbau](../../leno-guide/workflows/README.md); Vorschlag, offen).
 - Abschlussmeldung nennt Branch und Worktrees.
 - Meldungen und Oberflächen in Alltagssprache.
 

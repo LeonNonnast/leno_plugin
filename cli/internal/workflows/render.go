@@ -308,6 +308,21 @@ func Render(l *List, env *Env, name string, in Input) (*Result, error) {
 	type taskRef struct{ field, value, intent string }
 	var tasks []taskRef
 	shared := ""
+	// Setzt der Auftrag etwas um? Ein Feld mit implements (z. B. Art) schränkt das auf
+	// bestimmte Werte ein; bei „planen“ oder „prüfen“ entfallen Abschluss und „fertig“.
+	implements := w.Implements
+	for _, f := range w.Fields {
+		if len(f.ImplementsOn) == 0 {
+			continue
+		}
+		v, set := in.Set[f.Name]
+		if !set {
+			v = f.Default
+		}
+		if !contains(f.ImplementsOn, strings.TrimSpace(cleanText(v, false))) {
+			implements = false
+		}
+	}
 	for i := range w.Fields {
 		f := &w.Fields[i]
 		v, set := in.Set[f.Name]
@@ -333,7 +348,7 @@ func Render(l *List, env *Env, name string, in Input) (*Result, error) {
 				v = l.guardrails.text[secExecSelf]
 			case ExecSubagents:
 				v = l.guardrails.text[secExecSubagents]
-				if w.Implements {
+				if implements {
 					v += " " + l.guardrails.text[secExecSubagentsImpl]
 				}
 			default:
@@ -447,14 +462,14 @@ func Render(l *List, env *Env, name string, in Input) (*Result, error) {
 	bv := map[string]string{"base": env.Base, "develop": env.Develop, "shared": shared}
 
 	// Abschluss-Standard bei Umsetzung.
-	if w.Implements && w.Release {
+	if implements && w.Release {
 		merge := secReleaseNoDevelop
 		if env.Develop != env.Base {
 			merge = map[bool]string{true: secReleaseRemote, false: secReleaseNoRemote}[env.HasRemote]
 		}
 		bv["merge"] = g.fill(merge, bv)
 		blocks = append(blocks, g.fill(secFinishRelease, bv))
-	} else if w.Implements {
+	} else if implements {
 		switch {
 		case shared != "":
 			bv["branch"] = g.fill(secSharedBranch, bv)
@@ -479,7 +494,7 @@ func Render(l *List, env *Env, name string, in Input) (*Result, error) {
 	}
 	bv["target"] = g.fill(map[bool]string{true: secTargetRelease, false: secTarget}[w.Release], bv)
 	rails := []string{g.text[secPrecedence], g.fill(secGuardrails, bv)}
-	if w.Implements {
+	if implements {
 		rails = append(rails, g.text[secGuardrailsImpl])
 	}
 	rails = append(rails, l.extra...)

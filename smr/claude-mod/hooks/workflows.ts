@@ -272,8 +272,17 @@ export function judgeRender(r: FilesRun): Preview {
 /** Was „ins Eingabefeld“ einfügt: der Prompt ohne Leerzeilen am Ende. */
 export const promptText = (p: Preview): string => (p.prompt ?? '').replace(/\s+$/, '')
 
-/** Hinweis, wenn ein Auswahlfeld keine Möglichkeiten hat (statt leerer Liste). */
-export const noOptions = (f: WorkflowField): string => f.hint || 'Hier gibt es nichts zur Auswahl.'
+/**
+ * Hinweis, wenn ein Auswahlfeld keine Möglichkeiten hat (statt leerer Liste). Leer kann die Liste
+ * auch erst durch die Wahl werden: Tasks nur aus den gewählten Intents.
+ */
+export function noOptions(w: Workflow, b: Builder, f: WorkflowField): string | undefined {
+  if (optionsOf(w, b, f).length > 0) return undefined
+  if (f.options.length === 0) return f.hint || 'Hier gibt es nichts zur Auswahl.'
+  return chosenIntents(w, b).length === 1
+    ? 'Der gewählte Intent hat keine offenen Tasks; hier gibt es nichts zu wählen.'
+    : 'Die gewählten Intents haben keine offenen Tasks; hier gibt es nichts zu wählen.'
+}
 
 /** Wert „keine Angabe“ in einer Auswahl, die nicht Pflicht ist. */
 export const NONE = '(keine)'
