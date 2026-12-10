@@ -29,7 +29,7 @@ Ein Agenten-Hook fragt `leno` vor jeder Dateiänderung, ob ein Intent aktiv ist.
 Die bestehenden Regeln aus [leno-intent](../../leno-guide/skills/leno-intent/SKILL.md) laufen über dieselbe CLI: beim Commit über den Git-Hook, in der CI über alle Commits eines PRs. Die Logik lebt in `leno` ([ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md)).
 
 ### Nacharbeit an erledigten Intents
-Ein erledigter oder abgebrochener Intent bleibt, wie er ist; neue Arbeit dazu, etwa ein Befund aus dem Review nach dem Merge, bekommt einen Folge-Intent, der den erledigten verlinkt (Vorschlag, offen). `leno intent new --followup I-xxxx "Titel"` legt ihn an und übernimmt das Feature des erledigten Intents. Die Commit-Prüfung lehnt einen Commit, der auf dem Branch eines erledigten Intents arbeitet oder eine Task-Zeile zu ihm trägt, weiter ab, nennt aber genau diesen Weg; eine begründete Ausnahme (`Leno-Exempt`) bleibt der Notausgang, etwa für eine reine Statuskorrektur nach dem Merge.
+Nacharbeit an einem erledigten oder abgebrochenen Intent bekommt einen Folge-Intent (Vorschlag, offen). Die Regel steht nur im Skill leno-intent (`leno-guide/skills/leno-intent/SKILL.md`, Abschnitt „Nacharbeit an erledigten Intents“); hier stehen die Kriterien AC-12 und AC-13.
 
 ### Hinweis beim Sitzungsstart
 Zu Beginn einer Sitzung zeigt `leno` den Stand des Branches, z. B. „kein Intent aktiv“ oder „I-0002, T1 offen“.
@@ -86,7 +86,7 @@ Nicht dazu: Planung und Inhalt der Intents (bleibt beim Skill), Darstellung in M
 - Offen: Welche Befehle meint AC-11 mit „jeder Befehl“? Vorschlag, umgesetzt: alle Befehle, die Auskunft geben (`intent new`, `current`, `guard`, `status`, `next-id`, `validate`, `check`), haben `--json`; die Hooks antworten ohnehin als JSON.
 - Offen: Verhalten, wenn `leno` fehlt oder abbricht – Vorschlag, umgesetzt: warnen und durchlassen, weil Commit- und CI-Prüfung ohnehin greifen und ein kaputtes Werkzeug die Arbeit nicht anhalten soll – Leon entscheidet.
 - Offen: Die Commit-Prüfung (L7) sucht Features nur in `features_dir`, `leno validate` auch über Kopf und Ablage-Konvention. Damit `leno intent new` keinen Intent anlegt, den die Commit-Prüfung ablehnt, nimmt es mit `--feature` nur Features aus `features_dir` an (Vorschlag, offen; betrifft AC-03 bei mehreren Ablagen).
-- Offen: Nacharbeit an erledigten Intents über einen Folge-Intent statt Wiederöffnen oder Ausnahme (Vorschlag, offen, siehe „Nacharbeit an erledigten Intents“ und [leno-intent](../../leno-guide/skills/leno-intent/SKILL.md)). Wiederöffnen hieße, dass ein schon gemergter Intent wieder Arbeit sammelt; die Ausnahme macht die Nacharbeit im Stand unsichtbar. Ob der Verweis ein eigenes Feld im Kopf bekommt (z. B. `followup:`), ist offen; vorerst steht er als Link im Text – Leon entscheidet.
+- Offen: Nacharbeit an erledigten Intents über einen Folge-Intent statt Wiederöffnen oder Ausnahme (Vorschlag, offen; Regel und Gründe im Skill leno-intent, `leno-guide/skills/leno-intent/SKILL.md`). Ob der Verweis ein eigenes Feld im Kopf bekommt (z. B. `followup:`), ist offen; vorerst steht er als Link im Text – Leon entscheidet.
 - Offen: Mehrere Ablagen in einem Repo – wie werden sie benannt, und gilt eine ID-Folge für alle?
 - Offen: Wem gehört die Einrichtung im Zielprojekt (Hooks, CI, `leno.yaml`)? Vorschlag: Feature [Installation](F-0004-installation.md) oder eigenes Feature „Projekt einrichten“.
 - Offen: endgültige Befehlsnamen; lädt Codex Hooks aus Plugins (ungeprüft, betrifft AC-06 und AC-09)?

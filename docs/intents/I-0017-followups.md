@@ -44,6 +44,11 @@ tasks:
       - "docs:leno-guide/skills/leno-cli/SKILL.md"
       - changelog
     status: done
+  - id: T8
+    title: Review-Befunde – Links im Plugin, Version, Amend ohne /proc (Vorschlag A), letzte Amend-Angabe, Regel nur im Skill, Ablauf- und Stub-Tests, Commit-Anweisung mit Repo im Arbeitsordner
+    duties: [test]
+    covers: [AC-14, F-0013/AC-12, F-0013/AC-13]
+    status: done
 ---
 
 ## Bezug und Änderung
@@ -57,4 +62,5 @@ Nacharbeiten aus der Arbeit an [I-0014](I-0014-inbox.md) und [I-0015](I-0015-fea
 Branch: `feature/I-0017-followups`.
 
 ## Offene Arbeitsfragen
-- Woran erkennt `leno` im commit-msg-Hook ein Amend? Git sagt es dem Hook nicht. Umgesetzt (Vorschlag, offen): am Aufruf `git … commit --amend` unter den Vorfahren im Prozessbaum (Linux, `/proc`); wo das nicht geht (macOS, Windows), nennt die Meldung zu L3 den Fall und den Ausweg. Ein zweiter Hook (`prepare-commit-msg`) wäre genauer, verlangt aber erneutes `leno setup` in jedem Repo. Ein Git-Alias für `commit --amend` wird nicht erkannt.
+- Woran erkennt `leno` im commit-msg-Hook ein Amend? Git sagt es dem Hook nicht. Umgesetzt (Vorschlag, offen): am Aufruf `git … commit --amend` unter den Vorfahren im Prozessbaum (Linux, `/proc`); die letzte Angabe von `--amend`/`--no-amend` gilt. Git-Aliase wie `ca = commit --amend` werden erkannt, weil git sie als eigenen Aufruf `git commit --amend …` ausführt; Shell-Aliase mit `!` ggf. nicht. Wo sich das nicht feststellen lässt (macOS, Windows), nennt die Meldung zu L3 den Ausweg nur, wenn die Pflicht mit den Dateien von HEAD erfüllt wäre (Vorschlag A).
+- Vorschlag B (Vorschlag, offen): ein `prepare-commit-msg`-Hook, den `leno setup` mit einrichtet; Git übergibt ihm bei `--amend` die Quelle `commit` und `HEAD`, und er hinterlegt eine Markierung für den commit-msg-Hook. Das ist portabel (auch macOS und Windows), verlangt aber erneutes `leno setup` in jedem Repo – Leon entscheidet.

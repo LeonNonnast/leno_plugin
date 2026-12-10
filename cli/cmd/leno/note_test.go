@@ -207,3 +207,41 @@ func TestNoteNextWithoutGitAndUsage(t *testing.T) {
 		t.Errorf("code=%d, erwartet 2", code)
 	}
 }
+
+// Ablauf (Feature inbox, AC-12): Auf main erfasst, dann genau so committet,
+// wie leno note next es sagt; Hook und CI-Prüfung lassen es durch.
+func TestNoteNextStepPassesCommitCheck(t *testing.T) {
+	r := newRepo(t, goFlavor)
+	code, _, errOut := r.leno("note", "add", "--kind", "idee", "--about", "README.md", "Export schneller")
+	if code != 0 {
+		t.Fatal(errOut)
+	}
+	code, out, _ := r.leno("note", "next", "--json")
+	var n noteNextJSON
+	if err := json.Unmarshal([]byte(out), &n); err != nil || code != 0 || n.Next == nil || n.Next.Kind != "branch" || len(n.Notes) != 1 {
+		t.Fatalf("code=%d %s", code, out)
+	}
+	// Ohne den Schritt: auf main lehnt der Hook ab.
+	r.git("add", n.Notes[0].Path)
+	if code, _ := r.commit("docs: Eingang", true); code == 0 {
+		t.Fatal("Commit auf main ohne Ausnahme durchgelassen")
+	}
+	exempt := "Leno-Exempt: all – Eingangseintrag N-0001 erfasst, nur die Eingangsdatei, gehört zu keinem Intent"
+	if !strings.Contains(n.Next.Instruction, exempt) {
+		t.Fatalf("Anweisung: %s", n.Next.Instruction)
+	}
+	r.git("switch", "-q", "-c", n.Next.Branch)
+	if code, errOut := r.commit("docs: Eingangseintrag N-0001\n\n"+exempt, true); code != 0 {
+		t.Fatalf("Hook: %s", errOut)
+	}
+	if code, _, errOut := r.leno("check", "range", "main..HEAD", "--branch", n.Next.Branch); code != 0 {
+		t.Errorf("CI: %s", errOut)
+	}
+	r.git("switch", "-q", "main")
+	if _, errOut, code := r.git("merge", "-q", "--no-ff", "-m", "merge: Eingang", n.Next.Branch); code != 0 {
+		t.Fatalf("Merge: %s", errOut)
+	}
+	if code, out, _ = r.leno("note", "next", "--json"); code != 0 || !strings.Contains(out, `"next": null`) {
+		t.Errorf("danach noch offen: %s", out)
+	}
+}

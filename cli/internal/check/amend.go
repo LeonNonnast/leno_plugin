@@ -48,14 +48,15 @@ func isGit(args []string) bool {
 // valued sind Optionen von git und git commit, deren Wert im nächsten
 // Argument steht; der Wert ist kein Optionsname (z. B. -m --amend).
 var valued = map[string]bool{
-	"-c": true, "-C": true, "--git-dir": true, "--work-tree": true, "--namespace": true, "--exec-path": true,
+	"-c": true, "-C": true, "--config-env": true, "--git-dir": true, "--work-tree": true, "--namespace": true, "--exec-path": true,
 	"-m": true, "-F": true, "-t": true, "--author": true, "--date": true, "--cleanup": true, "--fixup": true, "--squash": true,
 	"--reuse-message": true, "--reedit-message": true, "--file": true, "--message": true, "--template": true, "--trailer": true,
 	"--pathspec-from-file": true,
 }
 
 // commitAmends liest die Argumente nach „git“: ok, wenn es „commit“ ist;
-// amend, wenn --amend (auch eindeutig abgekürzt, ab --am) vor „--“ steht.
+// amend, wenn vor „--“ --amend (auch abgekürzt, ab --am) steht und kein
+// späteres --no-amend es aufhebt; wie bei git gilt die letzte Angabe.
 func commitAmends(args []string) (amend, ok bool) {
 	i := 0
 	for i < len(args) && strings.HasPrefix(args[i], "-") { // Optionen von git selbst
@@ -71,12 +72,12 @@ func commitAmends(args []string) (amend, ok bool) {
 		a := args[j]
 		switch {
 		case a == "--":
-			return false, true
+			return amend, true
 		case valued[a]:
 			j++
 		case len(a) >= 4 && strings.HasPrefix("--amend", a):
-			return true, true
-		case a == "--no-amend":
+			amend = true
+		case len(a) >= 7 && strings.HasPrefix("--no-amend", a):
 			amend = false
 		}
 	}

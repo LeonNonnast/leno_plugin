@@ -124,6 +124,13 @@ export const refIn =
     refOf({ ...t, path: prefix + t.path })
 
 /**
+ * Commit-Anweisung vom Arbeitsordner aus: Die Pfade darin gelten im Repo, also steht das Repo davor
+ * (wie beim Prompt des Changelogs); im Repo selbst unverändert.
+ */
+export const instructionIn = (prefix: string, text: string): string =>
+  prefix ? `Im Repo ${prefix.replace(/\/+$/, '')}: ${text}` : text
+
+/**
  * Einträge der Auswahl: „alle“, dann jedes wählbare Repo, auf die Suche passend (Groß- und
  * Kleinschreibung egal). Das gewählte bleibt immer drin.
  */

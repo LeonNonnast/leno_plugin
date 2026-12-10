@@ -5,6 +5,7 @@
 
 import { INBOX_EMPTY, INBOX_HINT, INBOX_OLD } from '../inbox'
 import { inboxNextHead } from '../inbox-next'
+import { instructionIn } from '../workspace'
 import type { Tab } from './tab'
 
 export const inbox: Tab = {
@@ -25,7 +26,7 @@ export const inbox: Tab = {
           <Box flexDirection="column" marginTop={1}>
             <Text color="warning" wrap="wrap">{`${inboxNextHead(next.ids)} Weiter: ${next.text}`}</Text>
             {next.instruction && fill ? (
-              <Button key="inbox-commit-instruction" label="Commit-Anweisung in den Chat" plain onPress={() => fill(next.instruction!)} />
+              <Button key="inbox-commit-instruction" label="Commit-Anweisung in den Chat" plain onPress={() => fill(instructionIn(c.prefix ?? '', next.instruction!))} />
             ) : null}
           </Box>
         ) : null}

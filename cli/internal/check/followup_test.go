@@ -76,6 +76,11 @@ func TestCommitAmends(t *testing.T) {
 		{"commit -- --amend", false, true},
 		{"-c user.name=x commit --amend", true, true},
 		{"-C /repo commit --amend", true, true},
+		{"commit --amend --no-amend", false, true},
+		{"commit --no-amend --amend", true, true},
+		{"commit --amend -- --no-amend", true, true},
+		{"--config-env core.editor=ED commit --amend", true, true},
+		{"--config-env=core.editor=ED commit --amend", true, true},
 		{"status --amend", false, false},
 		{"", false, false},
 	}
@@ -102,11 +107,21 @@ func TestAmendUnknownNamesWayOut(t *testing.T) {
 		return read(p)
 	}
 	snap.Changed = map[string]bool{"docs/intents/I-0017-y.md": true}
-	for _, unknown := range []bool{false, true} {
-		snap.AmendUnknown = unknown
+	// Den Ausweg nennt die Meldung nur, wenn Amend unbekannt ist und HEAD die Pflicht erfüllt hätte.
+	for _, c := range []struct {
+		unknown bool
+		head    map[string]bool
+		want    bool
+	}{
+		{false, nil, false},
+		{true, map[string]bool{"src/a_test.go": true}, true},
+		{true, map[string]bool{"src/a.go": true}, false},
+		{true, nil, false},
+	} {
+		snap.AmendUnknown, snap.HeadFiles = c.unknown, c.head
 		f, _ := Check(snap, "fix/I-0017-y", cfg)
-		if len(f) != 1 || f[0].Rule != "L3" || strings.Contains(f[0].Hint, "--amend") != unknown {
-			t.Errorf("unknown=%v: %+v", unknown, f)
+		if len(f) != 1 || f[0].Rule != "L3" || strings.Contains(f[0].Hint, "--amend") != c.want {
+			t.Errorf("%+v: %+v", c, f)
 		}
 	}
 }

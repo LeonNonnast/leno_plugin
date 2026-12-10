@@ -89,7 +89,7 @@ Ohne Trailer zulässig: Merge-Commits, `fixup!`/`squash!`/`amend!`, Commits auf 
 
 ## Nacharbeit an erledigten Intents
 
-Regel (Vorschlag, offen; [intent-workflow](../../../docs/features/F-0005-intent-workflow.md#nacharbeit-an-erledigten-intents)):
+Regel (Vorschlag, offen; Kriterien im Repo my-plugins: `docs/features/F-0005-intent-workflow.md`, AC-12 und AC-13):
 
 - Ein Intent auf `done` oder `cancelled` bleibt so. Er wird nicht wieder geöffnet, auch nicht für einen kleinen Befund; sonst sammelt ein schon gemergter Intent neue Arbeit, und Stand und Changelog stimmen nicht mehr.
 - Nacharbeit bekommt einen Folge-Intent, angelegt über `leno` mit der Option `--followup` und der Kennung des erledigten Intents ([Aufruf](../leno-cli/SKILL.md)). Er verweist im Abschnitt „Bezug und Änderung“ auf den erledigten Intent und übernimmt dessen Feature. Den Typ nach Art der Nacharbeit wählen: `bugfix` für Fehler, `docs` für Dokumentation, `refactoring` für Umbau; `patch` umfasst nur Abhängigkeits- und Testdateien.

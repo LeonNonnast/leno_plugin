@@ -113,8 +113,14 @@ func IndexSnapshot(g gitx.Repo, cfg *intent.Config, message string) (*Snapshot, 
 	if err != nil {
 		return nil, err
 	}
+	var headFiles map[string]bool
+	if hasHead && !known {
+		if headFiles, err = changedIn(g, "HEAD"); err != nil {
+			return nil, err
+		}
+	}
 	return &Snapshot{Changed: changed, Read: reader(g, ":"), ReadPrev: readPrev,
-		Files: files, Message: message, History: hist, AmendUnknown: hasHead && !known}, nil
+		Files: files, Message: message, History: hist, AmendUnknown: hasHead && !known, HeadFiles: headFiles}, nil
 }
 
 // CommitSnapshot liest den Stand eines bestehenden Commits.
