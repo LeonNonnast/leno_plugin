@@ -7,6 +7,7 @@ package main
 import (
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -14,7 +15,7 @@ import (
 )
 
 // fakeClaude spielt claude plugin … mit Zustand in Dateien nach.
-const fakeClaude = `#!/bin/sh
+const fakeClaude = `#!/usr/bin/env sh
 d="$FAKE_STATE"
 mkdir -p "$d"
 echo "$*" >> "$d/log"
@@ -41,14 +42,28 @@ func installWorld(t *testing.T) (mp, state string) {
 	if err := os.WriteFile(filepath.Join(bin, "claude"), []byte(fakeClaude), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	// Nur der gespielte Client liegt im PATH; /bin für sh, mkdir, cat, rm.
-	t.Setenv("PATH", bin+string(os.PathListSeparator)+"/bin")
+	// PATH ist hermetisch: nur der gespielte Client und Links auf die
+	// Werkzeuge, die sein Skript braucht – kein echter claude oder codex.
+	tools := t.TempDir()
+	for _, name := range []string{"sh", "mkdir", "cat", "rm", "printf"} {
+		p, err := exec.LookPath(name)
+		if err != nil {
+			if name == "printf" {
+				continue // eingebaut in sh
+			}
+			t.Skipf("%s fehlt", name)
+		}
+		if err := os.Symlink(p, filepath.Join(tools, name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+tools)
 	t.Setenv("HOME", home)
 	t.Setenv("CLAUDE_CONFIG_DIR", "")
 	t.Setenv("CODEX_HOME", "")
 	t.Setenv("LENO_CONFIG", "")
 	t.Setenv("FAKE_STATE", state)
-	mp = t.TempDir()
+	mp = filepath.Join(t.TempDir(), "mein marketplace") // Leerzeichen im Pfad
 	write := func(rel, text string) {
 		p := filepath.Join(mp, filepath.FromSlash(rel))
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
@@ -65,9 +80,6 @@ func installWorld(t *testing.T) (mp, state string) {
 
 func TestInstallCommand(t *testing.T) {
 	mp, state := installWorld(t)
-	if _, err := os.Stat("/bin/sh"); err != nil {
-		t.Skip("kein /bin/sh")
-	}
 	// Vorschau: nur gelesen.
 	code, out, errOut := call("--root", mp, "install")
 	if code != 0 || !strings.Contains(out, "guide: wird installiert (0.3.0)") || !strings.Contains(out, "Codex – nicht gefunden") || !strings.Contains(out, "→ Weiter: leno install --yes") {
@@ -115,6 +127,7 @@ func TestInstallUsage(t *testing.T) {
 		{"install", "--from"},
 		{"doctor", "--yes"},
 		{"uninstall", "--bogus"},
+		{"install", "--name", "my-plugins"},
 	} {
 		if code, _, _ := call(args...); code != 2 {
 			t.Errorf("%v: code=%d, erwartet 2", args, code)

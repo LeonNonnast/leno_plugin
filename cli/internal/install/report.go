@@ -2,6 +2,7 @@ package install
 
 import (
 	"fmt"
+	"path/filepath"
 	"sort"
 	"strings"
 )
@@ -60,7 +61,7 @@ func (r *Report) summarize() {
 	}
 	for _, c := range r.Clients {
 		if c.State == Conflict {
-			r.Next = fmt.Sprintf("leno %s --from %s nimmt den eingetragenen Ort; oder zuerst leno uninstall --client %s --yes, dann leno %s --yes", r.Command, c.Marketplace.Source, c.Client, r.Command)
+			r.Next = r.conflictNext(c)
 			break
 		}
 	}
@@ -69,6 +70,42 @@ func (r *Report) summarize() {
 	}
 	r.end = end
 	r.Message = strings.Join(append(parts, end), " ")
+}
+
+// conflictNext nennt den nächsten Schritt, wenn der Marketplace im Client
+// aus einem anderen Ort eingetragen ist. --from nur für einen lokalen,
+// absoluten Pfad, in Anführungszeichen für die Shell.
+func (r *Report) conflictNext(c ClientReport) string {
+	src := c.Marketplace.Source
+	remove := fmt.Sprintf("leno uninstall --client %s --name %s --yes", c.Client, r.Marketplace.Name)
+	var alt string
+	if filepath.IsAbs(src) {
+		alt = fmt.Sprintf("leno %s --from %s", r.Command, shellQuote(src))
+		if r.Command == Install {
+			alt += " --yes"
+		}
+	}
+	switch r.Command {
+	case Uninstall:
+		if alt != "" {
+			return alt + " --yes entfernt ihn aus dem eingetragenen Ort; ohne Ordner: " + remove
+		}
+		return remove + " entfernt ihn ohne Blick auf den Ort"
+	case Doctor:
+		if alt != "" {
+			return alt + " zeigt den Stand des eingetragenen Orts"
+		}
+		return "leno doctor --client " + c.Client + " zeigt nur diesen Client"
+	}
+	if alt != "" {
+		return alt + " nimmt den eingetragenen Ort; oder zuerst " + remove + ", dann leno install --yes"
+	}
+	return "zuerst " + remove + ", dann leno install --yes"
+}
+
+// shellQuote setzt s in einfache Anführungszeichen.
+func shellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 
 // did meldet, ob ein Schritt ausgeführt wurde.
@@ -89,8 +126,12 @@ func (r *Report) did() bool {
 // Text ist die Ausgabe in Alltagssprache.
 func (r *Report) Text() string {
 	var b strings.Builder
-	origin := map[string]string{"option": "aus --from", "config": "aus der Nutzereinstellung", "repo": "aus diesem Repo"}[r.Marketplace.From]
-	fmt.Fprintf(&b, "Marketplace %s · %s (%s)\n", r.Marketplace.Name, r.Marketplace.Path, origin)
+	if r.Marketplace.Path == "" {
+		fmt.Fprintf(&b, "Marketplace %s (nur der Name, ohne Ordner)\n", r.Marketplace.Name)
+	} else {
+		origin := map[string]string{"option": "aus --from", "config": "aus der Nutzereinstellung", "repo": "aus diesem Repo"}[r.Marketplace.From]
+		fmt.Fprintf(&b, "Marketplace %s · %s (%s)\n", r.Marketplace.Name, r.Marketplace.Path, origin)
+	}
 	for _, c := range r.Clients {
 		b.WriteString("\n")
 		if !c.Present {
@@ -105,6 +146,9 @@ func (r *Report) Text() string {
 		fmt.Fprintf(&b, "  Marketplace: %s\n", r.marketLine(c))
 		for _, p := range c.Plugins {
 			fmt.Fprintf(&b, "  %s: %s\n", p.Name, r.pluginLine(p))
+		}
+		if c.Unverified != "" {
+			fmt.Fprintf(&b, "  Stand danach nicht prüfbar: %s\n", c.Unverified)
 		}
 	}
 	b.WriteString("\n")
@@ -177,6 +221,9 @@ func (r *Report) pluginLine(p PluginReport) string {
 		case DoSkip:
 			return "übersprungen: " + p.Note
 		}
+		if p.Available == "" {
+			return v(p.Installed) + " installiert" + note
+		}
 		return v(p.Installed) + " installiert, aktuell" + note
 	}
 	switch p.Action {
@@ -197,6 +244,9 @@ func (r *Report) pluginLine(p PluginReport) string {
 		return "wird entfernt (" + v(p.Installed) + ")"
 	case DoSkip:
 		return "übersprungen: " + p.Note
+	}
+	if p.Available == "" {
+		return "installiert (" + v(p.Installed) + ")" + note
 	}
 	return "aktuell (" + v(p.Installed) + ")" + note
 }

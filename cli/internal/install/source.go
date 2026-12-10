@@ -15,6 +15,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -106,6 +107,9 @@ func ReadMarketplace(dir, origin string) (*Marketplace, error) {
 	if strings.TrimSpace(m.Name) == "" {
 		return nil, &Problem{Text: fmt.Sprintf("%s nennt keinen Namen (name).", filepath.Join(dir, manifestPath)), Next: "name im Manifest eintragen"}
 	}
+	if !ValidName(m.Name) {
+		return nil, &Problem{Text: fmt.Sprintf("%s: Der Name %q ist als Name eines Marketplace nicht zulässig (Buchstaben, Ziffern, Punkt, Unterstrich, Bindestrich; vorne Buchstabe oder Ziffer).", filepath.Join(dir, manifestPath), m.Name), Next: "name im Manifest anpassen"}
+	}
 	mp := &Marketplace{Name: m.Name, Path: dir, From: origin}
 	for _, e := range m.Plugins {
 		p := Plugin{Name: e.Name, Version: e.Version}
@@ -113,6 +117,8 @@ func ReadMarketplace(dir, origin string) (*Marketplace, error) {
 		switch {
 		case strings.TrimSpace(e.Name) == "":
 			continue
+		case !ValidName(e.Name):
+			p.Problem = "Name ist nicht zulässig (Buchstaben, Ziffern, Punkt, Unterstrich, Bindestrich; vorne Buchstabe oder Ziffer)."
 		case !ok:
 			// Quellen außerhalb des Ordners (z. B. Git) kann leno nicht lesen;
 			// die Clients richten sie trotzdem ein.
@@ -130,6 +136,12 @@ func ReadMarketplace(dir, origin string) (*Marketplace, error) {
 	sort.SliceStable(mp.Plugins, func(i, j int) bool { return mp.Plugins[i].Name < mp.Plugins[j].Name })
 	return mp, nil
 }
+
+var nameRE = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
+
+// ValidName meldet, ob name als Name eines Marketplace oder Plugins taugt;
+// leno reicht nur solche Namen an die Clients weiter.
+func ValidName(name string) bool { return nameRE.MatchString(name) }
 
 // pluginVersion liest version aus plugin.json des Plugin-Ordners.
 func pluginVersion(root, rel string) string {

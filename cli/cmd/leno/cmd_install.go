@@ -37,7 +37,7 @@ func runInstall(cmd, dir string, args []string, stdout, stderr io.Writer) int {
 			}
 			o.Apply = true
 			continue
-		case "--from", "--client":
+		case "--from", "--client", "--name":
 			if !hasVal {
 				if i+1 >= len(args) {
 					return usageError(stderr, fmt.Sprintf("%s braucht einen Wert", name))
@@ -45,8 +45,15 @@ func runInstall(cmd, dir string, args []string, stdout, stderr io.Writer) int {
 				val = args[i+1]
 				i++
 			}
-			if name == "--from" {
+			switch name {
+			case "--from":
 				o.From = val
+				continue
+			case "--name":
+				if cmd != install.Uninstall {
+					return usageError(stderr, "--name gibt es nur bei uninstall")
+				}
+				o.Name = val
 				continue
 			}
 			for _, c := range strings.Split(val, ",") {

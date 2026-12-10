@@ -53,6 +53,7 @@ type fake struct {
 	markets map[string]string // Name → Ort
 	plugins map[string]string // Kennung → Version
 	fail    map[string]int    // Befehl → wie oft er noch scheitert
+	blind   bool              // nach einer Änderung scheitert jedes Lesen
 	calls   []string          // ändernde Aufrufe
 }
 
@@ -66,6 +67,9 @@ func (f *fake) run(args []string) (string, error) {
 	verb := strings.Join(args[:min(2, len(args))], " ")
 	if !strings.Contains(line, "list") {
 		f.calls = append(f.calls, line)
+	}
+	if f.blind && len(f.calls) > 0 && strings.Contains(line, "list") {
+		return "", errors.New("Lesen gescheitert")
 	}
 	if f.fail[key] > 0 {
 		f.fail[key]--
@@ -433,7 +437,7 @@ func TestConflict(t *testing.T) {
 	if cl.State != Conflict || len(w.clients["claude"].calls) != 0 || r.OK {
 		t.Fatalf("%+v", cl)
 	}
-	if !strings.Contains(cl.Message, other) || !strings.Contains(r.Next, "--from "+other) {
+	if !strings.Contains(cl.Message, other) || !strings.HasPrefix(r.Next, "leno install --from '"+other+"' --yes") {
 		t.Fatalf("%s / %s", cl.Message, r.Next)
 	}
 }
@@ -530,5 +534,131 @@ func TestPluginOutside(t *testing.T) {
 	r := run(t, w, Install, dir, true)
 	if p := plugin(client(r, "claude"), "x"); p.Action != DoSkip || !strings.Contains(p.Note, "außerhalb") {
 		t.Fatalf("%+v", p)
+	}
+}
+
+// Review: uninstall ohne Ordner des Marketplace über --name; ohne Namen nennt
+// der Abbruch die eingetragenen Marketplaces.
+func TestUninstallByName(t *testing.T) {
+	w, mp := newWorld(t, "claude", "codex"), marketplace(t)
+	run(t, w, Install, mp, true)
+	gone := filepath.Join(t.TempDir(), "weg")
+	_, err := Run(Options{Command: Uninstall, From: gone, Apply: true}, w.env())
+	var p *Problem
+	if !errors.As(err, &p) || !strings.Contains(p.Text, "Eingetragen sind: my-plugins.") || !strings.Contains(p.Next, "--name") {
+		t.Fatalf("%v", err)
+	}
+	r, err := Run(Options{Command: Uninstall, Name: "my-plugins", Apply: true}, w.env())
+	if err != nil || !r.OK {
+		t.Fatalf("%v %+v", err, r)
+	}
+	for id, f := range w.clients {
+		if len(f.plugins) != 0 || len(f.markets) != 0 {
+			t.Errorf("%s: %v %v", id, f.plugins, f.markets)
+		}
+	}
+	if !strings.HasPrefix(r.Text(), "Marketplace my-plugins (nur der Name, ohne Ordner)") {
+		t.Errorf("%s", r.Text())
+	}
+	if _, err := Run(Options{Command: Uninstall, Name: "../x"}, w.env()); err == nil {
+		t.Error("unzulässiger Name angenommen")
+	}
+}
+
+// Review: uninstall entfernt einen gleichnamigen Marketplace aus einem
+// anderen Ort nicht still, sondern meldet den Konflikt.
+func TestUninstallConflict(t *testing.T) {
+	w, mp, other := newWorld(t, "claude"), marketplace(t), marketplace(t)
+	w.clients["claude"].markets["my-plugins"] = other
+	w.clients["claude"].plugins["guide@my-plugins"] = "1.0.0"
+	r := run(t, w, Uninstall, mp, true)
+	cl := client(r, "claude")
+	if cl.State != Conflict || len(w.clients["claude"].calls) != 0 || r.OK || !strings.Contains(cl.Message, other) {
+		t.Fatalf("%+v", cl)
+	}
+	if !strings.HasPrefix(r.Next, "leno uninstall --from '"+other+"' --yes") || !strings.Contains(r.Next, "--name my-plugins") {
+		t.Fatalf("%s", r.Next)
+	}
+}
+
+// Review: doctor schlägt bei einem Konflikt doctor vor, nicht install;
+// --from nur für einen lokalen Pfad.
+func TestDoctorConflict(t *testing.T) {
+	w, mp, other := newWorld(t, "claude"), marketplace(t), marketplace(t)
+	w.clients["claude"].markets["my-plugins"] = other
+	r := run(t, w, Doctor, mp, false)
+	if !strings.HasPrefix(r.Next, "leno doctor --from '"+other+"' zeigt") {
+		t.Fatalf("%s", r.Next)
+	}
+	w.clients["claude"].markets["my-plugins"] = "LeonNonnast/my-plugins"
+	r = run(t, w, Doctor, mp, false)
+	if strings.Contains(r.Next, "--from") {
+		t.Fatalf("--from für eine Git-Quelle: %s", r.Next)
+	}
+	r = run(t, w, Install, mp, false)
+	if strings.Contains(r.Next, "--from") || !strings.Contains(r.Next, "leno uninstall --client claude --name my-plugins --yes") {
+		t.Fatalf("%s", r.Next)
+	}
+}
+
+func TestShellQuote(t *testing.T) {
+	if got := shellQuote("/a b/it's"); got != `'/a b/it'\''s'` {
+		t.Fatalf("%s", got)
+	}
+}
+
+// Review: ohne Version ist eine Aktualisierung nicht erkennbar; der Bericht sagt das.
+func TestUnknownVersion(t *testing.T) {
+	w := newWorld(t, "claude")
+	dir := t.TempDir()
+	writeFile(t, filepath.Join(dir, ".claude-plugin", "marketplace.json"), `{"name": "m", "plugins": [{"name": "p", "source": "./p"}]}`)
+	writeFile(t, filepath.Join(dir, "p", ".claude-plugin", "plugin.json"), `{"name": "p"}`)
+	run(t, w, Install, dir, true)
+	r := run(t, w, Install, dir, true)
+	if p := plugin(client(r, "claude"), "p"); p.Action != DoKeep || p.Note != "ohne Version – Aktualisierung nicht erkennbar" {
+		t.Fatalf("%+v", p)
+	}
+	if !strings.Contains(r.Text(), "p: installiert (ohne Versionsangabe); ohne Version – Aktualisierung nicht erkennbar") {
+		t.Fatalf("%s", r.Text())
+	}
+}
+
+// Review: Namen werden beim Einlesen geprüft.
+func TestInvalidNames(t *testing.T) {
+	dir := t.TempDir()
+	writeFile(t, filepath.Join(dir, ".claude-plugin", "marketplace.json"), `{"name": "m", "plugins": [{"name": "bad name", "source": "./p"}, {"name": "-x", "source": "./q"}, {"name": "ok.1_a-b", "source": "./r"}]}`)
+	w := newWorld(t, "claude")
+	r := run(t, w, Install, dir, true)
+	for _, n := range []string{"bad name", "-x"} {
+		if p := plugin(client(r, "claude"), n); p.Action != DoSkip || !strings.Contains(p.Note, "nicht zulässig") {
+			t.Errorf("%s: %+v", n, p)
+		}
+	}
+	for _, c := range w.clients["claude"].calls {
+		if strings.Contains(c, "bad") || strings.Contains(c, "-x@") {
+			t.Errorf("unzulässiger Name weitergereicht: %s", c)
+		}
+	}
+	if p := plugin(client(r, "claude"), "ok.1_a-b"); p.Action != DoInstall {
+		t.Errorf("%+v", p)
+	}
+	writeFile(t, filepath.Join(dir, ".claude-plugin", "marketplace.json"), `{"name": "a/b", "plugins": []}`)
+	if _, err := ReadMarketplace(dir, ""); err == nil || !strings.Contains(err.Error(), "nicht zulässig") {
+		t.Fatalf("%v", err)
+	}
+}
+
+// Review: Ist der Stand nach dem Ausführen nicht lesbar, gilt der Client als
+// gescheitert statt still erledigt.
+func TestUnverified(t *testing.T) {
+	w, mp := newWorld(t, "claude"), marketplace(t)
+	w.clients["claude"].blind = true
+	r := run(t, w, Install, mp, true)
+	cl := client(r, "claude")
+	if cl.State != Failed || cl.Unverified == "" || r.OK || !strings.Contains(cl.Message, "Stand danach ist nicht prüfbar") {
+		t.Fatalf("%+v", cl)
+	}
+	if !strings.Contains(r.Text(), "Stand danach nicht prüfbar: Installierte Plugins nicht lesbar") && !strings.Contains(r.Text(), "Stand danach nicht prüfbar: Eingetragene Marketplaces nicht lesbar") {
+		t.Fatalf("%s", r.Text())
 	}
 }

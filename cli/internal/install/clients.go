@@ -109,26 +109,23 @@ type state struct {
 	Plugins map[string]installed // Plugins dieses Marketplace nach Name
 }
 
-// read liest den Stand des Marketplace name im Client.
-func (c Client) read(env Env, prog, name string) (state, error) {
-	st := state{Plugins: map[string]installed{}}
+// markets liest die eingetragenen Marketplaces des Clients: Name → Ort.
+func (c Client) markets(env Env, prog string) (map[string]string, error) {
 	out, err := env.Run(prog, "plugin", "marketplace", "list", "--json")
 	if err != nil {
-		return st, fmt.Errorf("Eingetragene Marketplaces nicht lesbar: %v", err)
+		return nil, fmt.Errorf("Eingetragene Marketplaces nicht lesbar: %v", err)
 	}
+	m := map[string]string{}
 	switch c.ID {
 	case "claude":
 		var l []struct {
 			Name, Path, Repo, URL, InstallLocation string
 		}
 		if err := json.Unmarshal([]byte(out), &l); err != nil {
-			return st, fmt.Errorf("Antwort von %s plugin marketplace list unverständlich: %v", c.Program, err)
+			return nil, fmt.Errorf("Antwort von %s plugin marketplace list unverständlich: %v", c.Program, err)
 		}
-		for _, m := range l {
-			if m.Name == name {
-				st.Known = true
-				st.Source = first(m.Path, m.Repo, m.URL, m.InstallLocation)
-			}
+		for _, x := range l {
+			m[x.Name] = first(x.Path, x.Repo, x.URL, x.InstallLocation)
 		}
 	case "codex":
 		var l struct {
@@ -139,16 +136,24 @@ func (c Client) read(env Env, prog, name string) (state, error) {
 			}
 		}
 		if err := json.Unmarshal([]byte(out), &l); err != nil {
-			return st, fmt.Errorf("Antwort von %s plugin marketplace list unverständlich: %v", c.Program, err)
+			return nil, fmt.Errorf("Antwort von %s plugin marketplace list unverständlich: %v", c.Program, err)
 		}
-		for _, m := range l.Marketplaces {
-			if m.Name == name {
-				st.Known = true
-				st.Source = first(m.MarketplaceSource.Source, m.Root)
-			}
+		for _, x := range l.Marketplaces {
+			m[x.Name] = first(x.MarketplaceSource.Source, x.Root)
 		}
 	}
-	out, err = env.Run(prog, "plugin", "list", "--json")
+	return m, nil
+}
+
+// read liest den Stand des Marketplace name im Client.
+func (c Client) read(env Env, prog, name string) (state, error) {
+	st := state{Plugins: map[string]installed{}}
+	ms, err := c.markets(env, prog)
+	if err != nil {
+		return st, err
+	}
+	st.Source, st.Known = ms[name]
+	out, err := env.Run(prog, "plugin", "list", "--json")
 	if err != nil {
 		return st, fmt.Errorf("Installierte Plugins nicht lesbar: %v", err)
 	}

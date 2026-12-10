@@ -1,7 +1,9 @@
 package install
 
 import (
+	"errors"
 	"fmt"
+	"sort"
 	"strings"
 )
 
@@ -42,6 +44,7 @@ const (
 type Options struct {
 	Command string   // install, uninstall, doctor
 	From    string   // Ordner des Marketplace (--from)
+	Name    string   // nur uninstall: Name des Marketplace, ohne dessen Ordner (--name)
 	Root    string   // Repo des Aufrufs
 	Clients []string // nur diese Clients (IDs); leer: alle
 	Apply   bool     // ändern statt nur zeigen (--yes)
@@ -70,6 +73,20 @@ type ClientReport struct {
 	Message     string         `json:"message"`
 	Marketplace MarketStep     `json:"marketplace"`
 	Plugins     []PluginReport `json:"plugins"`
+	Unverified  string         `json:"unverified"` // Stand nach dem Ausführen nicht lesbar: warum; sonst leer
+}
+
+// did meldet, ob im Client ein Schritt ausgeführt wurde.
+func (cr *ClientReport) did() bool {
+	if cr.Marketplace.Done {
+		return true
+	}
+	for _, p := range cr.Plugins {
+		if p.Done {
+			return true
+		}
+	}
+	return false
 }
 
 // MarketStep ist der Schritt für den Marketplace im Client.
@@ -96,8 +113,19 @@ type PluginReport struct {
 // Run plant und führt, mit Apply, einen Befehl aus. Ein Fehler kommt nur,
 // wenn sich der Marketplace nicht bestimmen lässt (*Problem).
 func Run(o Options, env Env) (*Report, error) {
-	mp, err := FindMarketplace(o.From, o.Root, env.Getenv)
-	if err != nil {
+	var mp *Marketplace
+	var err error
+	if o.Command == Uninstall && o.Name != "" && o.From == "" {
+		if !ValidName(o.Name) {
+			return nil, &Problem{Text: fmt.Sprintf("%q ist kein zulässiger Name eines Marketplace.", o.Name), Next: "leno uninstall --name <name> mit dem Namen, den leno doctor oder der Client nennt"}
+		}
+		mp = &Marketplace{Name: o.Name, From: "name"}
+	} else if mp, err = FindMarketplace(o.From, o.Root, env.Getenv); err != nil {
+		var p *Problem
+		if o.Command == Uninstall && errors.As(err, &p) {
+			p.Text += registered(env, o.Clients)
+			p.Next = "leno uninstall --name <name> entfernt ihn ohne seinen Ordner; oder " + p.Next
+		}
 		return nil, err
 	}
 	r := &Report{Format: Format, Command: o.Command, Applied: o.Apply && o.Command != Doctor, Marketplace: mp, Clients: []ClientReport{}}
@@ -109,6 +137,37 @@ func Run(o Options, env Env) (*Report, error) {
 	}
 	r.summarize()
 	return r, nil
+}
+
+// registered nennt die in den Clients eingetragenen Marketplaces, damit
+// uninstall ohne Ordner den Namen findet.
+func registered(env Env, ids []string) string {
+	seen := map[string]bool{}
+	var names []string
+	for _, c := range Clients {
+		if !wanted(ids, c.ID) {
+			continue
+		}
+		prog, err := env.LookPath(c.Program)
+		if err != nil {
+			continue
+		}
+		ms, err := c.markets(env, prog)
+		if err != nil {
+			continue
+		}
+		for n := range ms {
+			if !seen[n] {
+				seen[n] = true
+				names = append(names, n)
+			}
+		}
+	}
+	if len(names) == 0 {
+		return ""
+	}
+	sort.Strings(names)
+	return " Eingetragen sind: " + strings.Join(names, ", ") + "."
 }
 
 // KnownClient meldet, ob id ein unterstützter Client ist.
@@ -167,6 +226,8 @@ func runClient(c Client, mp *Marketplace, o Options, apply bool, env Env) Client
 		execute(c, prog, mp, env, &cr)
 		if after, err := c.read(env, prog, mp.Name); err == nil {
 			verify(o.Command, after, &cr)
+		} else if cr.did() {
+			cr.Unverified = err.Error()
 		}
 	}
 	cr.State, cr.Message = clientState(c, o.Command, apply, &cr)
@@ -175,6 +236,11 @@ func runClient(c Client, mp *Marketplace, o Options, apply bool, env Env) Client
 
 // plan legt die Schritte fest.
 func plan(c Client, mp *Marketplace, command string, st state, cr *ClientReport) {
+	if command == Uninstall && st.Known && mp.Path != "" && !samePlace(st.Source, mp.Path) {
+		cr.State = Conflict
+		cr.Message = fmt.Sprintf("Der Marketplace %s ist in %s aus %s eingetragen, nicht aus %s – %s bleibt unverändert.", mp.Name, c.Name, st.Source, mp.Path, c.Name)
+		return
+	}
 	if command == Uninstall {
 		for _, name := range sortedKeys(st.Plugins) {
 			in := st.Plugins[name]
@@ -216,8 +282,11 @@ func plan(c Client, mp *Marketplace, command string, st state, cr *ClientReport)
 		default:
 			pr.Action = DoKeep
 		}
-		if has && !in.Enabled && pr.Action == DoKeep && pr.Note == "" {
-			pr.Note = "ausgeschaltet"
+		if has && pr.Action == DoKeep && pr.Note == "" && p.Problem == "" && p.Version == "" {
+			pr.Note = "ohne Version – Aktualisierung nicht erkennbar"
+		}
+		if has && !in.Enabled && pr.Action == DoKeep {
+			pr.Note = joinNote(pr.Note, "ausgeschaltet")
 		}
 		cr.Plugins = append(cr.Plugins, pr)
 	}
@@ -239,6 +308,13 @@ func plan(c Client, mp *Marketplace, command string, st state, cr *ClientReport)
 			cr.State = Changes
 		}
 	}
+}
+
+func joinNote(a, b string) string {
+	if a == "" {
+		return b
+	}
+	return a + "; " + b
 }
 
 func available(mp *Marketplace, name string) string {
@@ -343,6 +419,9 @@ func clientState(c Client, command string, apply bool, cr *ClientReport) (string
 		}
 	}
 	did := summary(cr, true)
+	if !failed && cr.Unverified != "" {
+		return Failed, fmt.Sprintf("%s: %s, aber der Stand danach ist nicht prüfbar (%s); leno doctor zeigt ihn.", c.Name, did, strings.TrimSuffix(cr.Unverified, "."))
+	}
 	if failed {
 		msg := fmt.Sprintf("%s: nicht alles ging, Einzelheiten stehen bei den Schritten; ein erneuter Aufruf setzt fort.", c.Name)
 		if did != "" {
