@@ -25,8 +25,17 @@ const Format = "leno.overview/1"
 // fehlt, statt 0 zu zeigen (AC-01).
 type Kpi struct {
 	Key   string `json:"key"`
-	Label string `json:"label"`
+	Label string `json:"label"`    // Mehrzahl, z. B. „offene Tasks“
+	One   string `json:"labelOne"` // Einzahl für den Wert 1, z. B. „offener Task“
 	Value int    `json:"value"`
+}
+
+// Text ist Wert und Bezeichnung, bei 1 in der Einzahl.
+func (k Kpi) Text() string {
+	if k.Value == 1 && k.One != "" {
+		return fmt.Sprintf("%d %s", k.Value, k.One)
+	}
+	return fmt.Sprintf("%d %s", k.Value, k.Label)
 }
 
 // Overview ist die Startseite.
@@ -43,13 +52,13 @@ func Build(ix *objects.Index) *Overview {
 		has[t] = true
 	}
 	var kpis []Kpi
-	add := func(typ, key, label string, value int) {
+	add := func(typ, key, label, one string, value int) {
 		if typ == "" || has[typ] {
-			kpis = append(kpis, Kpi{Key: key, Label: label, Value: value})
+			kpis = append(kpis, Kpi{Key: key, Label: label, One: one, Value: value})
 		}
 	}
 	concepts := Concepts(ix)
-	add(concept.Type, "concepts", "Vorhaben", len(concepts))
+	add(concept.Type, "concepts", "Vorhaben", "Vorhaben", len(concepts))
 
 	features := ix.OfType(feature.Type)
 	criteria := 0
@@ -58,8 +67,8 @@ func Build(ix *objects.Index) *Overview {
 			criteria += len(fs.Criteria)
 		}
 	}
-	add(feature.Type, "features", "Features", len(features))
-	add(feature.Type, "criteria", "Akzeptanzkriterien", criteria)
+	add(feature.Type, "features", "Features", "Feature", len(features))
+	add(feature.Type, "criteria", "Akzeptanzkriterien", "Akzeptanzkriterium", criteria)
 
 	proposed := 0
 	for _, a := range ix.OfType("adr") {
@@ -67,7 +76,7 @@ func Build(ix *objects.Index) *Overview {
 			proposed++
 		}
 	}
-	add("adr", "decisions", "offene Entscheidungen", proposed)
+	add("adr", "decisions", "offene Entscheidungen", "offene Entscheidung", proposed)
 
 	running, open := 0, 0
 	for _, i := range ix.OfType(intent.Type) {
@@ -85,9 +94,9 @@ func Build(ix *objects.Index) *Overview {
 			}
 		}
 	}
-	add(intent.Type, "intents", "Intents in Arbeit", running)
-	add(intent.Type, "tasks", "offene Tasks", open)
-	add("", "findings", "Prüfmeldungen", len(ix.Findings))
+	add(intent.Type, "intents", "Intents in Arbeit", "Intent in Arbeit", running)
+	add(intent.Type, "tasks", "offene Tasks", "offener Task", open)
+	add("", "findings", "Prüfmeldungen", "Prüfmeldung", len(ix.Findings))
 	// Geänderte Dateien und Worktrees folgen mit files-view und worktrees-view.
 	return &Overview{Kpis: kpis, Concepts: concepts, Index: ix}
 }
@@ -150,7 +159,7 @@ func (o *Overview) JSON(w io.Writer) error {
 func (o *Overview) Text(w io.Writer) {
 	parts := make([]string, len(o.Kpis))
 	for i, k := range o.Kpis {
-		parts[i] = fmt.Sprintf("%d %s", k.Value, k.Label)
+		parts[i] = k.Text()
 	}
 	fmt.Fprintln(w, strings.Join(parts, " · "))
 	fmt.Fprintln(w)
@@ -160,7 +169,10 @@ func (o *Overview) Text(w io.Writer) {
 	}
 	for _, c := range o.Concepts {
 		fmt.Fprintf(w, "  %s  %s\n", objects.Clean(c.Title), objects.Clean(c.Path))
-		if f, ok := c.Fields.(concept.Fields); ok && f.Idea.Text != "" {
+		f, ok := c.Fields.(concept.Fields)
+		if ok && f.Message != "" {
+			fmt.Fprintf(w, "    %s\n", objects.Clean(f.Message))
+		} else if ok && f.Idea.Text != "" {
 			fmt.Fprintf(w, "    Idee: %s\n", objects.Clean(f.Idea.Text))
 		}
 	}

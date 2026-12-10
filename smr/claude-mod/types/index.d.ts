@@ -12,7 +12,8 @@ export type Row = {
 
 export type Group = { key: string; title: string; rows: Row[] }
 
-export type Kpi = { key: string; label: string; value: number }
+/** Kennzahl; `labelOne` ist die Einzahl für den Wert 1 (fehlt sie, gilt `label`). */
+export type Kpi = { key: string; label: string; labelOne?: string; value: number }
 
 /** Fertig aufbereitete Übersicht, wie Mod und VS-Code-Ansicht sie zeigen. */
 export type View = {
@@ -32,6 +33,8 @@ export type ConceptPart = {
   /** Kurzer Hinweis, wenn etwas fehlt (statt leerer Fläche). */
   hint?: string
   target?: Target
+  /** Weitere Klickziele, z. B. der volle Text von „Problem“, wenn die Idee ihn kürzt. */
+  links?: { key: string; label: string; target: Target }[]
 }
 
 /** Ein Konzept als aufklappbare Karte der Startseite. */

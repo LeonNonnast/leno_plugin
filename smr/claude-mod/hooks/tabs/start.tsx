@@ -4,7 +4,7 @@
 // übrigen Gruppen der Übersicht, bis die Reiter Arbeit (I-0006) und weitere sie übernehmen.
 
 import type { ConceptCard, Row } from '../../types'
-import { NO_CONCEPT } from '../model'
+import { NO_CONCEPT, kpiLabel } from '../model'
 import type { Tab, TabContext } from './tab'
 
 const TONE: Record<NonNullable<Row['tone']>, { dimColor?: boolean; color?: string }> = {
@@ -38,12 +38,23 @@ function card(c: TabContext, k: ConceptCard, index: number) {
               </Box>
             )
             const t = p.target
-            return t ? (
+            const part = t ? (
               <Button key={`part-${k.key}-${p.key}`} plain onPress={() => c.toChat(t)}>
                 {body}
               </Button>
             ) : (
               <Box key={`part-${k.key}-${p.key}`}>{body}</Box>
+            )
+            if (!p.links?.length) return part
+            return (
+              <Box key={`partbox-${k.key}-${p.key}`} flexDirection="column">
+                {part}
+                {p.links.map(l => (
+                  <Button key={`link-${k.key}-${p.key}-${l.key}`} plain onPress={() => c.toChat(l.target)}>
+                    <Text dimColor>{`    → ${l.label}`}</Text>
+                  </Button>
+                ))}
+              </Box>
             )
           })
         : null}
@@ -63,7 +74,7 @@ export const start: Tab = {
         <Box flexDirection="row" gap={2} flexWrap="wrap" marginBottom={1}>
           {v.kpis.map(k => (
             <Text key={`kpi-${k.key}`}>
-              <Text bold>{String(k.value)}</Text> {k.label}
+              <Text bold>{String(k.value)}</Text> {kpiLabel(k)}
             </Text>
           ))}
         </Box>

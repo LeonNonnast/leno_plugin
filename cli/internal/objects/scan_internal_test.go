@@ -21,3 +21,23 @@ func TestRepoName(t *testing.T) {
 		t.Errorf("Haupt-Checkout: %q", got)
 	}
 }
+
+// Worktree eines Bare-Repos: Name ohne „.git“.
+func TestRepoNameBare(t *testing.T) {
+	base := t.TempDir()
+	bare := filepath.Join(base, "my_plugins.git")
+	wt := filepath.Join(base, "feature-x")
+	os.MkdirAll(filepath.Join(bare, "worktrees", "feature-x"), 0o755)
+	os.MkdirAll(wt, 0o755)
+	os.WriteFile(filepath.Join(wt, ".git"), []byte("gitdir: "+filepath.Join(bare, "worktrees", "feature-x")+"\n"), 0o644)
+	if got := repoName(wt); got != "my_plugins" {
+		t.Errorf("Bare-Worktree: %q", got)
+	}
+	// Submodul: behält den eigenen Ordnernamen.
+	sub := filepath.Join(base, "sub")
+	os.MkdirAll(sub, 0o755)
+	os.WriteFile(filepath.Join(sub, ".git"), []byte("gitdir: ../my_plugins/.git/modules/sub\n"), 0o644)
+	if got := repoName(sub); got != "sub" {
+		t.Errorf("Submodul: %q", got)
+	}
+}

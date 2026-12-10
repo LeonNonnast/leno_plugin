@@ -5,7 +5,7 @@
 import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import { LENO_MISSING, NO_CONCEPT, cardOf, isExpanded, judgeLeno, judgeOverview, num, parseObjects, parseOverview, safePath, statusOf, str, viewOf } from '../hooks/model'
+import { LENO_MISSING, NO_CONCEPT, cardOf, isExpanded, judgeLeno, judgeOverview, kpiText, num, parseObjects, parseOverview, safePath, statusOf, str, viewOf } from '../hooks/model'
 import { TABS, stepTab } from '../hooks/tabs'
 // Echte Ausgabe von leno für das Beispiel-Repo der CLI. Kopie von cli/internal/objects/testdata/repo.golden.json,
 // weil der Mod nur Code aus seinem Ordner laden darf; TestModCopy in der CLI hält sie gleich.
@@ -375,6 +375,33 @@ test('Startseite: Idee ohne Problem und Ziel nennt beides als fehlend; unzuläss
   expect(c.parts[0]!.hint).toBe('Problem und Ziel fehlen noch')
   expect(c.parts.every(p => p.target === undefined)).toBe(true)
   expect(c.target).toBeUndefined()
+})
+
+test('Startseite: Kennzahl mit Wert 1 in der Einzahl', () => {
+  const r = parseOverview(JSON.stringify(OVERVIEW))
+  expect(r.start!.kpis.map(kpiText)).toEqual([
+    '4 Vorhaben', '4 Features', '6 Akzeptanzkriterien', '0 offene Entscheidungen', '1 Intent in Arbeit', '2 offene Tasks', '32 Prüfmeldungen',
+  ])
+  expect(kpiText({ key: 'decisions', label: 'offene Entscheidungen', value: 1 })).toBe('1 offene Entscheidungen')
+})
+
+test('Startseite: nicht lesbares Konzept erscheint als Eintrag mit Meldung', () => {
+  const item = parseObjects(json({ objects: [{ type: 'concept', id: 'a', title: 'a', path: 'a/CONCEPT.md', line: 1, message: 'Datei nicht lesbar.', sections: [] }] })).objects!.items[0]!
+  const c = cardOf(item)
+  expect(c.title).toBe('a')
+  expect(c.parts.map(p => `${p.label}: ${p.hint}`)).toEqual(['Nicht lesbar: Datei nicht lesbar.'])
+  expect(c.parts[0]!.target).toEqual({ path: 'a/CONCEPT.md', line: 1 })
+})
+
+test('Startseite: gekürztes Problem hat ein eigenes Klickziel zum vollen Text', () => {
+  const idea = { text: 'Lang… → Ziel.', problem: 'Lang…', goal: 'Ziel.', line: 9 }
+  const sections = [{ name: 'Problem', line: 5, text: 'Lang und mehr.' }, { name: 'Ziel', line: 9, text: 'Ziel.' }]
+  const item = parseObjects(json({ objects: [{ type: 'concept', id: '.', title: 'X', path: 'CONCEPT.md', line: 1, idea, sections }] })).objects!.items[0]!
+  const c = cardOf(item)
+  expect(c.parts[0]!.target).toEqual({ path: 'CONCEPT.md', line: 9 })
+  expect(c.parts[0]!.links).toEqual([{ key: 'problem', label: 'Problem ganz lesen', target: { path: 'CONCEPT.md', line: 5 } }])
+  const short = parseObjects(json({ objects: [{ type: 'concept', id: '.', title: 'X', path: 'CONCEPT.md', line: 1, idea: { ...idea, problem: 'Kurz.' }, sections }] })).objects!.items[0]!
+  expect(cardOf(short).parts[0]!.links).toBeUndefined()
 })
 
 test('Startseite: nur das oberste Konzept ist anfangs aufgeklappt (AC-04)', () => {

@@ -52,7 +52,8 @@ export const GOLDEN = {
           "line": 3,
           "text": "Ein Beispiel für die Tests. Der zweite Satz gehört nicht zur Idee."
         }
-      ]
+      ],
+      "message": ""
     },
     {
       "type": "concept",
@@ -113,7 +114,8 @@ export const GOLDEN = {
           "line": 34,
           "text": "Gehört nicht hierher."
         }
-      ]
+      ],
+      "message": ""
     },
     {
       "type": "concept",
@@ -142,7 +144,8 @@ export const GOLDEN = {
           "line": 6,
           "text": ""
         }
-      ]
+      ],
+      "message": ""
     },
     {
       "type": "concept",
@@ -166,7 +169,8 @@ export const GOLDEN = {
           "line": 6,
           "text": "Per Kopf als Konzept festgelegt."
         }
-      ]
+      ],
+      "message": ""
     },
     {
       "type": "feature",

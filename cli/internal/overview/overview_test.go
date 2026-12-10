@@ -123,3 +123,20 @@ func TestEmptyRepo(t *testing.T) {
 func mustJSON(v any) []byte { b, _ := json.Marshal(v); return b }
 
 func itoa(n int) string { b, _ := json.Marshal(n); return string(b) }
+
+// Bei 1 steht die Einzahl („1 offene Entscheidung“), sonst die Mehrzahl.
+func TestKpiText(t *testing.T) {
+	k := overview.Kpi{Key: "decisions", Label: "offene Entscheidungen", One: "offene Entscheidung", Value: 1}
+	if got := k.Text(); got != "1 offene Entscheidung" {
+		t.Errorf("%q", got)
+	}
+	k.Value = 2
+	if got := k.Text(); got != "2 offene Entscheidungen" {
+		t.Errorf("%q", got)
+	}
+	for _, k := range overview.Build(objects.Scan(fixture)).Kpis {
+		if k.One == "" {
+			t.Errorf("Einzahl fehlt: %s", k.Key)
+		}
+	}
+}

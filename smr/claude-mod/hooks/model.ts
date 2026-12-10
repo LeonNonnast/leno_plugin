@@ -37,6 +37,8 @@ export interface Item {
   idea: Idea
   /** Konzept: Abschnitte mit Text; Zeilen bleiben erhalten. */
   sections: Section[]
+  /** Konzept: warum die Datei nicht ausgelesen werden konnte; sonst leer. */
+  message: string
 }
 
 export interface Objects {
@@ -109,6 +111,7 @@ function itemOf(o: Obj): Item | undefined {
     criteria: arr(o.criteria).filter(isObj).map(c => ({ id: str(c.id), line: num(c.line), text: str(c.text), isProposal: c.isProposal === true })),
     tasks: arr(o.tasks).filter(isObj).map(t => ({ id: str(t.id), title: str(t.title), status: str(t.status), line: num(t.line) })),
     idea: { text: str(idea.text), problem: str(idea.problem), goal: str(idea.goal), line: num(idea.line) },
+    message: str(o.message),
     sections: arr(o.sections).filter(isObj).map(s => ({
       name: str(s.name),
       line: num(s.line),
@@ -327,10 +330,14 @@ export function statusOf(o: Objects): string {
 /** Referenz für das Eingabefeld des Chats (Format vorläufig, siehe Feature object-model). */
 export const refOf = (t: Target) => `@file:${t.path}:${t.line}`
 
+/** Wert und Bezeichnung einer Kennzahl, bei 1 in der Einzahl (z. B. „1 offene Entscheidung“). */
+export const kpiLabel = (k: Kpi): string => (k.value === 1 && k.labelOne ? k.labelOne : k.label)
+export const kpiText = (k: Kpi): string => `${k.value} ${kpiLabel(k)}`
+
 /** Die Übersicht als reiner Text, für Oberflächen ohne Bereich. */
 export function plainText(v: View): string {
   return [
-    v.kpis.map(k => `${k.value} ${k.label}`).join(' · '),
+    v.kpis.map(kpiText).join(' · '),
     ...v.groups.flatMap(g => ['', g.title, ...g.rows.map(r => `${'  '.repeat(r.indent ?? 0)}${r.text}${r.note ? ` – ${r.note}` : ''}`)]),
   ].join('\n')
 }
@@ -354,7 +361,16 @@ const CONCEPT_PARTS = ['Vision', 'Mission', 'Strategie'] as const
 /** Ein Konzept als aufklappbare Karte: Idee, Vision, Mission, Strategie; Fehlendes als Hinweis. */
 export function cardOf(c: Item): ConceptCard {
   const at = (line: number): { target?: Target } => (c.path ? { target: { path: c.path, line } } : {})
+  const card = { key: `concept:${c.id}`, title: c.title, place: c.path || c.id, ...at(c.line || 1) }
+  // Grenzfall „Konzept nicht lesbar“: Eintrag mit Meldung statt Abschnitten.
+  if (c.message) return { ...card, parts: [{ key: 'message', label: 'Nicht lesbar', lines: [], hint: c.message, ...at(c.line || 1) }] }
   const { problem, goal } = c.idea
+  // Kürzt die Idee „Problem“, führt ein eigenes Klickziel zum vollen Text (Ziel: Klick auf die Idee).
+  const problemAt = c.sections.find(x => x.name === 'Problem')
+  const links =
+    problem.endsWith('…') && goal && problemAt && c.path
+      ? [{ key: 'problem', label: 'Problem ganz lesen', target: { path: c.path, line: problemAt.line } }]
+      : []
   const missing = !problem && !goal ? 'Problem und Ziel fehlen noch' : !problem ? 'Problem fehlt noch' : !goal ? 'Ziel fehlt noch' : ''
   const idea: ConceptPart = {
     key: 'idea',
@@ -362,6 +378,7 @@ export function cardOf(c: Item): ConceptCard {
     lines: c.idea.text ? [c.idea.text] : [],
     ...(missing ? { hint: missing } : {}),
     ...(c.idea.text ? at(c.idea.line) : at(c.line)),
+    ...(links.length ? { links } : {}),
   }
   const parts = CONCEPT_PARTS.map((name): ConceptPart => {
     const s = c.sections.find(x => x.name === name)
@@ -374,7 +391,7 @@ export function cardOf(c: Item): ConceptCard {
       ...at(s ? s.line : c.line),
     }
   })
-  return { key: `concept:${c.id}`, title: c.title, place: c.path || c.id, parts: [idea, ...parts], ...at(c.line) }
+  return { ...card, parts: [idea, ...parts] }
 }
 
 /** Liest die Ausgabe von `leno overview --json`: Kennzahlen, Konzepte und die Objekte. */
@@ -396,7 +413,7 @@ export function parseOverview(text: string): OverviewResult {
   const kpis: Kpi[] = arr(raw.kpis)
     .filter(isObj)
     .filter(k => KPI_KEY.test(str(k.key)) && typeof k.value === 'number' && Number.isInteger(k.value) && k.value >= 0)
-    .map(k => ({ key: str(k.key), label: str(k.label) || str(k.key), value: k.value as number }))
+    .map(k => ({ key: str(k.key), label: str(k.label) || str(k.key), ...(str(k.labelOne) ? { labelOne: str(k.labelOne) } : {}), value: k.value as number }))
   const concepts: ConceptCard[] = []
   for (const c of arr(raw.concepts)) {
     const item = isObj(c) ? itemOf(c) : undefined

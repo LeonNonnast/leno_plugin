@@ -5,6 +5,7 @@ package concept_test
 // die Golden-Datei testdata/repo.golden.json fest.
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -23,6 +24,9 @@ func TestTitle(t *testing.T) {
 		{"Konzept", "smr/vscode", "r", "vscode"},
 		{"", "app", "r", "app"},
 		{"Ohne Zusatz", "app", "r", "Ohne Zusatz"},
+		{"Marketing-Konzept", "app", "r", "Marketing-Konzept"},
+		{"Rahmen–Konzept", "app", "r", "Rahmen–Konzept"},
+		{"– Konzept", "app", "r", "app"},
 	} {
 		if got := concept.Title(c.heading, c.folder, c.repo); got != c.want {
 			t.Errorf("Title(%q, %q): %q, erwartet %q", c.heading, c.folder, got, c.want)
@@ -61,6 +65,12 @@ func TestIdea(t *testing.T) {
 		{"## Problem\nNiemand sieht es. Mehr.\n", "Niemand sieht es.", "Niemand sieht es.", ""},
 		{"## Ziel\nNur [Ziel](x.md) mit `Code`.\n", "Nur Ziel mit Code.", "", "Nur Ziel mit Code."},
 		{"## Vision\nNichts.\n", "", "", ""},
+		// Mehrzeilige Kommentare, Code-Blöcke und Platzhalter der Vorlage zählen nicht.
+		{"## Problem\n<!-- Hinweis:\n- Beispielpunkt aus dem Kommentar. Mehr.\n-->\n- **Echter Punkt.**\n\n## Ziel\n<!-- Mehrzeiliger\nKommentar steht hier. Mehr. -->\nEchtes Ziel.\n",
+			"Echter Punkt. → Echtes Ziel.", "Echter Punkt.", "Echtes Ziel."},
+		{"## Problem\n```\n- Punkt im Code.\n```\n- Punkt danach.\n", "Punkt danach.", "Punkt danach.", ""},
+		{"## Problem\n[Welches Problem besteht heute?]\n\n## Ziel\n[Welche Veränderung?]\n", "", "", ""},
+		{"## Ziel\n[Link](x.md) als Ziel.\n", "Link als Ziel.", "", "Link als Ziel."},
 	} {
 		i := concept.IdeaOf(objects.ParseDoc("# X\n\n" + c.text))
 		if i.Text != c.want || i.Problem != c.problem || i.Goal != c.goal {
@@ -111,5 +121,66 @@ func TestReadInRepo(t *testing.T) {
 	}
 	if strings.Contains(all, "templates/") {
 		t.Errorf("Vorlage gemeldet:\n%s", all)
+	}
+}
+
+// Ein Abschnitt nur mit mehrzeiligem Kommentar oder mit dem Platzhalter der
+// Vorlage gilt als leer (AC-06): Hinweis, leerer Text, keine Idee.
+func TestEmptySections(t *testing.T) {
+	root := t.TempDir()
+	a, _ := objects.Lookup(concept.Type)
+	tpl := strings.ReplaceAll(a.New.Template, "{{title}}", "Neu")
+	os.WriteFile(filepath.Join(root, "CONCEPT.md"), []byte(tpl), 0o644)
+	os.MkdirAll(filepath.Join(root, "b"), 0o755)
+	os.WriteFile(filepath.Join(root, "b", "CONCEPT.md"), []byte("# B – Konzept\n\n## Vision\n<!--\nnur Kommentar\n-->\n"), 0o644)
+	ix := objects.Scan(root)
+	var msgs []string
+	for _, f := range ix.Findings {
+		msgs = append(msgs, f.String())
+	}
+	all := strings.Join(msgs, "\n")
+	for _, want := range []string{
+		"b/CONCEPT.md:3: Abschnitt „Vision“ ist leer.",
+		"CONCEPT.md:9: Abschnitt „Vision“ ist leer.",
+		"CONCEPT.md:15: Abschnitt „Problem“ ist leer.",
+		"CONCEPT.md:27: Abschnitt „Strategie“ ist leer.",
+	} {
+		if !strings.Contains(all, want) {
+			t.Errorf("Meldung fehlt: %q\n%s", want, all)
+		}
+	}
+	for _, o := range ix.OfType("concept") {
+		f := o.Fields.(concept.Fields)
+		if f.Idea.Text != "" || f.Idea.Line != 0 {
+			t.Errorf("%s: Idee aus Platzhaltern/Kommentar: %+v", o.Path, f.Idea)
+		}
+		for _, s := range f.Sections {
+			if s.Text != "" {
+				t.Errorf("%s: Abschnitt %s nicht leer: %q", o.Path, s.Name, s.Text)
+			}
+		}
+	}
+}
+
+// Grenzfall „Konzept nicht lesbar“: Eintrag mit Meldung, übrige erscheinen.
+func TestUnreadable(t *testing.T) {
+	root := t.TempDir()
+	os.MkdirAll(filepath.Join(root, "a"), 0o755)
+	os.WriteFile(filepath.Join(root, "CONCEPT.md"), []byte("# Stamm – Konzept\n"), 0o644)
+	p := filepath.Join(root, "a", "CONCEPT.md")
+	os.WriteFile(p, []byte("# A – Konzept\n"), 0o644)
+	os.Chmod(p, 0)
+	defer os.Chmod(p, 0o644)
+	if _, err := os.ReadFile(p); err == nil {
+		t.Skip("Datei bleibt lesbar (z. B. als root)")
+	}
+	ix := objects.Scan(root)
+	var got []string
+	for _, o := range ix.OfType("concept") {
+		f := o.Fields.(concept.Fields)
+		got = append(got, o.Path+"="+o.Title+"|"+f.Message)
+	}
+	if want := "CONCEPT.md=Stamm| a/CONCEPT.md=a|" + concept.Unlesbar; strings.Join(got, " ") != want {
+		t.Errorf("Konzepte: %v", got)
 	}
 }

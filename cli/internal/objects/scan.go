@@ -34,7 +34,8 @@ type Context struct {
 
 // repoName liefert den Ordnernamen des Haupt-Checkouts. In einem Worktree
 // ist .git eine Datei „gitdir: <haupt>/.git/worktrees/<name>“; dann gilt der
-// Ordner über diesem .git. Sonst der Name der Wurzel selbst.
+// Ordner über diesem .git, bei einem Bare-Repo („<repo>.git/worktrees/<name>“)
+// dessen Name ohne „.git“. Sonst der Name der Wurzel selbst.
 func repoName(root string) string {
 	abs, err := filepath.Abs(root)
 	if err != nil {
@@ -54,9 +55,17 @@ func repoName(root string) string {
 	if !filepath.IsAbs(dir) {
 		dir = filepath.Join(abs, dir)
 	}
-	// <haupt>/.git/worktrees/<name>
-	if parent := filepath.Dir(dir); filepath.Base(parent) == "worktrees" && filepath.Base(filepath.Dir(parent)) == ".git" {
-		return filepath.Base(filepath.Dir(filepath.Dir(parent)))
+	// <haupt>/.git/worktrees/<name> oder, bei einem Bare-Repo,
+	// <repo>.git/worktrees/<name>. Andere Formen (Submodul: .git/modules/…)
+	// behalten den Namen der Wurzel.
+	if parent := filepath.Dir(dir); filepath.Base(parent) == "worktrees" {
+		gitDir := filepath.Dir(parent)
+		if filepath.Base(gitDir) == ".git" {
+			return filepath.Base(filepath.Dir(gitDir))
+		}
+		if n := strings.TrimSuffix(filepath.Base(gitDir), ".git"); n != "" && n != "." && n != string(filepath.Separator) {
+			return n
+		}
 	}
 	return name
 }
@@ -310,10 +319,28 @@ func Scan(root string) *Index {
 
 	files, walkFindings := markdown(root)
 	ix.Findings = append(ix.Findings, walkFindings...)
+	put := func(a *Adapter, rel, text string, o *Object) {
+		o.Type, o.Path = a.Type, rel
+		if prev, dup := ix.byKey[o.Key()]; dup {
+			ix.Findings = append(ix.Findings, Finding{Path: rel, Line: o.Line, Kind: Error,
+				Message: fmt.Sprintf("Kennung %s gibt es schon in %s.", o.ID, prev.Path)})
+			return
+		}
+		ix.byKey[o.Key()] = o
+		ix.byPath[rel] = o
+		ix.docs[rel] = ParseDoc(text)
+		ix.Objects = append(ix.Objects, o)
+	}
 	for _, rel := range files {
 		raw, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
 		if err != nil {
 			ix.Findings = append(ix.Findings, Finding{Path: rel, Kind: Error, Message: "Datei nicht lesbar."})
+			// Ohne Text nur Erkennen über leno.yaml oder Konvention.
+			if a, _, _ := claim(ctx, rel, "", readable); a != nil && a.Unreadable != nil {
+				if o := a.Unreadable(ctx, rel); o != nil {
+					put(a, rel, "", o)
+				}
+			}
 			continue
 		}
 		text := normalize(string(raw))
@@ -329,19 +356,9 @@ func Scan(root string) *Index {
 		}
 		o, fs := a.Read(ctx, File{Path: rel, Text: text})
 		ix.Findings = append(ix.Findings, fs...)
-		if o == nil {
-			continue
+		if o != nil {
+			put(a, rel, text, o)
 		}
-		o.Type, o.Path = a.Type, rel
-		if prev, dup := ix.byKey[o.Key()]; dup {
-			ix.Findings = append(ix.Findings, Finding{Path: rel, Line: o.Line, Kind: Error,
-				Message: fmt.Sprintf("Kennung %s gibt es schon in %s.", o.ID, prev.Path)})
-			continue
-		}
-		ix.byKey[o.Key()] = o
-		ix.byPath[rel] = o
-		ix.docs[rel] = ParseDoc(text)
-		ix.Objects = append(ix.Objects, o)
 	}
 	sort.SliceStable(ix.Objects, func(i, j int) bool {
 		a, b := ix.Objects[i], ix.Objects[j]

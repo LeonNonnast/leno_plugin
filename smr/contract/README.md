@@ -21,7 +21,7 @@ Jedes Objekt hat `type`, `id`, `title`, `path` (relativ zum Repo), `line` und, w
 | --- | --- | --- |
 | `feature` | Dateiname ohne `.md` | `story` (erster Absatz von „Verhalten und Nutzen“), `concept` (Pfad des verlinkten Konzepts oder `null`), `sections[]` mit `name`, `line`; `criteria[]` mit `id`, `line`, `text`, `isProposal`; `cases[]` mit `situation`, `expected`, `line` |
 | `adr` | `ADR-0001` | `status`: Wortlaut ohne Zusatz in Klammern, z. B. `angenommen` |
-| `concept` | Ordner relativ zum Repo, `.` im Stamm | `title` nach der Titelregel aus [overview-start](../../docs/features/overview-start.md); `folder`, `depth` (0 im Stamm), `kind` (aus dem Kopf oder `null`), `uses[]` (aus dem Kopf); `idea` mit `text`, `problem`, `goal` (leer, wenn der Teil fehlt) und `line`; `sections[]` mit `name`, `line`, `text` (ohne Kommentare und Hervorhebungen, Zeilen bleiben erhalten) |
+| `concept` | Ordner relativ zum Repo, `.` im Stamm | `title` nach der Titelregel aus [overview-start](../../docs/features/overview-start.md); `folder`, `depth` (0 im Stamm), `kind` (aus dem Kopf oder `null`), `uses[]` (aus dem Kopf); `idea` mit `text`, `problem`, `goal` (leer, wenn der Teil fehlt) und `line` (Zeile von „Ziel“, sonst von „Problem“; 0, wenn beides fehlt); `sections[]` mit `name`, `line`, `text` (ohne Kommentare, Platzhalterzeilen der Vorlage wie `[Wohin soll es gehen?]` und Hervorhebungen, Zeilen bleiben erhalten; leer heißt: Abschnitt ist leer); `message`: warum die Datei nicht ausgelesen werden konnte (z. B. `Datei nicht lesbar.`, dann Titel aus dem Ordner, `line` 1, keine Abschnitte), sonst leer |
 | `intent` | `I-0001` | `status`, `kind` (feature, bugfix, refactoring, docs, patch), `feature` (Wortlaut aus `feature:` oder `null`), `tasks[]` mit `id`, `title`, `status`, `line` |
 
 ## Beziehungen
@@ -53,19 +53,19 @@ Rangfolge nach [ADR-0003](../../docs/adr/ADR-0003-concept-detection.md): Typanga
 | Feld | Inhalt |
 | --- | --- |
 | `format` | `leno.overview/1`; Regeln wie bei `leno.objects/1` |
-| `kpis[]` | Kennzahlen in Anzeigereihenfolge, je `key`, `label`, `value`. Eine Kennzahl, deren Quelle es noch nicht gibt, fehlt, statt 0 zu zeigen. |
+| `kpis[]` | Kennzahlen in Anzeigereihenfolge, je `key`, `label` (Mehrzahl), `labelOne` (Einzahl, gilt beim Wert 1) und `value`. Eine Kennzahl, deren Quelle es noch nicht gibt, fehlt, statt 0 zu zeigen. |
 | `concepts[]` | alle Konzepte wie in `objects` (Typ `concept`), sortiert nach `depth`, bei gleicher Tiefe nach `folder` |
 | `objects` | die vollständige Ausgabe von `leno objects --json` (`leno.objects/1`), damit eine Oberfläche nur einen Befehl braucht |
 
-| `key` | `label` | Wert |
+| `key` | `label` / `labelOne` | Wert |
 | --- | --- | --- |
-| `concepts` | Vorhaben | Anzahl der Konzepte |
-| `features` | Features | Anzahl der Features |
-| `criteria` | Akzeptanzkriterien | Akzeptanzkriterien aller Features; die erledigten folgen mit [work-progress](../../docs/features/work-progress.md) |
-| `decisions` | offene Entscheidungen | ADRs mit Status `vorgeschlagen` |
-| `intents` | Intents in Arbeit | Intents mit Status `in_progress` oder `review` |
-| `tasks` | offene Tasks | Tasks `open` oder `in_progress` in Intents, die nicht `done` oder `cancelled` sind |
-| `findings` | Prüfmeldungen | alle Meldungen aus `objects` |
+| `concepts` | Vorhaben / Vorhaben | Anzahl der Konzepte |
+| `features` | Features / Feature | Anzahl der Features |
+| `criteria` | Akzeptanzkriterien / Akzeptanzkriterium | Akzeptanzkriterien aller Features; die erledigten folgen mit [work-progress](../../docs/features/work-progress.md) |
+| `decisions` | offene Entscheidungen / offene Entscheidung | ADRs mit Status `vorgeschlagen` |
+| `intents` | Intents in Arbeit / Intent in Arbeit | Intents mit Status `in_progress` oder `review` |
+| `tasks` | offene Tasks / offener Task | Tasks `open` oder `in_progress` in Intents, die nicht `done` oder `cancelled` sind |
+| `findings` | Prüfmeldungen / Prüfmeldung | alle Meldungen aus `objects` |
 
 Geänderte Dateien und aktive Worktrees kommen mit [files-view](../../docs/features/files-view.md) und [worktrees-view](../../docs/features/worktrees-view.md) hinzu.
 

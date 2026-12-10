@@ -46,6 +46,7 @@ func init() {
 		Convention: func(p string) bool { return path.Base(p) == FileName },
 		ConfigKeys: []string{"concept"},
 		Read:       read,
+		Unreadable: unreadable,
 		New:        &objects.NewSpec{Template: template, FileKey: "concept"},
 	})
 }
@@ -76,9 +77,26 @@ type Fields struct {
 	Uses     []string  `json:"uses"`   // uses: im Kopf
 	Idea     Idea      `json:"idea"`
 	Sections []Section `json:"sections"`
+	// Message nennt, warum die Datei nicht ausgelesen werden konnte (z. B.
+	// nicht lesbar); sonst leer. Das Konzept erscheint trotzdem als Eintrag.
+	Message string `json:"message"`
 }
 
-var suffixRE = regexp.MustCompile(`\s*[–—-]\s*Konzept\s*$`)
+// Unlesbar ist die Meldung eines Konzepts, dessen Datei nicht lesbar ist.
+const Unlesbar = "Datei nicht lesbar."
+
+// suffixRE: der Zusatz „– Konzept“ am Ende, mit Leerraum vor dem Strich
+// (oder als ganze Überschrift), damit „Marketing-Konzept“ bleibt.
+var suffixRE = regexp.MustCompile(`(?:^|\s+)[–—-]\s*Konzept\s*$`)
+
+// unreadable: Eintrag für ein Konzept, dessen Datei nicht lesbar ist
+// (Grenzfall „Konzept nicht lesbar“): Titel aus dem Ordner, Meldung.
+func unreadable(ctx *objects.Context, p string) *objects.Object {
+	folder := path.Dir(p)
+	return &objects.Object{ID: folder, Title: Title("", folder, ctx.RepoName), Line: 1, Fields: Fields{
+		Folder: folder, Depth: Depth(folder), Uses: []string{}, Sections: []Section{}, Message: Unlesbar,
+	}}
+}
 
 func read(ctx *objects.Context, f objects.File) (*objects.Object, []objects.Finding) {
 	d := objects.ParseDoc(f.Text)
@@ -142,7 +160,7 @@ func read(ctx *objects.Context, f objects.File) (*objects.Object, []objects.Find
 		if len(inSchema) > 0 && !inSchema[s.Name] {
 			add(s.Line, objects.Hint, fmt.Sprintf("Abschnitt „%s“ gehört nicht zum Schema der Vorlage.", s.Name))
 		}
-		if s.Empty() {
+		if Body(s) == "" {
 			add(s.Line, objects.Hint, fmt.Sprintf("Abschnitt „%s“ ist leer.", s.Name))
 		}
 	}
@@ -185,13 +203,15 @@ func Title(heading, folder, repo string) string {
 // Vorschlag, offen).
 func IdeaOf(d *objects.Doc) Idea {
 	var i Idea
-	if s, ok := d.Section(Problem); ok && !s.Empty() {
-		i.Problem = shorten(firstPoint(s))
-		i.Line = s.Line
+	if s, ok := d.Section(Problem); ok {
+		if p := shorten(firstPoint(prose(s))); p != "" {
+			i.Problem, i.Line = p, s.Line
+		}
 	}
-	if s, ok := d.Section(Goal); ok && !s.Empty() {
-		i.Goal = shorten(FirstSentence(Plain(objects.Paragraph(s))))
-		i.Line = s.Line
+	if s, ok := d.Section(Goal); ok {
+		if g := shorten(FirstSentence(Plain(paragraph(prose(s))))); g != "" {
+			i.Goal, i.Line = g, s.Line
+		}
 	}
 	var parts []string
 	for _, p := range []string{i.Problem, i.Goal} {
@@ -210,8 +230,8 @@ var (
 
 // firstPoint: der erste Listenpunkt (sein fett gesetzter Anfang, sonst sein
 // erster Satz); ohne Liste der erste Satz des ersten Absatzes.
-func firstPoint(s objects.Section) string {
-	for _, l := range s.Lines {
+func firstPoint(lines []string) string {
+	for _, l := range lines {
 		m := itemRE.FindStringSubmatch(l)
 		if m == nil {
 			continue
@@ -221,7 +241,23 @@ func firstPoint(s objects.Section) string {
 		}
 		return FirstSentence(Plain(m[1]))
 	}
-	return FirstSentence(Plain(objects.Paragraph(s)))
+	return FirstSentence(Plain(paragraph(lines)))
+}
+
+// paragraph: der erste Absatz, auf eine Zeile gebracht.
+func paragraph(lines []string) string {
+	var parts []string
+	for _, l := range lines {
+		t := strings.TrimSpace(l)
+		if t == "" {
+			if len(parts) > 0 {
+				break
+			}
+			continue
+		}
+		parts = append(parts, t)
+	}
+	return strings.Join(parts, " ")
 }
 
 // abbrev: Abkürzungen, nach denen ein Punkt keinen Satz beendet.
@@ -271,9 +307,15 @@ func Plain(s string) string {
 	return strings.NewReplacer("**", "", "__", "", "`", "").Replace(s)
 }
 
-// Body ist der Text eines Abschnitts ohne Kommentare und Hervorhebungen,
-// ohne Leerzeilen am Anfang und Ende; Zeilen bleiben erhalten.
-func Body(s objects.Section) string {
+// placeholderRE: eine Zeile, die nur aus einem Platzhalter der Vorlage in
+// eckigen Klammern besteht, z. B. „[Wohin soll es langfristig gehen?]“ (kein
+// Link). Sie zählt wie ein Kommentar (Regel: Vorschlag, offen).
+var placeholderRE = regexp.MustCompile(`^\[[^\]]*\]$`)
+
+// content liefert die Zeilen eines Abschnitts ohne Kommentare (auch über
+// mehrere Zeilen) und ohne Platzhalterzeilen der Vorlage; entfernte Zeilen
+// bleiben als Leerzeilen stehen, damit Absätze erhalten bleiben.
+func content(s objects.Section) []string {
 	var lines []string
 	inComment := false
 	for _, l := range s.Lines {
@@ -297,7 +339,42 @@ func Body(s objects.Section) string {
 			t, inComment = t[:a], true
 			break
 		}
-		lines = append(lines, strings.TrimRight(Plain(t), " \t"))
+		if placeholderRE.MatchString(strings.TrimSpace(t)) {
+			t = ""
+		}
+		lines = append(lines, t)
+	}
+	return lines
+}
+
+var fenceRE = regexp.MustCompile("^\\s*(```|~~~)")
+
+// prose: der Inhalt ohne Code-Blöcke (Grundlage der Idee).
+func prose(s objects.Section) []string {
+	var out []string
+	inFence := false
+	for _, l := range content(s) {
+		if fenceRE.MatchString(l) {
+			inFence = !inFence
+			out = append(out, "")
+			continue
+		}
+		if inFence {
+			out = append(out, "")
+			continue
+		}
+		out = append(out, l)
+	}
+	return out
+}
+
+// Body ist der Text eines Abschnitts ohne Kommentare, Platzhalter der
+// Vorlage und Hervorhebungen, ohne Leerzeilen am Anfang und Ende; Zeilen
+// bleiben erhalten. Ist er leer, gilt der Abschnitt als leer.
+func Body(s objects.Section) string {
+	lines := content(s)
+	for i, l := range lines {
+		lines[i] = strings.TrimRight(Plain(l), " \t")
 	}
 	return strings.Trim(strings.Join(lines, "\n"), "\n")
 }

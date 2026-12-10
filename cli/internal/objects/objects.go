@@ -102,6 +102,11 @@ type Adapter struct {
 	ConfigKeys []string
 	// Read liest eine Datei dieses Typs.
 	Read func(ctx *Context, f File) (*Object, []Finding)
+	// Unreadable (optional) liefert einen Eintrag für eine Datei dieses
+	// Typs, die nicht lesbar ist (erkannt nur über leno.yaml oder die
+	// Konvention, weil der Kopf fehlt). Ohne Unreadable entfällt das Objekt;
+	// die Meldung „Datei nicht lesbar.“ gibt es in beiden Fällen.
+	Unreadable func(ctx *Context, path string) *Object
 	// Link prüft und verknüpft, wenn alle Objekte gelesen sind.
 	Link func(ix *Index) ([]Relation, []Finding)
 	// New beschreibt das Erzeugen.

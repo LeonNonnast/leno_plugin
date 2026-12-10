@@ -5,36 +5,43 @@ export const OVERVIEW = {
     {
       "key": "concepts",
       "label": "Vorhaben",
+      "labelOne": "Vorhaben",
       "value": 4
     },
     {
       "key": "features",
       "label": "Features",
+      "labelOne": "Feature",
       "value": 4
     },
     {
       "key": "criteria",
       "label": "Akzeptanzkriterien",
+      "labelOne": "Akzeptanzkriterium",
       "value": 6
     },
     {
       "key": "decisions",
       "label": "offene Entscheidungen",
+      "labelOne": "offene Entscheidung",
       "value": 0
     },
     {
       "key": "intents",
       "label": "Intents in Arbeit",
+      "labelOne": "Intent in Arbeit",
       "value": 1
     },
     {
       "key": "tasks",
       "label": "offene Tasks",
+      "labelOne": "offener Task",
       "value": 2
     },
     {
       "key": "findings",
       "label": "Prüfmeldungen",
+      "labelOne": "Prüfmeldung",
       "value": 32
     }
   ],
@@ -61,7 +68,8 @@ export const OVERVIEW = {
           "line": 3,
           "text": "Ein Beispiel für die Tests. Der zweite Satz gehört nicht zur Idee."
         }
-      ]
+      ],
+      "message": ""
     },
     {
       "type": "concept",
@@ -122,7 +130,8 @@ export const OVERVIEW = {
           "line": 34,
           "text": "Gehört nicht hierher."
         }
-      ]
+      ],
+      "message": ""
     },
     {
       "type": "concept",
@@ -146,7 +155,8 @@ export const OVERVIEW = {
           "line": 6,
           "text": "Per Kopf als Konzept festgelegt."
         }
-      ]
+      ],
+      "message": ""
     },
     {
       "type": "concept",
@@ -175,7 +185,8 @@ export const OVERVIEW = {
           "line": 6,
           "text": ""
         }
-      ]
+      ],
+      "message": ""
     }
   ],
   "objects": {
@@ -231,7 +242,8 @@ export const OVERVIEW = {
             "line": 3,
             "text": "Ein Beispiel für die Tests. Der zweite Satz gehört nicht zur Idee."
           }
-        ]
+        ],
+        "message": ""
       },
       {
         "type": "concept",
@@ -292,7 +304,8 @@ export const OVERVIEW = {
             "line": 34,
             "text": "Gehört nicht hierher."
           }
-        ]
+        ],
+        "message": ""
       },
       {
         "type": "concept",
@@ -321,7 +334,8 @@ export const OVERVIEW = {
             "line": 6,
             "text": ""
           }
-        ]
+        ],
+        "message": ""
       },
       {
         "type": "concept",
@@ -345,7 +359,8 @@ export const OVERVIEW = {
             "line": 6,
             "text": "Per Kopf als Konzept festgelegt."
           }
-        ]
+        ],
+        "message": ""
       },
       {
         "type": "feature",
