@@ -2,7 +2,7 @@
 id: I-0016
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Installation über leno'
-status: in_progress       # planned | in_progress | review | done | cancelled
+status: review            # planned | in_progress | review | done | cancelled
 feature: F-0004
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -30,7 +30,7 @@ tasks:
     duties:
       - "docs:leno-guide/skills/leno-cli/SKILL.md"
       - "docs:cli/README.md"
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
