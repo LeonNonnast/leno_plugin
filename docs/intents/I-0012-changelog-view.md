@@ -15,7 +15,7 @@ tasks:
     title: leno changelog mit lesbarer Ausgabe und --json nach Vertrag leno.changelog/1
     duties: [test, "file:smr/contract/README.md"]
     covers: [AC-04]
-    status: open
+    status: done
   - id: T3
     title: Reiter „Changelog“ im Mod mit Einträgen, offenen Gruppen und Klick ins Eingabefeld
     duties: [test]
