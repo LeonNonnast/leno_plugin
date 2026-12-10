@@ -6,7 +6,9 @@ import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
 import { INBOX_EMPTY, INBOX_OLD, inboxKpiText, inboxOf } from '../hooks/inbox'
-import { parseOverview } from '../hooks/model'
+import { kpiText, parseOverview, plainText } from '../hooks/model'
+import { TABS, tabIndex } from '../hooks/tabs'
+import { kpiLine } from '../hooks/workspace'
 import { OVERVIEW } from './overview.golden'
 import { SELF } from './self.golden'
 
@@ -107,6 +109,18 @@ test('Modell: leno ohne Eingang (älter) – Reiter sagt das; leerer Eingang sag
   expect(inboxKpiText(3)).toBe('Eingang: 3 neu')
 })
 
+test('Modell: Die Kennzahl heißt überall „Eingang: n neu“ – Zeile je Repo, Summe bei „alle“, reiner Text', () => {
+  const k = { key: 'inbox', label: 'neue Einträge im Eingang', labelOne: 'neuer Eintrag im Eingang', value: 1 }
+  expect(kpiText(k)).toBe('Eingang: 1 neu')
+  expect(kpiLine([{ key: 'features', label: 'Features', value: 2 }, k])).toBe('2 Features · Eingang: 1 neu')
+  expect(plainText({ kpis: [k], groups: [] } as never)).toBe('Eingang: 1 neu')
+})
+
+test('Reiter: tabIndex findet den Eingang unabhängig von seiner Stelle; Unbekanntes ergibt -1', () => {
+  expect(TABS[tabIndex('inbox')]!.label).toBe('Eingang')
+  expect(tabIndex('gibt-es-nicht')).toBe(-1)
+})
+
 // ── Oberfläche ────────────────────────────────────────────────────────────────
 
 test('Startseite: Kennzahl „Eingang: n neu“ aus leno; ein Klick öffnet den Reiter „Eingang“ (AC-06)', async ($, on) => {
@@ -117,6 +131,8 @@ test('Startseite: Kennzahl „Eingang: n neu“ aus leno; ein Klick öffnet den 
   expect(await ui.find({ type: 'Text', text: /Einträge? im Eingang/ })).toBeUndefined()
   await ui.press({ key: 'kpi-inbox' })
   expect(await ui.find({ type: 'Text', text: /^Neu \(\d+\)$/ })).toBeDefined()
+  // Aktiv ist genau der Reiter mit dem Schlüssel „inbox“, wo er auch steht.
+  for (const t of TABS) expect((await ui.find({ key: `tab-${t.key}` }))?.props.dimColor).toBe(t.key !== 'inbox')
   await ui.unmount()
 })
 

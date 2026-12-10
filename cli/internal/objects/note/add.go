@@ -15,6 +15,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
+	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
 	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
 	"github.com/LeonNonnast/my-plugins/cli/internal/userconfig"
@@ -137,39 +138,24 @@ func Add(root string, o AddOptions) (*Added, error) {
 			return nil, err
 		}
 	}
-	id, err := nextFree(t)
-	if err != nil {
-		return nil, err
-	}
-	name := id + "-" + Slug(text) + ".md"
+	slug := Slug(text)
 	today := o.Today
 	if today.IsZero() {
 		today = time.Now()
 	}
-	values := map[string]string{"id": id, "kind": o.Kind, "from": o.From, "about": about, "date": today.Format("2006-01-02"), "text": text}
-	body := regexp.MustCompile(`{{\s*([a-z]+)\s*}}`).ReplaceAllStringFunc(template, func(m string) string {
-		return values[strings.Trim(m, "{} ")]
-	})
 	if err := os.MkdirAll(t.dir, 0o755); err != nil {
 		return nil, err
 	}
-	full := filepath.Join(t.dir, name)
-	f, err := os.OpenFile(full, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
-	if errors.Is(err, os.ErrExist) {
-		return nil, fmt.Errorf("%s gibt es schon; nichts angelegt.", full)
-	}
+	id, full, err := write(t, slug, func(id string) string {
+		values := map[string]string{"id": id, "kind": o.Kind, "from": o.From, "about": about, "date": today.Format("2006-01-02"), "text": text}
+		return regexp.MustCompile(`{{\s*([a-z]+)\s*}}`).ReplaceAllStringFunc(template, func(m string) string {
+			return values[strings.Trim(m, "{} ")]
+		})
+	})
 	if err != nil {
 		return nil, err
 	}
-	if _, err := f.WriteString(body); err != nil {
-		f.Close()
-		os.Remove(full)
-		return nil, err
-	}
-	if err := f.Close(); err != nil {
-		os.Remove(full)
-		return nil, err
-	}
+	name := filepath.Base(full)
 	shown := full
 	if t.where == InRepo {
 		shown = path.Join(t.rel, name)
@@ -183,6 +169,9 @@ type place struct {
 	root  string // Repo des Eingangs; leer unter ~/.leno/inbox
 	rel   string // Eingang relativ zu root
 	dir   string // Eingang absolut
+	// also sind weitere Ordner relativ zu root, in denen der Adapter Einträge
+	// erkennt (die Ablage nach Konvention neben inbox_dir); ihre Nummern zählen mit.
+	also []string
 }
 
 // target bestimmt den Eingang: das aktuelle Repo, bei Feedback zum Plugin das
@@ -215,7 +204,15 @@ func repoPlace(root, where, whose string) (place, error) {
 		return place{}, fmt.Errorf("leno.yaml%s: %s Nichts angelegt.", whose, p)
 	}
 	rel := ctx.Config.InboxDir
-	return place{where: where, root: root, rel: rel, dir: filepath.Join(root, filepath.FromSlash(rel))}, nil
+	// Wie bei `leno new`: Der Eingang darf auch über einen Link nicht aus dem Repo hinauszeigen.
+	if !objects.InsideRoot(root, rel) {
+		return place{}, fmt.Errorf("Der Eingang %s%s zeigt über einen Link aus dem Repo hinaus. Nichts angelegt.", rel, whose)
+	}
+	t := place{where: where, root: root, rel: rel, dir: filepath.Join(root, filepath.FromSlash(rel))}
+	if rel != intent.DefaultInboxDir {
+		t.also = []string{intent.DefaultInboxDir}
+	}
+	return t, nil
 }
 
 // marketplace liefert den Ort des lokalen Klons aus marketplace: in der
@@ -256,11 +253,72 @@ func sameRepo(a, b string) bool {
 
 var numRE = regexp.MustCompile(`^N-([0-9]+)`)
 
-// nextFree liefert die nächste freie Kennung: höchste je vergebene Nummer + 1,
-// aus den Dateien im Eingang, ihrer Kennung im Kopf und, in einem Repo, allen
-// Dateinamen, die es je im Eingang gab (alle Branches, Historie). So wird die
-// Kennung eines gelöschten Eintrags nicht neu vergeben (wie bei Features).
-func nextFree(t place) (string, error) {
+// write legt den Eintrag mit der nächsten freien Kennung im Eingang an und
+// liefert Kennung und Pfad. Die Kennung wird vorher mit einer Sperrdatei
+// .N-xxxx.lock reserviert und danach noch einmal gegen die Dateien geprüft;
+// so vergeben zwei gleichzeitige Aufrufe (z. B. parallele Agenten) nie
+// dieselbe Kennung. Eine Datei wird nie überschrieben.
+func write(t place, slug string, body func(id string) string) (string, string, error) {
+	n, err := highest(t, true)
+	if err != nil {
+		return "", "", err
+	}
+	for tries := 0; tries < 1000; tries++ {
+		n++
+		id := fmt.Sprintf("N-%04d", n)
+		lock := filepath.Join(t.dir, "."+id+".lock")
+		l, err := os.OpenFile(lock, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+		if errors.Is(err, os.ErrExist) {
+			continue // reserviert ein anderer Aufruf gerade
+		}
+		if err != nil {
+			return "", "", err
+		}
+		l.Close()
+		// Hat ein anderer Aufruf die Kennung inzwischen vergeben?
+		if m, err := highest(t, false); err != nil || m >= n {
+			os.Remove(lock)
+			if err != nil {
+				return "", "", err
+			}
+			n = m
+			continue
+		}
+		full := filepath.Join(t.dir, id+"-"+slug+".md")
+		err = create(full, body(id))
+		os.Remove(lock)
+		return id, full, err
+	}
+	return "", "", fmt.Errorf("Im Eingang %s ist keine Kennung frei (Sperrdateien .N-*.lock prüfen). Nichts angelegt.", t.dir)
+}
+
+// create schreibt eine neue Datei; bei einem Fehler bleibt keine zurück.
+func create(full, body string) error {
+	f, err := os.OpenFile(full, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if errors.Is(err, os.ErrExist) {
+		return fmt.Errorf("%s gibt es schon; nichts angelegt.", full)
+	}
+	if err != nil {
+		return err
+	}
+	if _, err := f.WriteString(body); err != nil {
+		f.Close()
+		os.Remove(full)
+		return err
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(full)
+		return err
+	}
+	return nil
+}
+
+// highest liefert die höchste je vergebene Nummer aus den Dateien im Eingang
+// und in den Ordnern, in denen der Adapter sonst noch Einträge erkennt, ihrer
+// Kennung im Kopf und, mit history in einem Repo, allen Dateinamen, die es je
+// dort gab (alle Branches, Historie). So wird die Kennung eines gelöschten
+// Eintrags nicht neu vergeben (wie bei Features).
+func highest(t place, history bool) (int, error) {
 	max := 0
 	see := func(s string) {
 		if m := numRE.FindStringSubmatch(s); m != nil {
@@ -269,42 +327,57 @@ func nextFree(t place) (string, error) {
 			}
 		}
 	}
-	entries, err := os.ReadDir(t.dir)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return "", err
+	dirs := []string{t.dir}
+	rels := []string{t.rel}
+	for _, r := range t.also {
+		dirs = append(dirs, filepath.Join(t.root, filepath.FromSlash(r)))
+		rels = append(rels, r)
 	}
-	for _, e := range entries {
-		if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") {
-			continue
+	for _, d := range dirs {
+		entries, err := os.ReadDir(d)
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return 0, err
 		}
-		see(e.Name())
-		if raw, err := os.ReadFile(filepath.Join(t.dir, e.Name())); err == nil {
-			if fm, err := yamlsubset.Frontmatter(string(raw)); err == nil {
-				see(str(fm, "id"))
+		for _, e := range entries {
+			if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") {
+				continue
+			}
+			see(e.Name())
+			if raw, err := os.ReadFile(filepath.Join(d, e.Name())); err == nil {
+				if fm, err := yamlsubset.Frontmatter(string(raw)); err == nil {
+					see(str(fm, "id"))
+				}
 			}
 		}
 	}
-	if t.root != "" {
-		if out, ok := (gitx.Repo{Dir: t.root}).Try("log", "--all", "--no-renames", "--name-only", "--format=", "--", t.rel); ok {
+	if history && t.root != "" {
+		args := append([]string{"log", "--all", "--no-renames", "--name-only", "--format=", "--"}, rels...)
+		if out, ok := (gitx.Repo{Dir: t.root}).Try(args...); ok {
 			for _, p := range gitx.Lines(out) {
 				see(path.Base(p))
 			}
 		}
 	}
-	return fmt.Sprintf("N-%04d", max+1), nil
+	return max, nil
 }
 
 // needle ist ein Merkmal des Ausgangsrepos, das Feedback zum Plugin nicht
 // nennen darf.
 type needle struct{ text, what string }
 
-// needles liefert Pfad, Ordnernamen und Remotes des Repos (Name und Adresse).
-// Kürzere als drei Zeichen zählen nicht, sie träfen fast jeden Text.
+// publicHosts sind Git-Hosts, die nichts über das Projekt verraten.
+var publicHosts = map[string]bool{"github.com": true, "gitlab.com": true, "bitbucket.org": true, "codeberg.org": true,
+	"dev.azure.com": true, "ssh.dev.azure.com": true, "vs-ssh.visualstudio.com": true}
+
+// needles liefert Pfad und Ordnernamen des Repos und aus jedem Remote die
+// Adresse, einen eigenen Host sowie Eigentümer bzw. Organisation, Projekt und
+// Namen des Repos. Kürzere als drei Zeichen zählen nicht, sie träfen fast
+// jeden Text.
 func needles(root string) []needle {
 	var out []needle
 	addN := func(s, what string) {
 		s = strings.TrimSpace(s)
-		if utf8.RuneCountInString(s) >= 3 {
+		if len(objects.Slugify(s)) >= 3 {
 			out = append(out, needle{s, what})
 		}
 	}
@@ -327,55 +400,203 @@ func needles(root string) []needle {
 			seen[f[1]] = true
 			url := f[1]
 			addN(url, "Adresse des Remotes")
-			name := strings.TrimSuffix(strings.TrimRight(url, "/"), ".git")
-			if i := strings.LastIndexAny(name, "/:"); i >= 0 {
-				name = name[i+1:]
+			host, segs := remoteParts(url)
+			if host != "" && !publicHosts[strings.ToLower(host)] {
+				addN(host, "Host des Remotes")
 			}
-			addN(name, "Name des Remotes")
+			for i, seg := range segs {
+				if i == len(segs)-1 {
+					addN(seg, "Name des Remotes")
+				} else {
+					addN(seg, "Eigentümer oder Projekt im Remote")
+				}
+			}
 		}
 	}
 	return out
 }
 
-// private lehnt Bezug und Text ab, wenn sie Pfad, Ordnernamen oder Remote
-// des Ausgangsrepos nennen, und nennt die Stelle (Vorschlag, offen).
-func private(root, about, text string) error {
-	for _, n := range needles(root) {
-		if at := find(about, n.text); at > 0 {
-			return fmt.Errorf("Der Bezug nennt „%s“ (%s) an Zeichen %d. Feedback zum Plugin beschreibt nur das Verhalten des Plugins, ohne Inhalte des Projekts; bitte allgemein formulieren. Nichts angelegt.", n.text, n.what, at)
+// remoteParts zerlegt eine Remote-Adresse (https://host/a/b.git,
+// git@host:a/b.git, ein Pfad) in Host und Pfadteile ohne .git und ohne
+// technische Teile wie _git oder v3.
+func remoteParts(url string) (string, []string) {
+	u := strings.TrimSuffix(strings.TrimRight(url, "/"), ".git")
+	host := ""
+	if i := strings.Index(u, "://"); i >= 0 {
+		u = u[i+3:]
+		if j := strings.IndexByte(u, '/'); j >= 0 {
+			host, u = u[:j], u[j+1:]
+		} else {
+			host, u = u, ""
 		}
-		if at := find(text, n.text); at > 0 {
-			line, col := 1, at
-			for _, l := range strings.SplitAfter(text, "\n") {
-				if n := utf8.RuneCountInString(l); col > n {
-					col -= n
-					line++
-					continue
-				}
-				break
+	} else if i := strings.IndexByte(u, ':'); i > 0 && !strings.Contains(u[:i], "/") {
+		host, u = u[:i], u[i+1:]
+	}
+	if i := strings.LastIndexByte(host, '@'); i >= 0 {
+		host = host[i+1:]
+	}
+	if i := strings.IndexByte(host, ':'); i >= 0 {
+		host = host[:i]
+	}
+	var segs []string
+	for _, s := range strings.Split(u, "/") {
+		if s == "" || s == "_git" || s == "scm" || s == "v3" || s == "~" {
+			continue
+		}
+		segs = append(segs, s)
+	}
+	return host, segs
+}
+
+// leno legt diese Pfade in jedem Repo an oder liest sie; sie zu nennen
+// verrät nichts über das Projekt.
+var lenoPaths = map[string]bool{"docs": true, "docs/features": true, "docs/intents": true, "docs/inbox": true, "docs/adr": true,
+	"leno.yaml": true, "concept.md": true, "agents.md": true, "claude.md": true, "readme.md": true, "skill.md": true,
+	".claude": true, ".agents": true, ".claude/skills": true, ".agents/skills": true}
+
+// private lehnt Bezug und Text ab, wenn sie ein Merkmal des Ausgangsrepos
+// (needles) oder einen Pfad bzw. Dateinamen nennen, den es dort gibt, und
+// nennt die Stelle. Verglichen wird ohne Rücksicht auf Groß- und
+// Kleinschreibung und Trennzeichen („Geheim_Repo“ = „geheim-repo“). Das ist
+// eine Annäherung, keine vollständige Erkennung (Vorschlag, offen).
+func private(root, about, text string) error {
+	refuse := func(field, s, hit, what string, at int) error {
+		if field == "Bezug" {
+			return fmt.Errorf("Der Bezug nennt „%s“ (%s) an Zeichen %d. Feedback zum Plugin beschreibt nur das Verhalten des Plugins, ohne Inhalte des Projekts; bitte allgemein formulieren. Nichts angelegt.", hit, what, at)
+		}
+		line, col := 1, at
+		for _, l := range strings.SplitAfter(s, "\n") {
+			if n := utf8.RuneCountInString(l); col > n {
+				col -= n
+				line++
+				continue
 			}
-			return fmt.Errorf("Der Text nennt „%s“ (%s) in Zeile %d, Zeichen %d. Feedback zum Plugin beschreibt nur das Verhalten des Plugins, ohne Datei- und Projektnamen und ohne Auszüge aus dem Projekt; bitte allgemein formulieren. Nichts angelegt.", n.text, n.what, line, col)
+			break
+		}
+		return fmt.Errorf("Der Text nennt „%s“ (%s) in Zeile %d, Zeichen %d. Feedback zum Plugin beschreibt nur das Verhalten des Plugins, ohne Datei- und Projektnamen und ohne Auszüge aus dem Projekt; bitte allgemein formulieren. Nichts angelegt.", hit, what, line, col)
+	}
+	ns := needles(root)
+	files := trackedNames(root)
+	for _, f := range []struct{ name, s string }{{"Bezug", about}, {"Text", text}} {
+		for _, n := range ns {
+			if at, hit := find(f.s, n.text); at > 0 {
+				return refuse(f.name, f.s, hit, n.what, at)
+			}
+		}
+		if at, hit := repoPath(root, f.s, files); at > 0 {
+			return refuse(f.name, f.s, hit, "Pfad oder Datei im Repo", at)
 		}
 	}
 	return nil
 }
 
-// find liefert die Stelle (Zeichen ab 1) des ersten Vorkommens von needle als
-// ganzes Wort, ohne Rücksicht auf Groß- und Kleinschreibung; 0: keins.
-func find(s, needle string) int {
-	ls, ln := []rune(strings.ToLower(s)), []rune(strings.ToLower(needle))
-	word := func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }
-	for i := 0; i+len(ln) <= len(ls); i++ {
-		if string(ls[i:i+len(ln)]) != string(ln) {
-			continue
+// trackedNames liefert die Dateinamen (ohne Ordner, klein geschrieben) aller
+// Dateien, die Git im Repo verfolgt.
+func trackedNames(root string) map[string]bool {
+	names := map[string]bool{}
+	if out, ok := (gitx.Repo{Dir: root}).Try("ls-files"); ok {
+		for _, p := range gitx.Lines(out) {
+			names[strings.ToLower(path.Base(p))] = true
 		}
-		if i > 0 && word(ls[i-1]) && word(ln[0]) {
-			continue
-		}
-		if e := i + len(ln); e < len(ls) && word(ls[e]) && word(ln[len(ln)-1]) {
-			continue
-		}
-		return i + 1
 	}
-	return 0
+	return names
+}
+
+// repoPath sucht im Text ein Wort, das ein Pfad im Repo ist (mit /, das es
+// unter root gibt) oder der Name einer Datei im Repo (mit Endung). Pfade, die
+// leno selbst anlegt (docs/inbox, leno.yaml …), zählen nicht. Liefert Stelle
+// (Zeichen ab 1) und Wort; 0: keins.
+func repoPath(root, s string, files map[string]bool) (int, string) {
+	rs := []rune(s)
+	for i := 0; i < len(rs); {
+		if unicode.IsSpace(rs[i]) {
+			i++
+			continue
+		}
+		j := i
+		for j < len(rs) && !unicode.IsSpace(rs[j]) {
+			j++
+		}
+		start, tok := i, string(rs[i:j])
+		i = j
+		// Satzzeichen und Klammern um das Wort weglassen.
+		trimmed := strings.TrimLeft(tok, "\"'`(<[{„‚»«")
+		start += utf8.RuneCountInString(tok) - utf8.RuneCountInString(trimmed)
+		tok = strings.TrimRight(trimmed, "\"'`)>]}“‘»«.,;:!?")
+		if strings.HasPrefix(tok, "./") {
+			tok, start = tok[2:], start+2
+		}
+		rel := strings.TrimRight(tok, "/")
+		if rel == "" || lenoPaths[strings.ToLower(rel)] {
+			continue
+		}
+		if strings.Contains(rel, "/") {
+			c, ok := cleanRel(rel)
+			if !ok {
+				continue
+			}
+			if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(c))); err == nil {
+				return start + 1, tok
+			}
+			continue
+		}
+		if strings.Contains(strings.Trim(rel, "."), ".") && files[strings.ToLower(rel)] {
+			return start + 1, tok
+		}
+	}
+	return 0, ""
+}
+
+// word ist ein Wort eines Textes, vereinheitlicht wie im Slug (klein,
+// Umlaute umschrieben), mit seiner Stelle (Zeichen ab 1) im Text.
+type word struct {
+	w     string
+	at, n int // Stelle und Länge in Zeichen im Original
+}
+
+// words zerlegt s in Wörter aus Buchstaben und Ziffern; alles andere (- _ .
+// / Leerzeichen …) trennt.
+func words(s string) []word {
+	var out []word
+	rs := []rune(s)
+	isW := func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }
+	for i := 0; i < len(rs); {
+		if !isW(rs[i]) {
+			i++
+			continue
+		}
+		j := i
+		for j < len(rs) && isW(rs[j]) {
+			j++
+		}
+		for _, w := range strings.Split(objects.Slugify(string(rs[i:j])), "-") {
+			if w != "" {
+				out = append(out, word{w, i + 1, j - i})
+			}
+		}
+		i = j
+	}
+	return out
+}
+
+// find liefert Stelle (Zeichen ab 1) und Wortlaut des ersten Vorkommens von
+// needle als ganze Wortfolge, ohne Rücksicht auf Groß- und Kleinschreibung,
+// Umlaute und Trennzeichen; 0: keins.
+func find(s, needle string) (int, string) {
+	hay, nw := words(s), words(needle)
+	if len(nw) == 0 {
+		return 0, ""
+	}
+	rs := []rune(s)
+outer:
+	for i := 0; i+len(nw) <= len(hay); i++ {
+		for k := range nw {
+			if hay[i+k].w != nw[k].w {
+				continue outer
+			}
+		}
+		last := hay[i+len(nw)-1]
+		return hay[i].at, string(rs[hay[i].at-1 : last.at-1+last.n])
+	}
+	return 0, ""
 }

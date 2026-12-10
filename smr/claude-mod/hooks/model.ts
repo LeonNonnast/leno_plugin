@@ -8,6 +8,7 @@
 // erkannt, ausgelesen und verknüpft wird nur in leno.
 
 import type { ArchComponent, ArchPart, Architecture, ConceptCard, ConceptPart, Group, Kpi, Row, StartPage, Target, View } from '../types'
+import { INBOX_KPI, inboxKpiText } from './inbox'
 
 export type { ArchComponent, ArchPart, Architecture, ConceptCard, ConceptPart, Group, Kpi, Row, StartPage, Target, View }
 
@@ -405,7 +406,8 @@ export const refOf = (t: Target) => `@file:${t.path}:${t.line}`
 
 /** Wert und Bezeichnung einer Kennzahl, bei 1 in der Einzahl (z. B. „1 offene Entscheidung“). */
 export const kpiLabel = (k: Kpi): string => (k.value === 1 && k.labelOne ? k.labelOne : k.label)
-export const kpiText = (k: Kpi): string => `${k.value} ${kpiLabel(k)}`
+/** Eine Kennzahl als Text; der Eingang heißt überall „Eingang: n neu“ (Feature inbox, AC-06). */
+export const kpiText = (k: Kpi): string => (k.key === INBOX_KPI ? inboxKpiText(k.value) : `${k.value} ${kpiLabel(k)}`)
 
 /** Die Übersicht als reiner Text, für Oberflächen ohne Bereich. */
 export function plainText(v: View): string {

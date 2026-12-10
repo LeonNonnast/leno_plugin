@@ -4,6 +4,7 @@ package main
 // und nennt den Ort; Feedback zum Plugin landet außerhalb des Repos.
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -39,6 +40,17 @@ func TestNoteAdd(t *testing.T) {
 	}
 }
 
+// Ein Text, der mit -- beginnt, ist Text, auch ohne vorangestelltes --.
+func TestNoteAddTextWithDashes(t *testing.T) {
+	dir := t.TempDir()
+	for i, text := range []string{"--json fehlt bei leno objects", "---\nTrenner"} {
+		code, out, errOut := call("--root", dir, "note", "add", "--kind", "idee", "--about", "README.md", text)
+		if code != 0 || errOut != "" || !strings.HasPrefix(out, fmt.Sprintf("docs/inbox/N-%04d-", i+1)) {
+			t.Fatalf("%q: code=%d out=%q err=%q", text, code, out, errOut)
+		}
+	}
+}
+
 func TestNoteAddPluginFeedbackNamesThePlace(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -64,6 +76,11 @@ func TestNoteAddUsage(t *testing.T) {
 		if code, _, _ := call(append([]string{"--root", t.TempDir()}, args...)...); code != 2 {
 			t.Errorf("%v: code=%d, erwartet 2", args, code)
 		}
+	}
+	// Unbekanntes mit -- ist kein Optionsname: Hinweis mit erster Zeile.
+	_, _, errOut := call("--root", t.TempDir(), "note", "add", "--kind", "idee", "--about", "mod", "---\nstatus: x", "Text")
+	if !strings.Contains(errOut, "„--- …“ ist keine Option") || strings.Contains(errOut, "status: x") {
+		t.Errorf("Hinweis fehlt: %q", errOut)
 	}
 	code, _, errOut := call("--root", t.TempDir(), "note", "add", "--kind", "wunsch", "--about", "README.md", "Text")
 	if code != 1 || !strings.Contains(errOut, "--kind „wunsch“ ist unbekannt") {

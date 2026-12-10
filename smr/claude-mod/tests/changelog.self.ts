@@ -132,7 +132,7 @@ export const CHANGELOG_SELF = {
       "hash": "fc12359e01318d2a7d5f5bf404060f16ba24ec91",
       "subject": "chore: I-0012 erledigt, Eintrag im Changelog"
     },
-    "count": 15,
+    "count": 16,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
@@ -144,8 +144,12 @@ export const CHANGELOG_SELF = {
         "line": 1,
         "status": "review",
         "isKnown": true,
-        "count": 6,
+        "count": 7,
         "commits": [
+          {
+            "hash": "3e8bc81f0a35ebea6ea989fd47a577a242c5d4ba",
+            "subject": "chore: I-0014 zur Prüfung, Testdaten des Mods aktualisiert"
+          },
           {
             "hash": "5450532ad76c9c4a1f6b8aa6b53664de35023535",
             "subject": "docs: Eingang in leno-cli, smr und Planungsdateien beschrieben"

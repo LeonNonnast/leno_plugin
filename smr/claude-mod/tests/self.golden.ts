@@ -55,7 +55,7 @@ export const SELF = {
       "key": "inbox",
       "label": "neue Einträge im Eingang",
       "labelOne": "neuer Eintrag im Eingang",
-      "value": 3
+      "value": 2
     }
   ],
   "concepts": [
@@ -2997,7 +2997,7 @@ export const SELF = {
           },
           {
             "name": "Verweise und offene Fachfragen",
-            "line": 91
+            "line": 93
           }
         ],
         "criteria": [
@@ -3022,7 +3022,7 @@ export const SELF = {
           {
             "id": "AC-04",
             "line": 67,
-            "text": "Bezieht sich ein Eintrag auf einen Skill, `leno` oder den Mod, schreibt `leno` ihn in den Eingang des Marketplace-Repos (Ort aus Installation oder `leno.yaml`), ohne lokalen Klon nach `~/.leno/inbox/`; die Meldung nennt den Ort.",
+            "text": "Bezieht sich ein Eintrag auf einen Skill, `leno` oder den Mod, schreibt `leno` ihn in den Eingang des Marketplace-Repos (Ort aus `marketplace:` in `~/.leno/config.yaml`, Vorschlag, offen), ohne lokalen Klon nach `~/.leno/inbox/`; die Meldung nennt den Ort.",
             "isProposal": false
           },
           {
@@ -3064,7 +3064,7 @@ export const SELF = {
           {
             "id": "AC-11",
             "line": 74,
-            "text": "Feedback zum Plugin aus einem anderen Repo: `leno note add` schreibt im Marketplace-Repo bzw. unter `~/.leno/inbox/` nur die Datei und committet dort nicht; als Bezug nimmt es nur einen Skill, einen `leno`-Befehl oder den Mod an, und einen Text mit Pfad, Ordnernamen oder Remote des Ausgangsrepos lehnt es mit Hinweis auf die Stelle ab (Vorschlag, offen).",
+            "text": "Feedback zum Plugin aus einem anderen Repo: `leno note add` schreibt im Marketplace-Repo bzw. unter `~/.leno/inbox/` nur die Datei und committet dort nicht; als Bezug nimmt es nur einen Skill, einen `leno`-Befehl oder den Mod an, und einen Text mit Pfad, Ordnernamen, Remote (Adresse, Eigentümer, Name) oder einem Pfad bzw. Dateinamen des Ausgangsrepos lehnt es mit Hinweis auf die Stelle ab, auch in anderer Schreibweise (Vorschlag, offen).",
             "isProposal": false
           }
         ],
@@ -3095,34 +3095,44 @@ export const SELF = {
             "line": 83
           },
           {
-            "situation": "Eintrag zum Plugin aus einem geschäftlichen Repo nennt im Bezug oder Text einen Pfad, den Ordner- oder Kundennamen des Ausgangsrepos",
-            "expected": "`leno note add` legt nichts an und nennt die Stelle (Vorschlag, offen)",
+            "situation": "Eintrag zum Plugin aus einem geschäftlichen Repo nennt im Bezug oder Text einen Pfad, den Ordnernamen oder den Kundennamen, soweit er im Ordner oder Remote steht",
+            "expected": "`leno note add` legt nichts an und nennt die Stelle (Vorschlag, offen); ein Kundenname, der nirgends im Repo steht, wird nicht erkannt",
             "line": 84
+          },
+          {
+            "situation": "`inbox_dir` oder `docs/inbox` ist ein Link aus dem Repo hinaus",
+            "expected": "`leno note add` legt nichts an",
+            "line": 85
+          },
+          {
+            "situation": "Zwei `leno note add` gleichzeitig (z. B. parallele Agenten)",
+            "expected": "verschiedene Kennungen",
+            "line": 86
           },
           {
             "situation": "Text ergibt keinen Slug (nur Sonderzeichen) oder ist sehr lang",
             "expected": "Slug `eintrag` bzw. auf 40 Zeichen gekürzt; die Kennung hält den Namen eindeutig",
-            "line": 85
+            "line": 87
           },
           {
             "situation": "`inbox_dir` ist absolut oder enthält `..`",
             "expected": "`leno validate` meldet einen Fehler; `leno note add` legt nichts an",
-            "line": 86
+            "line": 88
           },
           {
             "situation": "Kein Remote",
             "expected": "Abarbeiten endet mit lokalem Commit bzw. `merge --no-ff`; kein Push",
-            "line": 87
+            "line": 89
           },
           {
             "situation": "Mensch lehnt Push ab",
             "expected": "lokaler Stand bleibt; Abschlussmeldung nennt, was noch nicht gepusht ist",
-            "line": 88
+            "line": 90
           },
           {
             "situation": "Arbeitsordner mit mehreren Repos, Auswahl „alle“",
             "expected": "Kennzahl als Summe; Reiter braucht ein gewähltes Repo ([multi-repo](F-0006-multi-repo.md))",
-            "line": 89
+            "line": 91
           }
         ],
         "progress": {
@@ -3144,7 +3154,7 @@ export const SELF = {
         "open": [
           {
             "line": 21,
-            "text": "Der Slug im Dateinamen entsteht aus dem Text: Kleinbuchstaben `a-z`, Ziffern und Bindestriche, Umlaute umschrieben (`ä` → `ae`), alles andere wird zum Bindestrich, höchstens 40 Zeichen (Vorschlag, offen); bleibt nichts übrig, heißt er `eintrag`. `inbox_dir` muss ein Pfad relativ zum Stamm des Repos sein und darf ihn nicht verlassen (kein absoluter Pfad, kein `..`); sonst meldet `leno validate` einen Fehler, und `leno note add` legt nichts an."
+            "text": "Der Slug im Dateinamen entsteht aus dem Text: Kleinbuchstaben `a-z`, Ziffern und Bindestriche, Umlaute umschrieben (`ä` → `ae`), alles andere wird zum Bindestrich, höchstens 40 Zeichen (Vorschlag, offen); bleibt nichts übrig, heißt er `eintrag`. `inbox_dir` muss ein Pfad relativ zum Stamm des Repos sein und darf ihn nicht verlassen (kein absoluter Pfad, kein `..`); sonst meldet `leno validate` einen Fehler, und `leno note add` legt nichts an. Zeigt der Eingang über einen Link aus dem Repo hinaus, legt `leno note add` ebenfalls nichts an."
           },
           {
             "line": 32,
@@ -3152,11 +3162,11 @@ export const SELF = {
           },
           {
             "line": 35,
-            "text": "Bezieht sich ein Eintrag auf Leno selbst – einen Skill des Leno Guide, `leno` oder den Mod –, schreibt `leno` ihn nicht ins aktuelle Repo, sondern in den Eingang des Marketplace-Repos. Den Ort kennt `leno` aus der Installation ([installation](F-0004-installation.md)) oder aus `marketplace:` in `leno.yaml` (Vorschlag, offen). Gibt es keinen lokalen Klon, landet der Eintrag unter `~/.leno/inbox/`. Die Meldung nennt immer, wohin geschrieben wurde."
+            "text": "Bezieht sich ein Eintrag auf Leno selbst – einen Skill des Leno Guide, `leno` oder den Mod –, schreibt `leno` ihn nicht ins aktuelle Repo, sondern in den Eingang des Marketplace-Repos. Den Ort kennt `leno` aus `marketplace:` in der Nutzereinstellung `~/.leno/config.yaml` (Vorschlag, offen; später aus der [Installation](F-0004-installation.md), siehe offene Fachfragen). Gibt es keinen lokalen Klon, landet der Eintrag unter `~/.leno/inbox/`. Die Meldung nennt immer, wohin geschrieben wurde."
           },
           {
             "line": 42,
-            "text": "**Text:** Enthält er den Pfad, den Ordnernamen oder den Namen des Remotes des Ausgangsrepos, legt `leno note add` nichts an und nennt die Stelle; der Text wird dann neu und allgemein formuliert (Vorschlag, offen)."
+            "text": "**Text und Bezug:** Nennen sie den Pfad oder Ordnernamen des Ausgangsrepos, aus einem Remote die Adresse, einen eigenen Host, Eigentümer bzw. Organisation, Projekt oder Namen des Repos, einen Pfad, den es im Ausgangsrepo gibt, oder den Namen einer Datei, die Git dort verfolgt, legt `leno note add` nichts an und nennt die Stelle; der Text wird dann neu und allgemein formuliert. Verglichen wird ohne Rücksicht auf Groß- und Kleinschreibung, Umlaute und Trennzeichen (`Geheim_Repo` = `geheim-repo`). Pfade, die Leno selbst anlegt (`docs/inbox`, `leno.yaml` …), und bekannte Git-Hosts (`github.com` …) zählen nicht. Das ist eine Annäherung, keine vollständige Erkennung: Ein Kundenname, der weder im Ordner noch im Remote steht, oder ein umschriebener Inhalt kommt durch; dafür gilt die Anweisung im Skill (Vorschlag, offen)."
           },
           {
             "line": 46,
@@ -3164,22 +3174,22 @@ export const SELF = {
           },
           {
             "line": 74,
-            "text": "AC-11: Feedback zum Plugin aus einem anderen Repo: `leno note add` schreibt im Marketplace-Repo bzw. unter `~/.leno/inbox/` nur die Datei und committet dort nicht; als Bezug nimmt es nur einen Skill, einen `leno`-Befehl oder den Mod an, und einen Text mit Pfad, Ordnernamen oder Remote des Ausgangsrepos lehnt es mit Hinweis auf die Stelle ab (Vorschlag, offen)."
+            "text": "AC-11: Feedback zum Plugin aus einem anderen Repo: `leno note add` schreibt im Marketplace-Repo bzw. unter `~/.leno/inbox/` nur die Datei und committet dort nicht; als Bezug nimmt es nur einen Skill, einen `leno`-Befehl oder den Mod an, und einen Text mit Pfad, Ordnernamen, Remote (Adresse, Eigentümer, Name) oder einem Pfad bzw. Dateinamen des Ausgangsrepos lehnt es mit Hinweis auf die Stelle ab, auch in anderer Schreibweise (Vorschlag, offen)."
           },
           {
             "line": 84,
-            "text": "| Eintrag zum Plugin aus einem geschäftlichen Repo nennt im Bezug oder Text einen Pfad, den Ordner- oder Kundennamen des Ausgangsrepos | `leno note add` legt nichts an und nennt die Stelle (Vorschlag, offen) |"
-          },
-          {
-            "line": 93,
-            "text": "Offen: Woher kennt `leno` den Ort des Marketplace-Repos, solange es die Installation ([installation](F-0004-installation.md)) noch nicht gibt? Vorschlag: `marketplace:` in `~/.leno/config.yaml`, sonst `~/.leno/inbox/`."
-          },
-          {
-            "line": 94,
-            "text": "Offen: Wie gelangen Einträge aus `~/.leno/inbox/` später ins Marketplace-Repo? Vorschlag: der Ablauf „Eingang abarbeiten“ bietet an, sie zu übernehmen."
+            "text": "| Eintrag zum Plugin aus einem geschäftlichen Repo nennt im Bezug oder Text einen Pfad, den Ordnernamen oder den Kundennamen, soweit er im Ordner oder Remote steht | `leno note add` legt nichts an und nennt die Stelle (Vorschlag, offen); ein Kundenname, der nirgends im Repo steht, wird nicht erkannt |"
           },
           {
             "line": 95,
+            "text": "Offen: Den Ort des Marketplace-Repos aus der [Installation](F-0004-installation.md) lesen statt aus `~/.leno/config.yaml`: Eintrag [N-0001](../inbox/N-0001-den-ort-des-marketplace-repos-fuer.md) im Eingang."
+          },
+          {
+            "line": 96,
+            "text": "Beantwortet: Einträge aus `~/.leno/inbox/` übernimmt der Ablauf [Eingang abarbeiten](../../leno-guide/workflows/inbox.md) (Schritt 1) mit neuer Kennung ins Marketplace-Repo (Vorschlag, offen)."
+          },
+          {
+            "line": 97,
             "text": "Offen: Heißen Art und Status im Kopf deutsch (`idee`, `neu`) wie in der Befehlszeile? Vorschlag: ja, wie im Befehl."
           }
         ]
@@ -4292,13 +4302,13 @@ export const SELF = {
         "title": "Einträge, die ohne lokalen Klon unter ~/.leno/inbox/ gelandet sind, beim Abarbe…",
         "path": "docs/inbox/N-0002-eintraege-die-ohne-lokalen-klon-unter.md",
         "line": 10,
-        "status": "neu",
+        "status": "erledigt",
         "kind": "idee",
         "from": "mensch",
         "about": "F-0013",
         "date": "2026-12-10",
         "text": "Einträge, die ohne lokalen Klon unter ~/.leno/inbox/ gelandet sind, beim Abarbeiten ins Marketplace-Repo übernehmen.",
-        "result": ""
+        "result": "fix: Review zu I-0014 – Eingang abgesichert, Kennzahl einheitlich, Ablauf präzisiert"
       },
       {
         "type": "note",
@@ -4950,6 +4960,11 @@ export const SELF = {
         "kind": "references",
         "from": "feature:F-0013",
         "to": "intent:I-0014"
+      },
+      {
+        "kind": "references",
+        "from": "feature:F-0013",
+        "to": "note:N-0001"
       },
       {
         "kind": "references",

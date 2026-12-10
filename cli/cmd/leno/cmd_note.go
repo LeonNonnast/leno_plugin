@@ -22,17 +22,21 @@ func runNote(dir string, args []string, stdout, stderr io.Writer) int {
 	}
 	var o note.AddOptions
 	var texts []string
+	// Als Option gilt nur --kind, --about oder --from (mit Wert dahinter oder
+	// nach =); alles andere ist Text, auch „--json fehlt …“ oder „---“.
+	opts := map[string]*string{"--kind": &o.Kind, "--about": &o.About, "--from": &o.From}
 	for i := 1; i < len(args); i++ {
 		a := args[i]
-		if !strings.HasPrefix(a, "--") || a == "--" {
-			if a == "--" {
-				texts = append(texts, args[i+1:]...)
-				break
-			}
+		if a == "--" {
+			texts = append(texts, args[i+1:]...)
+			break
+		}
+		name, val, hasVal := strings.Cut(a, "=")
+		dst, ok := opts[name]
+		if !ok {
 			texts = append(texts, a)
 			continue
 		}
-		name, val, hasVal := strings.Cut(a, "=")
 		if !hasVal {
 			if i+1 >= len(args) {
 				return usageError(stderr, fmt.Sprintf("%s braucht einen Wert", name))
@@ -40,19 +44,17 @@ func runNote(dir string, args []string, stdout, stderr io.Writer) int {
 			val = args[i+1]
 			i++
 		}
-		switch name {
-		case "--kind":
-			o.Kind = val
-		case "--about":
-			o.About = val
-		case "--from":
-			o.From = val
-		default:
-			return usageError(stderr, fmt.Sprintf("unbekannte Option %q", name))
-		}
+		*dst = val
 	}
 	if len(texts) != 1 {
-		return usageError(stderr, "note add erwartet den Text als ein Argument in Anführungszeichen: "+noteUsage)
+		msg := "note add erwartet den Text als ein Argument in Anführungszeichen: " + noteUsage
+		for _, t := range texts {
+			if strings.HasPrefix(t, "-") {
+				msg += fmt.Sprintf("; „%s“ ist keine Option (bekannt: --kind, --about, --from)", firstLine(t))
+				break
+			}
+		}
+		return usageError(stderr, msg)
 	}
 	o.Text = texts[0]
 	root, err := repoRoot(dir)
@@ -72,4 +74,12 @@ func runNote(dir string, args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stdout, "Feedback zum Plugin: unter %s abgelegt, weil kein lokaler Klon des Marketplace-Repos bekannt ist (marketplace: in ~/.leno/config.yaml); nicht committet.\n", added.Dir)
 	}
 	return 0
+}
+
+// firstLine kürzt einen Text für eine Meldung auf seine erste Zeile.
+func firstLine(s string) string {
+	if i := strings.IndexAny(s, "\r\n"); i >= 0 {
+		return s[:i] + " …"
+	}
+	return s
 }

@@ -3,10 +3,12 @@ package note_test
 // Tests zum Objekttyp Eingangseintrag (Feature inbox, AC-01 bis AC-04, AC-11).
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -333,7 +335,7 @@ func TestPluginFeedbackKeepsProjectPrivate(t *testing.T) {
 	src := repo(t, "kunde-alpha")
 	git(t, src, "remote", "add", "origin", "https://example.invalid/firma/kunden-portal.git")
 	for text, want := range map[string]string{
-		"Im Kunden-Portal hakt die Meldung": "„kunden-portal“ (Name des Remotes) in Zeile 1, Zeichen 4",
+		"Im Kunden-Portal hakt die Meldung": "„Kunden-Portal“ (Name des Remotes) in Zeile 1, Zeichen 4",
 		"Zeile eins\nOrdner kunde-alpha":    "„kunde-alpha“ (Ordnername des Repos) in Zeile 2, Zeichen 8",
 		"Pfad " + src + "/docs":             "(Pfad des Repos)",
 	} {
@@ -348,6 +350,121 @@ func TestPluginFeedbackKeepsProjectPrivate(t *testing.T) {
 	// Im Wort enthalten zählt nicht („alpha“ ≠ „kunde-alpha“).
 	if _, err := note.Add(src, note.AddOptions{Kind: "feedback", About: "mod", Text: "alpha und portal sind Wörter", Getenv: env(home, "")}); err != nil {
 		t.Errorf("allgemeiner Text abgelehnt: %v", err)
+	}
+}
+
+// Schreibweisen, Eigentümer im Remote und Pfade im Repo (Review zu I-0014).
+func TestPluginFeedbackPrivateVariants(t *testing.T) {
+	home := t.TempDir()
+	src := repo(t, "kunde-acme")
+	git(t, src, "remote", "add", "origin", "git@git.acme.example:acme/geheim-repo.git")
+	write(t, src, "src/intern/foo.go", "package intern\n")
+	write(t, src, "vertrag.go", "package x\n")
+	git(t, src, "add", "-A")
+	git(t, src, "commit", "-q", "-m", "code")
+	for text, want := range map[string]string{
+		"Im Geheim_Repo klappt X nicht":                         "„Geheim_Repo“ (Name des Remotes) in Zeile 1, Zeichen 4",
+		"Im GEHEIM REPO klappt X nicht":                         "„GEHEIM REPO“ (Name des Remotes)",
+		"Firma ACME hat Problem":                                "„ACME“ (Eigentümer oder Projekt im Remote) in Zeile 1, Zeichen 7",
+		"Push nach git.acme.example hängt":                      "(Host des Remotes)",
+		"Kunde.Acme hat Problem":                                "(Ordnername des Repos)",
+		"Meldung unklar in (src/other/x.go)":                    "",
+		"Meldung unklar bei ./src/intern/foo.go.":               "„src/intern/foo.go“ (Pfad oder Datei im Repo) in Zeile 1, Zeichen 22",
+		"Fehler in Vertrag.go":                                  "„Vertrag.go“ (Pfad oder Datei im Repo)",
+		"leno note add legt docs/inbox/ und leno.yaml nicht an": "",
+	} {
+		_, err := note.Add(src, note.AddOptions{Kind: "feedback", About: "leno validate", Text: text, Getenv: env(home, "")})
+		if want == "" {
+			if err != nil {
+				t.Errorf("%q: abgelehnt: %v", text, err)
+			}
+			continue
+		}
+		if err == nil || !strings.Contains(err.Error(), want) || !strings.Contains(err.Error(), "Nichts angelegt") {
+			t.Errorf("%q: %v, erwartet %s", text, err, want)
+		}
+	}
+	// Bekannte Git-Hosts verraten nichts: github.com darf genannt werden.
+	other := repo(t, "projekt")
+	git(t, other, "remote", "add", "origin", "https://github.com/acme/web-shop.git")
+	if _, err := note.Add(other, note.AddOptions{Kind: "feedback", About: "mod", Text: "Remote auf github.com wird nicht erkannt", Getenv: env(home, "")}); err != nil {
+		t.Errorf("github.com abgelehnt: %v", err)
+	}
+	if _, err := note.Add(other, note.AddOptions{Kind: "feedback", About: "mod", Text: "Bei Acme bricht es ab", Getenv: env(home, "")}); err == nil {
+		t.Error("Eigentümer aus https-Remote nicht erkannt")
+	}
+}
+
+// Ein Eingang, der über einen Link aus dem Repo hinauszeigt, nimmt nichts an.
+func TestInboxSymlinkOutside(t *testing.T) {
+	dir := repo(t, "projekt")
+	outside := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "docs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, filepath.Join(dir, "docs", "inbox")); err != nil {
+		t.Skip("keine Links:", err)
+	}
+	_, err := note.Add(dir, note.AddOptions{Kind: "idee", About: "x", Text: "symlink", Getenv: env(t.TempDir(), "")})
+	if err == nil || !strings.Contains(err.Error(), "Nichts angelegt") {
+		t.Fatalf("angelegt trotz Link nach außen: %v", err)
+	}
+	if entries, _ := os.ReadDir(outside); len(entries) != 0 {
+		t.Errorf("außerhalb angelegt: %v", entries)
+	}
+}
+
+// Mit inbox_dir zählen auch Einträge in der Ablage nach Konvention (docs/inbox) mit.
+func TestIDCountsConventionDir(t *testing.T) {
+	dir := repo(t, "projekt")
+	write(t, dir, "leno.yaml", "inbox_dir: notes\n")
+	write(t, dir, "docs/inbox/N-0001-alt.md", "---\nid: N-0001\nkind: idee\nfrom: mensch\nabout: x\nstatus: neu\ndate: 2026-12-10\nresult:\n---\nalt\n")
+	a, err := note.Add(dir, note.AddOptions{Kind: "idee", About: "x", Text: "neu", Getenv: env(t.TempDir(), "")})
+	if err != nil || a.ID != "N-0002" || a.Path != "notes/N-0002-neu.md" {
+		t.Fatalf("%+v %v", a, err)
+	}
+	for _, f := range objects.Scan(dir).Findings {
+		if f.Kind == objects.Error {
+			t.Errorf("Fehler nach dem Anlegen: %s", f)
+		}
+	}
+}
+
+// Gleichzeitige Aufrufe vergeben nie dieselbe Kennung.
+func TestAddConcurrent(t *testing.T) {
+	dir := repo(t, "projekt")
+	const n = 12
+	ids := make(chan string, n)
+	errs := make(chan error, n)
+	var wg sync.WaitGroup
+	for i := 0; i < n; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			a, err := note.Add(dir, note.AddOptions{Kind: "idee", About: "x", Text: fmt.Sprintf("Text %d", i), Getenv: env(t.TempDir(), "")})
+			if err != nil {
+				errs <- err
+				return
+			}
+			ids <- a.ID
+		}(i)
+	}
+	wg.Wait()
+	close(ids)
+	close(errs)
+	for err := range errs {
+		t.Error(err)
+	}
+	seen := map[string]bool{}
+	for id := range ids {
+		if seen[id] {
+			t.Errorf("Kennung %s doppelt vergeben", id)
+		}
+		seen[id] = true
+	}
+	entries, _ := os.ReadDir(filepath.Join(dir, "docs", "inbox"))
+	if len(entries) != n {
+		t.Errorf("%d Dateien im Eingang (Sperrdateien übrig?), erwartet %d", len(entries), n)
 	}
 }
 

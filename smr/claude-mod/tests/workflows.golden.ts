@@ -308,10 +308,6 @@ export const WORKFLOWS = {
               "label": "N-0001 Den Ort des Marketplace-Repos für Feedback zum Plugin aus der Installation lese…"
             },
             {
-              "value": "N-0002",
-              "label": "N-0002 Einträge, die ohne lokalen Klon unter ~/.leno/inbox/ gelandet sind, beim Abarbe…"
-            },
-            {
               "value": "N-0003",
               "label": "N-0003 Beim Ergänzen einer Task-Zeile mit git commit --amend meldet L3 „keine Testdate…"
             }

@@ -399,7 +399,7 @@ test('Startseite: Idee ohne Problem und Ziel nennt beides als fehlend; unzuläss
 test('Startseite: Kennzahl mit Wert 1 in der Einzahl', () => {
   const r = parseOverview(JSON.stringify(OVERVIEW))
   expect(r.start!.kpis.map(kpiText)).toEqual([
-    '4 Vorhaben', '4 Features', '2 erledigte Akzeptanzkriterien', '6 Akzeptanzkriterien', '1 offene Entscheidung', '1 Intent in Arbeit', '2 offene Tasks', '48 Prüfmeldungen', '1 neuer Eintrag im Eingang',
+    '4 Vorhaben', '4 Features', '2 erledigte Akzeptanzkriterien', '6 Akzeptanzkriterien', '1 offene Entscheidung', '1 Intent in Arbeit', '2 offene Tasks', '48 Prüfmeldungen', 'Eingang: 1 neu',
   ])
   expect(kpiText({ key: 'decisions', label: 'offene Entscheidungen', value: 1 })).toBe('1 offene Entscheidungen')
 })

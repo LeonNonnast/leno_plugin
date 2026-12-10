@@ -106,7 +106,7 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 				return "", errors.New("--dir darf nicht in einen versteckten Ordner wie .git zeigen.")
 			}
 		}
-		if !insideRoot(ctx.Root, d) {
+		if !InsideRoot(ctx.Root, d) {
 			return "", errors.New("--dir zeigt über einen Link aus dem Repo hinaus.")
 		}
 		dir = d
@@ -346,9 +346,9 @@ func QuoteYAML(v string) (string, bool) {
 	return "", false
 }
 
-// insideRoot meldet, ob der Ordner dir (relativ) auch nach dem Auflösen von
+// InsideRoot meldet, ob der Ordner dir (relativ) auch nach dem Auflösen von
 // Links unter root liegt. Geprüft wird der tiefste vorhandene Teil.
-func insideRoot(root, dir string) bool {
+func InsideRoot(root, dir string) bool {
 	realRoot, err := filepath.EvalSymlinks(root)
 	if err != nil {
 		return false

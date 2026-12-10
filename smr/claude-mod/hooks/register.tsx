@@ -27,7 +27,7 @@ import { FILES_LIMIT, FILES_TIMEOUT_MS, FLASH_MS, SETTLE_MS, judgeFiles, nextFil
 import { inboxOf } from './inbox'
 import type { FilesRun } from './files'
 import { LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded, judgeOverview, lenoMissing, lenoNotInPath, lenoOldFor, lenoOldWithOther, plainText, refOf, str, viewOf } from './model'
-import { TABS, stepTab } from './tabs'
+import { TABS, stepTab, tabIndex } from './tabs'
 import { allRepos, repoPicker } from './tabs/all'
 import { ADR_ID, workOf } from './work'
 import { EMPTY_BUILDER, RENDER_TIMEOUT_MS, addPick, stepHasInput, chooseWorkflow, judgeRender, judgeWorkflows, objectPicks, promptText, renderArgs, skillPicks, stepsOf, toggleMulti, togglePick, withValue } from './workflows'
@@ -748,7 +748,11 @@ export const register: Register = on => {
         prefix,
         notice: await read($, noticeAtom),
         ...(flows ? { flows } : {}),
-        openTab: key => void selectTab($, TABS.findIndex(t => t.key === key)).catch(() => undefined),
+        openTab: key => {
+          // Unbekannter Schlüssel: nichts tun, statt über wrap(-1) den letzten Reiter zu öffnen.
+          const n = tabIndex(key)
+          if (n >= 0) void selectTab($, n).catch(() => undefined)
+        },
         arch: {
           path: await read($, archAtom),
           open: key => void update($, archAtom, p => archOpen(v?.architecture, p, key)),

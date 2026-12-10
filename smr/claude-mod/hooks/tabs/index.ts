@@ -13,6 +13,9 @@ import { worktrees } from './worktrees'
 
 export const TABS: readonly Tab[] = [start, architecture, work, changelog, files, worktrees, workflows, inbox]
 
+/** Index des Reiters mit diesem Schlüssel; -1, wenn es ihn nicht gibt. */
+export const tabIndex = (key: string): number => TABS.findIndex(t => t.key === key)
+
 /** Reiter nach ← oder →, ringsum. */
 export function stepTab(at: number, key: 'left' | 'right'): number {
   const n = TABS.length
