@@ -19,14 +19,14 @@ tasks:
       - "file:docs/intents/I-0014-inbox.md"
     status: done
   - id: T2
-    title: Objekttyp Feature liest und prüft die Kennung (fehlend, doppelt, falsche Form, Datei und Kopf ungleich); Intents nennen ihr Feature mit Kennung
+    title: Objekttyp Feature liest und prüft die Kennung (fehlend, doppelt, falsche Form, Datei und Kopf ungleich); Intents nennen ihr Feature mit Kennung; Vertrag leno.objects/2 mit id = Kennung und neuem Feld slug in smr/contract/README.md
     duties: [test, "file:smr/contract/README.md"]
     covers: [AC-02, AC-03, AC-04]
     status: open
   - id: T3
-    title: leno new feature vergibt die nächste freie Kennung über alle Branches; Vorlage mit Kopf per go:embed
+    title: leno new feature vergibt die nächste freie Kennung über alle Branches, gelöschte Kennungen nicht neu; Vorlage mit Kopf per go:embed
     duties: [test, "file:cli/internal/objects/feature/template.md"]
-    covers: [AC-01]
+    covers: [AC-01, AC-11]
     status: open
   - id: T4
     title: leno migrate feature-ids zeigt zuerst, was es ändert, und stellt nach Bestätigung um
@@ -39,7 +39,7 @@ tasks:
     covers: [AC-10]
     status: open
   - id: T6
-    title: Dieses Repo mit leno migrate feature-ids umgestellt; Golden-Ausgaben und Kopien im Mod neu, Mod zeigt die Kennung vor dem Titel
+    title: Dieses Repo mit leno migrate feature-ids umgestellt; Golden-Ausgaben und Kopien im Mod neu, Mod liest leno.objects/2 und zeigt die Kennung vor dem Titel
     duties: [test]
     covers: [AC-07, AC-09]
     status: open
@@ -61,7 +61,7 @@ tasks:
     duties: [test]
     status: open
   - id: T10
-    title: Startseite zeigt die Kennzahlen erledigte Akzeptanzkriterien und geänderte Dateien (Lücke zu overview-start AC-01)
+    title: Startseite zeigt die Kennzahlen erledigte Akzeptanzkriterien und geänderte Dateien (Lücke zu overview-start AC-01; nach T5 mit covers F-xxxx/AC-01 von overview-start)
     duties: [test, "file:smr/contract/README.md"]
     status: open
   - id: T11
@@ -77,7 +77,9 @@ tasks:
 ## Bezug und Änderung
 Setzt die Features [Feature-IDs](../features/feature-ids.md) und [Verschachtelte Übersicht](../features/nested-overview.md) um. Branch: `feature/I-0011-feature-ids`. Die Ideen dazu stammen aus Leons Sammlung vom 2026-12-10; T1 hat sie in Features und Intents überführt.
 
-`feature:` nennt nur feature-ids, weil ein Intent bisher genau ein Feature nennt und `covers:` nur dessen Kriterien kennt. Die Tasks zu nested-overview (T8, T9) nennen ihre Kriterien deshalb im Titel; sobald T5 umgesetzt ist, bekommen sie `covers: [F-xxxx/AC-yy]`.
+`feature:` nennt nur feature-ids, weil ein Intent bisher genau ein Feature nennt und `covers:` nur dessen Kriterien kennt. Die Tasks zu nested-overview (T8, T9) und T10 (overview-start AC-01) nennen ihre Kriterien deshalb im Titel; sobald T5 umgesetzt ist, bekommen sie `covers: [F-xxxx/AC-yy]`.
+
+Status: Der Intent bleibt `planned`, obwohl T1 erledigt ist. T1 ist der Feinentwurf; nach [leno-intent](../../leno-guide/skills/leno-intent/SKILL.md) sind in `planned` nur Planungsdateien erlaubt, und genau das waren seine Commits. Auf `in_progress` wechselt der Intent mit dem ersten Commit von T2.
 
 Zusätzlich schließt dieser Intent zwei Lücken aus der Abschlussprüfung von I-0005 bis I-0010:
 
@@ -91,3 +93,4 @@ Reihenfolge: T2 und T3 vor T4; T4 vor T6; T5 vor dem Nachtragen der `covers:` in
 ## Offene Arbeitsfragen
 - Kennungen in diesem Repo: Reihenfolge nach dem ersten Commit der Datei (Vorschlag, offen; siehe Feature).
 - Ob die Liste „Zu erledigen“ unter dem Baum bleibt oder in ihn wandert (Vorschlag, offen: bleibt darunter).
+- Fortschritt ehrlich zeigen: Bis T5 umgesetzt ist, zeigt der Baum nested-overview als Feature ohne Intent mit Fortschritt „unbekannt“, auch wenn T8 und T9 erledigt sind. Ebenso zählt overview-start AC-01 bis dahin als erfüllt, weil [I-0005](I-0005-overview-start.md) T3 und T4 es abdecken, obwohl zwei Kennzahlen fehlen. T5 hängt an feature-ids AC-10, das selbst offen ist. Ersatzweg, falls AC-10 abgelehnt wird: nested-overview bekommt einen eigenen Intent (I-0015), T8 und T9 wandern dorthin und bekommen dort `covers:`; T10 wandert in einen eigenen Intent zu overview-start (Vorschlag, offen).

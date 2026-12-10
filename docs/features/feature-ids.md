@@ -6,7 +6,7 @@ Als jemand, der mit Agenten an einem Repo arbeitet, erkenne ich jedes Feature an
 ## Umfang und Grenzen
 
 ### Kennung
-- Form: `F-` und vier Ziffern, fortlaufend je Repo. Eine Kennung wird nie neu vergeben, auch nicht nach dem Löschen eines Features.
+- Form: `F-` und vier Ziffern, fortlaufend je Repo. Eine Kennung wird nie neu vergeben, auch nicht nach dem Löschen eines Features (AC-11; wie `leno` gelöschte Kennungen findet, steht unter „Grenzfälle“).
 - Sie steht im Dateinamen (`F-0003-<slug>.md`) und als `id: F-0003` im Kopf der Datei; beides muss übereinstimmen. Features bekommen dafür einen YAML-Kopf, der vorerst nur `id:` enthält (Vorschlag, offen).
 - Der englische Slug bleibt als lesbarer Teil des Dateinamens.
 - Intents nennen ihr Feature mit der Kennung: `feature: F-0003`.
@@ -18,7 +18,8 @@ Dasselbe Muster gilt für jeden Objekttyp mit eigener Kennung: ein Präfix je Ty
 Ergänzt den Objekttyp aus [object-model](object-model.md):
 
 - **Erkennen:** unverändert über die Ablage.
-- **Auslesen:** `id` ist die Kennung aus dem Kopf; der Name ohne Kennung (Slug) kommt als eigenes Feld dazu.
+- **Auslesen:** `id` ist die Kennung aus dem Kopf; der Name ohne Kennung kommt als eigenes Feld `slug` dazu.
+- **Vertrag:** Weil sich die Bedeutung von `id` und damit die Beziehungen (`feature:<id>`) ändern, wird daraus die neue Fassung `leno.objects/2`, nicht nur ein zusätzliches Feld; ein Client, der nur `/1` kennt, zeigt dann wie vorgesehen einen Hinweis statt falsch verstandener Daten ([smr/contract](../../smr/contract/README.md)) (Vorschlag, offen). Der Mod wird mit umgestellt; die VS-Code-Ansicht zeigt den Hinweis, bis sie nachzieht.
 - **Prüfen:** fehlende Kennung, doppelt vergebene Kennung, Kennung in falscher Form, Dateiname und Kopf passen nicht zusammen – jeweils mit Datei und Zeile. Nennt ein Intent ein Feature noch mit dem alten Namen, nennt die Meldung die passende Kennung.
 - **Erzeugen:** `leno new feature` vergibt die nächste freie Kennung (über alle Branches, wie bei Intents) und legt `F-xxxx-<slug>.md` aus der in der CLI eingebetteten Vorlage an ([ADR-0005](../adr/ADR-0005-templates-in-cli.md)).
 - **Darstellen:** Kennung vor dem Titel, z. B. „F-0003 Feature-IDs“ ([nested-overview](nested-overview.md)).
@@ -40,20 +41,21 @@ Nicht dazu gehören: Kennungen für Konzepte und Komponenten, Umbenennen von Int
 - AC-01: `leno new feature --title "…" --slug <slug>` legt `F-xxxx-<slug>.md` mit der nächsten freien Kennung und `id: F-xxxx` im Kopf an; die Kennung ist auch auf keinem anderen Branch vergeben.
 - AC-02: `leno validate` meldet ein Feature ohne Kennung, eine doppelt vergebene Kennung, eine Kennung in falscher Form sowie Dateiname und Kopf, die nicht zusammenpassen, jeweils mit Datei und Zeile.
 - AC-03: Ein Intent nennt sein Feature mit `feature: F-xxxx`. Nennt er eine Kennung, die es nicht gibt, oder noch den alten Namen, meldet `leno validate` das mit Datei und Zeile; beim alten Namen nennt die Meldung die passende Kennung.
-- AC-04: `leno objects --json` liefert je Feature die Kennung als `id` und den Namen ohne Kennung; Beziehungen nennen die Kennung.
+- AC-04: `leno objects --json` liefert je Feature die Kennung als `id` und den Namen ohne Kennung als `slug`; Beziehungen nennen die Kennung; die Ausgabe hat das Format `leno.objects/2` (Vorschlag, offen).
 - AC-05: `leno migrate feature-ids` zeigt in einem Repo ohne Kennungen zuerst, welche Dateien es umbenennt und welche Verweise es ändert, und ändert dabei nichts.
 - AC-06: Bestätigt, vergibt `leno migrate feature-ids` die Kennungen, benennt die Dateien um, setzt den Kopf und passt `feature:` in Intents und alle Links an; danach meldet `leno validate` keinen Fehler, und ein zweiter Aufruf ändert nichts.
 - AC-07: Dieses Repo ist mit `leno migrate feature-ids` umgestellt.
 - AC-08: Die Skills leno-core-function, leno-intent, leno-cli und add-object-type beschreiben die Kennung, jeder nur seinen Teil.
 - AC-09: Der Mod zeigt Features mit der Kennung vor dem Titel.
 - AC-10 (Vorschlag, offen): Ein Task kann mit `covers: [F-xxxx/AC-yy]` ein Kriterium eines anderen Features nennen; es zählt im Fortschritt jenes Features.
+- AC-11: `leno new feature` vergibt die Kennung eines gelöschten Features nicht neu, auch wenn sie die höchste war.
 
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |
 | --- | --- |
 | Datei heißt schon `F-0003-…`, hat aber keinen Kopf | Die Umstellung übernimmt die Nummer aus dem Dateinamen und ergänzt den Kopf |
 | Zwei Branches legen gleichzeitig ein Feature an | Die nächste freie Kennung zählt über alle Branches; ist sie trotzdem doppelt (z. B. Branch nicht abgerufen), meldet `leno validate` es spätestens nach dem Zusammenführen |
-| Ein Feature wird gelöscht | Seine Kennung wird nicht neu vergeben; Lücken bleiben (Vorschlag, offen: nächste = höchste je vergebene + 1, gelöschte zählen über die Git-Historie) |
+| Ein Feature wird gelöscht | Seine Kennung wird nicht neu vergeben (AC-11); Lücken bleiben. Wie: nächste = höchste je vergebene + 1, gelöschte zählen über die Git-Historie (Vorschlag, offen) |
 | Umstellung bei offenen Änderungen im Repo | bricht ab und bittet, erst zu committen (Vorschlag, offen) |
 | Link mit Anker (`feature.md#abschnitt`) | Der Anker bleibt beim Umbenennen erhalten |
 | Link in einer Datei außerhalb der Ablage (README, Skills) | wird ebenfalls angepasst; Links in Code-Blöcken bleiben unverändert |

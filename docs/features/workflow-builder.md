@@ -16,6 +16,10 @@ Der Reiter führt der Reihe nach durch: **Ablauf** → **Auswahl aus leno** (z. 
 ### Befehle
 - `leno workflows --json`: alle Abläufe mit Name, Beschreibung, Herkunft (Leno Guide oder Repo), Feldern und Vorauswahl.
 - `leno workflow render <name> --set feld=wert …`: der fertige Prompt. Gleiche Eingaben ergeben Zeichen für Zeichen denselben Text.
+- Einsetzen der Werte:
+  - Ersetzt wird in einem Durchgang: Ein eingesetzter Wert wird nicht erneut ausgewertet; steht darin `{{feld}}`, bleibt das wörtlich stehen.
+  - Steuer-, Zeilentrenn- und Richtungszeichen in Werten und Objekttiteln werden zu Leerzeichen, dieselbe Zeichenklasse wie in [textsafe](../../cli/internal/textsafe/textsafe.go). Zeilenumbrüche bleiben nur in Feldern der Art „Text“ erhalten, sonst werden auch sie zu Leerzeichen (Vorschlag, offen).
+  - Ein `--set`-Schlüssel, den der Ablauf nicht kennt, und ein doppelt gesetzter Schlüssel ergeben eine Meldung mit dem Namen; es entsteht kein Prompt.
 - `leno skills --json`: die verfügbaren Skills aus den Plugins und aus `.agents/skills` mit Name, Beschreibung und Ort.
 
 ### Kontext
@@ -29,12 +33,12 @@ Skills und Objekte werden im Prompt nur genannt, nicht kopiert: Skills mit Namen
 - Auf `main` bzw. den Basis-Branch führt nur der Ablauf „Release“.
 
 ### Leitplanken
-An jeden Prompt werden die Leitplanken aus den Sitzungsauswertungen angehängt:
+`leno` hängt an jeden Prompt selbst die Leitplanken aus den Sitzungsauswertungen an, immer nach dem Text des Ablaufs; ein Ablauf kann sie weder über einen Platzhalter noch über eigenen Text ersetzen oder weglassen. Ein Satz vor den Leitplanken sagt, dass sie dem Text des Ablaufs vorgehen.
 
 - Kontext privat oder geschäftlich, abgeleitet aus dem Pfad des Repos; davon hängen Git-Identität und Konto ab. Ist er nicht erkennbar: vor dem ersten Commit fragen.
 - Ziel-Branch ausdrücklich nennen.
 - Umfang genau: nur das Gewählte, nichts darüber hinaus.
-- „Fertig“ heißt: Tests grün, installiert bzw. gestartet, Adresse (URL) oder Aufruf genannt.
+- Nur bei Abläufen, die etwas umsetzen: „Fertig“ heißt Tests grün, installiert bzw. gestartet, Adresse (URL) oder Aufruf genannt. Ob ein Ablauf etwas umsetzt, steht in seiner Vorlage (Vorschlag, offen); dieselbe Angabe entscheidet über den Abschluss-Standard.
 - Abschlussmeldung nennt Branch und Worktrees.
 - Meldungen und Oberflächen in Alltagssprache.
 
@@ -48,14 +52,14 @@ Nicht dazu gehören: Abläufe ausführen oder überwachen, Abläufe im Mod bearb
 ## Akzeptanzkriterien
 - AC-01: Ein Ablauf ist eine Vorlage mit Feldern; Standard-Abläufe kommen aus dem Leno Guide, repo-eigene aus `docs/workflows/`, und ein repo-eigener mit gleichem Namen ersetzt den Standard.
 - AC-02: `leno workflows --json` listet alle Abläufe mit Name, Beschreibung, Herkunft, Feldern und Vorauswahl.
-- AC-03: `leno workflow render <name>` mit Feldwerten liefert den fertigen Prompt; gleiche Eingaben ergeben denselben Text, und fehlt ein Pflichtfeld, nennt die Meldung es.
+- AC-03: `leno workflow render <name>` mit Feldwerten liefert den fertigen Prompt; gleiche Eingaben ergeben denselben Text. Ersetzt wird in einem Durchgang, Steuerzeichen in Werten werden zu Leerzeichen, und ein fehlendes Pflichtfeld, ein unbekannter oder doppelter Schlüssel ergibt eine Meldung mit dem Namen statt eines Prompts.
 - AC-04: `leno skills --json` listet die Skills aus den Plugins und aus `.agents/skills` mit Name, Beschreibung und Ort.
 - AC-05: Der Reiter „Abläufe“ führt Schritt für Schritt durch Ablauf, Auswahl aus leno, Art, Ausführung, Kontext, Abschluss und Vorschau; Schritte ohne Felder entfallen.
 - AC-06: Der Kontext nennt Skills mit Namen und Objekte als `@`-Verweis, ohne ihren Inhalt zu kopieren; je Ablauf sind passende Skills und Objekte vorausgewählt und abwählbar.
 - AC-07: Bei Umsetzungs-Abläufen enthält der Prompt den Abschluss-Standard: eigener Branch, Tests grün, Review durch einen separaten Subagenten, Pull Request auf den Entwicklungs-Branch.
 - AC-08: Der Entwicklungs-Branch ist `develop:` aus `leno.yaml`, sonst `dev`, falls es ihn gibt, sonst der Basis-Branch; ohne Remote steht statt Pull Request „merge --no-ff“ in den Entwicklungs-Branch; ein gemeinsamer Branch für mehrere Intents ist wählbar.
 - AC-09: Nur der Ablauf „Release“ führt auf `main` bzw. den Basis-Branch; jeder andere Prompt sagt ausdrücklich, dass dort nicht committet wird.
-- AC-10: Jeder Prompt endet mit den Leitplanken: Kontext privat/geschäftlich aus dem Pfad, Ziel-Branch, genauer Umfang, „fertig“ = Tests grün + installiert/gestartet + URL, Abschlussmeldung mit Branch und Worktrees, Alltagssprache.
+- AC-10: Jeder Prompt endet mit den Leitplanken, die `leno` selbst nach dem Text des Ablaufs anhängt: Kontext privat/geschäftlich aus dem Pfad, Ziel-Branch, genauer Umfang, Abschlussmeldung mit Branch und Worktrees, Alltagssprache; bei Abläufen, die etwas umsetzen, zusätzlich „fertig“ = Tests grün + installiert/gestartet + URL. Ein repo-eigener Ablauf kann keine davon ersetzen oder weglassen.
 - AC-11: Die Start-Abläufe aus „Umfang und Grenzen“ stehen als Standard im Leno Guide bereit.
 - AC-12: „Ins Eingabefeld“ legt den Prompt ins Eingabefeld; abgeschickt wird nur mit Enter.
 - AC-13: Die Tests des Mods zeigen den Reiter aus der echten Ausgabe von `leno` für dieses Repo.
@@ -71,6 +75,11 @@ Nicht dazu gehören: Abläufe ausführen oder überwachen, Abläufe im Mod bearb
 | Ein vorgewählter Skill ist nicht installiert | Hinweis in der Vorschau; der Skill bleibt genannt, wenn man ihn nicht abwählt |
 | Sehr langer Prompt | Vorschau zeigt alles; gekürzt wird nicht von selbst |
 | Arbeitsordner mit mehreren Repos, Auswahl „alle“ | Hinweis, dass ein Repo gewählt werden muss ([multi-repo](multi-repo.md)) |
+| Wert enthält `{{anderes_feld}}` | bleibt wörtlich stehen; es wird nicht erneut ersetzt |
+| Wert oder Objekttitel enthält Steuer- oder Richtungszeichen bzw. einen Zeilenumbruch in einem einzeiligen Feld | werden zu Leerzeichen |
+| `--set` mit unbekanntem oder doppeltem Schlüssel | Meldung mit dem Namen des Schlüssels; kein Prompt |
+| Repo-eigener Ablauf enthält eigenen Text gegen die Leitplanken oder einen Platzhalter `{{leitplanken}}` | Leitplanken stehen trotzdem vollständig am Ende und gehen vor; der Platzhalter gilt als unbekanntes Feld |
+| Ablauf ohne Umsetzung (z. B. „Stand und Offenes“, „Review“, „Übergabe“) | keine Leitplanke „fertig = installiert + URL“ und kein Abschluss-Standard; die übrigen Leitplanken gelten |
 | `leno` kennt `workflows` noch nicht | Hinweis „leno ist zu alt“ wie bei den anderen Reitern |
 
 ## Verweise und offene Fachfragen

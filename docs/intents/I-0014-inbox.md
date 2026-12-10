@@ -12,12 +12,12 @@ tasks:
     covers: [AC-01, AC-02, AC-03]
     status: open
   - id: T2
-    title: Feedback zum Plugin landet im Eingang des Marketplace-Repos, ohne lokalen Klon unter ~/.leno/inbox
+    title: Feedback zum Plugin landet ohne Commit im Eingang des Marketplace-Repos, ohne lokalen Klon unter ~/.leno/inbox; Bezug und Text ohne Inhalte des Ausgangsrepos
     duties: [test]
-    covers: [AC-04]
+    covers: [AC-04, AC-11]
     status: open
   - id: T3
-    title: Skill leno-guide weist den Agenten an, Behinderungen durch Skill oder leno selbst zu erfassen
+    title: Skill leno-guide weist den Agenten an, Behinderungen durch Skill oder leno selbst zu erfassen, Feedback zum Plugin ohne Projektinhalte
     duties: ["file:leno-guide/skills/leno-guide/SKILL.md"]
     covers: [AC-05]
     status: open
