@@ -6,7 +6,7 @@ import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
 import { parseObjects } from '../hooks/model'
-import { CHAIN, barOf, barsOf, todoOf } from '../hooks/work'
+import { CHAIN, barOf, barsOf, todoOf, todoRef } from '../hooks/work'
 import { GOLDEN } from './golden'
 
 const ROOT = '/repo'
@@ -128,8 +128,8 @@ test('Modell: „Zu erledigen“ – Entscheidungen, offene Tasks laufender Inte
     ['decision', 'ADR-0003 Erkennen', 'Entscheidung vorgeschlagen · docs/adr/ADR-0003.md:1'],
     ['task', 'I-0006/T2 Liste', 'Task in Arbeit (Intent in Arbeit) · docs/intents/I-0006.md:12'],
     ['task', 'I-0006/T3 Später', 'Task offen (Intent in Arbeit) · docs/intents/I-0006.md:16'],
-    ['proposal', '(Vorschlag, offen) Erst A.', 'offener Vorschlag in Entscheidung ADR-0003 · docs/adr/ADR-0003.md:7'],
-    ['proposal', 'Offen: Wer entscheidet?', 'offener Vorschlag in Feature a · docs/features/a.md:20'],
+    ['proposal', '(Vorschlag, offen) Erst A.', 'ungeklärter Vorschlag in Entscheidung ADR-0003 · docs/adr/ADR-0003.md:7'],
+    ['proposal', 'Offen: Wer entscheidet?', 'offene Fachfrage in Feature a · docs/features/a.md:20'],
     ['finding', 'Task T1 nennt AC-99; das gibt es im Feature „a“ nicht.', 'Prüfmeldung · docs/intents/I-0006.md:10'],
   ])
   // Nur die vorgeschlagene Entscheidung hat „annehmen“.
@@ -146,6 +146,8 @@ test('Modell: unzulässige Kennung oder Pfad – kein annehmen, kein Klickziel',
   expect(d?.accept).toBeUndefined()
   expect(d?.target).toBeUndefined()
   expect(d?.note).toBe('Entscheidung vorgeschlagen · ohne Datei')
+  // Verweis ohne Datei: der Text des Eintrags in Anführungszeichen.
+  expect(todoRef(d!)).toBe('„ADR-1; rm -rf Böse“')
 })
 
 test('Modell: echte Ausgabe von leno (Golden-Datei) ergibt Balken und Liste', () => {
@@ -242,5 +244,34 @@ test('„annehmen“ ohne leno: Hinweis statt Absturz', async ($, on) => {
   const ui = await openWork($)
   await ui.press({ key: 'accept-decision:ADR-0003' })
   expect(await ui.find({ type: 'Text', text: /ADR-0003 nicht angenommen: leno ließ sich nicht ausführen\./ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('Eintrag ohne Datei: Klick und „bearbeiten“ legen den Text ins Eingabefeld', async ($, on) => {
+  const { box } = engine(on, { objects: [json({ findings: [{ kind: 'error', message: 'leno.yaml fehlt.' }] })] })
+  const ui = await openWork($)
+  await ui.press({ key: 'row-finding:0' })
+  expect(box.text).toBe('„leno.yaml fehlt.“ ')
+  await ui.press({ key: 'edit-finding:0' })
+  expect(box.text).toBe('„leno.yaml fehlt.“ Bearbeite „leno.yaml fehlt.“ ')
+  await ui.unmount()
+})
+
+test('Meldung von „annehmen“ verschwindet beim Neu laden und beim Reiterwechsel', async ($, on) => {
+  engine(on, {
+    objects: [json()],
+    accept: { exitCode: 1, stdout: '', stderr: 'leno adr accept: docs/adr/ADR-0003.md:3: kaputt; Datei unverändert.\n' },
+  })
+  const ui = await openWork($)
+  const notice = { type: 'Text', text: /^ADR-0003: .*Datei unverändert\.$/ } as const
+  await ui.press({ key: 'accept-decision:ADR-0003' })
+  expect(await ui.find(notice)).toBeDefined()
+  await ui.press({ key: 'reload' })
+  expect(await ui.find(notice)).toBeUndefined()
+  await ui.press({ key: 'accept-decision:ADR-0003' })
+  expect(await ui.find(notice)).toBeDefined()
+  await ui.press({ key: 'tab-start' })
+  await ui.press({ key: 'tab-work' })
+  expect(await ui.find(notice)).toBeUndefined()
   await ui.unmount()
 })

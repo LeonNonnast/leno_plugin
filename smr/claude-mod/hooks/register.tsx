@@ -124,7 +124,19 @@ async function accept($: EngineInterface, id: string): Promise<void> {
 }
 
 const wrap = (n: number) => ((n % TABS.length) + TABS.length) % TABS.length
-const selectTab = ($: EngineInterface, n: number) => update($, tabAtom, () => wrap(n))
+/** Die Meldung von „annehmen“ gilt nur bis zum nächsten Neu laden oder Reiterwechsel. */
+const clearNotice = ($: EngineInterface) => update($, noticeAtom, () => '')
+
+const selectTab = async ($: EngineInterface, n: number) => {
+  await clearNotice($)
+  await update($, tabAtom, () => wrap(n))
+}
+
+/** Neu laden von außen (Knopf, Sitzung, Antwort): alte Meldung weg, dann lesen. */
+async function reload($: EngineInterface): Promise<Loaded> {
+  await clearNotice($)
+  return refresh($)
+}
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
@@ -133,19 +145,19 @@ export const register: Register = on => {
       description: 'Projektübersicht neben dem Chat öffnen: Start, Architektur, Arbeit, Dateien, Worktrees',
     })
     const started = await next(e)
-    void refresh($).catch(() => undefined)
+    void reload($).catch(() => undefined)
     return started
   })
 
   // Nach jeder Antwort neu lesen: Dateien können sich geändert haben.
   on('turn.complete', async ($, e, next) => {
     const done = await next(e)
-    void refresh($).catch(() => undefined)
+    void reload($).catch(() => undefined)
     return done
   })
 
   on('command.run', { command: 'project-overview' }, async $ => {
-    const now = await refresh($)
+    const now = await reload($)
     const opened = await $.ui.open({ id: PANE, title: TITLE, focus: true })
     if (opened.isPlaced) return { text: now.view ? `Projektübersicht geöffnet · ${now.view.status}.` : (now.problem ?? NO_DATA) }
     return { text: now.view ? plainText(now.view) : (now.problem ?? NO_DATA) }
@@ -167,7 +179,7 @@ export const register: Register = on => {
       return (
         <Box flexDirection="column">
           <Text color="warning" wrap="wrap">{now.problem ?? NO_DATA}</Text>
-          <Button key="reload" label="Neu laden" hotkey="r" plain dimColor onPress={() => refresh($)} />
+          <Button key="reload" label="Neu laden" hotkey="r" plain dimColor onPress={() => reload($)} />
         </Box>
       )
     }
@@ -192,7 +204,7 @@ export const register: Register = on => {
         })}
         <Box flexDirection="row" gap={2} marginTop={1}>
           <Text dimColor>← → oder 1–5 wechseln den Reiter.</Text>
-          <Button key="reload" label="Neu laden" hotkey="r" plain dimColor onPress={() => refresh($)} />
+          <Button key="reload" label="Neu laden" hotkey="r" plain dimColor onPress={() => reload($)} />
         </Box>
       </Box>
     )

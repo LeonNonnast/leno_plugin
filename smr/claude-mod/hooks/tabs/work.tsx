@@ -2,8 +2,7 @@
 // „Zu erledigen“. Ein Klick auf einen Eintrag legt einen Verweis ins Eingabefeld; rechts davon
 // „annehmen“ (Entscheidung) oder „bearbeiten“ (alles andere). Abgeschickt wird nie.
 
-import { refOf } from '../model'
-import { CHAIN, NOTHING_TO_DO, barOf, editOf } from '../work'
+import { CHAIN, NOTHING_TO_DO, barOf, editOf, todoRef } from '../work'
 import type { Tab } from './tab'
 
 const TONE = {
@@ -57,11 +56,13 @@ export const work: Tab = {
             )
             const t = d.target
             const id = d.accept
+            // Ohne Datei legt der Klick den Text des Eintrags ins Eingabefeld.
+            const press = t ? () => toChat(t) : fill ? () => fill(todoRef(d)) : undefined
             return (
               <Box key={`todo-${d.key}`} flexDirection="row" justifyContent="space-between" gap={1}>
                 <Box flexShrink={1}>
-                  {t ? (
-                    <Button key={`row-${d.key}`} plain onPress={() => toChat(t)}>
+                  {press ? (
+                    <Button key={`row-${d.key}`} plain onPress={press}>
                       {line}
                     </Button>
                   ) : (
@@ -70,8 +71,8 @@ export const work: Tab = {
                 </Box>
                 {id && accept ? (
                   <Button key={`accept-${d.key}`} label="annehmen" plain onPress={() => accept(id)} />
-                ) : !id && t && fill ? (
-                  <Button key={`edit-${d.key}`} label="bearbeiten" plain dimColor onPress={() => fill(editOf(refOf(t)))} />
+                ) : fill ? (
+                  <Button key={`edit-${d.key}`} label="bearbeiten" plain dimColor onPress={() => fill(editOf(todoRef(d)))} />
                 ) : null}
               </Box>
             )

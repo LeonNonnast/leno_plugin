@@ -17,13 +17,7 @@ const (
 	Accepted = "angenommen"
 )
 
-var (
-	idRE = regexp.MustCompile(`^ADR-[0-9]+$`)
-	// lineRE zerlegt die Statuszeile: Anfang bis zum Wert, Wert, Rest ab „·“.
-	lineRE = regexp.MustCompile(`^(\s*(?:Entscheidungsstatus|Status):[ \t]*)([^·]*?)([ \t]*·.*)?$`)
-	// looseRE: Zeile, die eine Statuszeile sein will, aber nicht lesbar ist.
-	looseRE = regexp.MustCompile(`^\s*(?:Entscheidungsstatus\b|Status\s*:)`)
-)
+var idRE = regexp.MustCompile(`^ADR-[0-9]+$`)
 
 // AcceptResult beschreibt, was Accept getan hat.
 type AcceptResult struct {
@@ -66,30 +60,25 @@ func Accept(root, id string) (*AcceptResult, error) {
 		// Einzelne „\r“ als Zeilenende: Zeilennummern wären nicht eindeutig.
 		return nil, fmt.Errorf("%s hat uneinheitliche Zeilenenden; Datei unverändert.", o.Path)
 	}
-	at := -1
-	for i := d.Body - 1; i < len(lines); i++ {
-		l := strings.TrimSuffix(lines[i], "\r")
-		if i == 0 {
-			l = strings.TrimPrefix(l, "\ufeff")
-		}
-		if !looseRE.MatchString(l) {
-			continue
-		}
-		m := lineRE.FindStringSubmatch(l)
-		if m == nil || strings.TrimSpace(m[2]) == "" {
-			return nil, fmt.Errorf("%s:%d: „%s“ ist keine lesbare Statuszeile (erwartet „Entscheidungsstatus: vorgeschlagen · Datum: …“); Datei unverändert.",
-				o.Path, i+1, strings.TrimSpace(l))
-		}
-		at = i
-		break
+	// Dieselbe Regel wie beim Lesen, auf denselben Zeilen (ohne BOM und „\r“).
+	at, m, near := statusLine(d.Lines, d.Body)
+	switch {
+	case at < 0 && near >= 0:
+		return nil, fmt.Errorf("%s:%d: „%s“ ist keine lesbare Statuszeile (%s); Datei unverändert.",
+			o.Path, near+1, strings.TrimSpace(d.Lines[near]), expected)
+	case at < 0:
+		return nil, fmt.Errorf("%s: keine Statuszeile gefunden (%s); Datei unverändert.", o.Path, expected)
+	case strings.TrimSpace(m[2]) == "":
+		return nil, fmt.Errorf("%s:%d: „%s“ ist keine lesbare Statuszeile (%s); Datei unverändert.",
+			o.Path, at+1, strings.TrimSpace(d.Lines[at]), expected)
 	}
-	if at < 0 {
-		return nil, fmt.Errorf("%s: keine Statuszeile gefunden (erwartet „Entscheidungsstatus: vorgeschlagen · Datum: …“); Datei unverändert.", o.Path)
-	}
+	// BOM und „\r“ der Originalzeile bleiben beim Zurückschreiben erhalten.
 	l := lines[at]
 	cr := strings.HasSuffix(l, "\r")
-	l = strings.TrimSuffix(l, "\r")
-	m := lineRE.FindStringSubmatch(l)
+	bom := ""
+	if at == 0 && strings.HasPrefix(l, "\ufeff") {
+		bom = "\ufeff"
+	}
 	res := &AcceptResult{ID: id, Path: o.Path, Line: at + 1, From: Status(m[2])}
 	switch res.From {
 	case Accepted:
@@ -99,7 +88,7 @@ func Accept(root, id string) (*AcceptResult, error) {
 	default:
 		return nil, fmt.Errorf("%s:%d: %s ist „%s“; annehmen geht nur bei „%s“. Datei unverändert.", o.Path, at+1, id, res.From, Proposed)
 	}
-	l = m[1] + Accepted + m[3]
+	l = bom + m[1] + Accepted + m[3]
 	if cr {
 		l += "\r"
 	}

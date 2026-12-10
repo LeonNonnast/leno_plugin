@@ -3,7 +3,7 @@
 // rechnet leno aus (Feld progress), hier wird er nur dargestellt. Keine Engine-Imports.
 
 import type { Bar, Target, Todo, Work } from '../types'
-import { intentStatus, isRunning, taskStatus } from './model'
+import { intentStatus, isRunning, refOf, taskStatus } from './model'
 import type { Item, Objects } from './model'
 
 export type { Bar, Todo, Work }
@@ -82,7 +82,7 @@ export function todoOf(o: Objects): Todo[] {
         key: `proposal:${i.type}:${i.id}:${q.line}`,
         kind: 'proposal',
         text: q.text,
-        note: `offener Vorschlag in ${TYPE_LABEL[i.type]} ${i.id} · ${placeOf(t.target)}`,
+        note: `${/^Offen:/.test(q.text) ? 'offene Fachfrage' : 'ungeklärter Vorschlag'} in ${TYPE_LABEL[i.type]} ${i.id} · ${placeOf(t.target)}`,
         ...t,
       })
     }
@@ -104,3 +104,9 @@ export const workOf = (o: Objects): Work => ({ bars: barsOf(o), todo: todoOf(o) 
 
 /** Anweisung, die „bearbeiten“ ins Eingabefeld legt. */
 export const editOf = (ref: string) => `Bearbeite ${ref}`
+
+/**
+ * Verweis eines Eintrags: Datei und Zeile, ohne Datei (z. B. Prüfmeldung zum ganzen Repo) der
+ * Text des Eintrags in Anführungszeichen.
+ */
+export const todoRef = (d: Todo) => (d.target ? refOf(d.target) : `„${d.text}“`)

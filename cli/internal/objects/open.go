@@ -17,9 +17,11 @@ type OpenQuestion struct {
 const OpenSection = "Verweise und offene Fachfragen"
 
 var (
-	// proposalRE: das Kennzeichen „(Vorschlag, offen“, nicht als Zitat
-	// („…“, "…" oder in `…`), damit Erklärungen des Kennzeichens nicht zählen.
-	proposalRE = regexp.MustCompile("(^|[^„\"`])\\(Vorschlag, offen")
+	// proposalRE: das Kennzeichen „(Vorschlag, offen“.
+	proposalRE = regexp.MustCompile(`\(Vorschlag, offen`)
+	// quotedRE: Zitate („…“, "…" oder in `…`); ein Kennzeichen darin zählt
+	// nicht, damit Erklärungen des Kennzeichens nicht als offen gelten.
+	quotedRE   = regexp.MustCompile("`[^`]*`|„[^“]*“|\"[^\"]*\"")
 	openItemRE = regexp.MustCompile(`^[-*]\s+Offen:`)
 	markerRE   = regexp.MustCompile(`^[-*]\s+`)
 )
@@ -56,7 +58,7 @@ func OpenQuestions(d *Doc) []OpenQuestion {
 			section = strings.TrimSpace(l[3:])
 			continue
 		}
-		if proposalRE.MatchString(t) || (section == OpenSection && openItemRE.MatchString(t)) {
+		if proposalRE.MatchString(quotedRE.ReplaceAllString(t, "")) || (section == OpenSection && openItemRE.MatchString(t)) {
 			out = append(out, OpenQuestion{Line: i + 1, Text: markerRE.ReplaceAllString(t, "")})
 		}
 	}

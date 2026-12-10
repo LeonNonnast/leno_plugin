@@ -81,6 +81,41 @@ func TestAdrAcceptReportsFindings(t *testing.T) {
 	}
 }
 
+func TestAdrAcceptKeepsBOMOnFirstLine(t *testing.T) {
+	before := "\ufeffStatus: vorgeschlagen · Datum: 2026-12-10\r\n\r\nOhne Titel.\r\n"
+	dir := adrRepo(t, map[string]string{"ADR-0002-b.md": before})
+	code, out, errOut := call("--root", dir, "adr", "accept", "ADR-0002")
+	if code != 0 || errOut != "" {
+		t.Fatalf("code=%d err=%q out=%q", code, errOut, out)
+	}
+	want := "\ufeffStatus: angenommen · Datum: 2026-12-10\r\n\r\nOhne Titel.\r\n"
+	if got := readADR(t, dir, "ADR-0002-b.md"); got != want {
+		t.Errorf("Datei:\n%q\nerwartet:\n%q", got, want)
+	}
+}
+
+// Leser und accept meinen dieselbe Zeile: Prosa mit „Entscheidungsstatus“ oder
+// „Status :“ vor der Statuszeile zählt für beide nicht.
+func TestAdrAcceptUsesTheLineTheReaderShows(t *testing.T) {
+	before := "# ADR-0004 – D\n\nEntscheidungsstatus wird unten gesetzt.\nStatus : x\nEntscheidungsstatus: vorgeschlagen · Datum: 2026-12-10\n"
+	dir := adrRepo(t, map[string]string{"ADR-0004-d.md": before})
+	if _, list, _ := call("--root", dir, "objects", "--type", "adr"); !strings.Contains(list, "[vorgeschlagen]") {
+		t.Fatalf("objects:\n%s", list)
+	}
+	code, out, errOut := call("--root", dir, "adr", "accept", "ADR-0004")
+	if code != 0 || !strings.Contains(out, "ADR-0004-d.md:5") {
+		t.Fatalf("code=%d err=%q out=%q", code, errOut, out)
+	}
+	if got := readADR(t, dir, "ADR-0004-d.md"); got != strings.Replace(before, ": vorgeschlagen", ": angenommen", 1) {
+		t.Errorf("Datei: %q", got)
+	}
+	// Ohne lesbare Statuszeile nennen beide dieselbe Zeile.
+	dir = adrRepo(t, map[string]string{"ADR-0005-e.md": "# ADR-0005 – E\n\nEntscheidungsstatus vorgeschlagen\n"})
+	if _, list, _ := call("--root", dir, "objects"); !strings.Contains(list, "ADR-0005-e.md:3") || !strings.Contains(list, "keine lesbare Statuszeile") {
+		t.Errorf("Prüfung nennt die Zeile nicht:\n%s", list)
+	}
+}
+
 func TestAdrAcceptAbortsWithoutChange(t *testing.T) {
 	cases := []struct {
 		name, file, text, id, want string

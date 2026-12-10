@@ -103,6 +103,7 @@ func TestOpenQuestions(t *testing.T) {
 		"## Akzeptanzkriterien\n" +
 		"- AC-01 (Vorschlag, offen – unklar): Text\n" +
 		"- AC-02: Kennzeichen als „(Vorschlag, offen)“ zitiert und als `(Vorschlag, offen)` Code\n" +
+		"- AC-03: `siehe (Vorschlag, offen)`, „wie (Vorschlag, offen) markiert“ und \"als (Vorschlag, offen)\"\n" +
 		"```\n(Vorschlag, offen) im Code\n```\n" +
 		"- Offen: außerhalb des Abschnitts zählt nicht\n" +
 		"## Verweise und offene Fachfragen\n" +
@@ -112,8 +113,8 @@ func TestOpenQuestions(t *testing.T) {
 	got := objects.OpenQuestions(doc)
 	want := []objects.OpenQuestion{
 		{Line: 11, Text: "AC-01 (Vorschlag, offen – unklar): Text"},
-		{Line: 18, Text: "Offen: Wer entscheidet? (Vorschlag, offen)"},
-		{Line: 19, Text: "Offen: Zweite Frage"},
+		{Line: 19, Text: "Offen: Wer entscheidet? (Vorschlag, offen)"},
+		{Line: 20, Text: "Offen: Zweite Frage"},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("%+v", got)
