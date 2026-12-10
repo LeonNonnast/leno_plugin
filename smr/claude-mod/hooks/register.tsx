@@ -21,7 +21,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
-import type { FilesState, Loaded, Place, Target } from '../types'
+import type { FilesState, Loaded, Place, ShowState, Target, TreeNode, WorkFilter } from '../types'
 import { judgeChangelog, nextChangelog } from './changelog'
 import { FILES_LIMIT, FILES_TIMEOUT_MS, FLASH_MS, SETTLE_MS, judgeFiles, nextFiles, relativeTo } from './files'
 import { inboxOf } from './inbox'
@@ -29,7 +29,8 @@ import type { FilesRun } from './files'
 import { LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded, judgeOverview, lenoMissing, lenoNotInPath, lenoOldFor, lenoOldWithOther, plainText, refOf, str, viewOf } from './model'
 import { TABS, stepTab, tabIndex } from './tabs'
 import { allRepos, repoPicker } from './tabs/all'
-import { ADR_ID, workOf } from './work'
+import { SHOW_TIMEOUT_MS, judgeShow } from './show'
+import { ADR_ID, SHOW_ID, acceptedText, judgeAccept, nextFilter, workOf } from './work'
 import { EMPTY_BUILDER, RENDER_TIMEOUT_MS, addPick, stepHasInput, chooseWorkflow, judgeRender, judgeWorkflows, objectPicks, promptText, renderArgs, skillPicks, stepsOf, toggleMulti, togglePick, withValue } from './workflows'
 import type { Builder } from './workflows'
 import { activeKpi, judgeWorktrees, worktreeRef, worktreesOf } from './worktrees'
@@ -57,6 +58,12 @@ const tabAtom = atom({ plugin: 'project-overview', key: 'tab' } as const, 0)
 const expandedAtom = atom({ plugin: 'project-overview', key: 'expanded' } as const, {})
 /** Ergebnis der letzten Aktion im Bereich (z. B. „annehmen“). */
 const noticeAtom = atom({ plugin: 'project-overview', key: 'notice' } as const, '')
+/** Commit-Anweisung nach „annehmen“ ohne aktiven Intent (Knopf im Reiter Arbeit); gilt wie die Meldung. */
+const instructionAtom = atom({ plugin: 'project-overview', key: 'instruction' } as const, '')
+/** Filter des Reiters „Arbeit“: beim Öffnen „Offen“ (Vorschlag, offen), danach bleibt die Wahl. */
+const filterAtom = atom({ plugin: 'project-overview', key: 'filter' } as const, 'open' as WorkFilter)
+/** Details aus `leno show` je Kennung (Reiter Arbeit); gelten bis zum nächsten Neuladen (Vorschlag, offen). */
+const detailsAtom = atom({ plugin: 'project-overview', key: 'details' } as const, {} as Record<string, ShowState>, { shape: 'details-1' })
 /** Reiter Architektur: Weg der geöffneten Komponenten (zuletzt geöffnete zuletzt). */
 const archAtom = atom({ plugin: 'project-overview', key: 'arch' } as const, [] as string[])
 /** Reiter „Abläufe“: Liste aus leno; null, solange sie nicht gelesen ist. */
@@ -275,7 +282,10 @@ async function refreshOnce($: EngineInterface): Promise<Loaded> {
 // ── Geänderte Dateien ─────────────────────────────────────────────────────────
 
 /** Die Meldung von „annehmen“ gilt nur bis zum nächsten Neu laden, Reiter- oder Repowechsel. */
-const clearNotice = ($: EngineInterface) => update($, noticeAtom, () => '')
+async function clearNotice($: EngineInterface): Promise<void> {
+  await update($, noticeAtom, () => '')
+  await update($, instructionAtom, () => '')
+}
 
 /** Werkzeuge, nach denen die Liste neu gelesen wird: Der Agent hat eine Datei geschrieben. */
 const WRITING_TOOLS = ['Edit', 'Write', 'NotebookEdit']
@@ -462,6 +472,7 @@ async function selectRepo($: EngineInterface, path: string): Promise<void> {
   await update($, changelogAtom, () => null)
   await update($, archAtom, () => [])
   await update($, expandedAtom, () => ({}))
+  await update($, detailsAtom, () => ({}))
   await update($, workflowsAtom, () => null)
   await update($, builderAtom, () => EMPTY_BUILDER)
   await clearNotice($)
@@ -484,24 +495,73 @@ const toChat = ($: EngineInterface, t: Target, prefix: string) => fillChat($, pr
 const ACCEPT_TIMEOUT_MS = 10000
 
 /**
- * Nimmt eine Entscheidung an: `leno adr accept <id>` ändert nur die Statuszeile und prüft danach.
- * Das Ergebnis steht im Bereich; danach wird neu gelesen.
+ * Nimmt eine Entscheidung an: `leno adr accept <id> --json` ändert nur die Statuszeile, prüft
+ * danach und nennt den nächsten Schritt; committet wird nie. Ohne aktiven Intent kommt dazu die
+ * Commit-Anweisung für den Knopf (Feature feature-tree, AC-13). Kennt leno `--json` noch nicht,
+ * gilt seine Textausgabe. Das Ergebnis steht im Bereich; danach wird neu gelesen.
  */
 async function accept($: EngineInterface, id: string): Promise<void> {
   if (!ADR_ID.test(id)) return
-  const say = (text: string) => update($, noticeAtom, () => text)
-  await say(`Nehme ${id} an …`)
-  const ran = (await lenoRun($, ['adr', 'accept', id], (await whereOf($)).root, ACCEPT_TIMEOUT_MS)).run
-  const r = ran.kind === 'done' ? ran : undefined
-  if (!r) await say(`${id} nicht angenommen: leno ließ sich nicht ausführen.`)
-  else if (r.exitCode === 2) await say(`${id} nicht angenommen: ${lenoOldFor('leno adr accept')}`)
-  else {
-    // Ausgabe von leno: was geändert wurde und das Ergebnis der Prüfung.
-    const lines = (r.exitCode === 0 ? r.stdout : `${r.stdout}\n${r.stderr}`).split('\n').map(str).filter(Boolean)
-    const text = lines.join(' · ').replace(/^leno adr accept: /, '')
-    await say(r.exitCode === 0 ? text : `${id}: ${text || `beendet mit Fehler ${r.exitCode}`}`)
-  }
+  await clearNotice($)
+  await update($, noticeAtom, () => `Nehme ${id} an …`)
+  const root = (await whereOf($)).root
+  const run = (await lenoRun($, ['adr', 'accept', id, '--json'], root, ACCEPT_TIMEOUT_MS)).run
+  const result = judgeAccept(id, run) ?? acceptedText(id, (await lenoRun($, ['adr', 'accept', id], root, ACCEPT_TIMEOUT_MS)).run)
+  await update($, noticeAtom, () => result.notice)
+  await update($, instructionAtom, () => result.instruction ?? '')
   await refresh($)
+  // Offene Details (auch die dieser Entscheidung) zeigen danach den neuen Status.
+  await refreshDetails($)
+}
+
+// ── Details per Klick (Feature feature-tree) ──────────────────────────────────
+
+/** Schlüssel, unter dem im Bereich steht, ob die Details einer Zeile aufgeklappt sind. */
+const detailsKey = (nodeKey: string) => `details:${nodeKey}`
+/** Kennung aus einem solchen Schlüssel, z. B. details:tree:…/adr:ADR-0003 → ADR-0003; sonst leer. */
+const detailsId = (key: string) => (key.startsWith('details:') ? (/\/(?:adr|intent):([^/]+)$/.exec(key)?.[1] ?? '') : '')
+
+/** Liest die Details einer Kennung aus `leno show <kennung> --json`; bis dahin „wird gelesen“. */
+async function loadDetails($: EngineInterface, id: string): Promise<void> {
+  if (!SHOW_ID.test(id)) return
+  const mine = epoch
+  const where = await whereOf($)
+  if (where.isAll) return
+  const known = (await read($, detailsAtom))[id]
+  if (!known) await update($, detailsAtom, m => ({ ...m, [id]: { isLoading: true } }))
+  const state = judgeShow((await lenoRun($, ['show', id, '--json'], where.root, SHOW_TIMEOUT_MS)).run)
+  if (mine !== epoch) return
+  await update($, detailsAtom, m => ({ ...m, [id]: state }))
+}
+
+/** Klappt die Details einer Zeile auf oder zu; beim Aufklappen holt es sie, wenn sie fehlen. */
+async function toggleDetails($: EngineInterface, n: TreeNode): Promise<void> {
+  const key = detailsKey(n.key)
+  let isOpen = false
+  await update($, expandedAtom, m => {
+    isOpen = !m[key]
+    return { ...m, [key]: isOpen }
+  })
+  if (!isOpen || !n.show) return
+  const known = (await read($, detailsAtom))[n.show]
+  // Fehlt der Eintrag oder schlug das Lesen fehl (nicht „nicht gefunden“), neu versuchen.
+  if (!known || (known.problem && !known.isMissing)) await loadDetails($, n.show)
+}
+
+/**
+ * Nach dem Neuladen: die Details, die gerade aufgeklappt sind, neu holen; bis dahin bleiben die
+ * alten stehen. Die übrigen werden verworfen und beim nächsten Aufklappen neu geholt.
+ */
+async function refreshDetails($: EngineInterface): Promise<void> {
+  const expanded = await read($, expandedAtom)
+  const open = new Set(
+    Object.entries(expanded)
+      .filter(([, isOpen]) => isOpen)
+      .map(([key]) => detailsId(key))
+      .filter(id => SHOW_ID.test(id)),
+  )
+  await update($, detailsAtom, m => Object.fromEntries(Object.entries(m).filter(([id]) => open.has(id))))
+  await Promise.all([...open].map(id => loadDetails($, id).catch(() => undefined)))
 }
 
 const wrap = (n: number) => ((n % TABS.length) + TABS.length) % TABS.length
@@ -519,6 +579,7 @@ async function reload($: EngineInterface): Promise<Loaded> {
   await clearNotice($)
   void refreshChangelog($).catch(() => undefined)
   const now = await refreshAll($)
+  await refreshDetails($)
   if (await isFlowsTab($)) await refreshWorkflows($).catch(() => undefined)
   return now
 }
@@ -747,6 +808,12 @@ export const register: Register = on => {
         changelog: tab.key === 'changelog' ? await read($, changelogAtom) : null,
         prefix,
         notice: await read($, noticeAtom),
+        instruction: await read($, instructionAtom),
+        filter: await read($, filterAtom),
+        details: tab.key === 'work' ? await read($, detailsAtom) : {},
+        isDetailsOpen: key => chosen[detailsKey(key)] === true,
+        toggleDetails: n => void toggleDetails($, n).catch(() => undefined),
+        toggleFilter: () => void update($, filterAtom, nextFilter),
         ...(flows ? { flows } : {}),
         openTab: key => {
           // Unbekannter Schlüssel: nichts tun, statt über wrap(-1) den letzten Reiter zu öffnen.

@@ -87,25 +87,14 @@ export type Bar = {
   target?: Target
 }
 
-/** Ein Eintrag der Liste „Zu erledigen“. */
-export type Todo = {
-  key: string
-  kind: 'decision' | 'task' | 'proposal' | 'finding'
-  text: string
-  /** Art und Ort in Alltagssprache. */
-  note: string
-  target?: Target
-  /** Kennung des ADRs, das „annehmen“ annimmt; nur bei vorgeschlagenen Entscheidungen. */
-  accept?: string
-}
-
 /**
- * Eine Zeile im Baum des Reiters „Arbeit“ (Feature nested-overview): Feature, Intent, Task,
- * Entscheidung, die Gruppe „ohne Feature“ oder die zusammengefassten erledigten Tasks.
+ * Eine Zeile im Baum des Reiters „Arbeit“ (Feature feature-tree): Feature, Gruppe („Kriterien“,
+ * „Fragen und Entscheidungen“, „Tasks“), Kriterium, offene Frage, Entscheidung, Intent, Task, die
+ * Gruppe „ohne Feature“ oder die Prüfmeldungen.
  */
 export type TreeNode = {
   key: string
-  kind: 'feature' | 'intent' | 'task' | 'adr' | 'none' | 'done'
+  kind: 'feature' | 'none' | 'group' | 'criterion' | 'question' | 'adr' | 'intent' | 'task' | 'findings' | 'finding'
   text: string
   /** Status oder Fortschritt in Alltagssprache. */
   note: string
@@ -114,12 +103,40 @@ export type TreeNode = {
   tone?: 'normal' | 'dim' | 'warning' | 'success'
   target?: Target
   children: TreeNode[]
-  /** Beim Öffnen aufgeklappt: Features und Intents, an denen gerade gearbeitet wird. */
+  /** Beim Öffnen aufgeklappt: Features, Gruppen und Intents, an denen gerade gearbeitet wird. */
   isOpenAtStart: boolean
+  /** Erledigt: steht ausgegraut da, der Filter „Offen“ blendet es aus. */
+  isDone: boolean
+  /** Ein Klick auf den Text klappt Details auf (Entscheidung, Intent, offene Frage). */
+  hasDetails?: boolean
+  /** Kennung, deren Details `leno show` liefert (Entscheidung, Intent). */
+  show?: string
+  /** Kennung des ADRs, das „annehmen“ annimmt; nur bei vorgeschlagenen Entscheidungen. */
+  accept?: string
 }
 
+/** Filter des Reiters „Arbeit“: nur Offenes oder alles. */
+export type WorkFilter = 'open' | 'all'
+
+/** Abschnitt der Details aus `leno show` (Vertrag leno.show/1), je Zeile geprüft. */
+export type ShowSection = { name: string; lines: string[] }
+export type ShowTask = { id: string; title: string; status: string; covers: string[]; duties: string[] }
+export type ShowIntent = { branches: string[]; done: number; total: number; tasks: ShowTask[] }
+/** Details einer Entscheidung, eines Intents oder eines Features aus `leno show --json`. */
+export type ShowDetails = {
+  type: string
+  id: string
+  title: string
+  status: string
+  target?: Target
+  sections: ShowSection[]
+  intent?: ShowIntent
+}
+/** Was der Mod zu einer Kennung weiß: Details, „wird gelesen“ oder warum es keine gibt. */
+export type ShowState = { details?: ShowDetails; isLoading?: boolean; isMissing?: boolean; problem?: string }
+
 /** Inhalt des Reiters „Arbeit“. */
-export type Work = { bars: Bar[]; todo: Todo[]; tree: TreeNode[] }
+export type Work = { tree: TreeNode[] }
 
 /** Ein Eintrag im Reiter „Eingang“ (Feature inbox), aufbereitet aus einem Objekt vom Typ `note`. */
 export type InboxRow = {
@@ -367,7 +384,13 @@ declare module 'claude-code' {
       tab: number
       expanded: Record<string, boolean>
       notice: string
+      /** Commit-Anweisung nach „annehmen“ ohne aktiven Intent; leer, wenn es keine gibt. */
+      instruction: string
       arch: string[]
+      /** Filter des Reiters „Arbeit“; gilt, solange der Bereich offen ist. */
+      filter: WorkFilter
+      /** Details aus `leno show` je Kennung; gelten bis zum nächsten Neuladen. */
+      details: Shaped<Record<string, ShowState>>
       /** Reiter „Abläufe“: Liste aus leno und was gerade gewählt ist. */
       workflows: Shaped<WorkflowsState | null>
       builder: Shaped<Builder>

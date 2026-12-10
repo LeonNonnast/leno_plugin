@@ -132,7 +132,7 @@ export const CHANGELOG_SELF = {
       "hash": "fc12359e01318d2a7d5f5bf404060f16ba24ec91",
       "subject": "chore: I-0012 erledigt, Eintrag im Changelog"
     },
-    "count": 18,
+    "count": 30,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
@@ -144,8 +144,12 @@ export const CHANGELOG_SELF = {
         "line": 1,
         "status": "done",
         "isKnown": true,
-        "count": 9,
+        "count": 10,
         "commits": [
+          {
+            "hash": "443656f019079a73ea6f3b08eb87ac5ae2df7abf",
+            "subject": "chore: I-0014 erledigt"
+          },
           {
             "hash": "59d9cb6037946cf9ce29bc9dcbbd5896732305ca",
             "subject": "fix: zweites Review zu I-0014 – Pfade mit Zeilenangabe, Testdaten des Mods"
@@ -228,6 +232,61 @@ export const CHANGELOG_SELF = {
           {
             "hash": "a73f52e726c63de2b6981b2a7877a489eeb6abad",
             "subject": "docs: ADR-0007 Format und Ort der Ablauf-Vorlagen vorgeschlagen"
+          }
+        ]
+      },
+      {
+        "intent": "I-0015",
+        "title": "Arbeit als Baum je Feature",
+        "path": "docs/intents/I-0015-feature-tree.md",
+        "line": 1,
+        "status": "done",
+        "isKnown": true,
+        "count": 11,
+        "commits": [
+          {
+            "hash": "2202fe4d8b32f033f952cfefe3cf23812d660019",
+            "subject": "fix: Reiter Arbeit nach Review zu I-0015"
+          },
+          {
+            "hash": "57db8a02512232cbf3b7d4fd90755cfc447c9b32",
+            "subject": "fix: leno show und adr accept nach Review zu I-0015"
+          },
+          {
+            "hash": "78d618dff559de106d89c13a56e88c0b287f8b75",
+            "subject": "chore: I-0015 zur Prüfung"
+          },
+          {
+            "hash": "a9a975f265acdf67e2ad9f0778a6864db0c3eaa5",
+            "subject": "docs: leno show, nächster Schritt nach dem Annehmen und Baum je Feature beschrieben"
+          },
+          {
+            "hash": "3ab86428d4fb83f54a20452b5954a0ecab1447f2",
+            "subject": "feat: Mod zeigt nach dem Annehmen den nächsten Schritt"
+          },
+          {
+            "hash": "7f04659959541cb335cf3e28f812b8f2b5fc44e1",
+            "subject": "feat: Details per Klick im Reiter Arbeit aus leno show"
+          },
+          {
+            "hash": "84708343cfd98a7d7759133e36cabf5aba3657ea",
+            "subject": "feat: Filter „Offen“/„Alle“ im Reiter Arbeit"
+          },
+          {
+            "hash": "762663edcaac9e50a27dbb30def73e4349dd1ac3",
+            "subject": "feat: Reiter Arbeit als Baum je Feature mit Gruppen"
+          },
+          {
+            "hash": "bb2a8cae0399057871e1777cf0ffe406a14c88e3",
+            "subject": "feat: leno adr accept nennt den nächsten Schritt"
+          },
+          {
+            "hash": "d2772da4a19517a01a7a7118267e22d1a5fb03c3",
+            "subject": "feat: leno show liefert Details zu Entscheidung, Intent und Feature"
+          },
+          {
+            "hash": "9851e30ff31dff5aa9305e48d24016462334a244",
+            "subject": "docs: Planung angelegt – Arbeit als Baum je Feature (F-0016, I-0015)"
           }
         ]
       }

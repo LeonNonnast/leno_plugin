@@ -57,5 +57,6 @@ Nicht dazu gehören: Bearbeiten im Baum (außer den Knöpfen aus work-progress),
 
 ## Verweise und offene Fachfragen
 - Arbeitsstand: [I-0011](../intents/I-0011-feature-ids.md), zusammen mit [feature-ids](F-0012-feature-ids.md).
+- Weiterentwickelt in [feature-tree](F-0016-feature-tree.md): Gruppen je Feature, Filter, Details per Klick; dort ändert sich AC-03 (Klick auf den Text klappt Details auf), und die Frage zu `covers:` unten ist dort mit einem Vorschlag beantwortet.
 - Offen: Steht der Baum im Reiter „Arbeit“ oder auf der Startseite? Vorschlag: „Arbeit“, weil Start den Überblick über die Vorhaben gibt.
 - Offen: Ein Intent kann mit `covers: [F-xxxx/AC-yy]` Kriterien eines anderen Features abdecken ([feature-ids](F-0012-feature-ids.md) AC-10). Steht er dann auch unter diesem Feature und klappt es auf (AC-04)? Bisher hängt der Baum Intents nur über `feature:` an; so steht dieses Feature ohne Intent und zu da, obwohl daran gearbeitet wird. Vorschlag: Ja, mit dem Hinweis, dass der Intent hier nur Kriterien abdeckt (Vorschlag, offen).

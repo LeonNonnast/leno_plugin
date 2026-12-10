@@ -1,25 +1,23 @@
-// Reiter „Arbeit“: oben die Kette der Objekte, darunter die Arbeit als Baum Feature → Intent → Task
-// mit den Entscheidungen beim Feature und allem Übrigen unter „ohne Feature“ (Feature
-// nested-overview), darunter die Liste „Zu erledigen“ (Feature work-progress).
+// Reiter „Arbeit“ (Feature feature-tree): oben die Kette der Objekte, darunter je Feature ein Baum
+// mit den Gruppen „Kriterien“, „Fragen und Entscheidungen“ und „Tasks“, alles Übrige unter „ohne
+// Feature“ und darunter die Prüfmeldungen. Erledigtes steht ausgegraut da; der Filter „Offen“
+// blendet es aus, „Alle“ zeigt es (Knopf mit der Taste f).
 //
-// Im Baum klappt das Zeichen links (▸ zu, ▾ offen) per Klick oder Enter; ein Klick auf den Text legt
-// einen Verweis ins Eingabefeld. Beim Öffnen sind genau die Features offen, an denen gerade
-// gearbeitet wird. Bricht eine Zeile um, steht die Fortsetzung unter dem Text; Balken und Zahl
-// stehen in einem eigenen Block rechts und bleiben zusammen. In der Liste sitzt rechts „annehmen“
-// (Entscheidung) oder „bearbeiten“ (alles andere). Abgeschickt wird nie.
+// Das Zeichen links (▸ zu, ▾ offen) klappt per Klick oder Enter. Ein Klick auf den Text einer
+// Entscheidung, eines Intents oder einer offenen Frage klappt darunter die Details auf (aus `leno
+// show`), mit den Knöpfen [annehmen] (nur vorgeschlagene Entscheidung), [bearbeiten] und [@ in den
+// Chat]; nur dieser legt den Verweis ins Eingabefeld. Ein Klick auf ein Kriterium, einen Task oder
+// ein Feature legt wie bisher einen Verweis ins Eingabefeld. Beim Öffnen sind die Features offen, an
+// denen gerade gearbeitet wird. Bricht eine Zeile um, steht die Fortsetzung unter dem Text; Balken
+// und Zahl stehen in einem eigenen Block rechts und bleiben zusammen. Abgeschickt wird nie.
 
 import type { RenderElement } from 'claude-code'
 
 import type { TreeNode } from '../../types'
-import { CHAIN, NOTHING_TO_DO, barOf, editOf, todoRef } from '../work'
+import { NOT_DESCRIBED, SHOW_LOADING, detailLines, questionLines } from '../show'
+import type { DetailLine } from '../show'
+import { CHAIN, NOTHING_OPEN_HINT, barOf, editOf, filterLine, filterSwitch, filterTree, nodeRef } from '../work'
 import type { Tab, TabContext } from './tab'
-
-const TONE = {
-  decision: { color: 'warning' },
-  task: {},
-  proposal: {},
-  finding: { dimColor: true },
-} as const
 
 const NODE_TONE: Record<NonNullable<TreeNode['tone']>, { dimColor?: boolean; color?: string }> = {
   normal: {},
@@ -28,14 +26,16 @@ const NODE_TONE: Record<NonNullable<TreeNode['tone']>, { dimColor?: boolean; col
   success: { color: 'success' },
 }
 
+/** Zeilen, die nur andere Zeilen zusammenfassen: Feature, Gruppe, „ohne Feature“, Prüfmeldungen. */
+const isHead = (n: TreeNode) => n.kind === 'feature' || n.kind === 'none' || n.kind === 'findings' || n.kind === 'group'
+
 /** Eine Zeile des Baums und, wenn sie offen ist, ihre Unterzeilen. */
 function treeRows(c: TabContext, n: TreeNode, depth: number): RenderElement[] {
   const { Box, Button, Text } = c.ui
   const hasChildren = n.children.length > 0
   const isOpen = hasChildren && c.isOpenOr(n.key, n.isOpenAtStart)
-  const isHead = n.kind === 'feature' || n.kind === 'none'
   const label = (
-    <Text {...NODE_TONE[n.tone ?? 'normal']} bold={isHead} wrap="wrap">
+    <Text {...NODE_TONE[n.tone ?? 'normal']} bold={isHead(n)} wrap="wrap">
       {n.text}
       {!n.progress && n.note ? (
         <Text dimColor bold={false}>
@@ -46,11 +46,26 @@ function treeRows(c: TabContext, n: TreeNode, depth: number): RenderElement[] {
   )
   const t = n.target
   const p = n.progress
+  const toggle = () => c.toggleOr(n.key, n.isOpenAtStart)
+  const fill = c.fill
+  // Gruppen klappen auch über den Text; Einträge mit Datei legen einen Verweis ins Eingabefeld,
+  // Prüfmeldungen ohne Datei ihren Text.
+  const press =
+    n.kind === 'group' || n.kind === 'none' || n.kind === 'findings'
+      ? toggle
+      : n.hasDetails
+        ? () => c.toggleDetails(n)
+        : t
+          ? () => c.toChat(t)
+          : n.kind === 'finding' && fill
+            ? () => fill(nodeRef(n, c.ref))
+            : undefined
+  const hasDetailsOpen = !!n.hasDetails && c.isDetailsOpen(n.key)
   return [
     <Box key={`tree-${n.key}`} flexDirection="row" gap={1} paddingLeft={depth * 2}>
       <Box flexShrink={0} width={1}>
         {hasChildren ? (
-          <Button key={`toggle-${n.key}`} plain onPress={() => c.toggleOr(n.key, n.isOpenAtStart)}>
+          <Button key={`toggle-${n.key}`} plain onPress={toggle}>
             <Text>{isOpen ? '▾' : '▸'}</Text>
           </Button>
         ) : (
@@ -58,8 +73,8 @@ function treeRows(c: TabContext, n: TreeNode, depth: number): RenderElement[] {
         )}
       </Box>
       <Box flexShrink={1} flexGrow={1}>
-        {t ? (
-          <Button key={`row-${n.key}`} plain onPress={() => c.toChat(t)}>
+        {press ? (
+          <Button key={`row-${n.key}`} plain onPress={press}>
             {label}
           </Button>
         ) : (
@@ -75,69 +90,81 @@ function treeRows(c: TabContext, n: TreeNode, depth: number): RenderElement[] {
         </Box>
       ) : null}
     </Box>,
+    ...(hasDetailsOpen ? [detailsBox(c, n, depth + 1)] : []),
     ...(isOpen ? n.children.flatMap(ch => treeRows(c, ch, depth + 1)) : []),
   ]
+}
+
+/** Zeilen der Details: aus `leno show` (Entscheidung, Intent) oder aus dem Baum (offene Frage). */
+function linesOf(c: TabContext, n: TreeNode): { lines: DetailLine[]; isMissing: boolean } {
+  if (n.kind === 'question') return { lines: questionLines(n.text, n.target), isMissing: false }
+  const s = n.show ? c.details[n.show] : undefined
+  if (!s || s.isLoading) return { lines: [{ text: SHOW_LOADING, isDim: true }], isMissing: false }
+  if (s.details) return { lines: detailLines(s.details), isMissing: false }
+  return { lines: [{ text: s.problem ?? NOT_DESCRIBED, isDim: true }], isMissing: !!s.isMissing }
+}
+
+/**
+ * Details unter einer Zeile mit den Knöpfen (AC-08 bis AC-10): [annehmen] nur bei einer
+ * vorgeschlagenen Entscheidung, [bearbeiten] und [@ in den Chat]; kennt leno die Kennung nicht,
+ * bleibt nur [@ in den Chat].
+ */
+function detailsBox(c: TabContext, n: TreeNode, depth: number): RenderElement {
+  const { Box, Button, Text } = c.ui
+  const { lines, isMissing } = linesOf(c, n)
+  const ref = nodeRef(n, c.ref)
+  const t = n.target
+  const fill = c.fill
+  const toChat = t ? () => c.toChat(t) : fill ? () => fill(ref) : undefined
+  const accept = n.accept && c.accept && !isMissing ? c.accept : undefined
+  const id = n.accept
+  return (
+    <Box key={`details-${n.key}`} flexDirection="column" paddingLeft={depth * 2 + 2} marginBottom={1}>
+      {lines.map((l, k) => (
+        <Text key={`details-${n.key}-${k}`} bold={l.isHead} dimColor={l.isDim} wrap="wrap">
+          {l.text}
+        </Text>
+      ))}
+      <Box flexDirection="row" gap={2} flexWrap="wrap">
+        {accept && id ? <Button key={`accept-${n.key}`} label="annehmen" plain onPress={() => accept(id)} /> : null}
+        {fill && !isMissing ? <Button key={`edit-${n.key}`} label="bearbeiten" plain dimColor onPress={() => fill(editOf(ref))} /> : null}
+        {toChat ? <Button key={`ref-${n.key}`} label="@ in den Chat" plain dimColor onPress={toChat} /> : null}
+      </Box>
+    </Box>
+  )
 }
 
 export const work: Tab = {
   key: 'work',
   label: 'Arbeit',
   render: c => {
-    const { ui, loaded, toChat, ref, fill, accept, notice } = c
+    const { ui, loaded, notice, instruction, fill, filter } = c
     const { Box, Button, Text } = ui
-    const w = loaded.work ?? { bars: [], todo: [], tree: [] }
+    const all = loaded.work?.tree ?? []
+    const tree = filterTree(all, filter)
     return (
       <Box flexDirection="column">
         <Text dimColor wrap="wrap">{CHAIN}</Text>
-
-        <Box flexDirection="column" marginTop={1}>
-          <Text bold>Features und Arbeit</Text>
-          {w.tree.length === 0 ? <Text dimColor>  keine Features</Text> : null}
-          {w.tree.flatMap(n => treeRows(c, n, 0))}
+        <Box marginTop={1} flexDirection="row" gap={2} flexWrap="wrap">
+          <Text>{filterLine(filter)}</Text>
+          <Button key="filter" label={filterSwitch(filter)} hotkey="f" plain dimColor onPress={c.toggleFilter} />
         </Box>
 
         <Box flexDirection="column" marginTop={1}>
-          <Text bold>{`Zu erledigen (${w.todo.length})`}</Text>
-          {w.todo.length === 0 ? <Text dimColor>{`  ${NOTHING_TO_DO}`}</Text> : null}
-          {w.todo.map(d => {
-            const line = (
-              <Text {...TONE[d.kind]} wrap="truncate-end">
-                {`  ${d.text}`}
-                <Text dimColor>{`  ${d.note}`}</Text>
-              </Text>
-            )
-            const t = d.target
-            const id = d.accept
-            // Ohne Datei legt der Klick den Text des Eintrags ins Eingabefeld.
-            const press = t ? () => toChat(t) : fill ? () => fill(todoRef(d, ref)) : undefined
-            return (
-              <Box key={`todo-${d.key}`} flexDirection="row" justifyContent="space-between" gap={1}>
-                <Box flexShrink={1}>
-                  {press ? (
-                    <Button key={`row-${d.key}`} plain onPress={press}>
-                      {line}
-                    </Button>
-                  ) : (
-                    line
-                  )}
-                </Box>
-                {id && accept ? (
-                  <Button key={`accept-${d.key}`} label="annehmen" plain onPress={() => accept(id)} />
-                ) : fill ? (
-                  <Button key={`edit-${d.key}`} label="bearbeiten" plain dimColor onPress={() => fill(editOf(todoRef(d, ref)))} />
-                ) : null}
-              </Box>
-            )
-          })}
+          {all.length === 0 ? <Text dimColor>  keine Features</Text> : tree.length === 0 ? <Text dimColor>{`  ${NOTHING_OPEN_HINT}`}</Text> : null}
+          {tree.flatMap(n => treeRows(c, n, 0))}
         </Box>
 
         {notice ? (
-          <Box marginTop={1}>
+          <Box marginTop={1} flexDirection="column">
             <Text wrap="wrap">{notice}</Text>
+            {instruction && fill ? (
+              <Button key="commit-instruction" label="Commit-Anweisung in den Chat" plain onPress={() => fill(instruction)} />
+            ) : null}
           </Box>
         ) : null}
         <Text dimColor wrap="wrap">
-          ▸ und ▾ klappen auf und zu. Klick auf einen Eintrag legt einen Verweis ins Eingabefeld. „bearbeiten“ legt eine fertige Anweisung dazu, abgeschickt wird erst von dir. „annehmen“ setzt die Entscheidung auf angenommen.
+          ▸ und ▾ klappen auf und zu. Klick auf eine Entscheidung, einen Intent oder eine offene Frage zeigt die Details; dort legt „@ in den Chat“ den Verweis ins Eingabefeld, „bearbeiten“ eine fertige Anweisung, „annehmen“ setzt die Entscheidung auf angenommen und nennt den nächsten Schritt; ohne aktiven Intent legt „Commit-Anweisung in den Chat“ die Anweisung dafür ins Eingabefeld. Klick auf ein Kriterium oder einen Task legt einen Verweis ins Eingabefeld. Abgeschickt wird erst von dir.
         </Text>
       </Box>
     )

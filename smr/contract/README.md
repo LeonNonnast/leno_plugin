@@ -1,6 +1,6 @@
 # Vertrag leno.objects/2
 
-Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur die Ausgabe von `leno objects --json` oder, für die Startseite, von `leno overview --json` ([unten](#vertrag-lenooverview1)). Was erkannt, ausgelesen und geprüft wird, beschreibt das Feature [Objektmodell und Befehle der CLI](../../docs/features/F-0007-object-model.md); hier steht nur die Form der Ausgabe. Golden-Tests halten sie für feste Beispiel-Repos fest: [testdata](../../cli/internal/objects/testdata/) in der CLI. Die geänderten Dateien für den Reiter „Dateien“ liefert `leno files --json` nach dem eigenen Vertrag [leno.files/1](files.md), den Reiter „Changelog“ `leno changelog --json` nach [leno.changelog/1](#vertrag-lenochangelog1); die Abläufe des Reiters „Abläufe“ `leno workflows --json`, `leno workflow render --json` und `leno skills --json` nach [leno.workflows/1, leno.workflow-render/1 und leno.skills/1](workflows.md).
+Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur die Ausgabe von `leno objects --json` oder, für die Startseite, von `leno overview --json` ([unten](#vertrag-lenooverview1)). Was erkannt, ausgelesen und geprüft wird, beschreibt das Feature [Objektmodell und Befehle der CLI](../../docs/features/F-0007-object-model.md); hier steht nur die Form der Ausgabe. Golden-Tests halten sie für feste Beispiel-Repos fest: [testdata](../../cli/internal/objects/testdata/) in der CLI. Die geänderten Dateien für den Reiter „Dateien“ liefert `leno files --json` nach dem eigenen Vertrag [leno.files/1](files.md), den Reiter „Changelog“ `leno changelog --json` nach [leno.changelog/1](#vertrag-lenochangelog1); die Abläufe des Reiters „Abläufe“ `leno workflows --json`, `leno workflow render --json` und `leno skills --json` nach [leno.workflows/1, leno.workflow-render/1 und leno.skills/1](workflows.md). Die Details einer Entscheidung, eines Intents oder eines Features liefert `leno show <kennung> --json` ([unten](#vertrag-lenoshow1)).
 
 Gleiche Dateien ergeben Zeichen für Zeichen dieselbe Ausgabe, auf jedem Rechner: Pfade relativ zum Repo mit `/`, keine Zeitstempel, feste Reihenfolge (Objekte nach Typ und Pfad, Beziehungen nach `from`, `kind`, `to`, Meldungen nach Datei, Zeile und Text).
 
@@ -168,3 +168,33 @@ Der Reiter „Changelog“ liest nur die Ausgabe von `leno changelog --json`: di
 Jede Gruppe hat `intent` (Kennung aus der Task-Zeile, groß geschrieben, `null` bei „ohne Intent“), `title`, `path` und `line` (Intent-Datei, `null` und 0, wenn es den Intent nicht gibt), `status` (oder `null`), `isKnown` (`false`: Intent nicht gefunden), `count` und `commits[]` mit `hash` und `subject`, jüngster zuerst. Ein Commit mit Task-Zeilen zu mehreren Intents steht in jeder dieser Gruppen. Erkannt wird eine Task-Zeile nach der Regel der Commit-Prüfung (`tasksIn` in [check.go](../../cli/internal/check/check.go)).
 
 Den Prompt für das Eingabefeld baut der Mod aus `path`, `intent`, `title` und dem Verweis auf die Intent-Datei; Titel und Kennungen bereinigt er wie alle Texte (Steuerzeichen werden zu Leerzeichen). Fehlt `leno` oder kennt es `changelog` noch nicht (Exit-Code 2), sagt der Reiter, wie man `leno` einrichtet oder aktualisiert.
+
+## Vertrag leno.show/1
+
+`leno show <kennung> --json` liefert die Details einer Entscheidung (`ADR-0003`), eines Intents (`I-0001`) oder eines Features (`F-0001`, in einem Repo ohne Kennungen der Name) für den Reiter „Arbeit“ ([feature-tree](../../docs/features/F-0016-feature-tree.md)). Der Mod zeigt Details nur aus dieser Ausgabe und parst kein Markdown. Gleiche Dateien und gleiche Branchnamen ergeben Zeichen für Zeichen dieselbe Ausgabe; Pfade relativ zum Repo mit `/`. Gibt es die Kennung nicht, ist `found` `false` und der Exit-Code 1; ein falscher Aufruf endet mit 2.
+
+| Feld | Inhalt |
+| --- | --- |
+| `format` | `leno.show/1`; Regeln wie bei `leno.objects/2` |
+| `found` | `false`, wenn es kein Objekt mit dieser Kennung gibt; dann sind die übrigen Felder leer und `message` sagt warum, z. B. `ADR-0099 gibt es nicht.` |
+| `message` | Grund, wenn `found` `false` ist; sonst leer |
+| `type`, `id`, `title`, `path`, `line`, `status` | wie in `leno.objects/2`; `id` großgeschrieben, auch wenn die Eingabe klein war |
+| `sections[]` | `name`, `line`, `text`: zuerst die `##`-Abschnitte der Vorlage des Typs in ihrer Reihenfolge (Projektvorlage aus `leno.yaml` vor der eingebauten), dann weitere `##`-Abschnitte der Datei in ihrer Reihenfolge. `text` ohne Kommentare, Platzhalterzeilen der Vorlage und Hervorhebungen, Links als ihr Text, mehrere Leerzeilen als eine; leer heißt: Abschnitt ist leer oder fehlt. Fehlt er in der Datei, ist `line` 0. |
+| `intent` | nur beim Intent, sonst `null`: `kind`, `feature` (Wortlaut oder `null`), `branches[]`, `done` (erledigte Tasks), `total` (alle Tasks außer abgebrochenen, wie der Baum im Mod zählt), `tasks[]` mit `id`, `title`, `status`, `line`, `covers[]`, `duties[]` |
+
+`branches[]` sind die lokalen Branches, deren Name die Kennung des Intents nennt, nach derselben Regel wie die Commit-Prüfung und `leno intent current` (`feature/I-0001-x` ja, `I-00011` nein), sortiert; leer heißt „kein Branch“, ebenso ohne Git. Die Oberflächen zeigen einen fehlenden oder leeren Abschnitt als „nicht beschrieben“ und sichern Texte wie oben ab.
+
+## Vertrag leno.adr-accept/1
+
+„annehmen“ im Reiter „Arbeit“ ruft `leno adr accept <id> --json` ([work-progress](../../docs/features/F-0009-work-progress.md) AC-04, [feature-tree](../../docs/features/F-0016-feature-tree.md) AC-12, AC-13). `leno` ändert nur die Statuszeile und committet nie selbst; die Ausgabe sagt, was geändert wurde, was die Prüfung meldet und wie die Änderung zu einem Commit kommt. Exit-Code 1 bei einem Abbruch (Datei unverändert) oder bei Fehlern der Prüfung; ein `leno`, das `--json` hier noch nicht kennt, endet mit 2, dann nutzt der Mod die Textausgabe.
+
+| Feld | Inhalt |
+| --- | --- |
+| `format` | `leno.adr-accept/1`; Regeln wie bei `leno.objects/2` |
+| `id`, `path`, `line`, `from` | Kennung, Datei, Zeile der Statuszeile und Status vorher; bei einem Abbruch ist `path` leer |
+| `changed` | `false`, wenn die Entscheidung schon angenommen war oder abgebrochen wurde |
+| `message` | was geschah, in Alltagssprache, bei einem Abbruch der Grund |
+| `findings[]` | Prüfmeldungen zur Datei danach, Felder wie in `leno.objects/2` |
+| `next` | nächster Schritt oder `null`, wenn nichts geändert wurde: `kind` (`commit`: auf diesem Branch committen, mit aktivem Intent samt Task oder auf einem ausgenommenen Branch; `branch`: kurzer Branch mit begründeter Ausnahme; `none`: kein Git-Repository; `unknown`: Stand des Branches nicht ermittelt, etwa bei unlesbarer `leno.yaml`, der Text nennt den Grund), `text` (eine Zeile), `branch` (bei `branch` der Name `docs/<kennung>-accepted`, sonst leer), `instruction` (bei `branch` die Anweisung für den Chat, sonst leer) |
+
+Den Branch ordnet `leno` wie `leno intent current` zu. Auf der Basis oder ohne aktiven Intent nennt `instruction` nur die ADR-Datei und die Zeile `Leno-Exempt: all – Entscheidung <kennung> angenommen, nur die Statuszeile, gehört zu keinem Intent`; andere offene Änderungen bleiben, wo sie sind. Der Mod legt die Anweisung über den Knopf „Commit-Anweisung in den Chat“ ins Eingabefeld, abgeschickt wird erst vom Menschen.

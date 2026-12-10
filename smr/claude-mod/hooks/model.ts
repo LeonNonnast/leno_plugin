@@ -96,6 +96,11 @@ export function str(v: unknown): string {
   return typeof v === 'string' ? v.replace(CONTROL_ALL, ' ').replace(/\s+/g, ' ').trim() : ''
 }
 
+/** Eine Zeile mit Einrückung: Steuerzeichen werden Leerzeichen, der führende Leerraum bleibt, rechts gekürzt. */
+export function indentedLine(v: unknown): string {
+  return typeof v === 'string' ? v.replace(CONTROL_ALL, ' ').trimEnd() : ''
+}
+
 /** Zeilennummer: nur ganze Zahlen ab 1, sonst 1. */
 export function num(v: unknown): number {
   return typeof v === 'number' && Number.isInteger(v) && v >= 1 ? v : 1

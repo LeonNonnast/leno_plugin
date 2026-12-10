@@ -265,7 +265,7 @@ func (st *State) read(rel, iid string) {
 		}
 	case "review":
 		st.State, st.Active = Active, true
-		st.Message = fmt.Sprintf("%s ist im Review; %s.", name, progress)
+		st.Message = fmt.Sprintf("%s ist in Prüfung; %s.", name, progress)
 		st.Next = "Befunde als Commits zu einem Task oder als neuer Task; danach status: done."
 	case "planned":
 		st.State = Planned

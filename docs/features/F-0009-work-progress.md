@@ -52,6 +52,7 @@ Nicht dazu gehören: Ablehnen oder Umschreiben von ADRs aus der Übersicht, auto
 
 ## Verweise und offene Fachfragen
 - Arbeitsstand: [I-0006](../intents/I-0006-work-progress.md); hängt an [I-0001](../intents/I-0001-intent-workflow.md) T2 (`feature:` und `covers:`) und an [object-model](F-0007-object-model.md).
+- Weiterentwickelt in [feature-tree](F-0016-feature-tree.md): Die Liste „Zu erledigen“ (AC-02) geht im Baum auf, ein Klick (AC-03) klappt Details auf, den Verweis legt der Knopf [@ in den Chat]; nach dem Annehmen nennt `leno adr accept` den nächsten Schritt.
 - Offen: Woran ist ein ungeklärter Vorschlag erkennbar? Vorschlag: das Kennzeichen „(Vorschlag, offen)“ und der Abschnitt „Verweise und offene Fachfragen“ mit „Offen:“.
 - Offen: Zählen Tasks auf ungemergten Branches zum Fortschritt (in intent-workflow als Vorschlag offen)?
 - Offen: Braucht `leno adr accept` die Zustimmung im Chat, oder reicht der Klick?

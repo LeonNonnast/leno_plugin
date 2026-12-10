@@ -3,7 +3,7 @@
 
 import type { ElementTable, RenderElement } from 'claude-code'
 
-import type { Builder, ChangelogState, FilesState, Loaded, Target, WorkflowsState } from '../../types'
+import type { Builder, ChangelogState, FilesState, Loaded, ShowState, Target, TreeNode, WorkFilter, WorkflowsState } from '../../types'
 
 export interface TabContext {
   /** Elemente der Oberfläche, auf der gezeichnet wird. */
@@ -28,8 +28,17 @@ export interface TabContext {
   fill?: (text: string) => void
   /** Nimmt eine Entscheidung an (`leno adr accept <id>`) und lädt danach neu. */
   accept?: (id: string) => void
+  /** Reiter Arbeit: geltender Filter und Umschalten (Knopf mit der Taste f). */
+  filter: WorkFilter
+  toggleFilter: () => void
+  /** Reiter Arbeit: Details aus `leno show` je Kennung, ob die Details einer Zeile offen sind, auf- und zuklappen. */
+  details: Record<string, ShowState>
+  isDetailsOpen: (nodeKey: string) => boolean
+  toggleDetails: (n: TreeNode) => void
   /** Ergebnis der letzten Aktion im Bereich, z. B. von „annehmen“. */
   notice?: string
+  /** Nach „annehmen“ ohne aktiven Intent: Commit-Anweisung aus leno, die ein Knopf ins Eingabefeld legt. */
+  instruction?: string
   /** Reiter Architektur: Weg der geöffneten Komponenten, öffnen und zurück. */
   arch: { path: readonly string[]; open: (key: string) => void; back: () => void }
   /** Legt einen Verweis auf den Ordner eines Worktrees ins Eingabefeld des Chats. */
