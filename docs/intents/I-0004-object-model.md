@@ -2,7 +2,7 @@
 id: I-0004
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Objektmodell und Befehle der CLI"
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: review          # planned | in_progress | review | done | cancelled
 feature: object-model
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -39,7 +39,7 @@ tasks:
   - id: T7
     title: create.py entfernt, Skills verweisen auf leno new – erst wenn alle Typen über leno new angelegt werden (T5, T6)
     duties: [test, "file:leno-guide/skills/leno-guide/references/file-tools.md"]
-    status: open
+    status: done
   - id: T8
     title: Vertrag leno.objects/1 beschrieben und mit Golden-Tests gesichert
     duties: ["file:smr/contract/README.md", test]
@@ -54,7 +54,7 @@ tasks:
     title: Skill leno-cli als einziger Ort der Befehlsreferenz, andere Skills verweisen darauf
     duties: ["file:leno-guide/skills/leno-cli/SKILL.md"]
     covers: [AC-11]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
@@ -65,6 +65,8 @@ Setzt das Feature [Objektmodell und Befehle der CLI](../features/object-model.md
 Abhängigkeit: beginnt nach [I-0003](I-0003-docs-layout.md). Für die Beziehungen Feature ↔ Intent und Task → Akzeptanzkriterium braucht T1 die Felder aus [I-0001](I-0001-intent-workflow.md) T2.
 
 ## Offene Arbeitsfragen
-- Form der Adapter: Code je Typ unter `cli/internal/objects/<typ>/` (Vorschlag im Feature).
+- Form der Adapter: Code je Typ unter `cli/internal/objects/<typ>/`, eingebunden über `objects/all` (umgesetzt).
 - Konzept und Komponente bekommen ihren Adapter erst mit [I-0005](I-0005-overview-start.md) und [I-0007](I-0007-architecture-view.md); bis dahin fehlen sie in der Ausgabe und im Mod.
-- Solange `create.py` besteht, vergleicht ein Test die eingebetteten Vorlagen mit denen der Skills ([ADR-0005](../adr/ADR-0005-templates-in-cli.md)).
+- Der Vergleichstest der Vorlagen ([ADR-0005](../adr/ADR-0005-templates-in-cli.md)) lief bis T7 und ist mit `create.py` entfallen.
+- `leno-setup` nennt noch die Aufrufe der Python-Prüfung (`leno_check.py`); sie wechseln mit [I-0001](I-0001-intent-workflow.md) T7 auf `leno` und damit auf [leno-cli](../../leno-guide/skills/leno-cli/SKILL.md) (Vorschlag, offen).
+- Kopf-Feld für die Typangabe: `object: <typ>` (Vorschlag, offen).

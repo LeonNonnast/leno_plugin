@@ -13,7 +13,7 @@ description: Richtet die Leno-Prüfung (Intent → Task → Commit) in einem Git
    - trägt sich in den commit-msg-Hook ein; ein bestehender Hook bleibt erhalten.
 2. `leno.yaml` an das Projekt anpassen. Liegen ADRs oder TRDs schon woanders, die Pfade dorthin setzen statt umzuziehen. Muster für Tests, Doku und Abhängigkeiten prüfen. Bestehende Projektvorlagen anhand der Inhaltszuordnung in `../leno-guide/references/session-start.md` prüfen; doppelte Anforderungen durch Verweise ersetzen und eigene, relevante Projektfragen erhalten.
 3. In ein laufendes Projekt mit `mode: warn` einsteigen und nach den ersten Intents auf `strict` stellen.
-4. Nur bei eigenständigem Informationsbedarf fehlende Grundlagen anbieten: `CONCEPT.md` (Vorlage im Blickwinkel `leno-problem-value`) und eine `CHANGELOG.md` (Vorlage im Blickwinkel `leno-usage-onboarding`). Neue Dateien mit `../leno-guide/scripts/create.py concept` bzw. `../leno-guide/scripts/create.py changelog` anlegen, nicht durch Kopieren der Vorlage. Die Changelog-Vorlage folgt mit `leno-usage-onboarding`; bis dahin eine eigene Vorlage über `leno.yaml` (`files.changelog.template`) angeben.
+4. Nur bei eigenständigem Informationsbedarf fehlende Grundlagen anbieten: `CONCEPT.md` (Vorlage im Blickwinkel `leno-problem-value`) und eine `CHANGELOG.md` (Vorlage im Blickwinkel `leno-usage-onboarding`). Neue Dateien über `leno` aus der Vorlage anlegen ([leno-cli](../leno-cli/SKILL.md)), nicht durch Kopieren. Für den Changelog gibt es noch keine Vorlage; er folgt mit `leno-usage-onboarding`.
 5. CI-Schritt ergänzen (unten).
 6. Prüfen: `python3 .leno/leno_check.py status` und ein Test-Commit auf einem Intent-Branch.
 
@@ -51,4 +51,4 @@ Azure Pipelines:
 
 Arbeitsweise und Regeln: Skill `leno-intent`.
 
-Dateivorlagen, Vorlagenwerte und Ablageorte lassen sich ebenfalls in `leno.yaml` überschreiben: `../leno-guide/references/file-tools.md`. Die Einführung am SessionStart wird unabhängig von der Einrichtung der Commit-Prüfung übergeben.
+Dateivorlagen, Vorlagenwerte und Ablageorte lassen sich ebenfalls in `leno.yaml` überschreiben: `../leno-guide/references/file-tools.md`. Die Befehle von `leno` beschreibt der Skill [leno-cli](../leno-cli/SKILL.md). Die Einführung am SessionStart wird unabhängig von der Einrichtung der Commit-Prüfung übergeben.

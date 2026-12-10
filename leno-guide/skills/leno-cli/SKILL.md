@@ -1,0 +1,44 @@
+---
+name: leno-cli
+description: Leno Guide – Befehle der CLI leno, mit Anlass und Grund. Einziger Ort der Befehlsreferenz; andere Leno-Skills verweisen hierher. Verwenden, wenn eine Leno-Datei (Konzept, Feature, Intent, ADR) angelegt, die Objekte eines Repos samt Beziehungen gelesen, Angaben geprüft, die nächste Intent-ID gebraucht oder die Leno-Prüfung eingerichtet oder ausgeführt wird.
+---
+
+# Befehle von leno
+
+## Haltung
+
+**Fragen an das Repo beantwortet leno, nicht die eigene Auslegung.** `leno` erkennt, liest, prüft und erzeugt nach festen Regeln. Gleiche Dateien ergeben dieselbe Antwort, für Mensch, Agent und Oberfläche. Wer ein Bild des Projekts braucht, fragt `leno`, statt Markdown selbst auszuwerten; wer eine Datei anlegt, nimmt die Vorlage aus `leno`, statt eine zu kopieren.
+
+**Eine Information, ein Ort.** Diese Seite ist die einzige Befehlsreferenz. Andere Skills sagen, wann und warum eine Datei entsteht und was hineingehört, und verlinken für den Aufruf hierher. `leno help` zeigt dieselben Befehle in Kurzform.
+
+## Befehle
+
+Alle Befehle wirken im Repo des aktuellen Ordners; `--root <ordner>` vor dem Befehl wählt ein anderes. Exit-Codes: 0 in Ordnung, 1 Befund oder Abbruch, 2 falscher Aufruf.
+
+| Befehl | Anlass | Warum so |
+| --- | --- | --- |
+| `leno objects [--type <typ>] [--json]` | Überblick über Features, Entscheidungen und Intents mit ihren Beziehungen und Prüfmeldungen; vor einer Änderung, um Bestehendes zu finden statt doppelt anzulegen. `--json` für Werkzeuge und Oberflächen. | Feste Erkennungsregeln (Kopf `object:`, dann `leno.yaml`, dann Ablage) und fester Vertrag [leno.objects/1](../../../smr/contract/README.md): gleiche Dateien, Zeichen für Zeichen gleiche Ausgabe. |
+| `leno validate [pfad]` | Nach dem Bearbeiten einer Leno-Datei, vor dem Commit: Sind die Angaben eindeutig auslesbar, stimmen Bezüge (Feature, Akzeptanzkriterien)? Mit Pfad nur für diese Datei oder diesen Ordner. | Je Befund eine Zeile `Datei:Zeile: Meldung`; Exit 1 nur bei Fehlern, Hinweise lassen Exit 0. |
+| `leno new <typ> --title "…"` | Eine neue Leno-Datei anlegen: `feature` (`--slug <englischer-slug>`), `intent` (`--type feature\|bugfix\|refactoring\|docs\|patch`), `adr`, `concept` (`--dir <ordner>` für ein Konzept in einem Unterordner). Gibt den Pfad aus; danach fachlich ausfüllen. | Immer die eine Vorlage des Typs, nie eine zweite Kopie. Intents und ADRs bekommen die nächste freie ID (Intents über alle Branches); `--id` legt sie fest. Eine vorhandene Datei wird nie überschrieben. |
+| `leno template <typ>` | Die Vorlage und damit das Schema eines Typs nachlesen, z. B. welche `##`-Abschnitte ein Feature hat. | Dieselbe Vorlage, nach der `leno new` anlegt und `leno validate` prüft. |
+| `leno intent status [--json]` | Stand aller Intents: Typ, Status, erledigte Tasks. | Liest dieselben Intents wie die Commit-Prüfung. |
+| `leno intent next-id` | Nächste freie Intent-ID, wenn ein Branch vor der Datei entsteht. | Zählt Arbeitsordner und alle lokalen und entfernten Branches; zwei parallele Intents bekommen keine gleiche ID. |
+| `leno setup` | Leno-Prüfung in einem Repo einrichten: `leno.yaml`, Intent-Ordner, commit-msg-Hook. Gefahrlos wiederholbar. | Der Hook ruft `leno check commit-msg`; dieselben Regeln lokal und in der CI. |
+| `leno check commit-msg <datei>` | Läuft im Hook vor jedem Commit; von Hand nur zur Fehlersuche. | Regeln L1–L6 aus [leno-intent](../leno-intent/SKILL.md), Meldungen mit nächstem Schritt. |
+| `leno check range <basis>..<kopf>` | In der CI über alle Commits eines Pull Requests; Branch aus der CI-Umgebung oder `--branch <name>`. | Fängt Commits ab, die lokal ohne Hook entstanden sind. |
+| `leno help`, `leno version` | Kurzübersicht, Version. | – |
+
+## Projektvorlagen
+
+Eine eigene Vorlage je Typ und eigene Werte für `{{name}}` stehen in `leno.yaml` unter `files` ([Projektüberschreibung](../leno-guide/references/file-tools.md)). `leno new`, `leno template` und die Prüfung der Abschnitte nutzen dann die Projektvorlage.
+
+## Als Agent
+
+- Vor dem Anlegen mit `leno objects` prüfen, ob es das Objekt schon gibt.
+- Neue Leno-Dateien nur mit `leno new` anlegen, nie durch Kopieren einer Vorlage.
+- Nach dem Bearbeiten `leno validate <pfad>` ausführen und Fehler beheben, bevor committet wird.
+- Für das Bild des Projekts `leno objects --json` lesen, statt Dateien selbst auszuwerten.
+
+## Grenze
+
+`leno` prüft, ob Angaben auslesbar und Bezüge vorhanden sind. Ob ein Feature fachlich trägt oder ein Kriterium gut formuliert ist, bleibt Aufgabe der Blickwinkel-Skills und des Reviews.

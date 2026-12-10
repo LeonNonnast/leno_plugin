@@ -14,8 +14,8 @@ Das Feature ist der maßgebliche Ort für fachliches Verhalten und Akzeptanzkrit
 ## Features anlegen
 
 - **Ort:** `docs/features/<slug>.md`, englischer Slug; den Ordner ändert `features_dir` in `leno.yaml`.
-- **Anlegen:** `python3 ../leno-guide/scripts/create.py feature --title "…" --slug <english-slug>`; danach fachlich ausfüllen.
-- **Schema:** die `##`-Überschriften der Vorlage [templates/feature.md](templates/feature.md). Nicht umbenennen, keine weiteren `##`-Abschnitte; Teilfälle als `###` unter „Umfang und Grenzen“.
+- **Anlegen:** aus der Vorlage über `leno` mit englischem Slug ([Aufruf](../leno-cli/SKILL.md)); danach fachlich ausfüllen.
+- **Schema:** die `##`-Überschriften der Feature-Vorlage in `leno` ([nachlesen](../leno-cli/SKILL.md)). Nicht umbenennen, keine weiteren `##`-Abschnitte; Teilfälle als `###` unter „Umfang und Grenzen“.
 - **Ein Feature = eine Datei.** Alles, was zum Feature gehört, steht darin – auch, wie ein Objekttyp erkannt, ausgelesen und dargestellt wird. Keine zweite Beschreibungsdatei daneben.
 - **Akzeptanzkriterien:** nummeriert (`AC-01`, `AC-02` …), beobachtbar und fachlich. Kennungen werden nie neu vergeben. Annahmen als „(Vorschlag, offen)“ kennzeichnen.
 - **Entscheidungen:** Offene Entscheidungen unter „Verweise und offene Fachfragen“ benennen; wesentliche werden ADRs.

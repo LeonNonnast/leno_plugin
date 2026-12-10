@@ -16,15 +16,7 @@ Der Modulpfad `github.com/LeonNonnast/my-plugins/cli` ist vorläufig, bis das Re
 
 ## Aufruf
 
-```bash
-leno help                          # Hilfe
-leno version                       # Version
-leno setup                         # leno.yaml, Intent-Ordner und commit-msg-Hook einrichten
-leno check commit-msg <datei>      # Git-Hook: prüft den entstehenden Commit
-leno check range <basis>..<kopf>   # CI: prüft alle Commits eines PRs; Branch aus der CI-Umgebung oder per --branch
-leno intent status [--json]        # Übersicht der Intents
-leno intent next-id                # nächste freie Intent-ID über alle Branches
-```
+Befehle mit Anlass und Grund beschreibt nur der Skill [leno-cli](../leno-guide/skills/leno-cli/SKILL.md); `leno help` zeigt sie in Kurzform. Jeder Befehl steht in einer eigenen Datei `cmd/leno/cmd_<name>.go` und trägt sich selbst ein; jeder Objekttyp ist ein Adapter unter `internal/objects/<typ>/` (mit eingebetteter Vorlage), eingebunden mit einer Zeile in `internal/objects/all/all.go` ([add-object-type](../.agents/skills/add-object-type/SKILL.md)).
 
 `--root <ordner>` vor dem Befehl wählt das Repo, sonst gilt der aktuelle Ordner. Die Prüfung folgt den Regeln aus dem Skill [leno-intent](../leno-guide/skills/leno-intent/SKILL.md) und liest `leno.yaml`; ohne `leno.yaml` prüft sie nichts. Befunde stehen auf stderr und nennen den nächsten Schritt; `mode: warn` meldet nur.
 
@@ -52,6 +44,8 @@ CI-Schritt, z. B. GitHub Actions. Die Prüfung braucht die ganze Historie (`fetc
 ```bash
 test -z "$(gofmt -l .)" && go vet ./... && go test ./...
 ```
+
+Golden-Tests für `leno objects --json` liegen unter `internal/objects/testdata/`; neu schreiben mit `go test ./internal/objects -run Golden -update`, danach den Unterschied prüfen.
 
 Ist `python3` vorhanden, lassen die Tests dieselben Fälle auch durch die Python-Prüfung aus `leno-setup` laufen und vergleichen Exit-Code und Regeln; ohne `python3` wird dieser Vergleich übersprungen.
 

@@ -221,3 +221,22 @@ files:
 		t.Errorf("code=%d\n%s", code, out)
 	}
 }
+
+func TestTemplate(t *testing.T) {
+	dir := t.TempDir()
+	code, out, _ := call("--root", dir, "template", "feature")
+	if code != 0 || !strings.HasPrefix(out, "# Feature: {{title}}\n") || !strings.Contains(out, "\n## Akzeptanzkriterien\n") {
+		t.Fatalf("code=%d\n%s", code, out)
+	}
+	if code, _, errOut := call("--root", dir, "template", "trd"); code != 1 || !strings.Contains(errOut, "keine Vorlage") {
+		t.Errorf("code=%d %s", code, errOut)
+	}
+	if code, _, _ := call("--root", dir, "template"); code != 2 {
+		t.Errorf("ohne Typ: code=%d", code)
+	}
+	os.WriteFile(filepath.Join(dir, "leno.yaml"), []byte("files:\n  adr:\n    template: eigene.md\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "eigene.md"), []byte("# {{id}} eigen\n"), 0o644)
+	if code, out, _ := call("--root", dir, "template", "adr"); code != 0 || out != "# {{id}} eigen\n" {
+		t.Errorf("Projektvorlage: code=%d %q", code, out)
+	}
+}

@@ -20,7 +20,7 @@ Jedes Konzept ist auf- und zuklappbar; das oberste ist beim Öffnen aufgeklappt.
 Das Konzept wird hier als vollständiger Objekttyp nach [object-model](object-model.md) beschrieben und umgesetzt; andere Features verweisen hierher.
 
 - **Erkennen:** nach [ADR-0003](../adr/ADR-0003-concept-detection.md): Typangabe im Kopf, dann `leno.yaml`, dann exakt `CONCEPT.md`. Ein Repo darf mehrere Konzepte haben.
-- **Auslesen:** Schema ist die Vorlage [concept.md](../../leno-guide/skills/leno-problem-value/templates/concept.md). Dazu Ort, Ordnertiefe, jeder Abschnitt mit Text und Fundstelle und der Titel: die erste `#`-Überschrift ohne den Zusatz „– Konzept“; lautet sie nur „Konzept“, gilt der Ordnername, im Repo-Stamm der Name des Repos. Felder im Kopf wie `kind:` und `uses:` ([architecture-view](architecture-view.md)) werden mit ausgelesen.
+- **Auslesen:** Schema ist die Vorlage [concept/template.md](../../cli/internal/objects/concept/template.md). Dazu Ort, Ordnertiefe, jeder Abschnitt mit Text und Fundstelle und der Titel: die erste `#`-Überschrift ohne den Zusatz „– Konzept“; lautet sie nur „Konzept“, gilt der Ordnername, im Repo-Stamm der Name des Repos. Felder im Kopf wie `kind:` und `uses:` ([architecture-view](architecture-view.md)) werden mit ausgelesen.
 - **Prüfen:** Abschnitt gehört nicht zum Schema, ist leer oder doppelt; fehlender Abschnitt als Hinweis; Widerspruch bei der Erkennung nach ADR-0003.
 - **Erzeugen:** `leno new concept`.
 - **Darstellen:** wie oben unter „Konzepte“.

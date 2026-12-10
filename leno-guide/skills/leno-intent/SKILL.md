@@ -27,7 +27,7 @@ Pfade stehen in `leno.yaml`; bestehende Ablagen des Projekts gehen vor.
 
 ## Ablauf
 
-1. **Anlegen:** Freie ID mit `python3 .leno/leno_check.py next-id`. Branch `<typ>/I-0012-kurztitel` (`feature/`, `fix/`, `refactor/`, `docs/`, `patch/`). Intent mit `../leno-guide/scripts/create.py intent` anlegen (siehe „Dateien anlegen“); Startstatus ist `planned`.
+1. **Anlegen:** Intent über `leno` aus der Vorlage anlegen; die freie ID zählt über alle Branches (siehe „Dateien anlegen“). Branch `<typ>/I-0012-kurztitel` (`feature/`, `fix/`, `refactor/`, `docs/`, `patch/`). Startstatus ist `planned`.
 2. **Feinentwurf (`planned`):** Vorhandene Spezifikation verlinken, nur offene Änderungsfragen klären und Tasks mit passenden Pflichten schneiden. ADR oder TRD nur bei eigenständigem Entscheidungs- oder Designbedarf anlegen bzw. anpassen. Erlaubt sind nur Planungsdateien.
 3. **Umsetzung (`in_progress`):** Jeder Commit trägt `Task: I-0012/T1`. Ein Task darf beliebig viele Commits haben, ein Commit mehrere Task-Trailer. Den Task-Status in der Intent-Datei pflegen.
 4. **Task abschließen:** Im letzten Commit des Tasks `status: done` setzen. Dann prüft Leno die Pflichten über alle Commits dieses Tasks.
@@ -104,16 +104,10 @@ Die Prüfung belegt Zuordnung, Lebenszyklus und erfüllte Pflichten. Ob ein TRD 
 
 ## Referenzen und Vorlagen
 
-- Vorlage: `templates/intent.md`
+- Vorlage: in `leno` eingebettet ([nachlesen](../leno-cli/SKILL.md))
 - Einrichtung und CI: Skill `leno-setup`
 - Quellen: `references/sources.md`
 
 ## Dateien anlegen
 
-Aufruf (Skriptpfad relativ zu diesem Skill; aus der Projektwurzel auflösen):
-
-```bash
-python3 ../leno-guide/scripts/create.py intent --id I-0001 --title "Änderung" --type feature
-```
-
-Gemeinsame Aufrufregeln, Projektüberschreibungen und Optionen: `../leno-guide/references/file-tools.md`.
+Intents entstehen aus der Vorlage über `leno`; Aufruf, nächste freie ID und Prüfung im Skill [leno-cli](../leno-cli/SKILL.md).
