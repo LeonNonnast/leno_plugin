@@ -19,7 +19,7 @@ export const SELF = {
       "key": "criteria_done",
       "label": "erledigte Akzeptanzkriterien",
       "labelOne": "erledigtes Akzeptanzkriterium",
-      "value": 130
+      "value": 132
     },
     {
       "key": "criteria",
@@ -43,7 +43,7 @@ export const SELF = {
       "key": "tasks",
       "label": "offene Tasks",
       "labelOne": "offener Task",
-      "value": 2
+      "value": 1
     },
     {
       "key": "findings",
@@ -55,7 +55,7 @@ export const SELF = {
       "key": "inbox",
       "label": "neue Einträge im Eingang",
       "labelOne": "neuer Eintrag im Eingang",
-      "value": 2
+      "value": 3
     }
   ],
   "concepts": [
@@ -353,11 +353,11 @@ export const SELF = {
     "counts": {
       "adr": 7,
       "changelog": 1,
-      "component": 4,
+      "component": 5,
       "concept": 5,
       "feature": 16,
       "intent": 15,
-      "note": 3,
+      "note": 4,
       "findings": 0
     },
     "objects": [
@@ -461,8 +461,16 @@ export const SELF = {
             ]
           },
           {
-            "text": "Projektübersicht als Mod für Claude Code und als Ansicht in VS Code (I-0002).",
+            "text": "Plugin Leno Guide über den Marketplace installierbar, für Claude Code mit Sitzungshinweis und Sperre ohne aktiven Intent, für Codex mit den Skills (I-0001).",
             "line": 8,
+            "section": "",
+            "intents": [
+              "I-0001"
+            ]
+          },
+          {
+            "text": "Projektübersicht als Mod für Claude Code und als Ansicht in VS Code (I-0002).",
+            "line": 9,
             "section": "",
             "intents": [
               "I-0002"
@@ -470,7 +478,7 @@ export const SELF = {
           },
           {
             "text": "Eine Ablage für alle Dokumente unter `docs/` (I-0003).",
-            "line": 9,
+            "line": 10,
             "section": "",
             "intents": [
               "I-0003"
@@ -478,7 +486,7 @@ export const SELF = {
           },
           {
             "text": "Objektmodell der CLI: `leno objects`, `leno validate` und `leno new` für Konzepte, Features, Intents und Entscheidungen (I-0004).",
-            "line": 10,
+            "line": 11,
             "section": "",
             "intents": [
               "I-0004"
@@ -486,7 +494,7 @@ export const SELF = {
           },
           {
             "text": "Startseite mit Kennzahlen und allen Vorhaben (I-0005).",
-            "line": 11,
+            "line": 12,
             "section": "",
             "intents": [
               "I-0005"
@@ -494,7 +502,7 @@ export const SELF = {
           },
           {
             "text": "Reiter „Arbeit“ mit dem Fortschritt je Feature und der Liste „Zu erledigen“ (I-0006).",
-            "line": 12,
+            "line": 13,
             "section": "",
             "intents": [
               "I-0006"
@@ -502,7 +510,7 @@ export const SELF = {
           },
           {
             "text": "Reiter „Architektur“ zeigt die Teile des Repos in zwei Ebenen (I-0007).",
-            "line": 13,
+            "line": 14,
             "section": "",
             "intents": [
               "I-0007"
@@ -510,7 +518,7 @@ export const SELF = {
           },
           {
             "text": "Reiter „Dateien“ zeigt live, welche Dateien der Agent ändert (I-0008).",
-            "line": 14,
+            "line": 15,
             "section": "",
             "intents": [
               "I-0008"
@@ -518,7 +526,7 @@ export const SELF = {
           },
           {
             "text": "Reiter „Worktrees“ zeigt jeden Worktree mit Abstand zur Basis und Zustand (I-0009).",
-            "line": 15,
+            "line": 16,
             "section": "",
             "intents": [
               "I-0009"
@@ -526,7 +534,7 @@ export const SELF = {
           },
           {
             "text": "Mehrere Repos in einem Arbeitsordner, mit Auswahl oben rechts (I-0010).",
-            "line": 16,
+            "line": 17,
             "section": "",
             "intents": [
               "I-0010"
@@ -534,7 +542,7 @@ export const SELF = {
           },
           {
             "text": "Features mit Kennung (`F-0001`) und ein Baum Feature → Intent → Task im Reiter „Arbeit“ (I-0011).",
-            "line": 17,
+            "line": 18,
             "section": "",
             "intents": [
               "I-0011"
@@ -542,7 +550,7 @@ export const SELF = {
           },
           {
             "text": "Reiter „Changelog“ zeigt die Einträge aus `CHANGELOG.md` und was noch fehlt; `leno changelog` liefert dasselbe (I-0012).",
-            "line": 18,
+            "line": 19,
             "section": "",
             "intents": [
               "I-0012"
@@ -550,7 +558,7 @@ export const SELF = {
           },
           {
             "text": "Reiter „Abläufe“ setzt einen Auftrag an den Agenten Schritt für Schritt zusammen; `leno workflows`, `leno workflow render` und `leno skills` liefern dasselbe (I-0013).",
-            "line": 19,
+            "line": 20,
             "section": "",
             "intents": [
               "I-0013"
@@ -558,7 +566,7 @@ export const SELF = {
           },
           {
             "text": "Eingang für Ideen, Feedback und Fehler: `leno note add` hält sie fest, der Reiter „Eingang“ zeigt sie nach Status (I-0014).",
-            "line": 20,
+            "line": 21,
             "section": "",
             "intents": [
               "I-0014"
@@ -566,7 +574,7 @@ export const SELF = {
           },
           {
             "text": "Reiter „Arbeit“ als Baum je Feature mit Kriterien, Fragen und Entscheidungen und Tasks, Filter „Offen“/„Alle“ und Details per Klick aus `leno show`; nach „annehmen“ nennt `leno adr accept` den nächsten Schritt und committet nie selbst (I-0015).",
-            "line": 21,
+            "line": 22,
             "section": "",
             "intents": [
               "I-0015"
@@ -701,6 +709,20 @@ export const SELF = {
             "component": null
           }
         ]
+      },
+      {
+        "type": "component",
+        "id": "leno-guide",
+        "title": "leno-guide",
+        "path": "leno-guide/.claude-plugin/plugin.json",
+        "line": 1,
+        "kind": "plugin",
+        "kindFrom": "manifest",
+        "dir": "leno-guide",
+        "concept": null,
+        "manifest": "leno-guide/.claude-plugin/plugin.json",
+        "parent": null,
+        "children": []
       },
       {
         "type": "component",
@@ -1760,8 +1782,10 @@ export const SELF = {
             "AC-03",
             "AC-04",
             "AC-05",
+            "AC-06",
             "AC-07",
             "AC-08",
+            "AC-09",
             "AC-10",
             "AC-11"
           ],
@@ -3870,7 +3894,7 @@ export const SELF = {
         "title": "Arbeiten mit Intents über leno",
         "path": "docs/intents/I-0001-intent-workflow.md",
         "line": 1,
-        "status": "in_progress",
+        "status": "review",
         "kind": "feature",
         "feature": "F-0005",
         "tasks": [
@@ -3919,7 +3943,7 @@ export const SELF = {
           {
             "id": "T8",
             "title": "Plugin leno-guide bekommt Manifest und Eintrag im Marketplace, damit Sperre und Sitzungshinweis in Claude Code wirken",
-            "status": "open",
+            "status": "done",
             "line": 41
           }
         ]
@@ -4648,6 +4672,20 @@ export const SELF = {
         "about": "leno check commit-msg",
         "date": "2026-12-10",
         "text": "Beim Ergänzen einer Task-Zeile mit git commit --amend meldet L3 „keine Testdatei geändert“, obwohl der geänderte Commit Tests enthält; geprüft wird offenbar nur, was gerade neu gestaged ist. Ausweg war ein eigener Commit.",
+        "result": ""
+      },
+      {
+        "type": "note",
+        "id": "N-0004",
+        "title": "Prüfen, ob Codex die Hooks des Plugins leno-guide lädt: Laut Doku liest Codex d…",
+        "path": "docs/inbox/N-0004-pruefen-ob-codex-die-hooks-des-plugins.md",
+        "line": 10,
+        "status": "neu",
+        "kind": "idee",
+        "from": "mensch",
+        "about": "I-0001",
+        "date": "2026-12-10",
+        "text": "Prüfen, ob Codex die Hooks des Plugins leno-guide lädt: Laut Doku liest Codex dieselbe hooks/hooks.json, nachdem sie unter /hooks bestätigt wurde. Erwartet: Sitzungshinweis läuft; die Sperre vor dem Schreiben bleibt vermutlich stumm, weil apply_patch keinen file_path liefert und der Matcher nur Edit, Write, MultiEdit und NotebookEdit kennt. Ergebnis in F-0005 (offene Fachfragen) und im README des Plugins festhalten.",
         "result": ""
       }
     ],
@@ -5431,6 +5469,11 @@ export const SELF = {
         "kind": "references",
         "from": "intent:I-0001",
         "to": "intent:I-0006"
+      },
+      {
+        "kind": "references",
+        "from": "intent:I-0001",
+        "to": "note:N-0004"
       },
       {
         "kind": "covers",
@@ -6576,6 +6619,11 @@ export const SELF = {
         "kind": "references",
         "from": "note:N-0002",
         "to": "feature:F-0013"
+      },
+      {
+        "kind": "references",
+        "from": "note:N-0004",
+        "to": "intent:I-0001"
       }
     ],
     "findings": []
