@@ -3,6 +3,7 @@ export const GOLDEN = {
   "format": "leno.objects/2",
   "types": [
     "adr",
+    "changelog",
     "component",
     "concept",
     "feature",
@@ -10,11 +11,12 @@ export const GOLDEN = {
   ],
   "counts": {
     "adr": 3,
+    "changelog": 4,
     "component": 2,
     "concept": 4,
     "feature": 4,
     "intent": 3,
-    "findings": 36
+    "findings": 38
   },
   "objects": [
     {
@@ -47,6 +49,96 @@ export const GOLDEN = {
           "text": "(Vorschlag, offen) Erst CSV, später JSON."
         }
       ]
+    },
+    {
+      "type": "changelog",
+      "id": "[Unreleased]",
+      "title": "[Unreleased]",
+      "path": "CHANGELOG.md",
+      "line": 3,
+      "version": null,
+      "date": null,
+      "items": [],
+      "intents": []
+    },
+    {
+      "type": "changelog",
+      "id": "0.2.0",
+      "title": "0.2.0 – 2026-12-10",
+      "path": "CHANGELOG.md",
+      "line": 5,
+      "version": "0.2.0",
+      "date": "2026-12-10",
+      "items": [
+        {
+          "text": "Export als CSV (I-0001), mit Fortsetzungszeile.",
+          "line": 8,
+          "section": "Added",
+          "intents": [
+            "I-0001"
+          ]
+        },
+        {
+          "text": "Import vorbereitet (I-0099)",
+          "line": 10,
+          "section": "Added",
+          "intents": [
+            "I-0099"
+          ]
+        },
+        {
+          "text": "Absturz behoben, siehe I-0001",
+          "line": 13,
+          "section": "Fixed",
+          "intents": [
+            "I-0001"
+          ]
+        }
+      ],
+      "intents": [
+        "I-0001",
+        "I-0099"
+      ]
+    },
+    {
+      "type": "changelog",
+      "id": "2026-11-01",
+      "title": "2026-11-01",
+      "path": "CHANGELOG.md",
+      "line": 19,
+      "version": null,
+      "date": "2026-11-01",
+      "items": [
+        {
+          "text": "Freier Text ohne Listenzeichen, nennt I-0003.",
+          "line": 20,
+          "section": "",
+          "intents": [
+            "I-0003"
+          ]
+        }
+      ],
+      "intents": [
+        "I-0003"
+      ]
+    },
+    {
+      "type": "changelog",
+      "id": "2026-11-01 (2)",
+      "title": "2026-11-01",
+      "path": "CHANGELOG.md",
+      "line": 22,
+      "version": null,
+      "date": "2026-11-01",
+      "items": [
+        {
+          "text": "Zweiter Eintrag am selben Tag",
+          "line": 23,
+          "section": "",
+          "intents": []
+        }
+      ],
+      "intents": []
     },
     {
       "type": "component",
@@ -480,6 +572,16 @@ export const GOLDEN = {
       "to": "feature:export"
     },
     {
+      "kind": "references",
+      "from": "changelog:0.2.0",
+      "to": "intent:I-0001"
+    },
+    {
+      "kind": "references",
+      "from": "changelog:2026-11-01",
+      "to": "intent:I-0003"
+    },
+    {
       "kind": "uses",
       "from": "component:app",
       "to": "component:app/web"
@@ -526,6 +628,18 @@ export const GOLDEN = {
     }
   ],
   "findings": [
+    {
+      "path": "CHANGELOG.md",
+      "line": 3,
+      "kind": "hint",
+      "message": "Eintrag „[Unreleased]“ hat keine Punkte."
+    },
+    {
+      "path": "CHANGELOG.md",
+      "line": 10,
+      "kind": "hint",
+      "message": "Intent I-0099 gibt es nicht."
+    },
     {
       "path": "CONCEPT.md",
       "line": null,

@@ -2,7 +2,7 @@
 id: I-0012
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Changelog im Mod'
-status: planned         # planned | in_progress | review | done | cancelled
+status: in_progress     # planned | in_progress | review | done | cancelled
 feature: F-0011
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -10,7 +10,7 @@ tasks:
     title: Objekttyp Changelog-Eintrag aus CHANGELOG.md und die Commits seit dem letzten Eintrag je Intent
     duties: [test]
     covers: [AC-02, AC-05]
-    status: open
+    status: done
   - id: T2
     title: leno changelog mit lesbarer Ausgabe und --json nach Vertrag leno.changelog/1
     duties: [test, "file:smr/contract/README.md"]

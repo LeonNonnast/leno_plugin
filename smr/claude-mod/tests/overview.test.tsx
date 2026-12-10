@@ -166,7 +166,7 @@ test('Modell: die echte Ausgabe von leno (Golden-Datei) ergibt Kennzahlen und Gr
   const o = parseObjects(JSON.stringify(GOLDEN)).objects!
   expect(o.items.length).toBe(GOLDEN.objects.length)
   const v = viewOf(o)
-  expect(v.kpis.map(k => `${k.value} ${k.label}`)).toEqual(['4 Vorhaben', '4 Features', '3 Entscheidungen', '2 offene Arbeit', '36 Prüfmeldungen'])
+  expect(v.kpis.map(k => `${k.value} ${k.label}`)).toEqual(['4 Vorhaben', '4 Features', '3 Entscheidungen', '2 offene Arbeit', '38 Prüfmeldungen'])
   expect(v.groups.map(g => g.key)).toEqual(['concepts', 'features', 'adrs', 'work', 'hints'])
   const export_ = v.groups.find(g => g.key === 'features')!.rows.find(r => r.key === 'feature:export')!
   expect(export_.note).toBe('3 Kriterien · dazu: I-0001 (in Arbeit)')
@@ -364,7 +364,7 @@ test('Neu laden: ein Lauf zur Zeit, das jüngste Ergebnis gewinnt, Wurzel nur ei
 test('Startseite: Kennzahlen und Konzepte kommen aus der echten Ausgabe von leno overview', () => {
   const r = parseOverview(JSON.stringify(OVERVIEW))
   expect(r.start!.kpis.map(k => `${k.value} ${k.label}`)).toEqual([
-    '4 Vorhaben', '4 Features', '2 erledigte Akzeptanzkriterien', '6 Akzeptanzkriterien', '1 offene Entscheidungen', '1 Intents in Arbeit', '2 offene Tasks', '36 Prüfmeldungen',
+    '4 Vorhaben', '4 Features', '2 erledigte Akzeptanzkriterien', '6 Akzeptanzkriterien', '1 offene Entscheidungen', '1 Intents in Arbeit', '2 offene Tasks', '38 Prüfmeldungen',
   ])
   // Nach Ordnertiefe, bei gleicher Tiefe alphabetisch nach Ordner (AC-02); Titelregel aus leno (AC-08).
   expect(r.start!.concepts.map(c => `${c.title} (${c.place})`)).toEqual([
@@ -399,7 +399,7 @@ test('Startseite: Idee ohne Problem und Ziel nennt beides als fehlend; unzuläss
 test('Startseite: Kennzahl mit Wert 1 in der Einzahl', () => {
   const r = parseOverview(JSON.stringify(OVERVIEW))
   expect(r.start!.kpis.map(kpiText)).toEqual([
-    '4 Vorhaben', '4 Features', '2 erledigte Akzeptanzkriterien', '6 Akzeptanzkriterien', '1 offene Entscheidung', '1 Intent in Arbeit', '2 offene Tasks', '36 Prüfmeldungen',
+    '4 Vorhaben', '4 Features', '2 erledigte Akzeptanzkriterien', '6 Akzeptanzkriterien', '1 offene Entscheidung', '1 Intent in Arbeit', '2 offene Tasks', '38 Prüfmeldungen',
   ])
   expect(kpiText({ key: 'decisions', label: 'offene Entscheidungen', value: 1 })).toBe('1 offene Entscheidungen')
 })

@@ -54,3 +54,17 @@ func Planning(rel string, cfg *intent.Config) bool {
 // ResolveBase liefert die Merge-Base von HEAD mit base_branch (lokal, sonst
 // origin/…); "" wenn es keine gibt.
 func ResolveBase(g gitx.Repo, cfg *intent.Config) string { return resolveBase(g, cfg) }
+
+// TaskIntents liefert die Intents der Task-Zeilen „Task: I-xxxx/Tn“ einer
+// Commit-Nachricht, jeden einmal und sortiert. Dieselbe Regel wie die
+// Commit-Prüfung (eigene Zeile an beliebiger Stelle, Groß- und
+// Kleinschreibung egal); der Reiter „Changelog“ ordnet Commits danach zu.
+func TaskIntents(msg string) []string {
+	var out []string
+	for _, r := range tasksIn(CleanMessage(msg)) {
+		if len(out) == 0 || out[len(out)-1] != r.Intent {
+			out = append(out, r.Intent)
+		}
+	}
+	return out
+}
