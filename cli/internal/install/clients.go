@@ -86,7 +86,12 @@ func runner(limit time.Duration) func(prog string, args ...string) (string, erro
 		// Abbruch nicht länger als das.
 		cmd.WaitDelay = 2 * time.Second
 		killGroup(cmd)
-		err := cmd.Run()
+		err := cmd.Start()
+		if err == nil {
+			stop := onInterrupt(cmd)
+			err = cmd.Wait()
+			stop()
+		}
 		if errors.Is(err, exec.ErrWaitDelay) && cmd.ProcessState != nil && cmd.ProcessState.Success() {
 			// Fertig, nur ein Kindprozess hielt die Ausgabe noch offen.
 			return out.String(), nil

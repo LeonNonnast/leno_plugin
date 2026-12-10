@@ -59,24 +59,34 @@ func (r *Report) summarize() {
 	default:
 		end = "Alles aktuell, nichts geändert."
 	}
+	conflict := false
 	for _, c := range r.Clients {
 		if c.State == Conflict {
 			r.Next = r.conflictNext(c)
+			conflict = true
 			break
 		}
 	}
+	// Hängt ein Client, geht der Weg von Hand vor; ein nächster Schritt für
+	// die übrigen Clients (etwa --yes) bleibt davor stehen.
 	for _, c := range r.Clients {
-		if len(c.Manual) > 0 && r.Next == "" {
-			what := "einrichten"
-			if r.Command == Uninstall {
-				what = "leeren"
-			}
-			yes := ""
-			if r.Applied {
-				yes = " --yes"
-			}
-			r.Next = fmt.Sprintf("%s von Hand %s (Befehle oben); länger warten: LENO_CLIENT_TIMEOUT=60 leno %s%s%s", c.Name, what, r.Command, r.args, yes)
+		if len(c.Manual) == 0 || conflict {
+			continue
 		}
+		what := "einrichten"
+		if r.Command == Uninstall {
+			what = "leeren"
+		}
+		yes := ""
+		if r.Applied {
+			yes = " --yes"
+		}
+		hand := fmt.Sprintf("%s von Hand %s (Befehle oben); länger warten: LENO_CLIENT_TIMEOUT=60 leno %s%s%s", c.Name, what, r.Command, r.args, yes)
+		if r.Next != "" {
+			hand = r.Next + ", dann " + hand
+		}
+		r.Next = hand
+		break
 	}
 	if problems && r.Next == "" {
 		r.Next = "die genannte Ursache beheben und leno " + r.Command + r.args + " erneut aufrufen"

@@ -782,6 +782,14 @@ func TestHangingClientEdges(t *testing.T) {
 	if !strings.HasPrefix(strings.Join(cx.Manual, "|"), "codex plugin marketplace add ") || !strings.Contains(cx.Message, "`codex plugin marketplace list`") {
 		t.Fatalf("Marketplace-Liste: %+v", cx)
 	}
+	// Hat Claude Code Änderungen offen, steht der Weg von Hand für Codex
+	// trotzdem im nächsten Schritt.
+	w = newWorld(t, "claude", "codex")
+	w.clients["codex"].hang = "plugin list --json"
+	r = run(t, w, Install, mp, false)
+	if want := "leno install --from " + shellQuote(mp) + " --yes, dann Codex von Hand einrichten (Befehle oben); länger warten: LENO_CLIENT_TIMEOUT=60 leno install --from " + shellQuote(mp); r.Next != want {
+		t.Fatalf("Weiter: %s\nerwartet %s", r.Next, want)
+	}
 	// Nach install --yes wiederholt der nächste Schritt --yes.
 	w = newWorld(t, "codex")
 	w.clients["codex"].hang = "plugin list --json"
