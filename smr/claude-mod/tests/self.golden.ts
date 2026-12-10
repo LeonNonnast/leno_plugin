@@ -37,7 +37,7 @@ export const SELF = {
       "key": "intents",
       "label": "Intents in Arbeit",
       "labelOne": "Intent in Arbeit",
-      "value": 3
+      "value": 2
     },
     {
       "key": "tasks",
@@ -4855,7 +4855,7 @@ export const SELF = {
         "title": "Nacharbeiten an der Commit-Prüfung und am Eingang",
         "path": "docs/intents/I-0017-followups.md",
         "line": 1,
-        "status": "review",
+        "status": "done",
         "kind": "feature",
         "feature": "F-0005",
         "tasks": [

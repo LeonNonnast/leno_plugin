@@ -2,7 +2,7 @@
 id: I-0017
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Nacharbeiten an der Commit-Prüfung und am Eingang'
-status: review          # planned | in_progress | review | done | cancelled
+status: done            # planned | in_progress | review | done | cancelled
 feature: F-0005
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:

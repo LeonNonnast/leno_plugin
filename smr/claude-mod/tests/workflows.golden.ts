@@ -124,10 +124,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
-            },
-            {
-              "value": "I-0017",
-              "label": "I-0017 Nacharbeiten an der Commit-Prüfung und am Eingang · in Prüfung"
             }
           ],
           "hint": ""
@@ -375,10 +371,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
-            },
-            {
-              "value": "I-0017",
-              "label": "I-0017 Nacharbeiten an der Commit-Prüfung und am Eingang · in Prüfung"
             }
           ],
           "hint": ""
@@ -438,10 +430,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
-            },
-            {
-              "value": "I-0017",
-              "label": "I-0017 Nacharbeiten an der Commit-Prüfung und am Eingang · in Prüfung"
             }
           ],
           "hint": ""
@@ -492,10 +480,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
-            },
-            {
-              "value": "I-0017",
-              "label": "I-0017 Nacharbeiten an der Commit-Prüfung und am Eingang · in Prüfung"
             }
           ],
           "hint": ""

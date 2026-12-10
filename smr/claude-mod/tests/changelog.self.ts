@@ -190,30 +190,14 @@ export const CHANGELOG_SELF = {
   ],
   "pending": {
     "since": {
-      "hash": "63281d08a5b5de530025ebf2bc718cac48bcb6e0",
-      "subject": "merge: main in feature/I-0017-followups"
+      "hash": "d28805336a00f53e8c2f69155ea892d7f6dfda6f",
+      "subject": "merge: main (I-0016) in feature/I-0017-followups, leno-guide 0.6.0"
     },
-    "count": 1,
+    "count": 0,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
-    "groups": [
-      {
-        "intent": "I-0017",
-        "title": "Nacharbeiten an der Commit-Prüfung und am Eingang",
-        "path": "docs/intents/I-0017-followups.md",
-        "line": 1,
-        "status": "review",
-        "isKnown": true,
-        "count": 1,
-        "commits": [
-          {
-            "hash": "5c9a821da14f3a5d7c7e5f1d16d6fa42ef3fd4f8",
-            "subject": "fix: Review-Befunde zu I-0017"
-          }
-        ]
-      }
-    ],
+    "groups": [],
     "notes": []
   },
   "findings": []
