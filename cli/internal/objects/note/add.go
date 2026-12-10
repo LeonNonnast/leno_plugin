@@ -502,10 +502,14 @@ func trackedNames(root string) map[string]bool {
 	return names
 }
 
+// lineSuffix ist eine angehängte Zeilen- oder Spaltenangabe am Wortende.
+var lineSuffix = regexp.MustCompile(`(:[0-9]+(:[0-9]+)?|#L[0-9]+(-L?[0-9]+)?)$`)
+
 // repoPath sucht im Text ein Wort, das ein Pfad im Repo ist (mit /, das es
-// unter root gibt) oder der Name einer Datei im Repo (mit Endung). Pfade, die
-// leno selbst anlegt (docs/inbox, leno.yaml …), zählen nicht. Liefert Stelle
-// (Zeichen ab 1) und Wort; 0: keins.
+// unter root gibt, oder dessen letzter Teil der Name einer verfolgten Datei
+// ist) oder der Name einer Datei im Repo (mit Endung), auch mit Zeilenangabe
+// wie datei.go:12. Pfade, die leno selbst anlegt (docs/inbox, leno.yaml …),
+// zählen nicht. Liefert Stelle (Zeichen ab 1) und Wort; 0: keins.
 func repoPath(root, s string, files map[string]bool) (int, string) {
 	rs := []rune(s)
 	for i := 0; i < len(rs); {
@@ -522,25 +526,32 @@ func repoPath(root, s string, files map[string]bool) (int, string) {
 		// Satzzeichen und Klammern um das Wort weglassen.
 		trimmed := strings.TrimLeft(tok, "\"'`(<[{„‚»«")
 		start += utf8.RuneCountInString(tok) - utf8.RuneCountInString(trimmed)
-		tok = strings.TrimRight(trimmed, "\"'`)>]}“‘»«.,;:!?")
-		if strings.HasPrefix(tok, "./") {
-			tok, start = tok[2:], start+2
+		const closing = "\"'`)>]}“‘»«.,;:!?"
+		tok = strings.TrimRight(trimmed, closing)
+		// Zeilen- und Spaltenangabe (datei.go:12, pfad:12:5, x.go#L12) weglassen;
+		// \ zählt wie /.
+		rel := strings.TrimRight(lineSuffix.ReplaceAllString(tok, ""), closing)
+		rel = strings.ReplaceAll(rel, "\\", "/")
+		if strings.HasPrefix(rel, "./") {
+			rel, tok, start = rel[2:], tok[2:], start+2
 		}
-		rel := strings.TrimRight(tok, "/")
+		rel = strings.TrimRight(rel, "/")
 		if rel == "" || lenoPaths[strings.ToLower(rel)] {
 			continue
 		}
+		name := rel
 		if strings.Contains(rel, "/") {
-			c, ok := cleanRel(rel)
-			if !ok {
+			if c, ok := cleanRel(rel); ok {
+				if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(c))); err == nil {
+					return start + 1, tok
+				}
+			}
+			name = path.Base(rel)
+			if lenoPaths[strings.ToLower(name)] {
 				continue
 			}
-			if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(c))); err == nil {
-				return start + 1, tok
-			}
-			continue
 		}
-		if strings.Contains(strings.Trim(rel, "."), ".") && files[strings.ToLower(rel)] {
+		if strings.Contains(strings.Trim(name, "."), ".") && files[strings.ToLower(name)] {
 			return start + 1, tok
 		}
 	}

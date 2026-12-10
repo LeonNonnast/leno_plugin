@@ -132,7 +132,7 @@ export const CHANGELOG_SELF = {
       "hash": "fc12359e01318d2a7d5f5bf404060f16ba24ec91",
       "subject": "chore: I-0012 erledigt, Eintrag im Changelog"
     },
-    "count": 16,
+    "count": 17,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
@@ -144,8 +144,12 @@ export const CHANGELOG_SELF = {
         "line": 1,
         "status": "review",
         "isKnown": true,
-        "count": 7,
+        "count": 8,
         "commits": [
+          {
+            "hash": "70727057afc235b1650b39548c0ecbb4ef83b256",
+            "subject": "fix: Review zu I-0014 – Eingang abgesichert, Kennzahl einheitlich, Ablauf präzisiert"
+          },
           {
             "hash": "3e8bc81f0a35ebea6ea989fd47a577a242c5d4ba",
             "subject": "chore: I-0014 zur Prüfung, Testdaten des Mods aktualisiert"

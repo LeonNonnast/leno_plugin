@@ -372,6 +372,14 @@ func TestPluginFeedbackPrivateVariants(t *testing.T) {
 		"Meldung unklar bei ./src/intern/foo.go.":               "„src/intern/foo.go“ (Pfad oder Datei im Repo) in Zeile 1, Zeichen 22",
 		"Fehler in Vertrag.go":                                  "„Vertrag.go“ (Pfad oder Datei im Repo)",
 		"leno note add legt docs/inbox/ und leno.yaml nicht an": "",
+		// Mit Zeilen- und Spaltenangabe, wie leno validate sie ausgibt.
+		"Fehler bei vertrag.go:3":                      "„vertrag.go:3“ (Pfad oder Datei im Repo)",
+		"Fehler bei src/intern/foo.go:12:5":            "„src/intern/foo.go:12:5“ (Pfad oder Datei im Repo)",
+		"Meldung (src/intern:3) unklar":                "„src/intern:3“ (Pfad oder Datei im Repo)",
+		"Siehe vertrag.go#L4.":                         "„vertrag.go#L4“ (Pfad oder Datei im Repo)",
+		"Pfad src\\intern\\foo.go klappt nicht":        "(Pfad oder Datei im Repo)",
+		"Fehler in anderes/modul/vertrag.go:7":         "„anderes/modul/vertrag.go:7“ (Pfad oder Datei im Repo)",
+		"leno validate meldet in docs/inbox:12 nichts": "",
 	} {
 		_, err := note.Add(src, note.AddOptions{Kind: "feedback", About: "leno validate", Text: text, Getenv: env(home, "")})
 		if want == "" {
