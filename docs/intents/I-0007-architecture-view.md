@@ -2,7 +2,7 @@
 id: I-0007
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Architektur in zwei Ebenen"
-status: review          # planned | in_progress | review | done | cancelled
+status: done            # planned | in_progress | review | done | cancelled
 feature: F-0001
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
