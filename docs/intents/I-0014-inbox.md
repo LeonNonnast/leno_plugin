@@ -34,7 +34,7 @@ tasks:
   - id: T6
     title: Befehl im Skill leno-cli und Reiter in der Beschreibung von smr erklärt
     duties: ["docs:leno-guide/skills/leno-cli/SKILL.md", "docs:smr/README.md"]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
