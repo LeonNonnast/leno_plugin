@@ -3,14 +3,16 @@ export const GOLDEN = {
   "format": "leno.objects/1",
   "types": [
     "adr",
+    "concept",
     "feature",
     "intent"
   ],
   "counts": {
     "adr": 2,
+    "concept": 4,
     "feature": 4,
     "intent": 3,
-    "findings": 12
+    "findings": 32
   },
   "objects": [
     {
@@ -27,6 +29,148 @@ export const GOLDEN = {
       "title": "Offene Frage",
       "path": "docs/adr/ADR-0002-open.md",
       "line": 1
+    },
+    {
+      "type": "concept",
+      "id": ".",
+      "title": "Beispiel",
+      "path": "CONCEPT.md",
+      "line": 1,
+      "folder": ".",
+      "depth": 0,
+      "kind": null,
+      "uses": [],
+      "idea": {
+        "text": "Ein Beispiel für die Tests.",
+        "problem": "",
+        "goal": "Ein Beispiel für die Tests.",
+        "line": 3
+      },
+      "sections": [
+        {
+          "name": "Ziel",
+          "line": 3,
+          "text": "Ein Beispiel für die Tests. Der zweite Satz gehört nicht zur Idee."
+        }
+      ],
+      "message": ""
+    },
+    {
+      "type": "concept",
+      "id": "app",
+      "title": "app",
+      "path": "app/CONCEPT.md",
+      "line": 5,
+      "folder": "app",
+      "depth": 1,
+      "kind": "cli",
+      "uses": [
+        "app/web"
+      ],
+      "idea": {
+        "text": "Zu viel Handarbeit. → Die App erledigt die Arbeit, d. h. ohne Zutun.",
+        "problem": "Zu viel Handarbeit.",
+        "goal": "Die App erledigt die Arbeit, d. h. ohne Zutun.",
+        "line": 18
+      },
+      "sections": [
+        {
+          "name": "Vision",
+          "line": 7,
+          "text": "Alles läuft von selbst."
+        },
+        {
+          "name": "Mission",
+          "line": 10,
+          "text": "Wir bauen z. B. eine App für alle."
+        },
+        {
+          "name": "Problem",
+          "line": 14,
+          "text": "- Zu viel Handarbeit. Heute wird alles von Hand erledigt.\n- Zweiter Punkt."
+        },
+        {
+          "name": "Ziel",
+          "line": 18,
+          "text": "Die App erledigt die Arbeit, d. h. ohne Zutun. Danach nichts mehr."
+        },
+        {
+          "name": "Lösungsansatz",
+          "line": 21,
+          "text": "Eine App."
+        },
+        {
+          "name": "Nutzen und Mehrwert",
+          "line": 24,
+          "text": "Zeit."
+        },
+        {
+          "name": "Strategie",
+          "line": 27,
+          "text": "- Klein anfangen.\n- Nachfragen."
+        },
+        {
+          "name": "Notizen",
+          "line": 34,
+          "text": "Gehört nicht hierher."
+        }
+      ],
+      "message": ""
+    },
+    {
+      "type": "concept",
+      "id": "app/web",
+      "title": "Web-Oberfläche",
+      "path": "app/web/CONCEPT.md",
+      "line": 1,
+      "folder": "app/web",
+      "depth": 2,
+      "kind": null,
+      "uses": [],
+      "idea": {
+        "text": "Niemand sieht den Stand.",
+        "problem": "Niemand sieht den Stand.",
+        "goal": "",
+        "line": 3
+      },
+      "sections": [
+        {
+          "name": "Problem",
+          "line": 3,
+          "text": "Niemand sieht den Stand."
+        },
+        {
+          "name": "Vision",
+          "line": 6,
+          "text": ""
+        }
+      ],
+      "message": ""
+    },
+    {
+      "type": "concept",
+      "id": "notes",
+      "title": "Notizen",
+      "path": "notes/vision.md",
+      "line": 4,
+      "folder": "notes",
+      "depth": 1,
+      "kind": null,
+      "uses": [],
+      "idea": {
+        "text": "Per Kopf als Konzept festgelegt.",
+        "problem": "",
+        "goal": "Per Kopf als Konzept festgelegt.",
+        "line": 6
+      },
+      "sections": [
+        {
+          "name": "Ziel",
+          "line": 6,
+          "text": "Per Kopf als Konzept festgelegt."
+        }
+      ],
+      "message": ""
     },
     {
       "type": "feature",
@@ -252,8 +396,18 @@ export const GOLDEN = {
     },
     {
       "kind": "references",
+      "from": "concept:app",
+      "to": "concept:app/web"
+    },
+    {
+      "kind": "references",
       "from": "feature:export",
       "to": "adr:ADR-0001"
+    },
+    {
+      "kind": "references",
+      "from": "feature:export",
+      "to": "concept:."
     },
     {
       "kind": "references",
@@ -282,6 +436,90 @@ export const GOLDEN = {
     }
   ],
   "findings": [
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Lösungsansatz“ fehlt."
+    },
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Mission“ fehlt."
+    },
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Nutzen und Mehrwert“ fehlt."
+    },
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Problem“ fehlt."
+    },
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Strategie“ fehlt."
+    },
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Vision“ fehlt."
+    },
+    {
+      "path": "app/CONCEPT.md",
+      "line": 31,
+      "kind": "error",
+      "message": "Abschnitt „Strategie“ steht doppelt (zuerst in Zeile 27)."
+    },
+    {
+      "path": "app/CONCEPT.md",
+      "line": 34,
+      "kind": "hint",
+      "message": "Abschnitt „Notizen“ gehört nicht zum Schema der Vorlage."
+    },
+    {
+      "path": "app/web/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Lösungsansatz“ fehlt."
+    },
+    {
+      "path": "app/web/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Mission“ fehlt."
+    },
+    {
+      "path": "app/web/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Nutzen und Mehrwert“ fehlt."
+    },
+    {
+      "path": "app/web/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Strategie“ fehlt."
+    },
+    {
+      "path": "app/web/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Ziel“ fehlt."
+    },
+    {
+      "path": "app/web/CONCEPT.md",
+      "line": 6,
+      "kind": "hint",
+      "message": "Abschnitt „Vision“ ist leer."
+    },
     {
       "path": "docs/adr/ADR-0002-open.md",
       "line": null,
@@ -353,6 +591,42 @@ export const GOLDEN = {
       "line": 2,
       "kind": "hint",
       "message": "Objekttyp „gibtsnicht“ im Kopf ist unbekannt."
+    },
+    {
+      "path": "notes/vision.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Lösungsansatz“ fehlt."
+    },
+    {
+      "path": "notes/vision.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Mission“ fehlt."
+    },
+    {
+      "path": "notes/vision.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Nutzen und Mehrwert“ fehlt."
+    },
+    {
+      "path": "notes/vision.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Problem“ fehlt."
+    },
+    {
+      "path": "notes/vision.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Strategie“ fehlt."
+    },
+    {
+      "path": "notes/vision.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Vision“ fehlt."
     }
   ]
 }

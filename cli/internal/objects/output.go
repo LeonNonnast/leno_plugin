@@ -212,3 +212,6 @@ func (f Finding) String() string {
 	}
 	return fmt.Sprintf("%s: %s", clean(f.Path), clean(f.Message))
 }
+
+// Clean ist clean für andere Pakete (lesbare Ausgabe von Text aus Repo-Dateien).
+func Clean(s string) string { return clean(s) }

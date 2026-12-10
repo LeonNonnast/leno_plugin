@@ -51,7 +51,7 @@ func TestNewTypeLeavesExistingOutput(t *testing.T) {
 	})
 	after := scan(t)
 
-	if strings.Join(after.Types, ",") != "adr,feature,intent,note" {
+	if strings.Join(after.Types, ",") != "adr,concept,feature,intent,note" {
 		t.Errorf("types: %v", after.Types)
 	}
 	old := map[string]bool{}

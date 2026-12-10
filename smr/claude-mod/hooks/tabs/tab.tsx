@@ -12,6 +12,10 @@ export interface TabContext {
   loaded: Loaded
   /** Legt einen Verweis auf Datei und Zeile ins Eingabefeld des Chats. */
   toChat: (t: Target) => void
+  /** Ist ein aufklappbarer Eintrag (index: Platz in seiner Liste) aufgeklappt? */
+  isOpen: (key: string, index: number) => boolean
+  /** Klappt einen Eintrag auf oder zu. */
+  toggle: (key: string, index: number) => void
 }
 
 export interface Tab {

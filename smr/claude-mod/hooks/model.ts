@@ -2,13 +2,14 @@
 // Erlaubt sind nur relative Imports und Typ-Imports (ein Test prüft das). Die Datei liegt im
 // Mod-Ordner, weil der Plugin-Cache von Claude Code nur diesen Ordner mitnimmt.
 //
-// Liest die Ausgabe von `leno objects --json` (Vertrag leno.objects/1, smr/contract/README.md)
-// defensiv und baut daraus Kennzahlen und Gruppen. Die Oberflächen lesen keine Markdown-Dateien;
+// Liest die Ausgabe von `leno objects --json` (Vertrag leno.objects/1) und `leno overview --json`
+// (Vertrag leno.overview/1, beide smr/contract/README.md) defensiv und baut daraus Kennzahlen,
+// Gruppen und die Startseite. Die Oberflächen lesen keine Markdown-Dateien;
 // erkannt, ausgelesen und verknüpft wird nur in leno.
 
-import type { Group, Kpi, Row, Target, View } from '../types'
+import type { ConceptCard, ConceptPart, Group, Kpi, Row, StartPage, Target, View } from '../types'
 
-export type { Group, Kpi, Row, Target, View }
+export type { ConceptCard, ConceptPart, Group, Kpi, Row, StartPage, Target, View }
 
 /** Vertrag, den dieses Modell liest. */
 export const FORMAT = 'leno.objects/1'
@@ -17,6 +18,8 @@ export interface Task { id: string; title: string; status: string; line: number 
 export interface Criterion { id: string; line: number; text: string; isProposal: boolean }
 export interface Finding { path: string; line: number | null; kind: string; message: string }
 export interface Relation { kind: string; from: string; to: string }
+export interface Section { name: string; line: number; text: string }
+export interface Idea { text: string; problem: string; goal: string; line: number }
 
 export interface Item {
   type: string
@@ -30,6 +33,12 @@ export interface Item {
   story: string
   criteria: Criterion[]
   tasks: Task[]
+  /** Konzept: Idee aus Problem und Ziel (leer, wenn beides fehlt). */
+  idea: Idea
+  /** Konzept: Abschnitte mit Text; Zeilen bleiben erhalten. */
+  sections: Section[]
+  /** Konzept: warum die Datei nicht ausgelesen werden konnte; sonst leer. */
+  message: string
 }
 
 export interface Objects {
@@ -51,6 +60,7 @@ export interface ParseResult {
 type Obj = Record<string, unknown>
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
+const obj = (v: unknown): Obj => (isObj(v) ? v : {})
 
 // Steuerzeichen, Zeilentrenner und Richtungszeichen: würden die Anzeige verschieben oder fälschen.
 const CONTROL_CHARS = '\\u0000-\\u001f\\u007f-\\u009f\\u200e\\u200f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069'
@@ -67,6 +77,11 @@ export function num(v: unknown): number {
   return typeof v === 'number' && Number.isInteger(v) && v >= 1 ? v : 1
 }
 
+/** Mehrzeiliger Text: je Zeile wie `str`, leere Zeilen entfallen. */
+export function lines(v: unknown): string[] {
+  return typeof v === 'string' ? v.split('\n').map(str).filter(l => l !== '') : []
+}
+
 /**
  * Pfad als Klickziel: nur relativ zum Repo, ohne `..`, ohne führendes `/`, `\` oder `~`, ohne
  * Laufwerk oder Doppelpunkt, ohne Leerraum und Steuerzeichen. Sonst leer (kein Ziel).
@@ -80,6 +95,31 @@ export function safePath(v: unknown): string {
 
 const TYPE_ID = /^[a-z][a-z0-9-]*$/
 
+function itemOf(o: Obj): Item | undefined {
+  const type = str(o.type)
+  const id = str(o.id) || str(o.title)
+  if (!TYPE_ID.test(type) || !id) return undefined
+  const idea = obj(o.idea)
+  return {
+    type,
+    id,
+    title: str(o.title) || id,
+    path: safePath(o.path),
+    line: num(o.line),
+    status: str(o.status),
+    story: str(o.story),
+    criteria: arr(o.criteria).filter(isObj).map(c => ({ id: str(c.id), line: num(c.line), text: str(c.text), isProposal: c.isProposal === true })),
+    tasks: arr(o.tasks).filter(isObj).map(t => ({ id: str(t.id), title: str(t.title), status: str(t.status), line: num(t.line) })),
+    idea: { text: str(idea.text), problem: str(idea.problem), goal: str(idea.goal), line: num(idea.line) },
+    message: str(o.message),
+    sections: arr(o.sections).filter(isObj).map(s => ({
+      name: str(s.name),
+      line: num(s.line),
+      text: typeof s.text === 'string' ? lines(s.text).join('\n') : '',
+    })),
+  }
+}
+
 /** Liest die Objektausgabe. Objekte ohne Typ oder Namen entfallen. */
 export function parseObjects(text: string): ParseResult {
   let raw: unknown
@@ -88,6 +128,10 @@ export function parseObjects(text: string): ParseResult {
   } catch {
     return { problem: 'Die Übersicht ließ sich nicht lesen.' }
   }
+  return objectsOf(raw)
+}
+
+function objectsOf(raw: unknown): ParseResult {
   if (!isObj(raw) || typeof raw.format !== 'string') return { problem: 'Die Daten haben ein unbekanntes Format.' }
   if (raw.format !== FORMAT) {
     // Neuere Fassung des Vertrags: lieber ein Hinweis als falsche Daten.
@@ -97,21 +141,8 @@ export function parseObjects(text: string): ParseResult {
   }
   const items: Item[] = []
   for (const o of arr(raw.objects)) {
-    if (!isObj(o)) continue
-    const type = str(o.type)
-    const id = str(o.id) || str(o.title)
-    if (!TYPE_ID.test(type) || !id) continue
-    items.push({
-      type,
-      id,
-      title: str(o.title) || id,
-      path: safePath(o.path),
-      line: num(o.line),
-      status: str(o.status),
-      story: str(o.story),
-      criteria: arr(o.criteria).filter(isObj).map(c => ({ id: str(c.id), line: num(c.line), text: str(c.text), isProposal: c.isProposal === true })),
-      tasks: arr(o.tasks).filter(isObj).map(t => ({ id: str(t.id), title: str(t.title), status: str(t.status), line: num(t.line) })),
-    })
+    const item = isObj(o) ? itemOf(o) : undefined
+    if (item) items.push(item)
   }
   const relations = arr(raw.relations).filter(isObj).map(r => ({ kind: str(r.kind), from: str(r.from), to: str(r.to) }))
   const findings = arr(raw.findings).filter(isObj).map(f => ({
@@ -144,7 +175,7 @@ export const LENO_PROBLEM = 'leno hat keine lesbare Übersicht geliefert'
 
 /** Fehlt leno oder kennt es `objects` noch nicht. */
 export const LENO_MISSING =
-  'Für die Übersicht braucht es leno mit dem Befehl „leno objects“. leno fehlt hier oder ist zu alt. Einrichten: im Ordner cli des Marketplace „go install ./cmd/leno“, danach neu laden.'
+  'Für die Übersicht braucht es leno mit dem Befehl „leno overview“. leno fehlt hier oder ist zu alt. Einrichten: im Ordner cli des Marketplace „go install ./cmd/leno“, danach neu laden.'
 
 /**
  * Fehlt leno oder kennt es `objects` noch nicht: `fallback`. Antwortet leno, aber nicht
@@ -224,7 +255,7 @@ export function viewOf(o: Objects): View {
   const concepts: Row[] = by('concept').map(c => ({
     key: `concept:${c.id}`,
     text: c.title,
-    note: c.story || 'Ziel noch nicht beschrieben',
+    note: c.idea.text || c.story || 'Ziel noch nicht beschrieben',
     ...at(c),
   }))
 
@@ -299,10 +330,118 @@ export function statusOf(o: Objects): string {
 /** Referenz für das Eingabefeld des Chats (Format vorläufig, siehe Feature object-model). */
 export const refOf = (t: Target) => `@file:${t.path}:${t.line}`
 
+/** Wert und Bezeichnung einer Kennzahl, bei 1 in der Einzahl (z. B. „1 offene Entscheidung“). */
+export const kpiLabel = (k: Kpi): string => (k.value === 1 && k.labelOne ? k.labelOne : k.label)
+export const kpiText = (k: Kpi): string => `${k.value} ${kpiLabel(k)}`
+
 /** Die Übersicht als reiner Text, für Oberflächen ohne Bereich. */
 export function plainText(v: View): string {
   return [
-    v.kpis.map(k => `${k.value} ${k.label}`).join(' · '),
+    v.kpis.map(kpiText).join(' · '),
     ...v.groups.flatMap(g => ['', g.title, ...g.rows.map(r => `${'  '.repeat(r.indent ?? 0)}${r.text}${r.note ? ` – ${r.note}` : ''}`)]),
   ].join('\n')
 }
+
+// ── Startseite (leno overview, Feature overview-start) ───────────────────────
+
+/** Vertrag der Startseite. */
+export const OVERVIEW_FORMAT = 'leno.overview/1'
+
+export interface OverviewResult {
+  start?: StartPage
+  objects?: Objects
+  problem?: string
+}
+
+const KPI_KEY = /^[a-z][a-z0-9_-]*$/
+
+/** Abschnitte, die jedes Konzept auf der Startseite zeigt (nach der Idee). */
+const CONCEPT_PARTS = ['Vision', 'Mission', 'Strategie'] as const
+
+/** Ein Konzept als aufklappbare Karte: Idee, Vision, Mission, Strategie; Fehlendes als Hinweis. */
+export function cardOf(c: Item): ConceptCard {
+  const at = (line: number): { target?: Target } => (c.path ? { target: { path: c.path, line } } : {})
+  const card = { key: `concept:${c.id}`, title: c.title, place: c.path || c.id, ...at(c.line || 1) }
+  // Grenzfall „Konzept nicht lesbar“: Eintrag mit Meldung statt Abschnitten.
+  if (c.message) return { ...card, parts: [{ key: 'message', label: 'Nicht lesbar', lines: [], hint: c.message, ...at(c.line || 1) }] }
+  const { problem, goal } = c.idea
+  // Kürzt die Idee „Problem“, führt ein eigenes Klickziel zum vollen Text (Ziel: Klick auf die Idee).
+  const problemAt = c.sections.find(x => x.name === 'Problem')
+  const links =
+    problem.endsWith('…') && goal && problemAt && c.path
+      ? [{ key: 'problem', label: 'Problem ganz lesen', target: { path: c.path, line: problemAt.line } }]
+      : []
+  const missing = !problem && !goal ? 'Problem und Ziel fehlen noch' : !problem ? 'Problem fehlt noch' : !goal ? 'Ziel fehlt noch' : ''
+  const idea: ConceptPart = {
+    key: 'idea',
+    label: 'Idee',
+    lines: c.idea.text ? [c.idea.text] : [],
+    ...(missing ? { hint: missing } : {}),
+    ...(c.idea.text ? at(c.idea.line) : at(c.line)),
+    ...(links.length ? { links } : {}),
+  }
+  const parts = CONCEPT_PARTS.map((name): ConceptPart => {
+    const s = c.sections.find(x => x.name === name)
+    const text = s ? lines(s.text) : []
+    return {
+      key: name.toLowerCase(),
+      label: name,
+      lines: text,
+      ...(text.length ? {} : { hint: s ? 'Abschnitt ist leer' : 'Abschnitt fehlt noch' }),
+      ...at(s ? s.line : c.line),
+    }
+  })
+  return { ...card, parts: [idea, ...parts] }
+}
+
+/** Liest die Ausgabe von `leno overview --json`: Kennzahlen, Konzepte und die Objekte. */
+export function parseOverview(text: string): OverviewResult {
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch {
+    return { problem: 'Die Übersicht ließ sich nicht lesen.' }
+  }
+  if (!isObj(raw) || typeof raw.format !== 'string') return { problem: 'Die Daten haben ein unbekanntes Format.' }
+  if (raw.format !== OVERVIEW_FORMAT) {
+    return raw.format.startsWith('leno.overview/')
+      ? { problem: `leno liefert eine neuere Fassung der Daten (${str(raw.format)}), die diese Ansicht noch nicht kennt. Bitte die Ansicht aktualisieren.` }
+      : { problem: 'Die Daten haben ein unbekanntes Format.' }
+  }
+  const inner = objectsOf(raw.objects)
+  if (!inner.objects) return { problem: inner.problem }
+  const kpis: Kpi[] = arr(raw.kpis)
+    .filter(isObj)
+    .filter(k => KPI_KEY.test(str(k.key)) && typeof k.value === 'number' && Number.isInteger(k.value) && k.value >= 0)
+    .map(k => ({ key: str(k.key), label: str(k.label) || str(k.key), ...(str(k.labelOne) ? { labelOne: str(k.labelOne) } : {}), value: k.value as number }))
+  const concepts: ConceptCard[] = []
+  for (const c of arr(raw.concepts)) {
+    const item = isObj(c) ? itemOf(c) : undefined
+    if (item && item.type === 'concept') concepts.push(cardOf(item))
+  }
+  return { start: { kpis, concepts }, objects: inner.objects }
+}
+
+export type OverviewVerdict = { start: StartPage; objects: Objects } | { fallback: true } | { problem: string }
+
+/** Wie judgeLeno, für `leno overview --json`. */
+export function judgeOverview(r: LenoRun): OverviewVerdict {
+  const problem = (why: string) => ({ problem: `${LENO_PROBLEM} (${why}).` })
+  if (r.kind === 'absent') return { fallback: true }
+  if (r.kind === 'timeout') return problem('keine Antwort in der erwarteten Zeit')
+  if (r.exitCode === UNKNOWN_COMMAND) return { fallback: true }
+  if (r.exitCode !== 0) return problem(`beendet mit Fehler ${r.exitCode}`)
+  if (r.isTruncated) return problem('Ausgabe zu groß')
+  const parsed = parseOverview(r.stdout)
+  if (parsed.start && parsed.objects) return { start: parsed.start, objects: parsed.objects }
+  if (parsed.problem === 'Die Übersicht ließ sich nicht lesen.') return problem('kein gültiges JSON')
+  if (parsed.problem === 'Die Daten haben ein unbekanntes Format.') return problem('unbekanntes Format')
+  return { problem: parsed.problem ?? LENO_PROBLEM }
+}
+
+/** Hinweis, wenn das Repo noch kein Konzept hat. */
+export const NO_CONCEPT = 'Noch kein Vorhaben beschrieben. Anlegen mit „leno new concept“ im Repo.'
+
+/** Ist ein Konzept aufgeklappt? Ohne eigene Wahl nur das oberste. */
+export const isExpanded = (chosen: Readonly<Record<string, boolean>>, key: string, index: number): boolean =>
+  chosen[key] ?? index === 0
