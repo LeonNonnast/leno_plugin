@@ -2,7 +2,7 @@
 
 Vor einer Neuanlage die Inhaltszuordnung in `session-start.md`, Abschnitt „Eine Information, ein Ort“, anwenden. Eigene Projektvorlagen ebenfalls darauf prüfen; sie dürfen keine zweite Spezifikation, Statuspflege oder Befehlsanleitung verlangen. Die semantische Prüfung erfolgt im Review.
 
-Neue LeNo-Dateien entstehen über `leno` aus der Vorlage ihres Typs und werden dann fachlich ausgefüllt. Die Vorlagen für Konzept, Feature, Intent und ADR sind in `leno` eingebettet ([ADR-0005](../../../../docs/adr/ADR-0005-templates-in-cli.md)). Aufrufe, Optionen und Ablageorte stehen nur im Skill [leno-cli](../../leno-cli/SKILL.md).
+Neue LeNo-Dateien entstehen über `leno` aus der Vorlage ihres Typs und werden dann fachlich ausgefüllt. Die Vorlagen für Konzept, Feature, Intent und ADR sind in `leno` eingebettet (im Repo my-plugins: `docs/adr/ADR-0005-templates-in-cli.md`). Aufrufe, Optionen und Ablageorte stehen nur im Skill [leno-cli](../../leno-cli/SKILL.md).
 
 ## Projektüberschreibung
 

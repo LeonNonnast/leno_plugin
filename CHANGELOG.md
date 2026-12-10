@@ -5,6 +5,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 ## 2026-12-10
 
 - Arbeiten mit Intents: `leno` prüft jeden Commit auf dem Weg Intent → Task → Commit (I-0001).
+- Plugin Leno Guide über den Marketplace installierbar, für Claude Code mit Sitzungshinweis und Sperre ohne aktiven Intent, für Codex mit den Skills (I-0001).
 - Projektübersicht als Mod für Claude Code und als Ansicht in VS Code (I-0002).
 - Eine Ablage für alle Dokumente unter `docs/` (I-0003).
 - Objektmodell der CLI: `leno objects`, `leno validate` und `leno new` für Konzepte, Features, Intents und Entscheidungen (I-0004).
