@@ -757,3 +757,23 @@ func resolve(c *comp, v string, byDir map[string]*comp, byTitle map[string][]*co
 	}
 	return nil
 }
+
+// IsMod meldet, ob das Plugin im Ordner dir (relativ zu root, mit /) ein Mod
+// ist, nach derselben Regel wie die Art „client“ (ADR-0006). leno install
+// richtet Mods nur für Claude Code ein (Feature installation).
+func IsMod(root, dir string) bool {
+	dir = path.Clean(dir)
+	rel := path.Join(dir, ".claude-plugin", "plugin.json")
+	text, err := readText(root, rel)
+	if err != nil {
+		return false
+	}
+	var m struct {
+		Hooks any `json:"hooks"`
+	}
+	if json.Unmarshal([]byte(text), &m) != nil {
+		return false
+	}
+	c := &comp{root: root, dir: dir}
+	return c.mod(root, rel, m.Hooks)
+}

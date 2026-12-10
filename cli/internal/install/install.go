@@ -1,0 +1,411 @@
+package install
+
+import (
+	"fmt"
+	"strings"
+)
+
+// Format ist die Fassung der JSON-Ausgabe von install, uninstall und doctor.
+const Format = "leno.install/1"
+
+// Befehle.
+const (
+	Install   = "install"
+	Uninstall = "uninstall"
+	Doctor    = "doctor"
+)
+
+// Zustände eines Clients.
+const (
+	Ready    = "ready"    // nichts zu tun bzw. alles erledigt
+	Changes  = "changes"  // Vorschau: es gäbe etwas zu tun
+	Missing  = "missing"  // Client nicht installiert
+	Blocked  = "blocked"  // keine Schreibrechte im Einstellungsordner
+	Conflict = "conflict" // Marketplace gleichen Namens aus anderem Ort
+	Failed   = "failed"   // Client hat einen Schritt nicht ausgeführt
+)
+
+// Schritte.
+const (
+	AddMarketplace    = "add"
+	KeepMarketplace   = "keep"
+	RemoveMarketplace = "remove"
+	DoInstall         = "install"
+	DoUpdate          = "update"
+	DoKeep            = "keep"
+	DoSkip            = "skip"
+	DoRemove          = "remove"
+	DoNothing         = "none"
+)
+
+// Options steuern einen Aufruf.
+type Options struct {
+	Command string   // install, uninstall, doctor
+	From    string   // Ordner des Marketplace (--from)
+	Root    string   // Repo des Aufrufs
+	Clients []string // nur diese Clients (IDs); leer: alle
+	Apply   bool     // ändern statt nur zeigen (--yes)
+}
+
+// Report ist das Ergebnis, als Text und als JSON (leno.install/1).
+type Report struct {
+	Format      string         `json:"format"`
+	Command     string         `json:"command"`
+	Applied     bool           `json:"applied"`
+	OK          bool           `json:"ok"`
+	Marketplace *Marketplace   `json:"marketplace"`
+	Clients     []ClientReport `json:"clients"`
+	Message     string         `json:"message"`
+	Next        string         `json:"next"`
+	end         string         // Schlusssatz für den Text
+}
+
+// ClientReport ist der Stand eines Clients.
+type ClientReport struct {
+	Client      string         `json:"client"`
+	Name        string         `json:"name"`
+	Present     bool           `json:"present"`
+	ConfigDir   string         `json:"configDir"`
+	State       string         `json:"state"`
+	Message     string         `json:"message"`
+	Marketplace MarketStep     `json:"marketplace"`
+	Plugins     []PluginReport `json:"plugins"`
+}
+
+// MarketStep ist der Schritt für den Marketplace im Client.
+type MarketStep struct {
+	Source string `json:"source"` // Ort, aus dem er eingetragen ist; leer: nicht eingetragen
+	Action string `json:"action"` // add, keep, remove, none
+	Done   bool   `json:"done"`
+	Error  string `json:"error"`
+}
+
+// PluginReport ist ein Plugin im Client.
+type PluginReport struct {
+	Name      string `json:"name"`
+	Installed string `json:"installed"` // installierte Version; leer: nicht installiert
+	Before    string `json:"before"`    // installierte Version vor dem Aufruf
+	Available string `json:"available"` // Version im Marketplace; leer: unbekannt oder nicht mehr darin
+	Enabled   bool   `json:"enabled"`
+	Action    string `json:"action"` // install, update, keep, skip, remove, none
+	Note      string `json:"note"`
+	Done      bool   `json:"done"`
+	Error     string `json:"error"`
+}
+
+// Run plant und führt, mit Apply, einen Befehl aus. Ein Fehler kommt nur,
+// wenn sich der Marketplace nicht bestimmen lässt (*Problem).
+func Run(o Options, env Env) (*Report, error) {
+	mp, err := FindMarketplace(o.From, o.Root, env.Getenv)
+	if err != nil {
+		return nil, err
+	}
+	r := &Report{Format: Format, Command: o.Command, Applied: o.Apply && o.Command != Doctor, Marketplace: mp, Clients: []ClientReport{}}
+	for _, c := range Clients {
+		if !wanted(o.Clients, c.ID) {
+			continue
+		}
+		r.Clients = append(r.Clients, runClient(c, mp, o, r.Applied, env))
+	}
+	r.summarize()
+	return r, nil
+}
+
+// KnownClient meldet, ob id ein unterstützter Client ist.
+func KnownClient(id string) bool {
+	for _, c := range Clients {
+		if c.ID == id {
+			return true
+		}
+	}
+	return false
+}
+
+func wanted(list []string, id string) bool {
+	if len(list) == 0 {
+		return true
+	}
+	for _, x := range list {
+		if x == id {
+			return true
+		}
+	}
+	return false
+}
+
+func runClient(c Client, mp *Marketplace, o Options, apply bool, env Env) ClientReport {
+	cr := ClientReport{Client: c.ID, Name: c.Name, ConfigDir: c.ConfigDir(env.Getenv), Plugins: []PluginReport{}, Marketplace: MarketStep{Action: DoNothing}}
+	prog, err := env.LookPath(c.Program)
+	if err != nil {
+		cr.State = Missing
+		cr.Message = fmt.Sprintf("%s ist auf diesem Rechner nicht installiert (Programm %s nicht gefunden) – übersprungen.", c.Name, c.Program)
+		return cr
+	}
+	cr.Present = true
+	if o.Command != Doctor && cr.ConfigDir != "" {
+		if err := env.Writable(cr.ConfigDir); err != nil {
+			cr.State = Blocked
+			cr.Message = fmt.Sprintf("Keine Schreibrechte im Ordner %s – %s übersprungen.", cr.ConfigDir, c.Name)
+			return cr
+		}
+	}
+	st, err := c.read(env, prog, mp.Name)
+	if err != nil {
+		cr.State = Failed
+		cr.Message = fmt.Sprintf("%s: %v.", c.Name, strings.TrimSuffix(err.Error(), "."))
+		return cr
+	}
+	cr.Marketplace.Source = st.Source
+	plan(c, mp, o.Command, st, &cr)
+	for i := range cr.Plugins {
+		cr.Plugins[i].Before = cr.Plugins[i].Installed
+	}
+	if cr.State == Conflict {
+		return cr
+	}
+	if apply && cr.State == Changes {
+		execute(c, prog, mp, env, &cr)
+		if after, err := c.read(env, prog, mp.Name); err == nil {
+			verify(o.Command, after, &cr)
+		}
+	}
+	cr.State, cr.Message = clientState(c, o.Command, apply, &cr)
+	return cr
+}
+
+// plan legt die Schritte fest.
+func plan(c Client, mp *Marketplace, command string, st state, cr *ClientReport) {
+	if command == Uninstall {
+		for _, name := range sortedKeys(st.Plugins) {
+			in := st.Plugins[name]
+			cr.Plugins = append(cr.Plugins, PluginReport{Name: name, Installed: in.Version, Enabled: in.Enabled, Action: DoRemove, Available: available(mp, name)})
+		}
+		if st.Known {
+			cr.Marketplace.Action = RemoveMarketplace
+		}
+		cr.State = Changes
+		if !st.Known && len(cr.Plugins) == 0 {
+			cr.State = Ready
+		}
+		return
+	}
+	if st.Known && !samePlace(st.Source, mp.Path) {
+		cr.State = Conflict
+		cr.Message = fmt.Sprintf("Der Marketplace %s ist in %s schon aus %s eingetragen, nicht aus %s – %s bleibt unverändert.", mp.Name, c.Name, st.Source, mp.Path, c.Name)
+	}
+	cr.Marketplace.Action = AddMarketplace
+	if st.Known {
+		cr.Marketplace.Action = KeepMarketplace
+	}
+	seen := map[string]bool{}
+	for _, p := range mp.Plugins {
+		seen[p.Name] = true
+		in, has := st.Plugins[p.Name]
+		pr := PluginReport{Name: p.Name, Available: p.Version, Installed: in.Version, Enabled: in.Enabled}
+		switch {
+		case p.Problem != "":
+			pr.Action, pr.Note = DoSkip, p.Problem
+		case p.Mod && !c.Mods && !has:
+			pr.Action, pr.Note = DoSkip, "Mod, gibt es nur für Claude Code"
+		case p.Mod && !c.Mods:
+			pr.Action, pr.Note = DoKeep, "Mod, gibt es nur für Claude Code; trotzdem installiert"
+		case !has:
+			pr.Action = DoInstall
+		case p.Version != "" && in.Version != p.Version:
+			pr.Action = DoUpdate
+		default:
+			pr.Action = DoKeep
+		}
+		if has && !in.Enabled && pr.Action == DoKeep && pr.Note == "" {
+			pr.Note = "ausgeschaltet"
+		}
+		cr.Plugins = append(cr.Plugins, pr)
+	}
+	for _, name := range sortedKeys(st.Plugins) {
+		if !seen[name] {
+			in := st.Plugins[name]
+			cr.Plugins = append(cr.Plugins, PluginReport{Name: name, Installed: in.Version, Enabled: in.Enabled, Action: DoKeep, Note: "nicht mehr im Marketplace"})
+		}
+	}
+	if cr.State == Conflict {
+		return
+	}
+	cr.State = Ready
+	if cr.Marketplace.Action == AddMarketplace {
+		cr.State = Changes
+	}
+	for _, p := range cr.Plugins {
+		if p.Action == DoInstall || p.Action == DoUpdate {
+			cr.State = Changes
+		}
+	}
+}
+
+func available(mp *Marketplace, name string) string {
+	for _, p := range mp.Plugins {
+		if p.Name == name {
+			return p.Version
+		}
+	}
+	return ""
+}
+
+// execute führt die Schritte über die Befehle des Clients aus.
+func execute(c Client, prog string, mp *Marketplace, env Env, cr *ClientReport) {
+	id := func(name string) string { return name + "@" + mp.Name }
+	if cr.Marketplace.Action == AddMarketplace {
+		if _, err := env.Run(prog, c.addMarketplace(mp.Path)...); err != nil {
+			cr.Marketplace.Error = err.Error()
+			for i := range cr.Plugins {
+				if cr.Plugins[i].Action == DoInstall || cr.Plugins[i].Action == DoUpdate {
+					cr.Plugins[i].Error = "nicht versucht, weil der Marketplace nicht eingetragen werden konnte"
+				}
+			}
+			return
+		}
+		cr.Marketplace.Done = true
+	}
+	for i := range cr.Plugins {
+		p := &cr.Plugins[i]
+		var args []string
+		switch p.Action {
+		case DoInstall:
+			args = c.installPlugin(id(p.Name))
+		case DoUpdate:
+			args = c.updatePlugin(id(p.Name))
+		case DoRemove:
+			args = c.removePlugin(id(p.Name))
+		default:
+			continue
+		}
+		if _, err := env.Run(prog, args...); err != nil {
+			p.Error = err.Error()
+			continue
+		}
+		p.Done = true
+	}
+	if cr.Marketplace.Action == RemoveMarketplace {
+		for _, p := range cr.Plugins {
+			if p.Action == DoRemove && !p.Done {
+				cr.Marketplace.Error = "nicht ausgetragen, weil noch Plugins daraus installiert sind"
+				return
+			}
+		}
+		if _, err := env.Run(prog, c.removeMarketplace(mp.Name)...); err != nil {
+			cr.Marketplace.Error = err.Error()
+			return
+		}
+		cr.Marketplace.Done = true
+	}
+}
+
+// verify gleicht das Ergebnis mit dem Stand nach dem Ausführen ab: Erledigt
+// ist, was der Client danach auch so meldet.
+func verify(command string, after state, cr *ClientReport) {
+	cr.Marketplace.Source = after.Source
+	for i := range cr.Plugins {
+		p := &cr.Plugins[i]
+		in, has := after.Plugins[p.Name]
+		if !p.Done {
+			continue
+		}
+		switch p.Action {
+		case DoInstall, DoUpdate:
+			if !has {
+				p.Done, p.Error = false, "danach nicht installiert"
+				continue
+			}
+			p.Installed, p.Enabled = in.Version, in.Enabled
+			if p.Available != "" && in.Version != p.Available {
+				p.Done, p.Error = false, fmt.Sprintf("danach in Version %s statt %s", in.Version, p.Available)
+			}
+		case DoRemove:
+			if has {
+				p.Done, p.Error = false, "danach noch installiert"
+				continue
+			}
+			p.Installed = ""
+		}
+	}
+	if cr.Marketplace.Done {
+		if (cr.Marketplace.Action == AddMarketplace) != after.Known {
+			cr.Marketplace.Done = false
+			cr.Marketplace.Error = "danach nicht wie erwartet eingetragen"
+		}
+	}
+}
+
+func clientState(c Client, command string, apply bool, cr *ClientReport) (string, string) {
+	failed := cr.Marketplace.Error != ""
+	for _, p := range cr.Plugins {
+		if p.Error != "" {
+			failed = true
+		}
+	}
+	did := summary(cr, true)
+	if failed {
+		msg := fmt.Sprintf("%s: nicht alles ging, Einzelheiten stehen bei den Schritten; ein erneuter Aufruf setzt fort.", c.Name)
+		if did != "" {
+			msg = fmt.Sprintf("%s: %s; nicht alles ging, Einzelheiten stehen bei den Schritten; ein erneuter Aufruf setzt fort.", c.Name, did)
+		}
+		return Failed, msg
+	}
+	switch {
+	case cr.State == Changes && apply:
+		return Ready, fmt.Sprintf("%s: %s.", c.Name, did)
+	case cr.State == Changes && command == Doctor:
+		return Changes, fmt.Sprintf("%s ist nicht auf dem aktuellen Stand.", c.Name)
+	case cr.State == Changes:
+		return Changes, fmt.Sprintf("%s: %s.", c.Name, summary(cr, false))
+	case cr.State == Ready && command == Uninstall:
+		return Ready, fmt.Sprintf("%s: nichts zu entfernen.", c.Name)
+	case cr.State == Ready:
+		return Ready, fmt.Sprintf("%s ist aktuell.", c.Name)
+	}
+	return cr.State, cr.Message
+}
+
+// summary fasst die Schritte in Alltagssprache zusammen: erledigte (done)
+// oder anstehende.
+func summary(cr *ClientReport, done bool) string {
+	var parts []string
+	m := cr.Marketplace
+	if m.Done == done && m.Error == "" {
+		switch m.Action {
+		case AddMarketplace:
+			parts = append(parts, pick(done, "Marketplace eingetragen", "Marketplace eintragen"))
+		case RemoveMarketplace:
+			parts = append(parts, pick(done, "Marketplace ausgetragen", "Marketplace austragen"))
+		}
+	}
+	count := map[string]int{}
+	for _, p := range cr.Plugins {
+		if p.Done == done && p.Error == "" {
+			count[p.Action]++
+		}
+	}
+	for _, a := range []struct{ action, did, todo string }{
+		{DoInstall, "installiert", "installieren"},
+		{DoUpdate, "aktualisiert", "aktualisieren"},
+		{DoRemove, "entfernt", "entfernen"},
+	} {
+		if n := count[a.action]; n > 0 {
+			parts = append(parts, fmt.Sprintf("%s %s", plugins(n), pick(done, a.did, a.todo)))
+		}
+	}
+	return strings.Join(parts, ", ")
+}
+
+func plugins(n int) string {
+	if n == 1 {
+		return "1 Plugin"
+	}
+	return fmt.Sprintf("%d Plugins", n)
+}
+
+func pick(b bool, yes, no string) string {
+	if b {
+		return yes
+	}
+	return no
+}

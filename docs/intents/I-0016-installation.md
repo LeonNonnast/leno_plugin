@@ -14,17 +14,17 @@ tasks:
     title: leno doctor zeigt je Client, ob er da ist, woher der Marketplace kommt und welche Plugins in welcher Version installiert bzw. verfügbar sind; mit --json
     duties: [test]
     covers: [AC-04, AC-07]
-    status: open
+    status: done
   - id: T3
     title: leno install zeigt ohne --yes nur, was es tun würde; mit --yes richtet es Marketplace und Plugins in Claude Code und Codex ein, bringt sie auf den aktuellen Stand, ändert bei aktuellem Stand nichts und überspringt fehlende Clients, Mods bei Codex und Clients ohne Schreibrechte mit Meldung
     duties: [test]
     covers: [AC-01, AC-02, AC-03, AC-05, AC-07]
-    status: open
+    status: done
   - id: T4
     title: leno uninstall entfernt Plugins und Marketplace aus allen Clients, ebenfalls erst mit --yes
     duties: [test]
     covers: [AC-06, AC-07]
-    status: open
+    status: done
   - id: T5
     title: Befehle im Skill leno-cli und in cli/README beschrieben
     duties:

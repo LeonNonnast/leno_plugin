@@ -1,0 +1,202 @@
+package install
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+)
+
+func sortedKeys(m map[string]installed) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+// summarize setzt ok, Meldung und nächsten Schritt.
+func (r *Report) summarize() {
+	present, changes, problems := 0, false, false
+	var parts []string
+	for _, c := range r.Clients {
+		if c.Present {
+			present++
+		}
+		switch c.State {
+		case Changes:
+			changes = true
+		case Blocked, Conflict, Failed:
+			problems = true
+		}
+		parts = append(parts, c.Message)
+	}
+	r.OK = present > 0 && !problems
+	if present == 0 {
+		names := make([]string, 0, len(r.Clients))
+		for _, c := range r.Clients {
+			names = append(names, c.Name)
+		}
+		r.Message = fmt.Sprintf("Kein Client gefunden (%s) – nichts verändert.", strings.Join(names, ", "))
+		r.Next = "Claude Code oder Codex installieren, dann leno install"
+		return
+	}
+	var end string
+	switch {
+	case r.Command == Doctor && changes:
+		end = "Nicht alles ist aktuell."
+		r.Next = "leno install zeigt, was sich ändern würde; leno install --yes führt es aus"
+	case r.Command == Doctor:
+		end = "Das ist der Stand."
+	case changes:
+		end = "Vorschau – nichts geändert."
+		r.Next = "leno " + r.Command + " --yes"
+	case r.Applied && r.did():
+		end = "Fertig."
+	case r.Command == Uninstall:
+		end = "Nichts zu entfernen, nichts geändert."
+	default:
+		end = "Alles aktuell, nichts geändert."
+	}
+	for _, c := range r.Clients {
+		if c.State == Conflict {
+			r.Next = fmt.Sprintf("leno %s --from %s nimmt den eingetragenen Ort; oder zuerst leno uninstall --client %s --yes, dann leno %s --yes", r.Command, c.Marketplace.Source, c.Client, r.Command)
+			break
+		}
+	}
+	if problems && r.Next == "" {
+		r.Next = "die genannte Ursache beheben und leno " + r.Command + " erneut aufrufen"
+	}
+	r.end = end
+	r.Message = strings.Join(append(parts, end), " ")
+}
+
+// did meldet, ob ein Schritt ausgeführt wurde.
+func (r *Report) did() bool {
+	for _, c := range r.Clients {
+		if c.Marketplace.Done {
+			return true
+		}
+		for _, p := range c.Plugins {
+			if p.Done {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// Text ist die Ausgabe in Alltagssprache.
+func (r *Report) Text() string {
+	var b strings.Builder
+	origin := map[string]string{"option": "aus --from", "config": "aus der Nutzereinstellung", "repo": "aus diesem Repo"}[r.Marketplace.From]
+	fmt.Fprintf(&b, "Marketplace %s · %s (%s)\n", r.Marketplace.Name, r.Marketplace.Path, origin)
+	for _, c := range r.Clients {
+		b.WriteString("\n")
+		if !c.Present {
+			fmt.Fprintf(&b, "%s – nicht gefunden\n", c.Name)
+			continue
+		}
+		fmt.Fprintf(&b, "%s · %s\n", c.Name, c.ConfigDir)
+		if c.State == Blocked || (c.State == Failed && c.Marketplace.Action == DoNothing && len(c.Plugins) == 0) {
+			b.WriteString("  übersprungen (siehe unten)\n")
+			continue
+		}
+		fmt.Fprintf(&b, "  Marketplace: %s\n", r.marketLine(c))
+		for _, p := range c.Plugins {
+			fmt.Fprintf(&b, "  %s: %s\n", p.Name, r.pluginLine(p))
+		}
+	}
+	b.WriteString("\n")
+	if r.end == "" {
+		b.WriteString(r.Message + "\n")
+	}
+	for _, c := range r.Clients {
+		if r.end != "" {
+			b.WriteString(c.Message + "\n")
+		}
+	}
+	if r.end != "" {
+		b.WriteString(r.end + "\n")
+	}
+	if r.Next != "" {
+		fmt.Fprintf(&b, "→ Weiter: %s\n", r.Next)
+	}
+	return b.String()
+}
+
+func (r *Report) marketLine(c ClientReport) string {
+	m := c.Marketplace
+	switch {
+	case m.Error != "" && m.Action == AddMarketplace:
+		return "nicht eingetragen: " + m.Error
+	case m.Error != "":
+		return "nicht ausgetragen: " + m.Error
+	}
+	switch m.Action {
+	case AddMarketplace:
+		switch {
+		case r.Command == Doctor:
+			return "nicht eingetragen"
+		case m.Done:
+			return "eingetragen"
+		}
+		return "wird eingetragen"
+	case RemoveMarketplace:
+		if m.Done {
+			return "ausgetragen"
+		}
+		return "wird ausgetragen"
+	case KeepMarketplace:
+		return "eingetragen aus " + m.Source
+	}
+	return "nicht eingetragen"
+}
+
+func (r *Report) pluginLine(p PluginReport) string {
+	v := func(s string) string {
+		if s == "" {
+			return "ohne Versionsangabe"
+		}
+		return s
+	}
+	note := ""
+	if p.Note != "" {
+		note = "; " + p.Note
+	}
+	if p.Error != "" {
+		what := map[string]string{DoInstall: "nicht installiert", DoUpdate: "nicht aktualisiert", DoRemove: "nicht entfernt"}[p.Action]
+		return what + ": " + p.Error
+	}
+	if r.Command == Doctor {
+		switch p.Action {
+		case DoInstall:
+			return "nicht installiert, verfügbar: " + v(p.Available)
+		case DoUpdate:
+			return v(p.Installed) + " installiert, verfügbar: " + v(p.Available)
+		case DoSkip:
+			return "übersprungen: " + p.Note
+		}
+		return v(p.Installed) + " installiert, aktuell" + note
+	}
+	switch p.Action {
+	case DoInstall:
+		if p.Done {
+			return "installiert (" + v(p.Installed) + ")"
+		}
+		return "wird installiert (" + v(p.Available) + ")"
+	case DoUpdate:
+		if p.Done {
+			return "von " + v(p.Before) + " auf " + v(p.Installed) + " aktualisiert"
+		}
+		return "wird von " + v(p.Installed) + " auf " + v(p.Available) + " aktualisiert"
+	case DoRemove:
+		if p.Done {
+			return "entfernt"
+		}
+		return "wird entfernt (" + v(p.Installed) + ")"
+	case DoSkip:
+		return "übersprungen: " + p.Note
+	}
+	return "aktuell (" + v(p.Installed) + ")" + note
+}
