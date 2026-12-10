@@ -194,11 +194,13 @@ type step struct {
 	writes   []wfile
 	warnMode bool // leno.yaml auf mode: warn stellen
 	dropCfg  bool // leno.yaml löschen
-	commit   string
-	noVerify bool
-	fail     string
-	contains []string
-	exit0    bool // Befund erwartet, Commit trotzdem erlaubt (warn)
+	// changelog stellt changelog: in leno.yaml auf diesen Pfad.
+	changelog string
+	commit    string
+	noVerify  bool
+	fail      string
+	contains  []string
+	exit0     bool // Befund erwartet, Commit trotzdem erlaubt (warn)
 }
 
 type scenario struct {
@@ -282,6 +284,17 @@ var scenarios = []scenario{
 			w("docs/intents/I-0001-export.md", feat("done", tk{"T1", "done", "[changelog]"})), w("src/app.py", "x = 1\n"),
 		}, commit: "feat: export\n\nTask: I-0001/T1", fail: "L3"},
 		{writes: []wfile{w("CHANGELOG.md", "# Changelog\n- Export verfügbar.\n")}, commit: "feat: export\n\nTask: I-0001/T1"},
+	}},
+	// Feature changelog-view AC-08: Die Pflicht changelog folgt dem Ort aus changelog: in leno.yaml.
+	{name: "changelog_duty_follows_configured_path", steps: []step{
+		{branch: "feature/I-0001-export", changelog: "docs/HISTORY.md", writes: []wfile{
+			w("docs/intents/I-0001-export.md", feat("in_progress", tk{"T1", "in_progress", "[changelog]"})), w("src/app.py", "x = 0\n"),
+		}, commit: "feat: anfang\n\nTask: I-0001/T1"},
+		{writes: []wfile{
+			w("docs/intents/I-0001-export.md", feat("done", tk{"T1", "done", "[changelog]"})), w("src/app.py", "x = 1\n"),
+			w("CHANGELOG.md", "# Changelog\n- Export verfügbar.\n"),
+		}, commit: "feat: export\n\nTask: I-0001/T1", fail: "L3", contains: []string{"docs/HISTORY.md wurde nicht geändert."}},
+		{writes: []wfile{w("docs/HISTORY.md", "# Verlauf\n- Export verfügbar.\n")}, commit: "feat: export\n\nTask: I-0001/T1"},
 	}},
 	{name: "docs_intent_limits_scope", steps: []step{
 		{branch: "docs/I-0001-handbuch", writes: []wfile{
@@ -449,6 +462,15 @@ func play(t *testing.T, r *repo, sc scenario, assert bool) []outcome {
 		}
 		if s.dropCfg {
 			os.Remove(filepath.Join(r.path, "leno.yaml"))
+		}
+		if s.changelog != "" {
+			p := filepath.Join(r.path, "leno.yaml")
+			b, _ := os.ReadFile(p)
+			if !strings.Contains(string(b), "changelog: CHANGELOG.md") {
+				t.Fatalf("leno.yaml ohne changelog:\n%s", b)
+			}
+			os.WriteFile(p, []byte(strings.Replace(string(b), "changelog: CHANGELOG.md", "changelog: "+s.changelog, 1)), 0o644)
+			r.git("add", "leno.yaml")
 		}
 		for _, f := range s.writes {
 			r.write(f.path, f.text)

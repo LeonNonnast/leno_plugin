@@ -50,7 +50,7 @@
       "key": "findings",
       "label": "Prüfmeldungen",
       "labelOne": "Prüfmeldung",
-      "value": 42
+      "value": 44
     }
   ],
   "missing": [],
@@ -107,7 +107,7 @@
           "key": "findings",
           "label": "Prüfmeldungen",
           "labelOne": "Prüfmeldung",
-          "value": 36
+          "value": 38
         }
       ]
     },

@@ -227,6 +227,46 @@ export type FilesState = {
   flash: string[]
 }
 
+/** Ein Punkt eines Changelog-Eintrags. */
+export type ChangelogItem = { key: string; text: string; section: string; target?: Target }
+
+/** Ein Eintrag des Changelogs (`##`-Abschnitt), neueste oben. */
+export type ChangelogEntry = { key: string; title: string; items: ChangelogItem[]; target?: Target }
+
+/** Ein Commit mit Kennung und erster Zeile. */
+export type ChangelogCommit = { hash: string; subject: string }
+
+/** Commits eines Intents, die noch nicht im Changelog stehen; `intent` leer heißt „ohne Intent“. */
+export type ChangelogGroup = {
+  key: string
+  intent: string
+  title: string
+  /** false: Den Intent gibt es nicht (mehr). */
+  isKnown: boolean
+  status: string
+  count: number
+  commits: ChangelogCommit[]
+  /** Intent-Datei als Verweis im Prompt. */
+  target?: Target
+}
+
+/** Was `leno changelog --json` geliefert hat (Vertrag leno.changelog/1). */
+export type ChangelogData = {
+  /** Changelog-Datei relativ zum Repo. */
+  path: string
+  exists: boolean
+  since: ChangelogCommit | null
+  count: number
+  isLimited: boolean
+  groups: ChangelogGroup[]
+  notes: string[]
+  entries: ChangelogEntry[]
+  findings: { key: string; text: string; target?: Target }[]
+}
+
+/** Was der Reiter „Changelog“ zuletzt gelesen hat; beides, wenn ein späteres Lesen fehlschlug. */
+export type ChangelogState = { data?: ChangelogData; problem?: string }
+
 declare module 'claude-code' {
   interface PluginState {
     'project-overview': {
@@ -234,6 +274,7 @@ declare module 'claude-code' {
       files: Shaped<FilesState | null>
       place: Shaped<Place | null>
       workspace: Shaped<WorkspaceState | null>
+      changelog: Shaped<ChangelogState | null>
       /** Gewähltes Repo (Ordner) im Arbeitsordner; leer heißt „alle“. */
       repo: string
       /** Suche über der Auswahl der Repos. */

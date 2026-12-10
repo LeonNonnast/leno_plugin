@@ -22,6 +22,21 @@ var (
 	DutyKinds    = []string{"adr", "trd", "docs", "file", "test", "changelog", "concept"}
 )
 
+// statusWords: Status von Intents und Tasks in Alltagssprache, dieselben
+// Wörter wie im Mod (smr/claude-mod/hooks/model.ts).
+var statusWords = map[string]string{
+	"open": "offen", "in_progress": "in Arbeit", "done": "erledigt", "cancelled": "abgebrochen",
+	"planned": "geplant", "review": "in Prüfung",
+}
+
+// StatusWord liefert einen Status in Alltagssprache; Unbekanntes bleibt.
+func StatusWord(status string) string {
+	if w, ok := statusWords[status]; ok {
+		return w
+	}
+	return status
+}
+
 // Config ist die ausgewertete leno.yaml mit Standardwerten.
 type Config struct {
 	Mode, BaseBranch                        string

@@ -1,10 +1,10 @@
 # smr – das Projekt sichtbar machen
 
-smr zeigt, was in einem Repo ansteht: die Vorhaben (`CONCEPT.md`), Features, Entscheidungen (ADRs), die laufende Arbeit aus den Intents und die Architektur aus den Komponenten. Worum es geht, steht im [Konzept](CONCEPT.md). Erkannt und ausgelesen wird nur in `leno`; die Oberflächen zeigen die Ausgabe von `leno overview --json` bzw. `leno objects --json` an, der Mod für die Reiter Dateien und Worktrees zusätzlich `leno files --json` und `leno worktrees --json` ([Verträge](contract/README.md)).
+smr zeigt, was in einem Repo ansteht: die Vorhaben (`CONCEPT.md`), Features, Entscheidungen (ADRs), die laufende Arbeit aus den Intents und die Architektur aus den Komponenten. Worum es geht, steht im [Konzept](CONCEPT.md). Erkannt und ausgelesen wird nur in `leno`; die Oberflächen zeigen die Ausgabe von `leno overview --json` bzw. `leno objects --json` an, der Mod für die Reiter Changelog, Dateien und Worktrees zusätzlich `leno changelog --json`, `leno files --json` und `leno worktrees --json` ([Verträge](contract/README.md)).
 
 | Ordner | Inhalt |
 | --- | --- |
-| `contract/` | Form der Ausgaben von `leno`: Objekte und Startseite ([leno.objects/2, leno.overview/1](contract/README.md)), mehrere Repos ([leno.workspace/1](contract/README.md#vertrag-lenoworkspace1)), geänderte Dateien ([leno.files/1](contract/files.md)), Worktrees ([leno.worktrees/1](contract/README.md#vertrag-lenoworktrees1)) |
+| `contract/` | Form der Ausgaben von `leno`: Objekte und Startseite ([leno.objects/2, leno.overview/1](contract/README.md)), mehrere Repos ([leno.workspace/1](contract/README.md#vertrag-lenoworkspace1)), geänderte Dateien ([leno.files/1](contract/files.md)), Worktrees ([leno.worktrees/1](contract/README.md#vertrag-lenoworktrees1)), Changelog ([leno.changelog/1](contract/README.md#vertrag-lenochangelog1)) |
 | `claude-mod/` | Mod für Claude Code: Bereich „Projektübersicht“ mit Reitern neben dem Chat und Statuszeile |
 | `vscode/` | VS-Code-Ansicht „Projektübersicht“ im Explorer |
 
@@ -16,7 +16,7 @@ Beide Oberflächen brauchen `leno` ([Bauen](../cli/README.md)), z. B. aus dem Or
 claude --plugin-dir smr/claude-mod
 ```
 
-Im Chat `/project-overview` eingeben. Der Bereich hat fünf Reiter: Start, Architektur, Arbeit, Dateien, Worktrees; ← und → blättern, 1 bis 5 wählen direkt, r lädt neu.
+Im Chat `/project-overview` eingeben. Der Bereich hat sechs Reiter: Start, Architektur, Arbeit, Changelog, Dateien, Worktrees; ← und → blättern, 1 bis 6 wählen direkt, r lädt neu.
 
 ### Startseite
 
@@ -42,6 +42,10 @@ Arbeit zeigt, wie weit jedes Feature ist und was als Nächstes zu tun ist ([work
 Hat ein Eintrag keine Datei (etwa eine Prüfmeldung zum ganzen Repo), legen Klick und „bearbeiten“ seinen Text in Anführungszeichen ins Eingabefeld. Die Meldung nach „annehmen“ bleibt stehen, bis du neu lädst, den Reiter wechselst oder eine Antwort im Chat fertig ist.
 
 Was zählt und was als ungeklärter Vorschlag gilt, rechnet `leno` aus ([Vertrag](contract/README.md), „Fortschritt und offene Fragen“).
+
+### Changelog
+
+Changelog zeigt, was sich im Projekt getan hat ([changelog-view](../docs/features/F-0011-changelog-view.md)). Oben steht „Noch nicht im Changelog“: die Commits seit der letzten Änderung von `CHANGELOG.md` (ohne Merge-Commits), je Intent zusammengefasst mit Kennung, Titel, Status und Anzahl; Commits ohne Task-Zeile `Task: I-xxxx/Tn` stehen unter „ohne Intent“, eine Kennung ohne Intent-Datei mit „Intent nicht gefunden“. Ein Klick auf eine Gruppe legt einen Prompt wie „Ergänze CHANGELOG.md um I-0011 (Feature-IDs und verschachtelte Übersicht) @file:docs/intents/I-0011-feature-ids.md:1“ ins Eingabefeld; abgeschickt wird erst mit Enter. Darunter stehen die Einträge der Datei, neueste zuerst, je mit Überschrift und Punkten; ein Klick legt einen Verweis auf die Zeile ins Eingabefeld. Gibt es noch kein `CHANGELOG.md`, sagt der Reiter das, zählt die Commits seit Beginn (höchstens die letzten 200) und schlägt beim Klick vor, die Datei anzulegen. Eine andere Datei wählt `changelog:` in `leno.yaml`. Gelesen wird nur, solange der Reiter offen ist: beim Öffnen, nach jeder Antwort und mit r. Dasselbe als Text: `leno changelog`.
 
 ### Dateien
 

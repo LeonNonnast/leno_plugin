@@ -48,7 +48,9 @@ Setzt ein Intent ein Feature um, nennt er es in `feature:` mit seiner Kennung, z
 | `trd:TRD-0007` | das TRD geändert oder angelegt wurde |
 | `docs:<Pfad>` / `file:<Pfad>` | eine passende Datei geändert wurde (Glob, z. B. `docs:docs/manual/*.md`) |
 | `test` | eine Testdatei geändert wurde (`test_patterns`) |
-| `changelog` / `concept` | `CHANGELOG.md` bzw. `CONCEPT.md` geändert wurde |
+| `changelog` / `concept` | die Datei aus `changelog:` bzw. `concept:` in `leno.yaml` geändert wurde, Standard `CHANGELOG.md` bzw. `CONCEPT.md` |
+
+Ein Eintrag im Changelog ist ein `##`-Abschnitt mit Punkten, neueste oben; ein Punkt nennt den Intent, aus dem die Änderung stammt (z. B. „… (I-0011)“). Empfohlen ist die Form nach „Keep a Changelog“, Pflicht ist sie nicht (Vorschlag, offen). Was seit dem letzten Eintrag fehlt, zeigt `leno changelog` ([Befehle](../leno-cli/SKILL.md)).
 
 Beim Abschluss braucht `bugfix` einen Test. Ein `feature` erzwingt kein TRD. Dokumentationspflichten nur eintragen, wenn sich deren eigenständiger Inhalt tatsächlich ändert. `docs` darf nur Dokumentation ändern, `patch` nur Abhängigkeits- und Testdateien. `refactoring` hat keine Mindestpflicht.
 
