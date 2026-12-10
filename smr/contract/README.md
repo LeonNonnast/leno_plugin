@@ -1,6 +1,6 @@
 # Vertrag leno.objects/2
 
-Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur die Ausgabe von `leno objects --json` oder, für die Startseite, von `leno overview --json` ([unten](#vertrag-lenooverview1)). Was erkannt, ausgelesen und geprüft wird, beschreibt das Feature [Objektmodell und Befehle der CLI](../../docs/features/F-0007-object-model.md); hier steht nur die Form der Ausgabe. Golden-Tests halten sie für feste Beispiel-Repos fest: [testdata](../../cli/internal/objects/testdata/) in der CLI. Die geänderten Dateien für den Reiter „Dateien“ liefert `leno files --json` nach dem eigenen Vertrag [leno.files/1](files.md).
+Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur die Ausgabe von `leno objects --json` oder, für die Startseite, von `leno overview --json` ([unten](#vertrag-lenooverview1)). Was erkannt, ausgelesen und geprüft wird, beschreibt das Feature [Objektmodell und Befehle der CLI](../../docs/features/F-0007-object-model.md); hier steht nur die Form der Ausgabe. Golden-Tests halten sie für feste Beispiel-Repos fest: [testdata](../../cli/internal/objects/testdata/) in der CLI. Die geänderten Dateien für den Reiter „Dateien“ liefert `leno files --json` nach dem eigenen Vertrag [leno.files/1](files.md). Die Details einer Entscheidung, eines Intents oder eines Features liefert `leno show <kennung> --json` ([unten](#vertrag-lenoshow1)).
 
 Gleiche Dateien ergeben Zeichen für Zeichen dieselbe Ausgabe, auf jedem Rechner: Pfade relativ zum Repo mit `/`, keine Zeitstempel, feste Reihenfolge (Objekte nach Typ und Pfad, Beziehungen nach `from`, `kind`, `to`, Meldungen nach Datei, Zeile und Text).
 
@@ -135,3 +135,18 @@ Jeder Worktree hat:
 | `reason` | Begründung des Zustands in Alltagssprache, z. B. „Intent I-0009 ist erledigt, aber 2 offene Dateien“ |
 
 Der Mod nutzt `path` nur als Klickziel, wenn er absolut ist (`/…` oder Laufwerk wie `C:/…`), kein `..` enthält und keinen Leerraum und keine Steuerzeichen. Sonst steht die Zeile ohne Klickziel da, mit dem Hinweis, dass sie nicht klickbar ist. Ob Leerzeichen im Pfad erlaubt sein sollen, hängt an der Form des Verweises `@worktree:<ordner>` (Vorschlag, offen; siehe [Feature](../../docs/features/F-0010-worktrees-view.md)).
+
+## Vertrag leno.show/1
+
+`leno show <kennung> --json` liefert die Details einer Entscheidung (`ADR-0003`), eines Intents (`I-0001`) oder eines Features (`F-0001`, in einem Repo ohne Kennungen der Name) für den Reiter „Arbeit“ ([feature-tree](../../docs/features/F-0016-feature-tree.md)). Der Mod zeigt Details nur aus dieser Ausgabe und parst kein Markdown. Gleiche Dateien und gleiche Branchnamen ergeben Zeichen für Zeichen dieselbe Ausgabe; Pfade relativ zum Repo mit `/`. Gibt es die Kennung nicht, ist `found` `false` und der Exit-Code 1; ein falscher Aufruf endet mit 2.
+
+| Feld | Inhalt |
+| --- | --- |
+| `format` | `leno.show/1`; Regeln wie bei `leno.objects/2` |
+| `found` | `false`, wenn es kein Objekt mit dieser Kennung gibt; dann sind die übrigen Felder leer und `message` sagt warum, z. B. `ADR-0099 gibt es nicht.` |
+| `message` | Grund, wenn `found` `false` ist; sonst leer |
+| `type`, `id`, `title`, `path`, `line`, `status` | wie in `leno.objects/2`; `id` großgeschrieben, auch wenn die Eingabe klein war |
+| `sections[]` | `name`, `line`, `text`: zuerst die `##`-Abschnitte der Vorlage des Typs in ihrer Reihenfolge (Projektvorlage aus `leno.yaml` vor der eingebauten), dann weitere `##`-Abschnitte der Datei in ihrer Reihenfolge. `text` ohne Kommentare, Platzhalterzeilen der Vorlage und Hervorhebungen, Links als ihr Text, mehrere Leerzeilen als eine; leer heißt: Abschnitt ist leer oder fehlt. Fehlt er in der Datei, ist `line` 0. |
+| `intent` | nur beim Intent, sonst `null`: `kind`, `feature` (Wortlaut oder `null`), `branches[]`, `done` (erledigte Tasks), `total` (alle Tasks), `tasks[]` mit `id`, `title`, `status`, `line`, `covers[]`, `duties[]` |
+
+`branches[]` sind die lokalen Branches, deren Name die Kennung des Intents nennt, nach derselben Regel wie die Commit-Prüfung und `leno intent current` (`feature/I-0001-x` ja, `I-00011` nein), sortiert; leer heißt „kein Branch“, ebenso ohne Git. Die Oberflächen zeigen einen fehlenden oder leeren Abschnitt als „nicht beschrieben“ und sichern Texte wie oben ab.

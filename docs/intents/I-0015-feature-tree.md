@@ -2,7 +2,7 @@
 id: I-0015
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Arbeit als Baum je Feature'
-status: planned         # planned | in_progress | review | done | cancelled
+status: in_progress     # planned | in_progress | review | done | cancelled
 feature: F-0016
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -17,7 +17,7 @@ tasks:
     title: leno show <kennung> [--json] liefert Details zu Entscheidung, Intent und Feature; Vertrag leno.show/1 in smr/contract/README.md
     duties: [test, "file:smr/contract/README.md"]
     covers: [AC-11]
-    status: open
+    status: done
   - id: T3
     title: leno adr accept nennt nach dem Annehmen den nächsten Schritt (Branch mit aktivem Intent oder Basis), im Text und mit --json im Feld next; committet nie selbst
     duties: [test]
@@ -60,5 +60,5 @@ Baut auf [I-0011](I-0011-feature-ids.md) (Baum, Kennungen) und [I-0006](I-0006-w
 Reihenfolge: T2 vor T6; T3 vor T7; T4 vor T5 und T6.
 
 ## Offene Arbeitsfragen
-- Form von `leno.show/1`: ein Format für alle drei Typen mit `type`, Kopfangaben und `sections[]` (`name`, `text`, `line`), dazu je Typ Zusatzfelder (Intent: `tasks[]`, `branch`, `done`/`total`) (Vorschlag, offen).
+- Form von `leno show`: entschieden im [Vertrag leno.show/1](../../smr/contract/README.md#vertrag-lenoshow1).
 - Ob der Mod `leno show` beim Aufklappen einzeln aufruft oder die Details beim Laden für alle sichtbaren Entscheidungen und Intents holt (Vorschlag, offen: einzeln beim Aufklappen, Ergebnis bis zum nächsten Neuladen behalten).
