@@ -12,13 +12,13 @@ Nicht dazu gehören: das Einrichten in einzelnen Projekten (z. B. Leno-Prüfung 
 
 ## Akzeptanzkriterien
 
-- [ ] AC-01: Ein Befehl installiert den Marketplace mit allen Plugins für jeden vorhandenen Client (Claude Code, Codex); danach sind die Plugins im jeweiligen Client verfügbar.
-- [ ] AC-02: Derselbe Befehl bringt eine bestehende Installation auf den aktuellen Stand.
-- [ ] AC-03: Ein mehrfacher Aufruf ändert nichts, wenn schon alles aktuell ist, und richtet keinen Schaden an.
-- [ ] AC-04: Ein Befehl zeigt je Client, welche Plugins in welcher Version installiert sind.
-- [ ] AC-05: Fehlt ein Client, meldet die Installation das verständlich und richtet die übrigen trotzdem ein.
-- [ ] AC-06: Ein Befehl entfernt Marketplace und Plugins wieder aus allen Clients.
-- [ ] AC-07: Jeder Befehl meldet am Ende in Alltagssprache, was er getan hat; auf Wunsch auch maschinenlesbar.
+- AC-01: Ein Befehl installiert den Marketplace mit allen Plugins für jeden vorhandenen Client (Claude Code, Codex); danach sind die Plugins im jeweiligen Client verfügbar.
+- AC-02: Derselbe Befehl bringt eine bestehende Installation auf den aktuellen Stand.
+- AC-03: Ein mehrfacher Aufruf ändert nichts, wenn schon alles aktuell ist, und richtet keinen Schaden an.
+- AC-04: Ein Befehl zeigt je Client, welche Plugins in welcher Version installiert sind.
+- AC-05: Fehlt ein Client, meldet die Installation das verständlich und richtet die übrigen trotzdem ein.
+- AC-06: Ein Befehl entfernt Marketplace und Plugins wieder aus allen Clients.
+- AC-07: Jeder Befehl meldet am Ende in Alltagssprache, was er getan hat; auf Wunsch auch maschinenlesbar.
 
 ## Grenzfälle und Fehlerfälle
 
