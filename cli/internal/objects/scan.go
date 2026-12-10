@@ -331,10 +331,11 @@ func Scan(root string) *Index {
 			ix.Objects = append(ix.Objects, o)
 		}
 		ix.Relations = append(ix.Relations, rels...)
-		ix.Findings = append(ix.Findings, fs...)
-		// Meldungen folgen beim Filter dem Typ, der sie gefunden hat.
+		// Meldungen folgen beim Filter dem Typ, der sie gefunden hat, nicht
+		// der Datei: Dieselbe Datei (z. B. CONCEPT.md) kann ein anderer Typ lesen.
 		for _, f := range fs {
-			ix.claim(f.Path, a.Type)
+			f.typ = a.Type
+			ix.Findings = append(ix.Findings, f)
 		}
 	}
 	sort.SliceStable(ix.Objects, func(i, j int) bool {
@@ -364,15 +365,6 @@ func Scan(root string) *Index {
 	sortRelations(ix.Relations)
 	SortFindings(ix.Findings)
 	return ix
-}
-
-func (ix *Index) claim(p, typ string) {
-	for _, t := range ix.claimed[p] {
-		if t == typ {
-			return
-		}
-	}
-	ix.claimed[p] = append(ix.claimed[p], typ)
 }
 
 // references: Links einer Objektdatei auf die Datei eines anderen Objekts.

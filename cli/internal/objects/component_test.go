@@ -58,7 +58,7 @@ func TestComponentDetection(t *testing.T) {
 		ids = append(ids, id)
 	}
 	sort.Strings(ids)
-	want := "broken,docs-only,ext,lib,lib/sub,plug,tool,ui,web"
+	want := "broken,docs-only,ext,lib,lib/sub,named,plug,tool,ui,web"
 	if strings.Join(ids, ",") != want {
 		t.Errorf("Komponenten %v, erwartet %s", ids, want)
 	}
@@ -166,7 +166,7 @@ func TestComponentRelationsAndFindings(t *testing.T) {
 }
 
 // AC-08 (Daten): Clients nutzen die CLI, die CLI hat Befehle. Die Anzeige
-// „Clients (VS-Code-Ansicht, Mod) → CLI (Befehle)“ prüft der Mod an der Kopie
+// „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“ prüft der Mod an der Kopie
 // von arch.golden.json.
 func TestArchitectureLikeThisRepo(t *testing.T) {
 	ix := objects.Scan(copyTree(t, filepath.Join("testdata", "arch")))
@@ -214,5 +214,121 @@ func TestComponentJSON(t *testing.T) {
 				t.Errorf("%v: Feld %s fehlt", o["id"], k)
 			}
 		}
+	}
+}
+
+// Name: Konzepttitel, sonst Manifest, sonst Ordner; ein Konzept, das nur
+// „Konzept“ heißt, nennt keinen Namen. Ein Abhängigkeitswert, der kein String
+// ist, kostet weder Name noch Art.
+func TestComponentNameAndOddManifest(t *testing.T) {
+	ix := objects.Scan(copyTree(t, filepath.Join("testdata", "components")))
+	o := ix.Get(component.Type, "named")
+	if o == nil || o.Title != "Benannt" {
+		t.Fatalf("Name aus dem Manifest erwartet: %+v", o)
+	}
+	if f := o.Fields.(*component.Fields); f.Kind != component.Client || f.KindFrom != "manifest" {
+		t.Errorf("Art: %+v", f)
+	}
+	for _, f := range ix.Findings {
+		if strings.HasPrefix(f.Path, "named/") {
+			t.Errorf("keine Meldung erwartet: %v", f)
+		}
+	}
+}
+
+func write(t *testing.T, root string, files map[string]string) {
+	t.Helper()
+	for p, s := range files {
+		p = filepath.Join(root, filepath.FromSlash(p))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// Mod-Erkennung: hooks als Pfad mit ${CLAUDE_PLUGIN_ROOT}, als Liste oder
+// inline; Pfade außerhalb des Plugins und Symlinks aus dem Repo heraus werden
+// nicht gelesen, sondern gemeldet.
+func TestComponentPluginHooks(t *testing.T) {
+	outside := t.TempDir()
+	write(t, outside, map[string]string{"hooks.json": `{"modules": ["x.tsx"]}`})
+	root := t.TempDir()
+	mods := `{"modules": ["a.tsx"]}`
+	write(t, root, map[string]string{
+		"root/.claude-plugin/plugin.json":   `{"name": "root", "hooks": "${CLAUDE_PLUGIN_ROOT}/hooks/mod.json"}`,
+		"root/hooks/mod.json":               mods,
+		"list/.claude-plugin/plugin.json":   `{"name": "list", "hooks": ["./hooks/a.json", "./hooks/b.json"]}`,
+		"list/hooks/a.json":                 `{"hooks": {}}`,
+		"list/hooks/b.json":                 mods,
+		"inline/.claude-plugin/plugin.json": `{"name": "inline", "hooks": {"modules": ["m.tsx"]}}`,
+		"away/.claude-plugin/plugin.json":   `{"name": "away", "hooks": "../../../../../../../..` + filepath.ToSlash(outside) + `/hooks.json"}`,
+		"gone/.claude-plugin/plugin.json":   `{"name": "gone", "hooks": "./hooks/fehlt.json"}`,
+		"link/.claude-plugin/plugin.json":   `{"name": "link"}`,
+	})
+	if err := os.MkdirAll(filepath.Join(root, "link", "hooks"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(outside, "hooks.json"), filepath.Join(root, "link", "hooks", "hooks.json")); err != nil {
+		t.Skip("keine Symlinks: ", err)
+	}
+	ix := objects.Scan(root)
+	got := components(t, ix)
+	for id, want := range map[string]string{"root": "client", "list": "client", "inline": "client", "away": "plugin", "gone": "plugin", "link": "plugin"} {
+		if got[id] == nil || got[id].Kind != want {
+			t.Errorf("%s: %+v, erwartet %s", id, got[id], want)
+		}
+	}
+	var all []string
+	for _, f := range ix.Findings {
+		all = append(all, f.String())
+	}
+	s := strings.Join(all, "\n")
+	for _, w := range []string{
+		"away/.claude-plugin/plugin.json: hooks: „../",
+		"außerhalb des Plugins",
+		"gone/.claude-plugin/plugin.json: Hooks-Datei gone/hooks/fehlt.json nicht lesbar.",
+		"link/.claude-plugin/plugin.json: Hooks-Datei link/hooks/hooks.json nicht lesbar.",
+	} {
+		if !strings.Contains(s, w) {
+			t.Errorf("Meldung fehlt: %q\n%s", w, s)
+		}
+	}
+}
+
+// Filter: Meldungen folgen dem Typ, der sie gefunden hat, nicht der Datei.
+// docs/features/CONCEPT.md ist Feature (Ablage) und zugleich Konzept einer Komponente.
+func TestFilterFollowsFindingType(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, map[string]string{"docs/features/CONCEPT.md": "---\nuses: [gibtsnicht]\n---\n# Seltsam\n"})
+	ix := objects.Scan(root)
+	isComp := func(f objects.Finding) bool { return strings.Contains(f.Message, "uses:") }
+	var feat, comp int
+	for _, f := range ix.Findings {
+		if f.Path == "docs/features/CONCEPT.md" {
+			if isComp(f) {
+				comp++
+			} else {
+				feat++
+			}
+		}
+	}
+	if comp != 1 || feat == 0 {
+		t.Fatalf("Ausgangslage: %d Komponenten-, %d Feature-Meldungen: %v", comp, feat, ix.Findings)
+	}
+	for _, f := range ix.Filter(component.Type).Findings {
+		if !isComp(f) {
+			t.Errorf("fremde Meldung bei component: %v", f)
+		}
+	}
+	for _, f := range ix.Filter("feature").Findings {
+		if isComp(f) {
+			t.Errorf("Komponenten-Meldung bei feature: %v", f)
+		}
+	}
+	if n := len(ix.Filter("feature").Findings); n != feat {
+		t.Errorf("%d von %d Feature-Meldungen", n, feat)
 	}
 }

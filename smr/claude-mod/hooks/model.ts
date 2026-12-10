@@ -32,9 +32,10 @@ export interface Item {
   story: string
   criteria: Criterion[]
   tasks: Task[]
-  /** Komponente: Art (client, cli, plugin, other), umgebende Komponente (ID), Kinder. */
+  /** Komponente: Art (client, cli, plugin, other), umgebende Komponente (ID), Manifest, Kinder. */
   kind: string
   parent: string
+  manifest: string
   children: Child[]
 }
 
@@ -119,6 +120,7 @@ export function parseObjects(text: string): ParseResult {
       tasks: arr(o.tasks).filter(isObj).map(t => ({ id: str(t.id), title: str(t.title), status: str(t.status), line: num(t.line) })),
       kind: type === 'component' ? str(o.kind) : '',
       parent: type === 'component' ? str(o.parent) : '',
+      manifest: type === 'component' ? str(o.manifest) : '',
       children:
         type === 'component'
           ? arr(o.children).filter(isObj).map(c => ({ name: str(c.name), part: str(c.part), path: safePath(c.path), component: str(c.component) })).filter(c => c.name)
@@ -354,11 +356,15 @@ export function architectureOf(o: Objects): Architecture | undefined {
       ...(ch.component && keys.has(`component:${ch.component}`) ? { opens: `component:${ch.component}` } : {}),
       ...(ch.path ? { target: { path: ch.path, line: 1 } } : {}),
     }))
+    const kind = c.kind || 'other'
     return {
       key,
       name: c.title,
-      kind: c.kind || 'other',
+      kind,
       parent: c.parent && keys.has(`component:${c.parent}`) ? `component:${c.parent}` : '',
+      // Ein Ordner ohne eigene Art und ohne Manifest, der nur andere Komponenten umfasst
+      // (z. B. smr), ist Rahmen und bildet oben keine eigene Gruppe (Vorschlag, offen).
+      frame: kind === 'other' && !c.manifest && parts.length > 0 && parts.every(p => p.part === 'component'),
       parts,
       uses: [...new Set(uses.filter(r => r.from === key).map(r => r.to))],
       ...(c.path ? { target: { path: c.path, line: c.line } } : {}),
@@ -411,7 +417,8 @@ const groupNote = (cs: ArchComponent[]) => {
   if (cs.length !== 1) return cs.map(c => c.name).join(', ')
   const c = cs[0]!
   const kinds = [...new Set(c.parts.map(p => p.part))]
-  if (kinds.length === 1 && PART[kinds[0]!]) return PART[kinds[0]!]!.many
+  const p = kinds.length === 1 ? PART[kinds[0]!] : undefined
+  if (p) return c.parts.length === 1 ? p.one : p.many
   return c.name
 }
 
@@ -440,22 +447,39 @@ export function archLevel(a: Architecture | undefined, path: readonly string[]):
   if (open) return openedLevel(byKey.get(open)!, a, byKey)
   if (a.components.length === 0) return { opened: '', upper: [], lower: [], hint: ARCH_NONE }
 
-  // Oben: alle Komponenten nach Art. Ein Ordner ohne eigene Art, der nur andere Komponenten
-  // umfasst (z. B. smr), ist Rahmen, keine eigene Gruppe (Vorschlag, offen).
-  const hasSub = new Set(a.components.map(c => c.parent).filter(Boolean))
-  const shown = a.components.filter(c => !(c.kind === 'other' && hasSub.has(c.key)))
+  // Oben: die Komponenten, die direkt im Repo oder nur in Rahmen liegen, nach Art. Rahmen bilden
+  // keine eigene Gruppe; Komponenten in einer sichtbaren Komponente stehen erst, wenn man sie öffnet.
+  const underFrames = (k: string): boolean => {
+    if (!k) return true
+    const p = byKey.get(k)
+    return !!p && p.frame && underFrames(p.parent)
+  }
+  const shown = a.components.filter(c => !c.frame && underFrames(c.parent))
+  const isShown = new Set(shown.map(c => c.key))
   const kinds = [...new Set(shown.map(c => c.kind))].sort((x, y) => kindRank(x) - kindRank(y) || x.localeCompare(y))
-  const groupOf = new Map(shown.map(c => [c.key, c.kind]))
+  // Wofür eine Komponente oben steht: sich selbst, ein Rahmen für seine Komponenten, eine
+  // verschachtelte Komponente für die sichtbare, in der sie liegt.
+  const standsFor = (k: string, seen = new Set<string>()): string[] => {
+    if (isShown.has(k)) return [k]
+    const c = byKey.get(k)
+    if (!c || seen.has(k)) return []
+    seen.add(k)
+    if (c.frame) return c.parts.flatMap(p => (p.opens ? standsFor(p.opens, seen) : []))
+    return c.parent ? standsFor(c.parent, seen) : []
+  }
   const label = (k: string) => {
     const cs = shown.filter(c => c.kind === k)
     return `${kindGroup(k)} (${groupNote(cs)})`
   }
   const arrows: [string, string][] = []
-  for (const c of shown) {
-    for (const t of c.uses) {
-      const to = groupOf.get(t)
-      if (to === undefined || to === c.kind) continue
-      if (!arrows.some(([f, x]) => f === c.kind && x === to)) arrows.push([c.kind, to])
+  for (const c of a.components) {
+    for (const from of standsFor(c.key)) {
+      const f = byKey.get(from)!.kind
+      for (const t of c.uses.flatMap(u => standsFor(u))) {
+        const to = byKey.get(t)!.kind
+        if (to === f) continue
+        if (!arrows.some(([x, y]) => x === f && y === to)) arrows.push([f, to])
+      }
     }
   }
   arrows.sort((x, y) => kindRank(x[0]) - kindRank(y[0]) || kindRank(x[1]) - kindRank(y[1]))
@@ -504,10 +528,18 @@ function openedLevel(c: ArchComponent, a: Architecture, byKey: Map<string, ArchC
 
 /** Weg nach dem Öffnen: nur Komponenten mit Teilen; sonst bleibt alles, wie es ist. */
 export function archOpen(a: Architecture | undefined, path: readonly string[], key: string): string[] {
+  const keys = new Set((a?.components ?? []).map(c => c.key))
+  const kept = path.filter(k => keys.has(k))
   const c = a?.components.find(x => x.key === key)
-  if (!c || c.parts.length === 0) return [...path]
-  return [...path, key]
+  if (!c || c.parts.length === 0) return kept
+  return [...kept, key]
 }
 
-/** Weg nach „zurück“: auf der obersten Ebene bleibt er leer. */
-export const archBack = (path: readonly string[]): string[] => path.slice(0, -1)
+/**
+ * Weg nach „zurück“: auf der obersten Ebene bleibt er leer. Komponenten, die es nach dem
+ * Neu laden nicht mehr gibt, fallen vorher weg, damit jedes Zurück sichtbar wirkt.
+ */
+export const archBack = (a: Architecture | undefined, path: readonly string[]): string[] => {
+  const keys = new Set((a?.components ?? []).map(c => c.key))
+  return path.filter(k => keys.has(k)).slice(0, -1)
+}

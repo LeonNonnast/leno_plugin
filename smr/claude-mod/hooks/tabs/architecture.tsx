@@ -1,7 +1,8 @@
 // Reiter „Architektur“ (Feature architecture-view): immer genau zwei Ebenen. Oben die Gruppen nach
 // Art mit Pfeilen für ihre Beziehungen, darunter je Gruppe ihre Komponenten, bei nur einer Komponente
 // deren Teile. Eine Komponente mit Teilen lässt sich öffnen (Enter oder Klick); sie steht dann oben,
-// ihre Teile darunter. Zurück führt Backspace oder „zurück“ zur vorigen Ansicht.
+// ihre Teile darunter. Zurück führt Backspace oder „zurück“ zur vorigen Ansicht. Ein Klick auf
+// einen Eintrag ohne › (oder auf die oberste Zeile) legt einen Verweis auf seine Datei ins Eingabefeld.
 
 import { archLevel } from '../model'
 import type { Tab } from './tab'
@@ -46,8 +47,16 @@ export const architecture: Tab = {
                 </Text>
               )
               const opens = en.opens
-              return opens ? (
-                <Button key={`arch-${en.key}`} plain onPress={() => arch.open(opens)}>
+              const t = en.target
+              if (opens) {
+                return (
+                  <Button key={`arch-${en.key}`} plain onPress={() => arch.open(opens)}>
+                    {line}
+                  </Button>
+                )
+              }
+              return t ? (
+                <Button key={`arch-${en.key}`} plain onPress={() => toChat(t)}>
                   {line}
                 </Button>
               ) : (
@@ -61,8 +70,8 @@ export const architecture: Tab = {
         ) : null}
         <Text dimColor>
           {level.opened
-            ? 'Enter oder Klick öffnet einen Teil mit ›; Backspace oder z geht zurück. Klick auf die oberste Zeile legt einen Verweis ins Eingabefeld.'
-            : 'Enter oder Klick öffnet eine Komponente mit ›.'}
+            ? 'Enter oder Klick öffnet einen Teil mit ›; Backspace oder z geht zurück. Klick auf die oberste Zeile oder einen Teil ohne › legt einen Verweis ins Eingabefeld.'
+            : 'Enter oder Klick öffnet eine Komponente mit ›. Klick auf einen Eintrag ohne › legt einen Verweis ins Eingabefeld.'}
         </Text>
       </Box>
     )

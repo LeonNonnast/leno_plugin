@@ -10,6 +10,7 @@ package component
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -100,6 +101,7 @@ type comp struct {
 	uses      []use  // uses: aus dem Konzept
 	kindLine  int
 	kindValue string
+	hints     []objects.Finding // Hinweise beim Lesen der Manifeste
 }
 
 type dep struct {
@@ -181,12 +183,35 @@ func isFile(p string) bool {
 	return err == nil && st.Mode().IsRegular()
 }
 
+// errOutside: Die Datei liegt (über einen Symlink) außerhalb des Repos. Das
+// Ergebnis soll auf jedem Rechner dasselbe sein, deshalb wird sie nicht gelesen.
+var errOutside = errors.New("liegt außerhalb des Repos")
+
 func readText(root, rel string) (string, error) {
-	b, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
+	p := filepath.Join(root, filepath.FromSlash(rel))
+	if !inside(root, p) {
+		return "", errOutside
+	}
+	b, err := os.ReadFile(p)
 	if err != nil {
 		return "", err
 	}
 	return pytext.UniversalNewlines(pytext.TrimBOM(string(b))), nil
+}
+
+// inside: p liegt nach Auflösen aller Symlinks unter root. Gibt es p nicht,
+// zählt der Pfad selbst (das Lesen scheitert dann ohnehin).
+func inside(root, p string) bool {
+	r, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		r = root
+	}
+	q, err := filepath.EvalSymlinks(p)
+	if err != nil {
+		q = p
+	}
+	rel, err := filepath.Rel(r, q)
+	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
 var conceptSuffix = regexp.MustCompile(`^(.*?)\s*[–—-]\s*Konzept$`)
@@ -194,12 +219,21 @@ var conceptSuffix = regexp.MustCompile(`^(.*?)\s*[–—-]\s*Konzept$`)
 // ConceptTitle ist der Titel eines Konzepts: die erste „# “-Überschrift ohne
 // „– Konzept“; lautet sie nur „Konzept“, der Ordnername (Feature overview-start).
 func ConceptTitle(title, dir string) string {
+	if t := conceptName(title); t != "" {
+		return t
+	}
+	return path.Base(dir)
+}
+
+// conceptName ist der Name aus der Überschrift eines Konzepts; leer, wenn sie
+// nur „Konzept“ lautet. Dann gilt der Name aus dem Manifest, sonst der Ordner.
+func conceptName(title string) string {
 	t := strings.TrimSpace(title)
 	if m := conceptSuffix.FindStringSubmatch(t); m != nil {
 		t = strings.TrimSpace(m[1])
 	}
-	if t == "" || t == "Konzept" {
-		return path.Base(dir)
+	if t == "Konzept" {
+		return ""
 	}
 	return t
 }
@@ -219,8 +253,8 @@ func read(root string, c *comp) []objects.Finding {
 			out = append(out, objects.Finding{Path: c.concept, Kind: objects.Error, Message: "Konzept nicht lesbar."})
 		} else {
 			d := objects.ParseDoc(text)
-			if d.Title != "" {
-				title, titleLine = ConceptTitle(d.Title, c.dir), d.TitleAt
+			if t := conceptName(d.Title); t != "" {
+				title, titleLine = t, d.TitleAt
 			}
 			out = append(out, c.header(text)...)
 		}
@@ -229,6 +263,8 @@ func read(root string, c *comp) []objects.Finding {
 	for i, m := range c.manifests {
 		kind, fs := c.manifest(root, m)
 		out = append(out, fs...)
+		out = append(out, c.hints...)
+		c.hints = nil
 		if i == 0 {
 			p := m
 			f.Manifest = &p
@@ -380,34 +416,30 @@ func (c *comp) manifest(root, rel string) (string, []objects.Finding) {
 			return "", bad(err)
 		}
 		c.setName(m.Name)
-		hooks := path.Join(c.dir, "hooks", "hooks.json")
-		if s, ok := m.Hooks.(string); ok && s != "" {
-			hooks = path.Join(c.dir, s)
-		}
-		if hasModules(root, hooks) {
+		if c.mod(root, rel, m.Hooks) {
 			return Client, nil
 		}
 		return Plugin, nil
 	case "package.json":
-		var m struct {
-			Name        string            `json:"name"`
-			DisplayName string            `json:"displayName"`
-			Engines     map[string]any    `json:"engines"`
-			Deps        map[string]string `json:"dependencies"`
-			Dev         map[string]string `json:"devDependencies"`
-			Peer        map[string]string `json:"peerDependencies"`
-			Optional    map[string]string `json:"optionalDependencies"`
-		}
+		// Jedes Feld für sich: Ein Wert vom falschen Typ (npm warnt dort nur)
+		// soll weder Name noch engines.vscode kosten.
+		var m map[string]json.RawMessage
 		if err := json.Unmarshal([]byte(text), &m); err != nil {
 			return "", bad(err)
 		}
-		c.pkgName = m.Name
-		if m.DisplayName != "" {
-			c.setName(m.DisplayName)
+		str := func(k string) string {
+			var s string
+			_ = json.Unmarshal(m[k], &s)
+			return strings.TrimSpace(s)
 		}
-		c.setName(m.Name)
-		for _, deps := range []map[string]string{m.Deps, m.Dev, m.Peer, m.Optional} {
-			for name, v := range deps {
+		c.pkgName = str("name")
+		c.setName(str("displayName"))
+		c.setName(c.pkgName)
+		for _, k := range []string{"dependencies", "devDependencies", "peerDependencies", "optionalDependencies"} {
+			var deps map[string]any
+			_ = json.Unmarshal(m[k], &deps)
+			for name, x := range deps {
+				v, _ := x.(string)
 				d := dep{pkg: name}
 				for _, pre := range []string{"file:", "link:"} {
 					if strings.HasPrefix(v, pre) {
@@ -417,7 +449,9 @@ func (c *comp) manifest(root, rel string) (string, []objects.Finding) {
 				c.deps = append(c.deps, d)
 			}
 		}
-		if v, ok := m.Engines["vscode"].(string); ok && v != "" {
+		var engines map[string]any
+		_ = json.Unmarshal(m["engines"], &engines)
+		if v, ok := engines["vscode"].(string); ok && v != "" {
 			return Client, nil
 		}
 		return "", nil
@@ -437,18 +471,76 @@ func (c *comp) setName(n string) {
 	}
 }
 
-// hasModules: Die Hooks-Datei eines Plugins lädt Module für die Oberfläche
-// (Mod). Woran ein Mod verlässlich erkennbar ist, ist offen; Vorschlag: der
-// Schlüssel modules mit mindestens einem Eintrag.
-func hasModules(root, rel string) bool {
-	text, err := readText(root, rel)
-	if err != nil {
+// pluginRoot steht in plugin.json für den Ordner des Plugins.
+const pluginRoot = "${CLAUDE_PLUGIN_ROOT}"
+
+// mod: Die Hooks eines Plugins laden Module für die Oberfläche (Mod). Woran
+// ein Mod verlässlich erkennbar ist, ist offen; Vorschlag: der Schlüssel
+// modules mit mindestens einem Eintrag (ADR-0006). hooks in plugin.json ist
+// ein Pfad, eine Liste von Pfaden oder die Hooks selbst; ohne Angabe gilt
+// hooks/hooks.json. Pfade außerhalb des Plugins oder nicht lesbare Angaben
+// ergeben einen Hinweis; das Plugin gilt dann als plugin.
+func (c *comp) mod(root, manifest string, hooks any) bool {
+	hint := func(msg string) {
+		c.hints = append(c.hints, objects.Finding{Path: manifest, Kind: objects.Hint, Message: msg + " Die Art gilt als „plugin“, solange nichts anderes erkennbar ist."})
+	}
+	var files []string
+	switch h := hooks.(type) {
+	case nil:
+		def := path.Join(c.dir, "hooks", "hooks.json")
+		return isFile(filepath.Join(root, filepath.FromSlash(def))) && modules(root, def, hint)
+	case map[string]any:
+		return hasModules(h)
+	case string:
+		files = []string{h}
+	case []any:
+		for _, x := range h {
+			s, ok := x.(string)
+			if !ok {
+				hint("hooks: enthält einen Eintrag, der kein Pfad ist.")
+				continue
+			}
+			files = append(files, s)
+		}
+	default:
+		hint("hooks: ist weder Pfad noch Liste noch Hooks.")
 		return false
 	}
-	var m struct {
-		Modules []any `json:"modules"`
+	for _, s := range files {
+		s = strings.TrimSpace(s)
+		if strings.HasPrefix(s, pluginRoot) {
+			s = "." + strings.TrimPrefix(s, pluginRoot)
+		}
+		rel := path.Clean(path.Join(c.dir, s))
+		if s == "" || path.IsAbs(s) || (rel != c.dir && !strings.HasPrefix(rel, c.dir+"/")) {
+			hint(fmt.Sprintf("hooks: „%s“ liegt außerhalb des Plugins und wird nicht gelesen.", s))
+			continue
+		}
+		if modules(root, rel, hint) {
+			return true
+		}
 	}
-	return json.Unmarshal([]byte(text), &m) == nil && len(m.Modules) > 0
+	return false
+}
+
+// modules liest eine Hooks-Datei und meldet, wenn sie nicht lesbar ist.
+func modules(root, rel string, hint func(string)) bool {
+	text, err := readText(root, rel)
+	if err != nil {
+		hint(fmt.Sprintf("Hooks-Datei %s nicht lesbar.", rel))
+		return false
+	}
+	var m map[string]any
+	if err := json.Unmarshal([]byte(text), &m); err != nil {
+		hint(fmt.Sprintf("Hooks-Datei %s nicht lesbar: %v.", rel, err))
+		return false
+	}
+	return hasModules(m)
+}
+
+func hasModules(m map[string]any) bool {
+	l, ok := m["modules"].([]any)
+	return ok && len(l) > 0
 }
 
 var (

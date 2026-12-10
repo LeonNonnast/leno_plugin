@@ -8,7 +8,7 @@
   ],
   "counts": {
     "adr": 0,
-    "component": 9,
+    "component": 10,
     "feature": 0,
     "intent": 0,
     "findings": 7
@@ -101,6 +101,20 @@
       "concept": "lib/sub/CONCEPT.md",
       "manifest": null,
       "parent": "lib",
+      "children": []
+    },
+    {
+      "type": "component",
+      "id": "named",
+      "title": "Benannt",
+      "path": "named/CONCEPT.md",
+      "line": 1,
+      "kind": "client",
+      "kindFrom": "manifest",
+      "dir": "named",
+      "concept": "named/CONCEPT.md",
+      "manifest": "named/package.json",
+      "parent": null,
       "children": []
     },
     {

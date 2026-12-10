@@ -1,14 +1,14 @@
 # Feature: Architektur in zwei Ebenen
 
 ## Verhalten und Nutzen
-Als jemand, der ein Repo verstehen will, sehe ich seine Architektur immer in genau zwei Ebenen, z. B. „Clients (VS-Code-Ansicht, Mod) → CLI (Befehle)“, und kann eine Ebene tiefer oder zurück gehen. So bleibt das Bild überschaubar, egal wie groß das Repo ist. Problem und Richtung: [CONCEPT.md](../../CONCEPT.md), Funktionen „Verstehen“ und „Zeigen“; abgeleitet wird nach „Ableiten vor Erfassen“.
+Als jemand, der ein Repo verstehen will, sehe ich seine Architektur immer in genau zwei Ebenen, z. B. „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“, und kann eine Ebene tiefer oder zurück gehen. So bleibt das Bild überschaubar, egal wie groß das Repo ist. Problem und Richtung: [CONCEPT.md](../../CONCEPT.md), Funktionen „Verstehen“ und „Zeigen“; abgeleitet wird nach „Ableiten vor Erfassen“.
 
 ## Umfang und Grenzen
 
 ### Darstellung
 Der Reiter „Architektur“ zeigt zwei Ebenen. Oben stehen die Komponenten des Repos, gruppiert nach ihrer Art (z. B. Clients, CLI, Plugins), mit Pfeilen für die Beziehungen zwischen den Gruppen; darunter je Gruppe ihre Komponenten. Besteht eine Gruppe aus nur einer Komponente, stehen darunter deren Kinder (z. B. CLI → Befehle).
 
-Ein Ordner ohne eigene Art, der nur andere Komponenten umfasst (z. B. `smr/` um Mod und VS-Code-Ansicht), ist Rahmen und bildet oben keine eigene Gruppe (Vorschlag, offen).
+Ein Ordner ohne eigene Art und ohne Manifest, der nur andere Komponenten umfasst (z. B. `smr/` um Mod und VS-Code-Ansicht), ist Rahmen und bildet oben keine eigene Gruppe; seine Komponenten stehen oben, und eine Beziehung auf ihn gilt für sie. Eine Komponente, die in einer anderen sichtbaren Komponente liegt, erscheint erst, wenn diese geöffnet wird (Vorschlag, offen).
 
 Eine Komponente lässt sich auswählen und öffnen; sie steht dann oben, ihre Kinder darunter. Zurück geht es zur vorigen Ansicht. Tasten (Vorschlag, offen): Enter öffnet, Backspace geht zurück.
 
@@ -39,7 +39,7 @@ Nicht dazu gehören: Abhängigkeiten zu Fremdpaketen, Diagramme als Bild, mehr a
 - AC-05: Beziehungen aus Manifesten erscheinen ohne zusätzliche Angabe; `uses:` im Konzeptkopf ergänzt nur, was sich nicht ableiten lässt.
 - AC-06: Eine `uses:`-Angabe auf eine unbekannte Komponente erscheint als Prüfmeldung mit Datei und Zeile.
 - AC-07: `leno objects --type component --json` liefert Komponenten mit Art, Kindern und Beziehungen.
-- AC-08: In diesem Repo zeigt die oberste Ebene „Clients (VS-Code-Ansicht, Mod) → CLI (Befehle)“.
+- AC-08: In diesem Repo zeigt die oberste Ebene „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“.
 
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |

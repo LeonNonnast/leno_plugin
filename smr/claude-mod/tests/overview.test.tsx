@@ -12,6 +12,8 @@ import { TABS, stepTab } from '../hooks/tabs'
 import { GOLDEN } from './golden'
 // Ausgabe von leno für ein Beispiel-Repo wie dieses (Clients, CLI, smr als Rahmen); Kopie von arch.golden.json.
 import { ARCH_GOLDEN } from './golden-arch'
+// Ausgabe von leno für das Beispiel-Repo mit Grenzfällen (cli/internal/objects/testdata/components).
+import { COMPONENTS_GOLDEN } from './golden-components'
 
 const ROOT = '/repo'
 
@@ -313,7 +315,7 @@ test('Neu laden: ein Lauf zur Zeit, das jüngste Ergebnis gewinnt, Wurzel nur ei
 
 const comp = (id: string, title: string, kind: string, children: object[] = [], parent: string | null = null) => ({
   type: 'component', id, title, path: `${id}/CONCEPT.md`, line: 1, kind, kindFrom: 'concept', dir: id,
-  concept: `${id}/CONCEPT.md`, manifest: null, parent, children,
+  concept: `${id}/CONCEPT.md`, manifest: kind === 'other' ? null : `${id}/package.json`, parent, children,
 })
 const cmd = (name: string) => ({ name, part: 'command', path: `cli/cmd/leno/cmd_${name}.go`, component: null })
 
@@ -350,12 +352,12 @@ test('Architektur: in diesem Repo „Clients (…) → CLI (Befehle)“ (AC-08, 
 test('Architektur: immer genau zwei Ebenen, nach Art gruppiert, Kreis ohne Absturz (AC-01, AC-04)', () => {
   const a = archOf(ARCH)!
   const top = archLevel(a, [])
+  // „Teil“ liegt im Mod und steht erst, wenn man den Mod öffnet.
   expect(top.upper.map(u => u.text)).toEqual([
     'Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)',
     'CLI (Befehle) → Clients (Mod, VS-Code-Ansicht)',
-    'Sonstiges (Befehle)',
   ])
-  expect(top.lower.map(s => s.title)).toEqual(['Clients', 'CLI · leno', 'Sonstiges · Teil'])
+  expect(top.lower.map(s => s.title)).toEqual(['Clients', 'CLI · leno'])
   expect(top.lower[0]!.entries.map(e => [e.text, e.note, e.opens ?? ''])).toEqual([
     ['Mod', '1 Komponente', 'component:smr/claude-mod'],
     ['VS-Code-Ansicht', ARCH_NO_PARTS, ''],
@@ -376,16 +378,55 @@ test('Architektur: öffnen und zurück (AC-02); ohne Teile bleibt Öffnen wirkun
   expect(l.lower[0]!.entries.map(e => [e.text, e.note, e.opens ?? ''])).toEqual([['Teil', 'Sonstiges · 1 Befehl', 'component:smr/claude-mod/part']])
   path = archOpen(a, path, 'component:smr/claude-mod/part')
   expect(archLevel(a, path).upper[0]!.text).toBe('Teil (Sonstiges)')
-  path = archBack(path)
+  path = archBack(a, path)
   expect(archLevel(a, path).opened).toBe('component:smr/claude-mod')
-  path = archBack(path)
+  path = archBack(a, path)
   expect(archLevel(a, path).opened).toBe('')
   // Oberste Ebene, zurück: bleibt.
-  expect(archBack(path)).toEqual([])
+  expect(archBack(a, path)).toEqual([])
+  // Ein gemerkter Weg mit einer Komponente, die es nach dem Neu laden nicht mehr gibt: Das erste
+  // Zurück wirkt sichtbar.
+  expect(archBack(a, ['component:smr/claude-mod', 'component:weg'])).toEqual([])
+  expect(archOpen(a, ['component:weg'], 'component:smr/claude-mod')).toEqual(['component:smr/claude-mod'])
   // Ohne Teile: nichts passiert.
   expect(archOpen(a, [], 'component:smr/vscode')).toEqual([])
   // Eine Komponente, die es nach dem Neu laden nicht mehr gibt, fällt weg.
   expect(archLevel(a, ['component:weg']).opened).toBe('')
+})
+
+test('Architektur: Grenzfälle aus leno (Komponente mit Unterkomponente, Rahmen, Einzahl)', () => {
+  const a = archOf(COMPONENTS_GOLDEN)!
+  const top = archLevel(a, [])
+  const clients = 'Clients (ext, Benannt, Web)'
+  const other = 'Sonstiges (broken, docs-only, lib, Oberflächenbausteine)'
+  // lib hat eigene Pakete und ist deshalb kein Rahmen; Unterteil liegt in lib und steht nicht oben.
+  expect(top.upper.map(u => u.text)).toEqual([
+    `${clients} → ${other}`,
+    `CLI (Programm) → ${other}`,
+    `${other} → ${clients}`,
+    'Plugins (plug)',
+  ])
+  expect(top.lower.map(s => s.title)).toEqual(['Clients', 'CLI · Werkzeug', 'Plugins · plug', 'Sonstiges'])
+  expect(top.lower[1]!.entries.map(e => [e.text, e.note, e.target?.path])).toEqual([['tool', 'Programm', 'tool/cmd/tool/main.go']])
+  expect(top.lower[3]!.entries.map(e => [e.text, e.opens ?? ''])).toEqual([
+    ['broken', ''],
+    ['docs-only', ''],
+    ['lib', 'component:lib'],
+    ['Oberflächenbausteine', ''],
+  ])
+  const lib = archLevel(a, archOpen(a, [], 'component:lib'))
+  expect(lib.lower[0]!.entries.map(e => e.text)).toEqual(['Unterteil', 'lib', 'a'])
+  // Ein Rahmen, auf den eine Beziehung zeigt, steht für seine Komponenten.
+  const framed = archOf({
+    ...ARCH,
+    objects: [...ARCH.objects.filter(o => o.id !== 'smr/claude-mod/part').map(o => (o.id.startsWith('smr/') ? { ...o, parent: 'smr' } : o)),
+      comp('smr', 'smr', 'other', [
+        { name: 'Mod', part: 'component', path: 'smr/claude-mod/CONCEPT.md', component: 'smr/claude-mod' },
+        { name: 'VS-Code-Ansicht', part: 'component', path: 'smr/vscode/CONCEPT.md', component: 'smr/vscode' },
+      ])],
+    relations: [{ kind: 'uses', from: 'component:cli', to: 'component:smr' }],
+  })!
+  expect(archLevel(framed, []).upper.map(u => u.text)).toEqual(['CLI (Befehle) → Clients (Mod, VS-Code-Ansicht)'])
 })
 
 test('Architektur: keine Komponenten oder leno ohne Komponenten ergibt einen Hinweis', () => {
@@ -405,8 +446,13 @@ test('Reiter Architektur: öffnen per Klick, zurück mit „zurück“', async (
   expect(await ui.find({ type: 'Text', text: /^Clients \(Mod, VS-Code-Ansicht\) → CLI \(Befehle\)$/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /^CLI · leno$/ })).toBeDefined()
   expect(await ui.find({ key: 'arch-back' })).toBeUndefined()
-  // Ohne Teile kein Knopf zum Öffnen.
-  expect(await ui.find({ type: 'Button', key: 'arch-component:smr/vscode' })).toBeUndefined()
+  // Ein Befehl legt einen Verweis auf seine Datei ins Eingabefeld.
+  await ui.press({ key: 'arch-component:cli#0' })
+  expect(fills).toEqual([' @file:cli/cmd/leno/cmd_objects.go:1 '])
+  // Ohne Teile kein Öffnen: ein Klick legt den Verweis auf das Konzept ab.
+  await ui.press({ key: 'arch-component:smr/vscode' })
+  expect(fills.at(-1)).toContain('@file:smr/vscode/CONCEPT.md:1')
+  expect(await ui.find({ key: 'arch-back' })).toBeUndefined()
 
   await ui.press({ key: 'arch-component:smr/claude-mod' })
   expect(await ui.find({ type: 'Text', text: /^Mod \(Client\)$/ })).toBeDefined()
@@ -417,7 +463,7 @@ test('Reiter Architektur: öffnen per Klick, zurück mit „zurück“', async (
   await ui.press({ key: 'arch-back' })
   expect(await ui.find({ type: 'Text', text: /^Mod \(Client\)$/ })).toBeDefined()
   await ui.press({ key: 'arch-up-open:component:smr/claude-mod' })
-  expect(fills).toEqual([' @file:smr/claude-mod/CONCEPT.md:1 '])
+  expect(fills.at(-1)).toContain('@file:smr/claude-mod/CONCEPT.md:1')
   await ui.press({ key: 'arch-back' })
   expect(await ui.find({ type: 'Text', text: /^Clients \(Mod, VS-Code-Ansicht\) → CLI \(Befehle\)$/ })).toBeDefined()
   expect(await ui.find({ key: 'arch-back' })).toBeUndefined()

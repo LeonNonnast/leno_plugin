@@ -131,7 +131,8 @@ export const register: Register = on => {
   // Backspace geht im Reiter Architektur eine Ebene zurück; oben bleibt alles, wie es ist.
   on('ui.key', { component: 'Pane', requestId: PANE, key: 'backspace' }, async ($, e, next) => {
     if (TABS[wrap(await read($, tabAtom))]?.key !== 'architecture') return next(e)
-    await update($, archAtom, p => archBack(p))
+    const now = await read($, loaded)
+    await update($, archAtom, p => archBack(now?.view?.architecture, p))
     return {}
   })
 
@@ -167,7 +168,7 @@ export const register: Register = on => {
           arch: {
             path: await read($, archAtom),
             open: key => void update($, archAtom, p => archOpen(v.architecture, p, key)),
-            back: () => void update($, archAtom, p => archBack(p)),
+            back: () => void update($, archAtom, p => archBack(v.architecture, p)),
           },
         })}
         <Box flexDirection="row" gap={2} marginTop={1}>

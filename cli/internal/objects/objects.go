@@ -31,6 +31,9 @@ type Finding struct {
 	Line    int
 	Kind    string
 	Message string
+	// typ ist der Typ, dessen Adapter die Meldung selbst gefunden hat
+	// (Discover); leer, wenn sie der Datei folgt. Steht nicht im JSON.
+	typ string
 }
 
 // Object ist ein ausgelesenes Objekt. Fields hält die Angaben des Typs; es

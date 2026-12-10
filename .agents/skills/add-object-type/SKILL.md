@@ -22,7 +22,7 @@ Vor dem Schreiben mit der Person klären:
 Der Reihe nach abhaken:
 
 - [ ] **Feature und Intent** in `docs/`: Feature nach [leno-core-function](../../../leno-guide/skills/leno-core-function/SKILL.md) mit einem `###`-Abschnitt „Objekttyp … (`<typ-id>`)“ unter „Umfang und Grenzen“ (Erkennen, Auslesen, Prüfen, Erzeugen, Darstellen), dazu ein Intent nach [leno-intent](../../../leno-guide/skills/leno-intent/SKILL.md).
-- [ ] **CLI-Adapter** unter `cli/internal/objects/<typ>/`: ein `objects.Adapter` mit Erkennen (`Configured`, `Convention`), Auslesen (`Read`), Prüfen (Meldungen aus `Read`, Bezüge in `Link`) und Erzeugen (`New` mit `template.md` per `go:embed`); eingebunden mit einer Zeile in `cli/internal/objects/all/all.go`. Vorbild: `feature/`.
+- [ ] **CLI-Adapter** unter `cli/internal/objects/<typ>/`: ein `objects.Adapter` mit Erkennen (`Configured`, `Convention`), Auslesen (`Read`), Prüfen (Meldungen aus `Read`, Bezüge in `Link`) und Erzeugen (`New` mit `template.md` per `go:embed`); eingebunden mit einer Zeile in `cli/internal/objects/all/all.go`. Vorbild: `feature/`. Hat ein Objekt keine eigene Markdown-Datei (z. B. ein Ordner mit Manifest), findet der Adapter es statt mit Erkennen und `Read` selbst mit `Discover` und liefert Objekte, Beziehungen und Meldungen zurück; Vorbild: `component/`.
 - [ ] **Datenvertrag** in [smr/contract](../../../smr/contract/README.md): Felder des Typs ergänzt.
 - [ ] **Leno-Skill:** wann und warum das Objekt entsteht und was hineingehört. Befehle nicht nennen, sondern auf den Skill [leno-cli](../../../leno-guide/skills/leno-cli/SKILL.md) verlinken.
 - [ ] **Darstellung im Mod** (`smr/claude-mod/`): im Modell (`hooks/model.ts`) und im passenden Reiter (`hooks/tabs/<reiter>.tsx`).

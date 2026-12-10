@@ -223,6 +223,7 @@ func TestFilterKeepsFindingsOfUnreadableFiles(t *testing.T) {
 var modCopies = []struct{ golden, file, name string }{
 	{"repo.golden.json", "golden.ts", "GOLDEN"},
 	{"arch.golden.json", "golden-arch.ts", "ARCH_GOLDEN"},
+	{"components.golden.json", "golden-components.ts", "COMPONENTS_GOLDEN"},
 }
 
 func TestModCopy(t *testing.T) {

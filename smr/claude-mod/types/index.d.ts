@@ -25,6 +25,8 @@ export type ArchComponent = {
   kind: string
   /** umgebende Komponente (key) oder leer */
   parent: string
+  /** Rahmen: ohne eigene Art und ohne Manifest, umfasst nur andere Komponenten (z. B. smr) */
+  frame: boolean
   parts: ArchPart[]
   /** Komponenten (key), die diese nutzt */
   uses: string[]
