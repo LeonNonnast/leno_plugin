@@ -13,8 +13,9 @@ Das Feature ist der maßgebliche Ort für fachliches Verhalten und Akzeptanzkrit
 
 ## Features anlegen
 
-- **Ort:** `docs/features/<slug>.md`, englischer Slug; den Ordner ändert `features_dir` in `leno.yaml`.
-- **Anlegen:** aus der Vorlage über `leno` mit englischem Slug ([Aufruf](../leno-cli/SKILL.md)); danach fachlich ausfüllen.
+- **Ort und Name:** `docs/features/F-xxxx-<slug>.md`, englischer Slug; den Ordner ändert `features_dir` in `leno.yaml`.
+- **Kennung:** `F-` und vier Ziffern, im Dateinamen und im Kopf (`id: F-xxxx`). Sie bleibt, auch wenn sich Titel oder Slug ändern, und wird nie neu vergeben, auch nicht nach dem Löschen. Andere Dateien nennen das Feature mit der Kennung.
+- **Anlegen:** aus der Vorlage über `leno`; es vergibt die Kennung ([Aufruf](../leno-cli/SKILL.md)). Danach fachlich ausfüllen. Ein Repo mit Features ohne Kennung stellt `leno` in einem Schritt um.
 - **Schema:** die `##`-Überschriften der Feature-Vorlage in `leno` ([nachlesen](../leno-cli/SKILL.md)). Nicht umbenennen, keine weiteren `##`-Abschnitte; Teilfälle als `###` unter „Umfang und Grenzen“.
 - **Ein Feature = eine Datei.** Alles, was zum Feature gehört, steht darin – auch, wie ein Objekttyp erkannt, ausgelesen und dargestellt wird. Keine zweite Beschreibungsdatei daneben.
 - **Akzeptanzkriterien:** nummeriert (`AC-01`, `AC-02` …), beobachtbar und fachlich. Kennungen werden nie neu vergeben. Annahmen als „(Vorschlag, offen)“ kennzeichnen.

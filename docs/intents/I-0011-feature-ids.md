@@ -51,7 +51,7 @@ tasks:
       - "docs:leno-guide/skills/leno-cli/SKILL.md"
       - "file:.agents/skills/add-object-type/SKILL.md"
     covers: [AC-08]
-    status: open
+    status: done
   - id: T8
     title: Reiter „Arbeit“ als Baum Feature → Intent → Task mit Entscheidungen, „ohne Feature“, Zeichen links und sauberem Umbruch (nested-overview AC-01 bis AC-05, AC-08)
     duties: [test]
@@ -70,11 +70,11 @@ tasks:
   - id: T11
     title: AGENTS.md nennt in der Zeile zu smr alle Verträge, auch leno.workspace/1 und leno.worktrees/1
     duties: ["docs:AGENTS.md"]
-    status: open
+    status: done
   - id: T12
     title: Kennung, Baum und Suche nach leno in der Beschreibung von smr und der CLI erklärt
     duties: ["docs:smr/README.md", "docs:cli/README.md"]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung

@@ -10,6 +10,8 @@ Go ab 1.23, nur Standardbibliothek. Aus diesem Ordner:
 go build -o leno ./cmd/leno
 ```
 
+Zum Benutzen `go install ./cmd/leno`; das legt `leno` nach `GOBIN`, sonst `GOPATH/bin` (meist `~/go/bin`). Liegt dieser Ordner nicht im `PATH`, findet der Mod `leno` trotzdem und sagt das; Hook und Shell brauchen ihn im `PATH`.
+
 Außerhalb eines Git-Repos (z. B. aus einem entpackten Archiv) braucht `go build` zusätzlich `-buildvcs=false`. Die Version setzt `-ldflags "-X main.version=<version>"`, sonst `dev`. Das gebaute Programm nicht einchecken.
 
 Der Modulpfad `github.com/LeonNonnast/my-plugins/cli` ist vorläufig, bis das Repo auf GitHub liegt.
@@ -27,6 +29,8 @@ Der Hook, den `leno setup` anlegt, ruft `leno` aus dem `PATH` auf; fehlt `leno`,
 Pfade in `leno.yaml` (`*_dir`, `concept`, `changelog`) müssen relativ im Repo liegen; leere, absolute oder mit `..` hinausführende Pfade lehnt `leno` ab.
 
 Die Python-Prüfung (`leno-setup/scripts/leno_check.py`) ist eingefroren; Regel L7 (Verweise auf Features und Akzeptanzkriterien) gibt es nur in `leno`. Bewusste Abweichungen von der Python-Prüfung: Pfade mit Umlauten und Sonderzeichen werden richtig gelesen; ein Muster, das sich nicht auswerten lässt, passt auf nichts, statt die Prüfung abzubrechen; Pfade in `leno.yaml` werden geprüft; Intent- und Task-Nummern bestehen nur aus den Ziffern 0–9.
+
+Features tragen eine Kennung `F-xxxx` im Dateinamen und im Kopf ([feature-ids](../docs/features/F-0012-feature-ids.md)); `leno new feature` vergibt die nächste über alle Branches, auch gelöschte zählen mit (`internal/objects/feature/new.go`). Ein Repo ohne Kennungen stellt `leno migrate feature-ids` um (`internal/migrate/`); bis dahin meldet `leno validate` fehlende Kennungen nur als Hinweis.
 
 Den CI-Schritt (GitHub Actions, Azure Pipelines) beschreibt der Skill [leno-cli](../leno-guide/skills/leno-cli/SKILL.md#ci).
 
