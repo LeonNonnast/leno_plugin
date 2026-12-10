@@ -32,6 +32,8 @@ Die Python-Prüfung (`leno-setup/scripts/leno_check.py`) ist eingefroren; Regel 
 
 Features tragen eine Kennung `F-xxxx` im Dateinamen und im Kopf ([feature-ids](../docs/features/F-0012-feature-ids.md)); `leno new feature` vergibt die nächste über alle Branches, auch gelöschte zählen mit (`internal/objects/feature/new.go`). Ein Repo ohne Kennungen stellt `leno migrate feature-ids` um (`internal/migrate/`); bis dahin meldet `leno validate` fehlende Kennungen nur als Hinweis.
 
+Details und Annehmen für den Reiter „Arbeit“ ([feature-tree](../docs/features/F-0016-feature-tree.md)): `leno show <kennung>` liefert die Details einer Entscheidung, eines Intents oder eines Features nach den Abschnitten der Vorlage, beim Intent mit Tasks und Branches (`internal/show/`, Vertrag [leno.show/1](../smr/contract/README.md#vertrag-lenoshow1)). `leno adr accept` nennt nach dem Annehmen den nächsten Schritt und committet nie selbst; welcher Schritt gilt, ermittelt es wie `leno intent current` (`internal/workflow/accept.go`, Vertrag [leno.adr-accept/1](../smr/contract/README.md#vertrag-lenoadr-accept1)).
+
 Den CI-Schritt (GitHub Actions, Azure Pipelines) beschreibt der Skill [leno-cli](../leno-guide/skills/leno-cli/SKILL.md#ci).
 
 Arbeiten mit Intents ([intent-workflow](../docs/features/F-0005-intent-workflow.md)): `leno intent new` legt Intent und Branch in einem Schritt an, `leno intent current` zeigt den Stand des Branches, `leno intent guard` entscheidet, ob eine Datei ohne aktiven Intent geändert werden darf. Die Agenten-Hooks des Plugins leno-guide ([hooks.json](../leno-guide/hooks/hooks.json)) rufen dafür `leno intent hook session-start` und `leno intent hook pre-write`; was geschieht, wenn `leno` fehlt, steht als offene Frage im Feature. Der Code liegt in `internal/workflow/`.
@@ -42,7 +44,7 @@ Arbeiten mit Intents ([intent-workflow](../docs/features/F-0005-intent-workflow.
 test -z "$(gofmt -l .)" && go vet ./... && go test ./...
 ```
 
-Golden-Tests für `leno objects --json` liegen unter `internal/objects/testdata/`, für `leno overview --json` unter `internal/overview/testdata/`, für `leno overview --workspace --json` unter `internal/workspace/testdata/`; neu schreiben mit `go test ./internal/objects -run "Golden|ModCopy" -update`, `go test ./internal/overview -update` bzw. `go test ./internal/workspace -update`, danach den Unterschied prüfen.
+Golden-Tests für `leno objects --json` liegen unter `internal/objects/testdata/`, für `leno overview --json` unter `internal/overview/testdata/`, für `leno overview --workspace --json` unter `internal/workspace/testdata/`; neu schreiben mit `go test ./internal/objects -run "Golden|ModCopy" -update`, `go test ./internal/overview -update` bzw. `go test ./internal/workspace -update`, danach den Unterschied prüfen. Die echte Ausgabe dieses Repos als Testdaten des Mods schreiben `go test ./internal/overview -run TestModSelf -self` (`leno overview`) und `go test ./internal/show -run TestModSelfShow -self` (`leno show`).
 
 Ist `python3` vorhanden, lassen die Tests dieselben Fälle auch durch die Python-Prüfung aus `leno-setup` laufen und vergleichen Exit-Code und Regeln; ohne `python3` wird dieser Vergleich übersprungen.
 

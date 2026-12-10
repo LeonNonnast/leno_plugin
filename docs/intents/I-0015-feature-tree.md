@@ -49,7 +49,7 @@ tasks:
       - "docs:leno-guide/skills/leno-cli/SKILL.md"
       - "docs:smr/README.md"
       - "docs:cli/README.md"
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung

@@ -1,10 +1,10 @@
 # smr – das Projekt sichtbar machen
 
-smr zeigt, was in einem Repo ansteht: die Vorhaben (`CONCEPT.md`), Features, Entscheidungen (ADRs), die laufende Arbeit aus den Intents und die Architektur aus den Komponenten. Worum es geht, steht im [Konzept](CONCEPT.md). Erkannt und ausgelesen wird nur in `leno`; die Oberflächen zeigen die Ausgabe von `leno overview --json` bzw. `leno objects --json` an, der Mod für die Reiter Dateien und Worktrees zusätzlich `leno files --json` und `leno worktrees --json` ([Verträge](contract/README.md)).
+smr zeigt, was in einem Repo ansteht: die Vorhaben (`CONCEPT.md`), Features, Entscheidungen (ADRs), die laufende Arbeit aus den Intents und die Architektur aus den Komponenten. Worum es geht, steht im [Konzept](CONCEPT.md). Erkannt und ausgelesen wird nur in `leno`; die Oberflächen zeigen die Ausgabe von `leno overview --json` bzw. `leno objects --json` an, der Mod für die Reiter Dateien und Worktrees zusätzlich `leno files --json` und `leno worktrees --json`, für die Details im Reiter Arbeit `leno show --json` ([Verträge](contract/README.md)).
 
 | Ordner | Inhalt |
 | --- | --- |
-| `contract/` | Form der Ausgaben von `leno`: Objekte und Startseite ([leno.objects/2, leno.overview/1](contract/README.md)), mehrere Repos ([leno.workspace/1](contract/README.md#vertrag-lenoworkspace1)), geänderte Dateien ([leno.files/1](contract/files.md)), Worktrees ([leno.worktrees/1](contract/README.md#vertrag-lenoworktrees1)) |
+| `contract/` | Form der Ausgaben von `leno`: Objekte und Startseite ([leno.objects/2, leno.overview/1](contract/README.md)), mehrere Repos ([leno.workspace/1](contract/README.md#vertrag-lenoworkspace1)), geänderte Dateien ([leno.files/1](contract/files.md)), Worktrees ([leno.worktrees/1](contract/README.md#vertrag-lenoworktrees1)), Details ([leno.show/1](contract/README.md#vertrag-lenoshow1)), Annehmen ([leno.adr-accept/1](contract/README.md#vertrag-lenoadr-accept1)) |
 | `claude-mod/` | Mod für Claude Code: Bereich „Projektübersicht“ mit Reitern neben dem Chat und Statuszeile |
 | `vscode/` | VS-Code-Ansicht „Projektübersicht“ im Explorer |
 
@@ -34,12 +34,27 @@ Architektur zeigt die Teile des Repos immer in zwei Ebenen: oben die Gruppen nac
 
 ### Arbeit
 
-Arbeit zeigt, wie weit jedes Feature ist und was als Nächstes zu tun ist ([work-progress](../docs/features/F-0009-work-progress.md)). Oben steht in einer Zeile, wie die Objekte zusammenhängen: Konzept → Feature → Akzeptanzkriterium ← Task ← Intent → Commits, Entscheidungen wirken quer auf alle. Darunter steht ein Baum ([nested-overview](../docs/features/F-0014-nested-overview.md)): jedes Feature mit seiner Kennung vor dem Titel (z. B. „F-0012 Feature-IDs“) und einem Balken, wie viele seiner Akzeptanzkriterien erledigte Tasks schon abdecken; darunter seine Intents mit Status und erledigten Tasks, darunter die offenen Tasks und, zugeklappt, „n erledigt“; danach die Entscheidungen, auf die das Feature verweist. Intents ohne Feature und Entscheidungen, auf die kein Feature verweist, stehen unter „ohne Feature“. Das Zeichen links (▸ zu, ▾ auf) klappt auf und zu; ein Klick auf den Text legt einen Verweis ins Eingabefeld. Beim Öffnen sind nur Features mit einem Intent in Arbeit aufgeklappt. Ein langer Titel bricht unter sich um; Balken und Zahl bleiben rechts zusammen. „unbekannt“ heißt, dass noch kein Task ein Kriterium dieses Features nennt; „keine Kriterien“, dass das Feature keine hat. Die Liste „Zu erledigen“ sammelt vorgeschlagene Entscheidungen, offene Tasks der Intents in Arbeit, ungeklärte Vorschläge und offene Fachfragen („Offen: …“) aus Features und Entscheidungen und die Prüfmeldungen, jeweils mit Datei und Zeile. Rechts neben jedem Eintrag sitzt ein kleiner Knopf:
+Arbeit zeigt je Feature an einem Ort, was erfüllt ist, was noch zu klären ist und welche Tasks dazu laufen ([feature-tree](../docs/features/F-0016-feature-tree.md), aufbauend auf [work-progress](../docs/features/F-0009-work-progress.md) und [nested-overview](../docs/features/F-0014-nested-overview.md)). Oben steht in einer Zeile, wie die Objekte zusammenhängen: Konzept → Feature → Akzeptanzkriterium ← Task ← Intent → Commits, Entscheidungen wirken quer auf alle.
 
-- **annehmen** bei einer vorgeschlagenen Entscheidung: setzt sie mit `leno adr accept` auf „angenommen“, ändert sonst nichts an der Datei und zeigt das Ergebnis der Prüfung.
-- **bearbeiten** bei allen anderen: legt „Bearbeite @…“ ins Eingabefeld. Abgeschickt wird erst, wenn du Enter drückst.
+Darunter steht der Baum: jedes Feature mit seiner Kennung vor dem Titel (z. B. „F-0012 Feature-IDs“) und einem Balken, wie viele seiner Akzeptanzkriterien erledigte Tasks schon abdecken. Darunter drei Gruppen, die es nur gibt, wenn sie Einträge haben:
 
-Hat ein Eintrag keine Datei (etwa eine Prüfmeldung zum ganzen Repo), legen Klick und „bearbeiten“ seinen Text in Anführungszeichen ins Eingabefeld. Die Meldung nach „annehmen“ bleibt stehen, bis du neu lädst, den Reiter wechselst oder eine Antwort im Chat fertig ist.
+- **Kriterien:** die Akzeptanzkriterien; abgedeckte gelten als erledigt.
+- **Fragen und Entscheidungen:** offene Fachfragen („Offen: …“) und ungeklärte Vorschläge des Features und die Entscheidungen, auf die es verweist, mit Status und ihren eigenen offenen Fragen darunter.
+- **Tasks:** die Intents zum Feature mit Status und darunter ihre Tasks. Ein Intent, der hier nur Kriterien mit `covers:` abdeckt, trägt den Hinweis „deckt hier nur Kriterien ab“.
+
+Intents ohne Feature und Entscheidungen, auf die kein Feature verweist, stehen unter „ohne Feature“, die Prüfmeldungen als eigene Gruppe darunter. Erledigtes (abgedeckte Kriterien, angenommene, abgelehnte oder ersetzte Entscheidungen, erledigte und abgebrochene Tasks und Intents) steht ausgegraut da, vorgeschlagene Entscheidungen hervorgehoben. „unbekannt“ heißt, dass noch kein Task ein Kriterium dieses Features nennt; „keine Kriterien“, dass das Feature keine hat.
+
+Oben steht, welcher Filter gilt: Beim Öffnen „Offen“, das blendet Erledigtes aus und damit auch Features, in denen nichts mehr offen ist; „Alle“ zeigt alles. Die Taste f (oder der Knopf daneben) schaltet um; die Wahl bleibt, solange der Bereich offen ist.
+
+Das Zeichen links (▸ zu, ▾ auf) klappt auf und zu, bei Gruppen auch ein Klick auf den Namen. Beim Öffnen sind die Features mit einem Intent in Arbeit oder in Prüfung aufgeklappt, darin die Tasks und die Entscheidungen, die auf Annahme warten. Ein langer Titel bricht unter sich um; Balken und Zahl bleiben rechts zusammen.
+
+Ein Klick auf eine Entscheidung, einen Intent oder eine offene Frage klappt darunter die Details auf, ein zweiter wieder zu. Die Details einer Entscheidung zeigen Status, Kontext, erwogene Optionen, Entscheidung mit Gründen und Folgen; die eines Intents Stand, Branch, Ziel („Bezug und Änderung“) und die Tasks mit abgedeckten Kriterien und Pflichten; ein fehlender Abschnitt steht als „nicht beschrieben“ da. Sie kommen aus `leno show <kennung> --json`, werden beim ersten Aufklappen geholt und beim Neuladen erneuert. Bei einer offenen Frage stehen der ganze Satz und wo er steht. In den Details sitzen die Knöpfe:
+
+- **annehmen** nur bei einer vorgeschlagenen Entscheidung: setzt sie mit `leno adr accept` auf „angenommen“, ändert sonst nichts an der Datei und zeigt das Ergebnis der Prüfung und den nächsten Schritt. Committet wird nicht. Ist auf diesem Branch ein Intent aktiv, nennt der Schritt den Task für die Zeile `Task: …`; sonst (etwa auf `main`) erscheint der Knopf **Commit-Anweisung in den Chat**, der die Anweisung für einen kurzen Branch mit begründeter Ausnahme ins Eingabefeld legt.
+- **bearbeiten** legt „Bearbeite @…“ ins Eingabefeld.
+- **@ in den Chat** legt den Verweis `@…` ins Eingabefeld; nur dieser Knopf tut das.
+
+Ein Klick auf ein Kriterium, einen Task oder ein Feature legt wie bisher einen Verweis ins Eingabefeld, bei einer Prüfmeldung ohne Datei ihren Text in Anführungszeichen. Abgeschickt wird erst, wenn du Enter drückst. Kennt `leno` die Kennung nicht, steht „nicht gefunden“ da und nur „@ in den Chat“; ist `leno` zu alt für `show`, sagen die Details das, der Baum bleibt nutzbar. Die Meldung nach „annehmen“ bleibt stehen, bis du neu lädst, den Reiter wechselst oder eine Antwort im Chat fertig ist.
 
 Was zählt und was als ungeklärter Vorschlag gilt, rechnet `leno` aus ([Vertrag](contract/README.md), „Fortschritt und offene Fragen“).
 
