@@ -16,7 +16,7 @@ function field(c: TabContext, f: FlowsApi, w: Workflow, fd: WorkflowField): Rend
   const { Box, Button, Input, Select, Text } = c.ui
   const v = f.builder.values[fd.name] ?? ''
   const label = `${fd.label}${fd.isRequired ? ' (Pflicht)' : ''}`
-  const isChoice = fd.kind === 'choice' || fd.kind === 'execution' || fd.kind === 'feature' || fd.kind === 'intent' || fd.kind === 'task'
+  const isChoice = fd.kind === 'choice' || fd.kind === 'execution' || fd.kind === 'feature' || fd.kind === 'intent' || fd.kind === 'task' || fd.kind === 'note'
   const opts = optionsOf(w, f.builder, fd)
   const empty = isChoice ? noOptions(w, f.builder, fd) : undefined
   if (empty) {

@@ -29,7 +29,7 @@ const multiline = (v: unknown): string => (typeof v === 'string' ? v.replace(/\r
 /** Namen von Feldern, Abläufen und Skills: dieselben Regeln wie in leno. */
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._:/-]*$/
 
-const KINDS = ['line', 'text', 'choice', 'feature', 'intent', 'task', 'execution', 'branch'] as const
+const KINDS = ['line', 'text', 'choice', 'feature', 'intent', 'task', 'note', 'execution', 'branch'] as const
 const STEPS = ['select', 'kind', 'execution', 'finish'] as const
 
 /** leno kennt `workflows` noch nicht; fehlt leno ganz, gilt LENO_ABSENT. */

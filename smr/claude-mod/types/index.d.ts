@@ -293,7 +293,7 @@ export type ChangelogState = { data?: ChangelogData; problem?: string }
 export type WorkflowField = {
   name: string
   label: string
-  kind: 'line' | 'text' | 'choice' | 'feature' | 'intent' | 'task' | 'execution' | 'branch'
+  kind: 'line' | 'text' | 'choice' | 'feature' | 'intent' | 'task' | 'note' | 'execution' | 'branch'
   /** Schritt im Reiter „Abläufe“. */
   step: 'select' | 'kind' | 'execution' | 'finish'
   isRequired: boolean

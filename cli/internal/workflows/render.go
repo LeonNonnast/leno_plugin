@@ -166,6 +166,7 @@ func Options(l *List, ix *objects.Index) {
 					KindFeature: "Es gibt noch keine Features.",
 					KindIntent:  "Es gibt keine offenen Intents.",
 					KindTask:    "Es gibt keine offenen Tasks.",
+					KindNote:    "Im Eingang gibt es keine neuen Einträge.",
 				}[f.Kind]
 			}
 		}
@@ -198,6 +199,13 @@ func selectionOptions(kind string, ix *objects.Index) []Option {
 					id := o.ID + "/" + t.ID
 					out = append(out, Option{id, cleanText(id+" "+t.Title, false)})
 				}
+			}
+		}
+	case KindNote:
+		// Nur neue Einträge: übernommene, erledigte und verworfene sind abgearbeitet.
+		for _, o := range ix.OfType("note") {
+			if o.Status == "neu" {
+				out = append(out, Option{o.ID, cleanText(o.ID+" "+o.Title, false)})
 			}
 		}
 	}
@@ -246,6 +254,16 @@ func resolve(f *Field, v string, ix *objects.Index) (string, *objects.Object, er
 		// Wie die Möglichkeiten: nur offene Intents.
 		if f.Kind == KindIntent && !isOpenIntent(o) {
 			return "", nil, fmt.Errorf("Feld „%s“: %s ist %s; zur Wahl stehen nur offene Intents.", f.Name, o.ID, closedText[o.Status])
+		}
+		return refOf(o.ID, o.Title, o.Path, 1), o, nil
+	case KindNote:
+		o := ix.Get("note", v)
+		if o == nil {
+			return "", nil, unknown
+		}
+		// Wie die Möglichkeiten: nur neue Einträge.
+		if o.Status != "neu" {
+			return "", nil, fmt.Errorf("Feld „%s“: %s ist schon %s; zur Wahl stehen nur neue Einträge.", f.Name, o.ID, cleanText(o.Status, false))
 		}
 		return refOf(o.ID, o.Title, o.Path, 1), o, nil
 	case KindTask:

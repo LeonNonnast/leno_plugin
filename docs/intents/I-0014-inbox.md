@@ -30,7 +30,7 @@ tasks:
     title: Ablauf „Eingang abarbeiten“ im Workflow-Builder mit Statuswechsel im selben Commit und Push nur mit Remote und Zustimmung
     duties: ["file:leno-guide/workflows/*", test]
     covers: [AC-08, AC-09]
-    status: open
+    status: done
   - id: T6
     title: Befehl im Skill leno-cli und Reiter in der Beschreibung von smr erklärt
     duties: ["docs:leno-guide/skills/leno-cli/SKILL.md", "docs:smr/README.md"]

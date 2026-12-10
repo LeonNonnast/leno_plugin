@@ -59,12 +59,13 @@ const (
 	KindFeature   = "feature"
 	KindIntent    = "intent"
 	KindTask      = "task"
+	KindNote      = "note" // Eintrag im Eingang (Feature inbox)
 	KindExecution = "execution"
 	KindBranch    = "branch"
 )
 
 // Kinds sind alle Arten in der Reihenfolge der Beschreibung.
-var Kinds = []string{KindLine, KindText, KindChoice, KindFeature, KindIntent, KindTask, KindExecution, KindBranch}
+var Kinds = []string{KindLine, KindText, KindChoice, KindFeature, KindIntent, KindTask, KindNote, KindExecution, KindBranch}
 
 // Schritte im Mod.
 const (
@@ -442,7 +443,7 @@ func defaultStep(kind string) string {
 }
 
 func isSelection(kind string) bool {
-	return kind == KindFeature || kind == KindIntent || kind == KindTask
+	return kind == KindFeature || kind == KindIntent || kind == KindTask || kind == KindNote
 }
 
 func hasOption(opts []Option, v string) bool {

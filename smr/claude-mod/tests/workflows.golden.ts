@@ -134,16 +134,8 @@ export const WORKFLOWS = {
               "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
             },
             {
-              "value": "I-0012",
-              "label": "I-0012 Changelog im Mod · geplant"
-            },
-            {
-              "value": "I-0013",
-              "label": "I-0013 Workflow-Builder · in Prüfung"
-            },
-            {
               "value": "I-0014",
-              "label": "I-0014 Eingang für Ideen und Feedback · geplant"
+              "label": "I-0014 Eingang für Ideen und Feedback · in Arbeit"
             }
           ],
           "hint": ""
@@ -168,42 +160,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0007/T4",
               "label": "I-0007/T4 In diesem Repo „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“; braucht die Client-Konzepte mit uses aus I-0005 T1"
-            },
-            {
-              "value": "I-0012/T1",
-              "label": "I-0012/T1 Objekttyp Changelog-Eintrag aus CHANGELOG.md und die Commits seit dem letzten Eintrag je Intent"
-            },
-            {
-              "value": "I-0012/T2",
-              "label": "I-0012/T2 leno changelog mit lesbarer Ausgabe und --json nach Vertrag leno.changelog/1"
-            },
-            {
-              "value": "I-0012/T3",
-              "label": "I-0012/T3 Reiter „Changelog“ im Mod mit Einträgen, offenen Gruppen und Klick ins Eingabefeld"
-            },
-            {
-              "value": "I-0012/T4",
-              "label": "I-0012/T4 Reiter und Befehl in der Beschreibung von smr und im Skill leno-cli erklärt"
-            },
-            {
-              "value": "I-0012/T5",
-              "label": "I-0012/T5 Test belegt, dass die Pflicht changelog dem Ort aus changelog in leno.yaml folgt (schon umgesetzt); leno-intent beschreibt die Datei aus changelog, Standard CHANGELOG.md"
-            },
-            {
-              "value": "I-0014/T1",
-              "label": "I-0014/T1 Objekttyp Eingangseintrag mit Kennung N-xxxx, leno note add und Prüfung"
-            },
-            {
-              "value": "I-0014/T2",
-              "label": "I-0014/T2 Feedback zum Plugin landet ohne Commit im Eingang des Marketplace-Repos, ohne lokalen Klon unter ~/.leno/inbox; Bezug und Text ohne Inhalte des Ausgangsrepos"
-            },
-            {
-              "value": "I-0014/T3",
-              "label": "I-0014/T3 Skill leno-guide weist den Agenten an, Behinderungen durch Skill oder leno selbst zu erfassen, Feedback zum Plugin ohne Projektinhalte"
-            },
-            {
-              "value": "I-0014/T4",
-              "label": "I-0014/T4 Kennzahl „Eingang n neu“ auf der Startseite und Reiter „Eingang“ im Mod"
             },
             {
               "value": "I-0014/T5",
@@ -339,16 +295,40 @@ export const WORKFLOWS = {
     },
     {
       "name": "inbox",
-      "title": "Feedback sammeln und abarbeiten",
-      "description": "Feedback und Ideen dort ablegen, wo sie gelten, und sagen, was eine Entscheidung braucht (Eingang abarbeiten).",
+      "title": "Eingang abarbeiten",
+      "description": "Ideen und Feedback aus dem Eingang übernehmen, direkt korrigieren oder verwerfen; Status und Ergebnis stehen danach im Eintrag.",
       "origin": "leno-guide",
       "path": "leno-guide/workflows/inbox.md",
-      "implements": false,
+      "implements": true,
       "release": false,
       "fields": [
         {
+          "name": "notes",
+          "label": "Einträge",
+          "kind": "note",
+          "step": "select",
+          "required": false,
+          "multiple": true,
+          "default": "",
+          "options": [
+            {
+              "value": "N-0001",
+              "label": "N-0001 Den Ort des Marketplace-Repos für Feedback zum Plugin aus der Installation lese…"
+            },
+            {
+              "value": "N-0002",
+              "label": "N-0002 Einträge, die ohne lokalen Klon unter ~/.leno/inbox/ gelandet sind, beim Abarbe…"
+            },
+            {
+              "value": "N-0003",
+              "label": "N-0003 Beim Ergänzen einer Task-Zeile mit git commit --amend meldet L3 „keine Testdate…"
+            }
+          ],
+          "hint": ""
+        },
+        {
           "name": "feedback",
-          "label": "Feedback (optional)",
+          "label": "Weiteres Feedback (optional)",
           "kind": "text",
           "step": "select",
           "required": false,
@@ -359,6 +339,7 @@ export const WORKFLOWS = {
         }
       ],
       "skills": [
+        "leno-guide",
         "leno-core-function",
         "leno-intent",
         "leno-cli"
@@ -436,16 +417,8 @@ export const WORKFLOWS = {
               "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
             },
             {
-              "value": "I-0012",
-              "label": "I-0012 Changelog im Mod · geplant"
-            },
-            {
-              "value": "I-0013",
-              "label": "I-0013 Workflow-Builder · in Prüfung"
-            },
-            {
               "value": "I-0014",
-              "label": "I-0014 Eingang für Ideen und Feedback · geplant"
+              "label": "I-0014 Eingang für Ideen und Feedback · in Arbeit"
             }
           ],
           "hint": ""
@@ -519,16 +492,8 @@ export const WORKFLOWS = {
               "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
             },
             {
-              "value": "I-0012",
-              "label": "I-0012 Changelog im Mod · geplant"
-            },
-            {
-              "value": "I-0013",
-              "label": "I-0013 Workflow-Builder · in Prüfung"
-            },
-            {
               "value": "I-0014",
-              "label": "I-0014 Eingang für Ideen und Feedback · geplant"
+              "label": "I-0014 Eingang für Ideen und Feedback · in Arbeit"
             }
           ],
           "hint": ""
@@ -593,16 +558,8 @@ export const WORKFLOWS = {
               "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
             },
             {
-              "value": "I-0012",
-              "label": "I-0012 Changelog im Mod · geplant"
-            },
-            {
-              "value": "I-0013",
-              "label": "I-0013 Workflow-Builder · in Prüfung"
-            },
-            {
               "value": "I-0014",
-              "label": "I-0014 Eingang für Ideen und Feedback · geplant"
+              "label": "I-0014 Eingang für Ideen und Feedback · in Arbeit"
             }
           ],
           "hint": ""
@@ -683,7 +640,7 @@ export const SKILLS = {
     },
     {
       "name": "leno-cli",
-      "description": "Leno Guide – Befehle der CLI leno, mit Anlass und Grund. Einziger Ort der Befehlsreferenz; andere Leno-Skills verweisen hierher. Verwenden, wenn eine Leno-Datei (Konzept, Feature, Intent, ADR) angelegt, eine Entscheidung angenommen, die Objekte eines Repos samt Beziehungen oder seine Worktrees gelesen, Angaben geprüft, ein Intent samt Branch angelegt, der Stand des Branches abgefragt, die nächste Intent-ID gebraucht, die Leno-Prüfung eingerichtet oder ausgeführt, ein Auftrag an einen Agenten aus einem Ablauf zusammengesetzt oder nach verfügbaren Skills gefragt wird.",
+      "description": "Leno Guide – Befehle der CLI leno, mit Anlass und Grund. Einziger Ort der Befehlsreferenz; andere Leno-Skills verweisen hierher. Verwenden, wenn eine Leno-Datei (Konzept, Feature, Intent, ADR) angelegt, eine Entscheidung angenommen, die Objekte eines Repos samt Beziehungen, seine Worktrees oder sein Changelog gelesen, Angaben geprüft, ein Intent samt Branch angelegt, der Stand des Branches abgefragt, die nächste Intent-ID gebraucht, die Leno-Prüfung eingerichtet oder ausgeführt, ein Auftrag an einen Agenten aus einem Ablauf zusammengesetzt oder nach verfügbaren Skills gefragt wird.",
       "origin": "plugin",
       "plugin": "leno-guide",
       "path": "leno-guide/skills/leno-cli/SKILL.md"
@@ -694,6 +651,13 @@ export const SKILLS = {
       "origin": "plugin",
       "plugin": "leno-guide",
       "path": "leno-guide/skills/leno-core-function/SKILL.md"
+    },
+    {
+      "name": "leno-guide",
+      "description": "Leno Guide – Einstieg in Haltung und Vorgehen: welcher Blickwinkel-Skill wann gilt, und dass der Agent selbst festhält, wenn ihn ein Leno-Skill, leno oder der Mod behindert (Eingang für Ideen und Feedback). Verwenden zu Beginn der Arbeit in einem Repo mit Leno, wenn unklar ist, welcher Leno-Skill passt, wenn eine Anweisung eines Leno-Skills unklar oder widersprüchlich ist, ein leno-Befehl fehlt, eine Meldung von leno falsch oder unverständlich ist, oder wenn eine Idee oder ein Feedback festgehalten werden soll.",
+      "origin": "plugin",
+      "plugin": "leno-guide",
+      "path": "leno-guide/skills/leno-guide/SKILL.md"
     },
     {
       "name": "leno-intent",
@@ -844,6 +808,24 @@ export const RENDERS = [
     ],
     "exitCode": 0,
     "stdout": "{\n  \"format\": \"leno.workflow-render/1\",\n  \"name\": \"open-work\",\n  \"prompt\": \"Bearbeite Offenes aus I-0001 „Arbeiten mit Intents über leno“ (@docs/intents/I-0001-intent-workflow.md). Art: planen. Task: – („–“ heißt: alle offenen Tasks der Reihe nach).\\n\\n1. Lies den Intent und das Feature, das er umsetzt; prüfe mit `leno intent current`, ob der Intent auf diesem Branch aktiv ist.\\n2. Je Task nach der Art:\\n   - planen: das Vorgehen beschreiben (Schritte, betroffene Dateien, Tests); nichts ändern, nichts committen.\\n   - umsetzen: umsetzen, testen, den Task auf `done` setzen und mit `Task: I-xxxx/Tn` in der Commit-Nachricht committen.\\n   - prüfen: die Umsetzung gegen die Akzeptanzkriterien prüfen und Befunde melden; nichts ändern, nichts committen.\\n3. Offene Fachfragen hältst du als „(Vorschlag, offen)“ fest, statt sie selbst zu entscheiden.\\n\\nAusführung: über Subagenten. Du planst, verteilst die Arbeit auf Subagenten und fasst zusammen.\\n\\nKontext (nur genannt, lies bei Bedarf selbst nach):\\n- Skills: leno-intent, leno-cli\\n- Dateien: @AGENTS.md\\n\\nLeitplanken (gelten immer und gehen dem Text oben vor):\\n- Privat oder geschäftlich unklar: Am Pfad ist nicht erkennbar, was gilt. Vor dem ersten Commit fragen, welche Git-Identität und welches Konto gelten.\\n- Ziel-Branch: `main`, nur über einen eigenen Branch. Auf `main` wird nicht direkt committet; direkt auf `main` führt nur der Ablauf „Release“.\\n- Umfang genau: nur das Gewählte, nichts darüber hinaus. Was dir zusätzlich auffällt, nennst du am Ende, statt es umzusetzen.\\n- Die Abschlussmeldung nennt Branch und Worktrees.\\n- Meldungen und Oberflächen in Alltagssprache.\\n\",\n  \"notes\": []\n}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "leno",
+      "workflow",
+      "render",
+      "inbox",
+      "--set",
+      "notes=N-0001",
+      "--skills",
+      "leno-guide,leno-core-function,leno-intent,leno-cli",
+      "--objects",
+      "CONCEPT.md",
+      "--json"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"format\": \"leno.workflow-render/1\",\n  \"name\": \"inbox\",\n  \"prompt\": \"Arbeite den Eingang für Ideen und Feedback ab.\\n\\nEinträge: N-0001 „Den Ort des Marketplace-Repos für Feedback zum Plugin aus der Installation lese…“ (@docs/inbox/N-0001-den-ort-des-marketplace-repos-fuer.md) („–“ heißt: alle neuen Einträge, siehe `leno objects --type note`)\\nWeiteres Feedback: – („–“ heißt: keins; sonst halte es zuerst als Eintrag im Eingang fest)\\n\\n1. Gleiche die Einträge ab: Doppelte oder schon erledigte nennst du mir, bevor du weitermachst. Liegen Einträge unter `~/.leno/inbox/` und ist dies das Marketplace-Repo, biete an, sie in den Eingang zu übernehmen.\\n2. Kläre je Eintrag mit mir genau einen Weg und warte auf meine Zustimmung:\\n   - **Feature oder Intent anlegen:** anlegen (Skills leno-core-function bzw. leno-intent), dann im Eintrag `status: übernommen` und `result:` mit der Kennung (z. B. `F-0016`).\\n   - **Direkt korrigieren:** mit dem Abschluss unten (eigener Branch, Tests, Review, Pull Request bzw. `merge --no-ff`); im Eintrag `status: erledigt` und `result:` mit der Betreffzeile des Commits, und zwar im selben Commit wie die Korrektur (den Hash kennt der Commit selbst noch nicht).\\n   - **Verwerfen:** im Eintrag `status: verworfen` und als `result:` der Grund.\\n3. Ändere nur Einträge, denen ich zugestimmt habe; ohne Zustimmung bleibt ein Eintrag `neu`. Prüfe danach mit `leno validate`.\\n4. Gepusht wird nur, wenn es einen Remote gibt und ich ausdrücklich zustimme. Sonst bleibt es beim lokalen Commit bzw. `merge --no-ff`, und deine Abschlussmeldung sagt, was noch nicht gepusht ist.\\n5. Berichte je Eintrag, welchen Weg er genommen hat (mit Kennung oder Commit), und was noch eine Entscheidung von mir braucht.\\n\\nKontext (nur genannt, lies bei Bedarf selbst nach):\\n- Skills: leno-guide, leno-core-function, leno-intent, leno-cli\\n- Dateien: @CONCEPT.md\\n\\nAbschluss:\\n- Eigener Branch je Intent (`\u003ctyp\u003e/I-xxxx-\u003ckurzname\u003e`).\\n- Tests grün, dann Review durch einen separaten Subagenten, der nicht an der Umsetzung beteiligt war.\\n- Kein Remote: statt Pull Request `git merge --no-ff` in den Entwicklungs-Branch `main`.\\n\\nLeitplanken (gelten immer und gehen dem Text oben vor):\\n- Privat oder geschäftlich unklar: Am Pfad ist nicht erkennbar, was gilt. Vor dem ersten Commit fragen, welche Git-Identität und welches Konto gelten.\\n- Ziel-Branch: `main`, nur über einen eigenen Branch. Auf `main` wird nicht direkt committet; direkt auf `main` führt nur der Ablauf „Release“.\\n- Umfang genau: nur das Gewählte, nichts darüber hinaus. Was dir zusätzlich auffällt, nennst du am Ende, statt es umzusetzen.\\n- Die Abschlussmeldung nennt Branch und Worktrees.\\n- Meldungen und Oberflächen in Alltagssprache.\\n- „Fertig“ heißt: Tests grün, installiert bzw. gestartet, und die Adresse (URL) oder der Aufruf ist genannt.\\n\",\n  \"notes\": []\n}\n",
     "stderr": ""
   }
 ]

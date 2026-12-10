@@ -35,7 +35,7 @@ Bearbeite Offenes aus {{intent}}. Art: {{kind}}.
 | `line` | eine Zeile | der Text; Zeilenumbrüche werden zu Leerzeichen |
 | `text` | mehrere Zeilen | der Text mit Zeilenumbrüchen |
 | `choice` | eine der `options` | der Wert |
-| `feature`, `intent`, `task` | Kennung aus leno (`F-0015`, `I-0013`, `I-0013/T2`); `multiple: true` erlaubt mehrere, durch Komma getrennt | Kennung, Titel und `@Datei` |
+| `feature`, `intent`, `task`, `note` | Kennung aus leno (`F-0015`, `I-0013`, `I-0013/T2`, Eintrag im Eingang `N-0003`); `multiple: true` erlaubt mehrere, durch Komma getrennt | Kennung, Titel und `@Datei` |
 | `execution` | `self` oder `subagents` | der Baustein „Ausführung …“ aus `guardrails.md`; bei `subagents` und `implements: true` dazu „… bei Umsetzung“ |
 | `branch` | Name eines gemeinsamen Branches für mehrere Intents; nicht der Basis- oder Entwicklungs-Branch | ersetzt im Abschluss den eigenen Branch je Intent |
 
@@ -46,7 +46,7 @@ Schritte (`step`) im Mod: `select` (Auswahl, Standard), `kind` (Art), `execution
 - Ersetzt wird in einem Durchgang: Steht in einem Wert `{{feld}}`, bleibt das wörtlich stehen. Ein Platzhalter, der kein Feld des Ablaufs ist, macht den Ablauf ungültig.
 - Steuer-, Zeilentrenn- und Richtungszeichen in Werten, Titeln und im Text des Ablaufs werden zu Leerzeichen; Zeilenumbrüche bleiben nur bei `text` (Vorschlag, offen).
 - Ein leeres optionales Feld wird zu „–“; ein Feld mit `default` nur, wenn es ausdrücklich leer gesetzt ist (`--set feld=`), sonst gilt die Vorgabe.
-- Ein Task muss zu einem gewählten Intent gehören; Intents und Tasks müssen offen sein.
+- Ein Task muss zu einem gewählten Intent gehören; Intents und Tasks müssen offen sein, Einträge im Eingang neu.
 - Danach hängt `leno` aus [guardrails.md](guardrails.md) an: den Kontext, bei `implements: true` den Abschluss und immer die Leitplanken.
 - Hat ein Feld der Art `choice` eine Liste `implements`, setzt der Ablauf nur bei diesen Werten etwas um. Bei anderen Werten (z. B. Art „planen“ oder „prüfen“) entfallen der Abschluss, die „fertig“-Leitplanke und der Zusatz „… bei Umsetzung“, als hieße es `implements: false`. Ein Ablauf kann sie weder ersetzen noch weglassen. Ein Repo ergänzt eigene Leitplanken als Aufzählung in `docs/workflows/guardrails.md` (Vorschlag, offen).
 - Nur der Ablauf `release` führt auf den Basis-Branch; jeder andere Prompt sagt, dass dort nicht direkt committet wird.
