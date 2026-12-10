@@ -2,7 +2,7 @@
 id: I-0001
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Arbeiten mit Intents über leno"
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: review          # planned | in_progress | review | done | cancelled
 feature: intent-workflow
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
