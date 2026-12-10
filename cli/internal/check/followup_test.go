@@ -60,3 +60,53 @@ func TestFollowupHint(t *testing.T) {
 		t.Errorf("%+v", f)
 	}
 }
+
+func TestCommitAmends(t *testing.T) {
+	cases := []struct {
+		args       string
+		amend, isC bool
+	}{
+		{"commit --amend", true, true},
+		{"commit -q --amend -m x", true, true},
+		{"commit --amen", true, true},
+		{"commit --am", true, true},
+		{"commit --a", false, true},
+		{"commit -m --amend", false, true},
+		{"commit -q -m x", false, true},
+		{"commit -- --amend", false, true},
+		{"-c user.name=x commit --amend", true, true},
+		{"-C /repo commit --amend", true, true},
+		{"status --amend", false, false},
+		{"", false, false},
+	}
+	for _, c := range cases {
+		var args []string
+		if c.args != "" {
+			args = strings.Split(c.args, " ")
+		}
+		if a, ok := commitAmends(args); a != c.amend || ok != c.isC {
+			t.Errorf("%q: amend=%v commit=%v", c.args, a, ok)
+		}
+	}
+}
+
+func TestAmendUnknownNamesWayOut(t *testing.T) {
+	cfg, _ := intent.ParseConfig(intent.DefaultConfigText)
+	snap := followupSnap("in_progress", "x\n\nTask: I-0017/T1")
+	text := "---\nid: I-0017\ntype: bugfix\ntitle: Y\nstatus: in_progress\ntasks:\n  - id: T1\n    title: B\n    duties: [test]\n    status: done\n---\n"
+	read := snap.Read
+	snap.Read = func(p string) (string, bool) {
+		if p == "docs/intents/I-0017-y.md" {
+			return text, true
+		}
+		return read(p)
+	}
+	snap.Changed = map[string]bool{"docs/intents/I-0017-y.md": true}
+	for _, unknown := range []bool{false, true} {
+		snap.AmendUnknown = unknown
+		f, _ := Check(snap, "fix/I-0017-y", cfg)
+		if len(f) != 1 || f[0].Rule != "L3" || strings.Contains(f[0].Hint, "--amend") != unknown {
+			t.Errorf("unknown=%v: %+v", unknown, f)
+		}
+	}
+}

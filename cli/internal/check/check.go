@@ -22,6 +22,9 @@ type Snapshot struct {
 	Files    map[string]bool
 	Message  string
 	History  []HistEntry
+	// AmendUnknown: Im commit-msg-Hook ließ sich nicht feststellen, ob der
+	// Commit mit --amend entsteht; Meldungen zu L3 nennen dann den Ausweg.
+	AmendUnknown bool
 }
 
 // HistEntry ist ein früherer Commit des Branches.
@@ -458,9 +461,13 @@ func Check(snap *Snapshot, branch string, cfg *intent.Config) ([]Finding, []stri
 				continue
 			}
 			if problem := dutyProblem(duty, files, snap, cfg); problem != "" {
-				out = append(out, Finding{"L3", fmt.Sprintf("Task %s/%s abgeschlossen, Pflicht %s: %s", iid, t.ID, duty, problem),
-					fmt.Sprintf("Pflicht im Rahmen des Tasks erfüllen (Commit mit 'Task: %s/%s'), ", iid, t.ID) +
-						fmt.Sprintf("Pflicht im Intent korrigieren oder 'Leno-Exempt: %s – <grund>'.", duty)})
+				hint := fmt.Sprintf("Pflicht im Rahmen des Tasks erfüllen (Commit mit 'Task: %s/%s'), ", iid, t.ID) +
+					fmt.Sprintf("Pflicht im Intent korrigieren oder 'Leno-Exempt: %s – <grund>'.", duty)
+				if snap.AmendUnknown {
+					hint += " Bei 'git commit --amend' erkennt leno hier nicht, was der ursprüngliche Commit schon geändert hat; " +
+						"dann die Änderung als eigenen Commit mit der Task-Zeile machen."
+				}
+				out = append(out, Finding{"L3", fmt.Sprintf("Task %s/%s abgeschlossen, Pflicht %s: %s", iid, t.ID, duty, problem), hint})
 			}
 		}
 	}

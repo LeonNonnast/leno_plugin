@@ -32,7 +32,7 @@ tasks:
     title: L3 prüft bei git commit --amend den ganzen Commit (N-0003), Eingangseintrag erledigt
     duties: [test, "file:docs/inbox/N-0003-*.md"]
     covers: [AC-14]
-    status: open
+    status: done
   - id: T6
     title: Testdaten des Mods aus leno show ohne Branch-Liste, unabhängig von lokalen Branches
     duties: [test]
@@ -57,4 +57,4 @@ Nacharbeiten aus der Arbeit an [I-0014](I-0014-inbox.md) und [I-0015](I-0015-fea
 Branch: `feature/I-0017-followups`.
 
 ## Offene Arbeitsfragen
-- Woran erkennt `leno` im commit-msg-Hook ein Amend? Git sagt es dem Hook nicht. Vorschlag: am Aufruf von `git` im Prozessbaum (Linux, `/proc`); wo das nicht geht, nennt die Meldung zu L3 den Fall und den Ausweg. Ein zweiter Hook (`prepare-commit-msg`) wäre genauer, verlangt aber `leno setup` in jedem Repo.
+- Woran erkennt `leno` im commit-msg-Hook ein Amend? Git sagt es dem Hook nicht. Umgesetzt (Vorschlag, offen): am Aufruf `git … commit --amend` unter den Vorfahren im Prozessbaum (Linux, `/proc`); wo das nicht geht (macOS, Windows), nennt die Meldung zu L3 den Fall und den Ausweg. Ein zweiter Hook (`prepare-commit-msg`) wäre genauer, verlangt aber erneutes `leno setup` in jedem Repo. Ein Git-Alias für `commit --amend` wird nicht erkannt.
