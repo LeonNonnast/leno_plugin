@@ -1,0 +1,16 @@
+{
+  "name": "my-plugins",
+  "owner": {
+    "name": "Leon Nonnast"
+  },
+  "metadata": {
+    "description": "Plugins von Leon Nonnast. Bisher: Projektübersicht (smr), die zeigt, was in einem Repo ansteht."
+  },
+  "plugins": [
+    {
+      "name": "project-overview",
+      "source": "./smr/claude-mod",
+      "description": "Projektübersicht neben dem Chat: Vorhaben, Features, Entscheidungen und laufende Arbeit, mit Klick direkt in den Chat."
+    }
+  ]
+}

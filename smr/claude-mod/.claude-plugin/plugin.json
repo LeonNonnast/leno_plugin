@@ -1,0 +1,8 @@
+{
+  "name": "project-overview",
+  "version": "0.1.0",
+  "description": "Projektübersicht neben dem Chat: Vorhaben, Features, Entscheidungen und laufende Arbeit, mit Klick direkt in den Chat. Nur Claude Code.",
+  "author": { "name": "Leon Nonnast" },
+  "types": "./types/index.d.ts",
+  "license": "MIT"
+}

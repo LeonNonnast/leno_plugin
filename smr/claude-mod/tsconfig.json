@@ -1,0 +1,4 @@
+{
+  // Die Typen unter .claude-plugin/types/ schreibt Claude Code beim Laden des Mods.
+  "extends": "./.claude-plugin/types/tsconfig.json"
+}

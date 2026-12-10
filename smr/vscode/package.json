@@ -1,0 +1,78 @@
+{
+  "name": "project-overview",
+  "displayName": "Projektübersicht",
+  "description": "Zeigt im Explorer, was im Repo ansteht: Vorhaben, Features, Entscheidungen und laufende Arbeit. Ein Klick öffnet die Datei an der richtigen Stelle.",
+  "version": "0.1.0",
+  "publisher": "leonnonnast",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onView:leno.projectOverview"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Die Ansicht startet leno und git im Arbeitsordner; das geschieht nur in vertrauenswürdigen Ordnern."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "id": "leno.projectOverview",
+          "name": "Projektübersicht"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "leno.projectOverview",
+        "contents": "Für diesen Ordner gibt es noch keine Übersicht. Sie entsteht, sobald leno die Objekte des Repos liefert.\n[Neu laden](command:leno.projectOverview.refresh)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "leno.projectOverview.refresh",
+        "title": "Neu laden",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "leno.projectOverview.refresh",
+          "when": "view == leno.projectOverview",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "leno.projectOverview.refresh",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc -p .",
+    "test": "node build.mjs --test && node --test out/test/*.test.js",
+    "package": "node build.mjs && vsce package --no-dependencies --allow-missing-repository --out project-overview.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0"
+  }
+}
