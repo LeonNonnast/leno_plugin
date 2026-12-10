@@ -37,7 +37,7 @@ tasks:
     title: Testdaten des Mods aus leno show ohne Branch-Liste, unabhängig von lokalen Branches
     duties: [test]
     covers: [F-0016/AC-15]
-    status: open
+    status: done
   - id: T7
     title: Befehle und Verhalten in leno-cli, cli/README, smr/README beschrieben; Changelog; Eingang gesichtet
     duties:

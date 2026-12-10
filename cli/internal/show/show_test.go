@@ -3,6 +3,8 @@ package show_test
 // leno show für dieses Repo als Testdaten des Mods (Feature feature-tree,
 // AC-14). Das Repo ändert sich mit jeder Arbeit; ohne -self prüft der Test nur,
 // dass die Datei da ist und dieselbe Fassung des Vertrags hat wie leno.
+// Die Branches eines Intents bleiben leer: Welche lokalen Branches es gerade
+// gibt, hängt vom Arbeitsplatz ab, nicht von den Dateien (AC-15).
 
 import (
 	"bytes"
@@ -33,7 +35,11 @@ func TestModSelfShow(t *testing.T) {
 		b.WriteString("{\n")
 		for i, id := range selfIDs {
 			var one bytes.Buffer
-			if err := show.Read(root, id).JSON(&one); err != nil {
+			d := show.Read(root, id)
+			if d.Intent != nil {
+				d.Intent.Branches = []string{}
+			}
+			if err := d.JSON(&one); err != nil {
 				t.Fatal(err)
 			}
 			key, _ := json.Marshal(id)
@@ -56,6 +62,9 @@ func TestModSelfShow(t *testing.T) {
 	var d map[string]struct {
 		Format string `json:"format"`
 		Found  bool   `json:"found"`
+		Intent *struct {
+			Branches []string `json:"branches"`
+		} `json:"intent"`
 	}
 	if err := json.Unmarshal(bytes.TrimPrefix(raw, []byte(selfHead)), &d); err != nil {
 		t.Fatalf("%s nicht lesbar: %v", cp, err)
@@ -63,6 +72,9 @@ func TestModSelfShow(t *testing.T) {
 	for _, id := range selfIDs {
 		if d[id].Format != show.Format || !d[id].Found {
 			t.Errorf("%s: %s hat eine andere Fassung oder fehlt (%+v); mit -self neu erzeugen", cp, id, d[id])
+		}
+		if in := d[id].Intent; in != nil && (in.Branches == nil || len(in.Branches) > 0) {
+			t.Errorf("%s: %s nennt Branches %v; die Testdaten entstehen ohne Branch-Liste, mit -self neu erzeugen", cp, id, in.Branches)
 		}
 	}
 }
