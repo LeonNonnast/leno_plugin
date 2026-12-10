@@ -22,7 +22,7 @@ const Marker = "leno check commit-msg"
 
 // HookLines sind die Zeilen im commit-msg-Hook: Fehlt leno, erklärt der Hook,
 // was zu tun ist, statt mit „leno: not found“ abzubrechen.
-const HookLines = `command -v leno >/dev/null || { echo "LENO: leno nicht im PATH – installieren oder 'git commit --no-verify'; die CI prüft nach." >&2; exit 1; }
+const HookLines = `command -v leno >/dev/null || { echo "LENO: leno nicht im PATH – installieren oder einmalig 'git commit --no-verify'." >&2; exit 1; }
 leno check commit-msg "$1" || exit 1`
 
 // legacyMarker ist der Aufruf der früheren Python-Prüfung.

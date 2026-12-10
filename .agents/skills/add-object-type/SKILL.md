@@ -5,7 +5,7 @@ description: Einen neuen Objekttyp für smr anlegen oder einen bestehenden ände
 
 # Neuen Objekttyp anlegen
 
-Grundlage ist das Feature [Objekte erkennen, auslesen und darstellen](../../../docs/features/object-adapters.md). Dort stehen die fünf Funktionen je Typ (Erkennen, Auslesen, Prüfen, Erzeugen, Darstellen) und je Objekttyp ein `###`-Abschnitt. Ein neuer Typ folgt demselben Muster.
+Grundlage ist das Feature [object-model](../../../docs/features/object-model.md): Jeder Objekttyp ist ein Adapter mit Erkennen, Auslesen, Prüfen und Erzeugen in der CLI und Darstellen im Client. Ein neuer Typ folgt demselben Muster und bringt immer dasselbe Paket mit.
 
 ## Leitfragen
 
@@ -17,25 +17,31 @@ Vor dem Schreiben mit der Person klären:
 4. Mit welchen anderen Objekten hängt es zusammen, und wo steht dieser Bezug schon?
 5. Was soll die Darstellung zeigen: welche Kennzahlen, welche Interaktion, welches Klickziel?
 
+## Paket je Objekttyp
+
+Der Reihe nach abhaken:
+
+- [ ] **Feature und Intent** in `docs/`: Feature nach [leno-core-function](../../../leno-guide/skills/leno-core-function/SKILL.md) mit einem `###`-Abschnitt „Objekttyp … (`<typ-id>`)“ unter „Umfang und Grenzen“ (Erkennen, Auslesen, Prüfen, Erzeugen, Darstellen), dazu ein Intent nach [leno-intent](../../../leno-guide/skills/leno-intent/SKILL.md).
+- [ ] **CLI-Adapter** (Ort `cli/internal/objects/<typ>/`: Vorschlag, offen): Erkennen, Auslesen, Prüfen, Erzeugen; in der Registry eingetragen.
+- [ ] **Datenvertrag** in [smr/contract](../../../smr/contract/README.md): Felder des Typs ergänzt.
+- [ ] **Leno-Skill:** wann und warum das Objekt entsteht und was hineingehört. Befehle nicht nennen, sondern auf den Skill `leno-cli` verlinken (folgt mit [I-0004](../../../docs/intents/I-0004-object-model.md)).
+- [ ] **Darstellung im Mod** (`smr/claude-mod/`).
+- [ ] **Tests** für Adapter (mit Golden-Ausgabe) und Darstellung.
+- [ ] **Review** durch einen separaten Subagenten, der nicht an der Umsetzung beteiligt war.
+
 ## Regeln
 
 - Grundsätze „Ableiten vor Erfassen“ und „Eine Information, ein Ort“: [CONCEPT.md](../../../CONCEPT.md), Strategie; Konventionen: [AGENTS.md](../../../AGENTS.md).
-- Erkennen: wo sinnvoll, nach dem Muster von [ADR-0003](../../../cli/docs/adr/ADR-0003-concept-detection.md) (Kopf, dann Konfiguration, dann Konvention). Was sich aus Syntax ergibt, braucht keinen Kopf.
-- Die Typ-ID ist englisch und klein geschrieben.
+- Erkennen nach dem Muster von [ADR-0003](../../../docs/adr/ADR-0003-concept-detection.md): Kopf, dann `leno.yaml`, dann Konvention. Was sich aus Syntax ergibt, braucht keinen Kopf.
+- Typ-ID englisch und klein geschrieben.
 - Arbeitsstand steht nur im Intent; ein Objekttyp liest keinen Status aus anderen Quellen.
-
-## Ablauf
-
-1. Feature bzw. Story ergänzen: Akzeptanzkriterien und Grenzfälle für den Typ ergänzen.
-2. Den Objekttyp als `###`-Abschnitt „Objekttyp … (`<typ-id>`)“ unter „Umfang und Grenzen“ beschreiben – im bestehenden Feature oder in einem neuen Feature nach [leno-core-function](../../../leno-guide/skills/leno-core-function/SKILL.md). Keine eigene Beschreibungsdatei daneben.
-3. Einen ADR nur bei einer wesentlichen Entscheidung schreiben, etwa bei einer neuen Erkennungsregel mit Alternativen.
-4. Beispieldateien und Tests ergänzen, sobald es Code gibt.
+- Ein ADR nur bei einer wesentlichen Entscheidung, etwa einer neuen Erkennungsregel mit Alternativen.
 
 ## Beispiel: Todos (Skizze)
 
 - **Typ-ID:** `todo`
-- **Erkennen:** Kommentare `TODO` und `FIXME` im Code, abgeleitet aus der Syntax, ohne Kopf.
-- **Auslesen:** Text, Datei und Zeile, Markierung (`TODO`/`FIXME`), Ordner.
-- **Prüfen:** Ein Todo ohne Text wird gemeldet.
+- **Erkennen:** Kommentare `TODO` und `FIXME` im Code, aus der Syntax, ohne Kopf.
+- **Auslesen:** Text, Datei und Zeile, Markierung, Ordner.
+- **Prüfen:** Todo ohne Text wird gemeldet.
 - **Erzeugen:** entfällt, Todos entstehen im Code.
-- **Darstellen:** Anzahl je Ordner und Markierung. Ein Klick führt im Mod direkt im Chat weiter (Schreibweise der Referenz: offene Fachfrage im Feature) und öffnet in VS Code die Datei an der Zeile.
+- **Darstellen:** Anzahl je Ordner und Markierung; ein Klick legt einen Verweis ins Eingabefeld.

@@ -8,7 +8,7 @@ Entscheidungsstatus: vorgeschlagen · Datum: 2026-12-10
 
 Woran erkennt smr, dass eine Datei ein Konzept ist?
 
-smr soll Konzepte erkennen und als „Projektübersicht“ darstellen. Ein Konzept beschreibt ein Vorhaben: Idee und Lösung hinsichtlich Ansatz, Mission und Strategie (Beispiel: [CONCEPT.md](../../../CONCEPT.md), Regeln: [leno-problem-value](../../../leno-guide/skills/leno-problem-value/SKILL.md)). Ein Repo kann mehrere Vorhaben und damit mehrere Konzepte enthalten. Maßgeblich ist der Grundsatz „Ableiten vor Erfassen“ aus der Strategie in CONCEPT.md.
+smr soll Konzepte erkennen und als „Projektübersicht“ darstellen. Ein Konzept beschreibt ein Vorhaben: Idee und Lösung hinsichtlich Ansatz, Mission und Strategie (Beispiel: [CONCEPT.md](../../CONCEPT.md), Regeln: [leno-problem-value](../../leno-guide/skills/leno-problem-value/SKILL.md)). Ein Repo kann mehrere Vorhaben und damit mehrere Konzepte enthalten. Maßgeblich ist der Grundsatz „Ableiten vor Erfassen“ aus der Strategie in CONCEPT.md.
 
 ## Erwogene Alternativen
 
@@ -35,5 +35,5 @@ Gründe: Der Normalfall kommt ohne zusätzliche Angaben aus, wie es „Ableiten 
 - (Vorschlag, offen) Ein Konzept gilt für seinen Ordner und dessen Unterordner, bis ein näheres Konzept folgt. Zwei Konzepte im selben Ordner meldet die Prüfung als Widerspruch.
 - Offene Folgeentscheidungen in späteren ADRs:
   - die genauen Namen der Kopf-Felder und das Schema der Abschnitte (Auslesen über Überschriften),
-  - die Umsetzung in der Marketplace-CLI `leno` (siehe [cli/CONCEPT.md](../../CONCEPT.md)).
+  - die Umsetzung in der Marketplace-CLI `leno` (siehe [cli/CONCEPT.md](../../cli/CONCEPT.md)).
 - Neu zu bewerten ist die Entscheidung, wenn sich die Rangfolge in der Praxis als schwer nachvollziehbar erweist oder weitere Quellen hinzukommen.

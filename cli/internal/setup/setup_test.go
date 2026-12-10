@@ -10,6 +10,13 @@ import (
 	"testing"
 )
 
+// Der Hook behauptet keine CI-Prüfung, weil nicht jedes Repo eine CI hat.
+func TestHookLinesNoCIClaim(t *testing.T) {
+	if strings.Contains(HookLines, "CI") || !strings.Contains(HookLines, "--no-verify") {
+		t.Errorf("HookLines: %q", HookLines)
+	}
+}
+
 func TestUpdateHook(t *testing.T) {
 	cases := []struct{ in, out string }{
 		{"#!/bin/sh\necho a\n", "#!/bin/sh\n" + HookLines + "\necho a\n"},

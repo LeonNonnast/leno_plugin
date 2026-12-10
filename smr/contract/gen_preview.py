@@ -1,7 +1,7 @@
 """Erzeugt die Vorschau smr/contract/objects.preview.json aus den Dateien dieses Repos.
 
 ÜBERGANG: Nur ein Entwicklerwerkzeug, bis `leno objects --json` die Objekte liefert
-(cli/docs/intents/I-0002-project-overview.md, T4). Danach wird es gelöscht, nicht ausgebaut.
+(docs/intents/I-0004-object-model.md). Danach wird es gelöscht, nicht ausgebaut.
 Intents liest leno_common.parse_intent (einzige Quelle für Frontmatter und Intent-Schema).
 
 Aufruf aus der Repo-Wurzel:
@@ -93,7 +93,7 @@ def concepts(findings):
 
 def intents(common, findings):
     objs = []
-    for p in sorted(ROOT.glob('cli/docs/intents/I-*.md')):
+    for p in sorted(ROOT.glob('docs/intents/I-*.md')):
         text = p.read_text(encoding='utf-8')
         data, errors = common.parse_intent(text, rel(p))
         for e in errors:
@@ -101,8 +101,12 @@ def intents(common, findings):
         if not data:
             continue
         at = task_lines(text.splitlines())
+        slug = data.get('feature')
         m = re.search(r'\]\(([^)]*features/[^)]+\.md)\)', text)
-        feature = rel((p.parent / m.group(1)).resolve()) if m else None
+        if isinstance(slug, str) and slug and (ROOT / 'docs/features' / f'{slug}.md').is_file():
+            feature = f'docs/features/{slug}.md'
+        else:
+            feature = rel((p.parent / m.group(1)).resolve()) if m else None
         objs.append({'type': 'intent', 'id': str(data.get('id', '')), 'title': str(data.get('title', '')),
                      'path': rel(p), 'line': 1, 'status': data.get('status'),
                      'tasks': [{'id': t['id'], 'title': t['title'], 'status': t['status'], 'line': at.get(t['id'], 1)}
@@ -113,7 +117,7 @@ def intents(common, findings):
 
 def features(found_intents):
     objs = []
-    for p in sorted(list(ROOT.glob('docs/features/*.md')) + list(ROOT.glob('cli/docs/features/*.md'))):
+    for p in sorted(ROOT.glob('docs/features/*.md')):
         lines = p.read_text(encoding='utf-8').splitlines()
         title = lines[0].replace('# Feature:', '').strip('# ').strip()
         crit = []
@@ -130,7 +134,7 @@ def features(found_intents):
 
 def adrs():
     objs = []
-    for p in sorted(ROOT.glob('cli/docs/adr/ADR-*.md')):
+    for p in sorted(ROOT.glob('docs/adr/ADR-*.md')):
         lines = p.read_text(encoding='utf-8').splitlines()
         m = re.match(r'#\s*(ADR-\d+)\s*–\s*(.*)', lines[0] if lines else '')
         if not m:
@@ -152,7 +156,7 @@ def build():
     data = {
         'format': 'leno-objects/0',
         'isPreview': True,
-        'note': 'Vorschau: mit smr/contract/gen_preview.py aus den Dateien dieses Repos erzeugt, bis leno die Objekte liefert (I-0002/T4).',
+        'note': 'Vorschau: mit smr/contract/gen_preview.py aus den Dateien dieses Repos erzeugt, bis leno die Objekte liefert (I-0004).',
         'counts': counts,
         'objects': objects,
         'findings': findings,

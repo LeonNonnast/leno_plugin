@@ -1,0 +1,64 @@
+---
+id: I-0003
+type: feature           # feature | bugfix | refactoring | docs | patch
+title: "Eine Ablage für Dokumente"
+status: in_progress     # planned | in_progress | review | done | cancelled
+feature: docs-layout
+taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
+tasks:
+  - id: T1
+    title: ADRs, Features und Intents liegen unter docs/, alle Verweise zeigen dorthin
+    duties: ["docs:AGENTS.md", "docs:cli/README.md", "docs:smr/contract/README.md", "file:smr/contract/gen_preview.py"]
+    covers: [AC-01, AC-02, AC-04]
+    status: done
+  - id: T2
+    title: Entscheidung Vorlagen und Erzeugen in der CLI festgehalten
+    duties: [adr:ADR-0005]
+    status: done
+  - id: T3
+    title: Features und Intents für Ablage, Objektmodell und Ansichten angelegt; object-adapters geht in object-model auf
+    duties:
+      - "file:docs/features/docs-layout.md"
+      - "file:docs/features/object-model.md"
+      - "file:docs/features/overview-start.md"
+      - "file:docs/features/work-progress.md"
+      - "file:docs/features/architecture-view.md"
+      - "file:docs/features/files-view.md"
+      - "file:docs/features/worktrees-view.md"
+      - "file:docs/features/multi-repo.md"
+      - "file:docs/intents/I-0004-object-model.md"
+      - "file:docs/intents/I-0005-overview-start.md"
+      - "file:docs/intents/I-0006-work-progress.md"
+      - "file:docs/intents/I-0007-architecture-view.md"
+      - "file:docs/intents/I-0008-files-view.md"
+      - "file:docs/intents/I-0009-worktrees-view.md"
+      - "file:docs/intents/I-0010-multi-repo.md"
+    status: done
+  - id: T4
+    title: Skill add-object-type nennt das feste Paket je Objekttyp als Checkliste
+    duties: ["file:.agents/skills/add-object-type/SKILL.md"]
+    status: done
+  - id: T5
+    title: leno.yaml im Repo, Commit-Prüfung über den lokalen Hook (leno setup), Hook-Meldung ohne CI-Versprechen
+    duties: ["file:leno.yaml", "file:cli/internal/setup/setup.go", test]
+    covers: [AC-03, AC-05]
+    status: done
+  - id: T6
+    title: Vorschau aus den neuen Pfaden erzeugt, alle Prüfungen grün
+    duties: ["file:smr/contract/objects.preview.json", test]
+    status: done
+  - id: T7
+    title: CI-Workflow prüft jeden Pull Request mit leno check range
+    duties: []
+    status: open
+---
+
+## Bezug und Änderung
+Setzt das Feature [Eine Ablage für Dokumente](../features/docs-layout.md) um. Branch: `feature/I-0003-docs-layout`.
+
+Zusätzlich legt dieser Intent die Planung der folgenden Features an, ohne Code dafür zu schreiben: [object-model](../features/object-model.md) ([I-0004](I-0004-object-model.md)), [overview-start](../features/overview-start.md) ([I-0005](I-0005-overview-start.md)), [work-progress](../features/work-progress.md) ([I-0006](I-0006-work-progress.md)), [architecture-view](../features/architecture-view.md) ([I-0007](I-0007-architecture-view.md)), [files-view](../features/files-view.md) ([I-0008](I-0008-files-view.md)), [worktrees-view](../features/worktrees-view.md) ([I-0009](I-0009-worktrees-view.md)) und [multi-repo](../features/multi-repo.md) ([I-0010](I-0010-multi-repo.md)).
+
+`feature:` und `covers:` werden hier schon genutzt; beide Prüfungen dulden die Felder, ausgewertet werden sie erst mit [I-0001](I-0001-intent-workflow.md) T2.
+
+## Offene Arbeitsfragen
+- T7: Es gibt noch keine CI. Bis dahin prüft nur der lokale Hook; Commits mit `--no-verify` bleiben ungeprüft (siehe Grenzfälle im Feature). Offen ist, wie `leno` in die CI kommt ([installation](../features/installation.md)) und welcher Dienst prüft, sobald das Repo auf GitHub liegt.

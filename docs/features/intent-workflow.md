@@ -1,7 +1,7 @@
 # Feature: Arbeiten mit Intents über leno
 
 ## Verhalten und Nutzen
-Damit jede Änderung verlässlich einen Intent hat, legt `leno` Intents an, zeigt ihren Stand und verhindert Änderungen ohne Intent – für Menschen und Agenten gleich. Heute hängt das davon ab, dass ein Agent den Skill [leno-intent](../../../leno-guide/skills/leno-intent/SKILL.md) rechtzeitig befolgt; das geschieht nicht zuverlässig. Richtung und Grenzen der CLI: [cli/CONCEPT.md](../../CONCEPT.md).
+Damit jede Änderung verlässlich einen Intent hat, legt `leno` Intents an, zeigt ihren Stand und verhindert Änderungen ohne Intent – für Menschen und Agenten gleich. Heute hängt das davon ab, dass ein Agent den Skill [leno-intent](../../leno-guide/skills/leno-intent/SKILL.md) rechtzeitig befolgt; das geschieht nicht zuverlässig. Richtung und Grenzen der CLI: [cli/CONCEPT.md](../../cli/CONCEPT.md).
 
 ## Umfang und Grenzen
 Befehls- und Feldnamen in diesem Feature sind Beispiele, keine Festlegung.
@@ -17,18 +17,18 @@ Ein Schritt (z. B. `leno intent new "Titel"`) vergibt die nächste freie ID, leg
 Ein Intent kann sein Feature nennen, ein Task die Akzeptanzkriterien, die er erfüllt. Beide Angaben sind freiwillig; Änderungen ohne Feature (Bugfix, Refactoring) lassen sie weg.
 
 ### Stand anzeigen
-Für den aktuellen Branch: aktiver Intent und offene Tasks. Je Feature: Fortschritt aus den Akzeptanzkriterien, die erledigte Tasks abdecken (AC-05 ist die maßgebliche Definition). Die Darstellung von Intents folgt als Objekttyp im Feature [object-adapters](../../../docs/features/object-adapters.md).
+Für den aktuellen Branch: aktiver Intent und offene Tasks. Je Feature: Fortschritt aus den Akzeptanzkriterien, die erledigte Tasks abdecken (AC-05 ist die maßgebliche Definition). Die Darstellung von Intents folgt als Objekttyp im Feature [object-model](object-model.md); den Fortschritt zeigt [work-progress](work-progress.md).
 
 ### Sperre vor Änderungen
 Ein Agenten-Hook fragt `leno` vor jeder Dateiänderung, ob ein Intent aktiv ist. Planungsdateien bleiben frei.
 
 ### Prüfung bei Commit und in der CI
-Die bestehenden Regeln aus [leno-intent](../../../leno-guide/skills/leno-intent/SKILL.md) laufen über dieselbe CLI: beim Commit über den Git-Hook, in der CI über alle Commits eines PRs. Die Logik lebt in `leno` ([ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md)).
+Die bestehenden Regeln aus [leno-intent](../../leno-guide/skills/leno-intent/SKILL.md) laufen über dieselbe CLI: beim Commit über den Git-Hook, in der CI über alle Commits eines PRs. Die Logik lebt in `leno` ([ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md)).
 
 ### Hinweis beim Sitzungsstart
 Zu Beginn einer Sitzung zeigt `leno` den Stand des Branches, z. B. „kein Intent aktiv“ oder „I-0002, T1 offen“.
 
-Nicht dazu: Planung und Inhalt der Intents (bleibt beim Skill), Darstellung in Mod und VS Code (Feature object-adapters), Einrichtung im Zielprojekt (siehe offene Fragen).
+Nicht dazu: Planung und Inhalt der Intents (bleibt beim Skill), Darstellung in Mod und VS Code (Features [object-model](object-model.md) und [work-progress](work-progress.md)), Einrichtung im Zielprojekt (siehe offene Fragen).
 
 ## Akzeptanzkriterien
 - AC-01: Ein Befehl legt einen Intent mit der nächsten freien ID, passendem Branch und Intent-Datei aus der Leno-Vorlage an; der neue Intent erscheint danach im Stand des Branches.
@@ -65,10 +65,10 @@ Nicht dazu: Planung und Inhalt der Intents (bleibt beim Skill), Darstellung in M
 | Anlegen mit ungesicherten Änderungen | wird abgelehnt oder fragt nach; nichts geht verloren |
 | Anlegen ohne `leno.yaml` | Standardablage gilt; Meldung nennt, wo der Intent liegt |
 | ID ist auf einem entfernten Branch schon vergeben | nächste freie ID berücksichtigt alle bekannten Branches; Konflikt wird gemeldet |
-| Mehrere Ablagen im Repo (z. B. `docs/features/` im Stamm und `cli/docs/`) | Features und Intents werden in allen Ablagen gefunden; doppelte IDs werden gemeldet |
+| Mehrere Ablagen im Repo (z. B. `docs/features/` im Stamm und in einem Unterordner) | Features und Intents werden in allen Ablagen gefunden; doppelte IDs werden gemeldet |
 
 ## Verweise und offene Fachfragen
-- Konzept: [cli/CONCEPT.md](../../CONCEPT.md); Entscheidungen: [ADR-0001](../adr/ADR-0001-marketplace-cli.md), [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md). Arbeitsstand: [I-0001](../intents/I-0001-intent-workflow.md).
+- Konzept: [cli/CONCEPT.md](../../cli/CONCEPT.md); Entscheidungen: [ADR-0001](../adr/ADR-0001-marketplace-cli.md), [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md). Arbeitsstand: [I-0001](../intents/I-0001-intent-workflow.md).
 - Offen: Sperrt der Hook oder warnt er nur? Vorschlag: auf `main` sperren, auf einem Branch mit aktivem Intent frei – Leon entscheidet.
 - Offen: Definition „aktiver Intent“ (Vorschlag oben).
 - Offen: Verhalten, wenn `leno` fehlt oder abbricht – durchlassen oder sperren.

@@ -19,17 +19,17 @@ const DATA = {
       summary: '', criteria: [{ id: 'AC-01', line: 12, text: 'x', isProposal: false }],
       progress: { covered: 0, total: 1, isKnown: false }, intents: ['I-0002', 'I-0003'],
     },
-    { type: 'adr', id: 'ADR-0001', title: 'Eine CLI', path: 'cli/docs/adr/ADR-0001.md', line: 1, status: 'angenommen' },
+    { type: 'adr', id: 'ADR-0001', title: 'Eine CLI', path: 'docs/adr/ADR-0001.md', line: 1, status: 'angenommen' },
     {
-      type: 'intent', id: 'I-0002', title: 'Übersicht', path: 'cli/docs/intents/I-0002.md', line: 1, status: 'in_progress',
+      type: 'intent', id: 'I-0002', title: 'Übersicht', path: 'docs/intents/I-0002.md', line: 1, status: 'in_progress',
       tasks: [
         { id: 'T1', title: 'Vertrag', status: 'done', line: 8 },
         { id: 'T2', title: 'Mod', status: 'in_progress', line: 12 },
         { id: 'T3', title: 'Weg', status: 'cancelled', line: 16 },
       ],
     },
-    { type: 'intent', id: 'I-0003', title: 'Später', path: 'cli/docs/intents/I-0003.md', line: 1, status: 'planned', tasks: [] },
-    { type: 'intent', id: 'I-0001', title: 'Fertig', path: 'cli/docs/intents/I-0001.md', line: 1, status: 'done', tasks: [] },
+    { type: 'intent', id: 'I-0003', title: 'Später', path: 'docs/intents/I-0003.md', line: 1, status: 'planned', tasks: [] },
+    { type: 'intent', id: 'I-0001', title: 'Fertig', path: 'docs/intents/I-0001.md', line: 1, status: 'done', tasks: [] },
     { type: 'unbekannt', id: 'x', title: 'x', path: 'x' },
   ],
   findings: [],
@@ -101,7 +101,7 @@ test('Modell: Kennzahlen zählen offene Arbeit (geplant, in Arbeit, in Prüfung)
   const work = v.groups.find(g => g.key === 'work')!
   expect(work.title).toBe('Offene Arbeit')
   expect(work.rows.map(r => r.key)).toEqual(['intent:I-0002', 'task:I-0002/T2', 'intent:I-0003'])
-  expect(work.rows[1]?.target).toEqual({ path: 'cli/docs/intents/I-0002.md', line: 12 })
+  expect(work.rows[1]?.target).toEqual({ path: 'docs/intents/I-0002.md', line: 12 })
   expect(statusOf(o)).toBe('I-0002 · 1/2 Schritte')
 })
 
@@ -120,7 +120,7 @@ test('Modell: nur relative Pfade ohne .. werden Klickziele', () => {
   for (const bad of ['../geheim.md', 'a/../../b.md', '/etc/passwd', '\\\\server\\x', 'C:/x.md', 'c:x', '~/x.md', 'a b.md', 'a\nb.md', 'a\u202eb.md', '', 42]) {
     expect(safePath(bad)).toBe('')
   }
-  expect(safePath('cli/docs/adr/ADR-0001.md')).toBe('cli/docs/adr/ADR-0001.md')
+  expect(safePath('docs/adr/ADR-0001.md')).toBe('docs/adr/ADR-0001.md')
   const o = parseObjects(JSON.stringify({ format: 'leno-objects/0', objects: [{ type: 'adr', id: 'ADR-9', title: 'Böse', path: '../../etc/passwd', line: 1 }] })).objects!
   const row = viewOf(o).groups.find(g => g.key === 'adrs')!.rows[0]!
   expect(row.text).toBe('ADR-9 Böse')
@@ -206,8 +206,8 @@ test('Klick auf eine Zeile legt einen Verweis auf Datei und Zeile ins Eingabefel
   await open($)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'row-task:I-0002/T2' })
-  expect(fills).toEqual([' @file:cli/docs/intents/I-0002.md:12 '])
-  expect(box.text).toBe('Schau dir an @file:cli/docs/intents/I-0002.md:12 ')
+  expect(fills).toEqual([' @file:docs/intents/I-0002.md:12 '])
+  expect(box.text).toBe('Schau dir an @file:docs/intents/I-0002.md:12 ')
   await ui.unmount()
 })
 

@@ -1,0 +1,12 @@
+# Leno – Intent → Task → Commit (Skill leno-intent).
+# Pfade an bestehende Konventionen anpassen; bestehende Ablagen gehen vor.
+mode: strict            # strict = Commit blockieren | warn = nur melden
+base_branch: main
+intents_dir: docs/intents
+features_dir: docs/features
+adr_dir: docs/adr
+concept: CONCEPT.md
+exempt_branches: []     # z. B. [release/*]
+test_patterns: [tests/**, test/**, "**/*_test.*", "**/*.test.*", "**/*.spec.*", "**/test_*.py"]
+docs_patterns: [docs/**, "**/*.md"]
+dependency_patterns: ["**/package.json", "**/package-lock.json", "**/pnpm-lock.yaml", "**/yarn.lock", "**/requirements*.txt", "**/pyproject.toml", "**/poetry.lock", "**/uv.lock", "**/go.mod", "**/go.sum", "**/Cargo.toml", "**/Cargo.lock", "**/*.csproj", "**/Directory.Packages.props", "**/packages.lock.json"]

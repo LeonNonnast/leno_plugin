@@ -1,0 +1,36 @@
+---
+id: I-0008
+type: feature           # feature | bugfix | refactoring | docs | patch
+title: "Geänderte Dateien live"
+status: planned         # planned | in_progress | review | done | cancelled
+feature: files-view
+taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
+tasks:
+  - id: T1
+    title: leno files --json liefert die geänderten Dateien aus git status
+    duties: [test]
+    covers: [AC-01, AC-05]
+    status: open
+  - id: T2
+    title: Reiter „Dateien“ im Mod mit Zeichen, Aufleuchten und Klick
+    duties: [test]
+    covers: [AC-01, AC-04, AC-06]
+    status: open
+  - id: T3
+    title: Liste lädt nach Datei-Schreiben und nach jeder Antwort neu
+    duties: [test, "file:smr/claude-mod/hooks/hooks.json"]
+    covers: [AC-02, AC-03]
+    status: open
+  - id: T4
+    title: Reiter „Dateien“ in der Beschreibung von smr erklärt
+    duties: ["docs:smr/README.md"]
+    status: open
+---
+
+## Bezug und Änderung
+Setzt das Feature [Geänderte Dateien live](../features/files-view.md) um. Branch: `feature/I-0008-files-view`.
+
+Abhängigkeit: beginnt nach [I-0004](I-0004-object-model.md).
+
+## Offene Arbeitsfragen
+- Neu laden nach Datei-Schreiben über einen PostToolUse-Hook auf Edit und Write; nach jeder Antwort über das Ende der Antwort im Mod.

@@ -14,13 +14,13 @@ Hier werden die Projekte `leno-guide` und `show_me_repo` ohne Git-Historie zusam
 | `leno-guide/skills/<name>/` | ein Skill: `SKILL.md`, dazu `references/`, `templates/`, `scripts/` |
 | `leno-guide/skills/leno-guide/` | vorerst nur gemeinsame Werkzeuge (`scripts/`, `references/`); `scripts/leno_common.py` ist die einzige Quelle der Bausteine, die `create.py` und `leno-setup/scripts/leno_check.py` teilen; die `SKILL.md` folgt |
 | `leno-guide/tests/` | Tests der Skripte |
-| `docs/features/` | Features bzw. User Stories mit Akzeptanzkriterien, eine Datei je Feature ([Schema](leno-guide/skills/leno-core-function/SKILL.md)) |
-| `cli/` | Marketplace-CLI `leno` (Go) mit eigenem [CONCEPT.md](cli/CONCEPT.md) und [README](cli/README.md); ADRs, Features und Intents unter `cli/docs/` (`adr/`, `features/`, `intents/`) |
+| `docs/` | Ablage für das ganze Repo: `adr/` (Entscheidungen), `features/` (Features bzw. User Stories mit Akzeptanzkriterien, eine Datei je Feature, [Schema](leno-guide/skills/leno-core-function/SKILL.md)), `intents/` (Intents); Pfade in [leno.yaml](leno.yaml). Konzepte bleiben als `CONCEPT.md` bei ihrem Ordner |
+| `cli/` | Marketplace-CLI `leno` (Go) mit eigenem [CONCEPT.md](cli/CONCEPT.md) und [README](cli/README.md) |
 | `smr/` | Plugin, das ein Projekt sichtbar macht ([README](smr/README.md)): `contract/` (Datenvertrag und Vorschau), `claude-mod/` (Mod für Claude Code), `vscode/` (Ansicht im Explorer); erkannt wird nur in `leno`, die Oberflächen lesen keine Markdown-Dateien |
 | `.claude-plugin/marketplace.json` | Marketplace für Claude Code; nennt bisher nur den Mod aus `smr/claude-mod` |
 | `.agents/skills/` | Skills für die Arbeit an diesem Repo; `.claude/skills` ist ein Symlink darauf, damit Claude Code sie findet |
 
-Wie Objekttypen erkannt, ausgelesen und dargestellt werden, beschreibt das Feature [object-adapters](docs/features/object-adapters.md).
+Wie Objekttypen erkannt, ausgelesen, geprüft, erzeugt und dargestellt werden, beschreibt das Feature [object-model](docs/features/object-model.md); einen neuen Typ anlegen: Skill [add-object-type](.agents/skills/add-object-type/SKILL.md).
 
 ## Konventionen
 
@@ -51,4 +51,4 @@ claude plugin validate smr/claude-mod && claude plugin test smr/claude-mod
 
 Privates Repo. Commits nur mit der globalen privaten Git-Identität. Keine Overrides per `-c user.email=…`, `--author` oder repo-lokalem `git config user.*`, keine geschäftliche Adresse als Autor oder Committer.
 
-Die Leno-Commit-Prüfung (Intent → Task → Commit, Skill [leno-setup](leno-guide/skills/leno-setup/SKILL.md)) ist in diesem Repo noch nicht eingerichtet.
+Es gilt die Leno-Commit-Prüfung (Intent → Task → Commit, Skill [leno-intent](leno-guide/skills/leno-intent/SKILL.md)): jeder Commit trägt `Task: I-xxxx/Tn` zu einem Intent unter `docs/intents/`. Konfiguration in [leno.yaml](leno.yaml); den lokalen Hook richtet `leno setup` ein (`leno` muss dafür im PATH liegen, siehe [cli/README.md](cli/README.md)).

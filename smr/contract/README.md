@@ -1,8 +1,8 @@
 # Datenvertrag der Projektübersicht (Entwurf)
 
-Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur diese Ausgabe. Liefern soll sie künftig `leno objects --json` ([I-0002](../../cli/docs/intents/I-0002-project-overview.md), T4). Bis dahin liegt eine Vorschau aus den Dateien dieses Repos in [objects.preview.json](objects.preview.json). Beide Oberflächen weisen sichtbar darauf hin, sobald `isPreview` gesetzt ist; aus der Vorschau-Datei gelesene Daten gelten immer als Vorschau.
+Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur diese Ausgabe. Liefern soll sie künftig `leno objects --json` ([I-0004](../../docs/intents/I-0004-object-model.md)); dort wird dieser Entwurf durch den Vertrag `leno.objects/1` ersetzt. Bis dahin liegt eine Vorschau aus den Dateien dieses Repos in [objects.preview.json](objects.preview.json). Beide Oberflächen weisen sichtbar darauf hin, sobald `isPreview` gesetzt ist; aus der Vorschau-Datei gelesene Daten gelten immer als Vorschau.
 
-Was erkannt und ausgelesen wird, beschreibt das Feature [Objekte erkennen, auslesen und darstellen](../../docs/features/object-adapters.md). Hier steht nur die Form der Ausgabe. Sie ist ein Entwurf, die Felder sind noch offen.
+Was erkannt und ausgelesen wird, beschreibt das Feature [Objektmodell und Befehle der CLI](../../docs/features/object-model.md). Hier steht nur die Form der Ausgabe. Sie ist ein Entwurf, die Felder sind noch offen.
 
 ## Aufbau
 
@@ -31,7 +31,7 @@ Offene Arbeit heißt in beiden Oberflächen: Intents mit Status `planned`, `in_p
 - Texte werden ohne Steuerzeichen und auf eine Zeile zusammengezogen angezeigt; Zeilennummern gelten nur als ganze Zahl ab 1.
 - Fehlt `leno` oder kennt es `objects` noch nicht (Exit-Code 2), gilt die Vorschau. Endet `leno` mit einem anderen Fehler, braucht es zu lange, ist die Ausgabe zu groß oder nicht lesbar, steht „leno hat keine lesbare Übersicht geliefert“ da – nicht still die Vorschau.
 
-`progress.isKnown` ist `false`, solange Tasks noch nicht angeben, welche Akzeptanzkriterien sie abdecken ([intent-workflow](../../cli/docs/features/intent-workflow.md), AC-05).
+`progress.isKnown` ist `false`, solange Tasks noch nicht angeben, welche Akzeptanzkriterien sie abdecken ([intent-workflow](../../docs/features/intent-workflow.md), AC-05).
 
 ## Vorschau neu erzeugen
 

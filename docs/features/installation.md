@@ -2,7 +2,7 @@
 
 ## Verhalten und Nutzen
 
-Als Nutzer installiere ich den Marketplace mit seinen Plugins für Claude Code und Codex mit einem Befehl, damit alle Plugins wirken, ohne dass ich sie je Assistent einzeln einrichte. Problem und Richtung: [Konzept der CLI](../../CONCEPT.md).
+Als Nutzer installiere ich den Marketplace mit seinen Plugins für Claude Code und Codex mit einem Befehl, damit alle Plugins wirken, ohne dass ich sie je Assistent einzeln einrichte. Problem und Richtung: [Konzept der CLI](../../cli/CONCEPT.md).
 
 ## Umfang und Grenzen
 
