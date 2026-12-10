@@ -2,7 +2,7 @@
 id: I-0011
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Feature-IDs und verschachtelte Übersicht'
-status: review          # planned | in_progress | review | done | cancelled
+status: done            # planned | in_progress | review | done | cancelled
 feature: F-0012
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -96,6 +96,6 @@ Reihenfolge: T2 und T3 vor T4; T4 vor T6; T5 vor dem Nachtragen der `covers:` in
 ## Offene Arbeitsfragen
 - Kennungen in diesem Repo: Reihenfolge nach dem ersten Commit der Datei (Vorschlag, offen; siehe Feature).
 - Ob die Liste „Zu erledigen“ unter dem Baum bleibt oder in ihn wandert (Vorschlag, offen: bleibt darunter).
-- Fortschritt über Features hinweg: T8, T9 und T10 zählen mit `covers: [F-xxxx/AC-yy]` im Fortschritt von nested-overview und overview-start (T5). Das hängt an feature-ids AC-10, das selbst noch offen ist. Ersatzweg, falls AC-10 abgelehnt wird: nested-overview bekommt einen eigenen Intent (I-0015), T8 und T9 wandern dorthin; T10 wandert in einen eigenen Intent zu overview-start (Vorschlag, offen).
+- Fortschritt über Features hinweg: T8, T9 und T10 zählen mit `covers: [F-xxxx/AC-yy]` im Fortschritt von nested-overview und overview-start (T5). Das hängt an feature-ids AC-10, das selbst noch offen ist. Ersatzweg, falls AC-10 abgelehnt wird: nested-overview bekommt einen eigenen Intent (neue Kennung; I-0015 ist inzwischen [Arbeit als Baum je Feature](I-0015-feature-tree.md)), T8 und T9 wandern dorthin; T10 wandert in einen eigenen Intent zu overview-start (Vorschlag, offen).
 - Liegt ein älteres `leno` im `PATH` und ein passendes in `~/go/bin`, nimmt der Mod das im `PATH` und nennt das andere im Hinweis „zu alt“ (Vorschlag, offen; Alternative: das passende nehmen).
 - Der Kennzahlschlüssel heißt `criteria_done` (klein mit Unterstrich), weil der Mod nur solche Schlüssel annimmt (Vorschlag, offen).
