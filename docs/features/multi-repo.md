@@ -28,5 +28,8 @@ Nicht dazu gehören: Repos tiefer als eine Ebene unter dem Arbeitsordner, gemein
 
 ## Verweise und offene Fachfragen
 - Arbeitsstand: [I-0010](../intents/I-0010-multi-repo.md); folgt nach [overview-start](overview-start.md), [work-progress](work-progress.md), [architecture-view](architecture-view.md), [files-view](files-view.md) und [worktrees-view](worktrees-view.md).
-- Offen: Soll die Auswahl je Sitzung gemerkt werden?
-- Offen: Gibt es Kennzahlen, deren Summe nichts aussagt (z. B. Fortschritt)? Vorschlag: Fortschritt bei „alle“ als Summe der Kriterien, nicht als Mittelwert.
+- Offen: Soll die Auswahl je Sitzung gemerkt werden? Umgesetzt: Sie gilt für die ganze Sitzung, eine neue Sitzung beginnt bei „alle“ (Vorschlag, offen).
+- Offen: Gibt es Kennzahlen, deren Summe nichts aussagt (z. B. Fortschritt)? Vorschlag: Fortschritt bei „alle“ als Summe der Kriterien, nicht als Mittelwert. Umgesetzt: Summiert werden die Kennzahlen der Startseite; „aktive Worktrees“ fehlt bei „alle“, weil `leno worktrees` je Repo läuft (Vorschlag, offen).
+- Offen: Was zeigen Architektur, Arbeit, Dateien und Worktrees bei „alle“? Umgesetzt: einen Hinweis, ein Repo zu wählen; nur Start zeigt die Summe und jedes Repo (Vorschlag, offen).
+- Offen: Je Repo liefert `leno overview --workspace` Kennzahlen und Konzepte, aber nicht die Objekte; die holt der Mod nach der Wahl mit `leno overview --json` im Ordner des Repos ([Vertrag](../../smr/contract/README.md#vertrag-lenoworkspace1); Vorschlag, offen).
+- Offen: Versteckte Ordner, Verweise (Symlinks) und Ordnernamen mit Leerzeichen zählen nicht bzw. sind nicht wählbar (Vorschlag, offen).

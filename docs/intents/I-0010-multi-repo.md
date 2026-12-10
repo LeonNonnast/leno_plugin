@@ -19,7 +19,7 @@ tasks:
   - id: T3
     title: Arbeit mit mehreren Repos in der Beschreibung von smr erklärt
     duties: ["docs:smr/README.md"]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
