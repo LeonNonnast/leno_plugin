@@ -11,7 +11,7 @@ Dazu gehören:
 
 - eine globale Ablage `docs/` im Repo-Stamm mit `adr/`, `features/` und `intents/`; die Pfade stehen in [leno.yaml](../../leno.yaml),
 - Konzepte bleiben bei dem Ordner, den sie beschreiben (z. B. [CONCEPT.md](../../CONCEPT.md), [cli/CONCEPT.md](../../cli/CONCEPT.md)),
-- die Commit-Prüfung durch `leno` ist in diesem Repo über den lokalen Hook eingerichtet (`leno setup`, [intent-workflow](F-0005-intent-workflow.md)).
+- die Commit-Prüfung durch `leno` ist in diesem Repo über den lokalen Hook eingerichtet (`leno setup`, [intent-workflow](F-0005-intent-workflow.md)) und für Pull Requests über den CI-Workflow [ci.yml](../../.github/workflows/ci.yml).
 
 Nicht dazu gehören: mehrere Ablagen je Repo-Teil, eine eigene Ablage für TRDs (folgt bei Bedarf unter `docs/trd/`), die Einrichtung in anderen Projekten.
 
@@ -26,8 +26,9 @@ Nicht dazu gehören: mehrere Ablagen je Repo-Teil, eine eigene Ablage für TRDs 
 | Situation | Erwartetes Verhalten |
 | --- | --- |
 | `leno` fehlt auf einem Rechner | Der Hook lehnt jeden Commit mit dem Hinweis ab, `leno` zu installieren oder einmalig `git commit --no-verify` zu nutzen |
-| Commit mit `--no-verify` | Bleibt ungeprüft, solange es keine CI gibt; nachprüfen lässt er sich mit `leno check range main..HEAD` |
-| Es gibt keine CI | Geprüft wird nur lokal über den Hook; ein CI-Workflow mit `leno check range` ist geplant ([I-0003](../intents/I-0003-docs-layout.md), T7) |
+| Commit mit `--no-verify` | Lokal ungeprüft; im Pull Request prüft ihn der CI-Workflow mit `leno check range`. Von Hand nachprüfen lässt er sich mit `leno check range main..HEAD` |
+| Das Repo liegt noch nicht auf GitHub | Der CI-Workflow [ci.yml](../../.github/workflows/ci.yml) läuft erst mit GitHub-Remote; bis dahin prüft nur der lokale Hook |
+| Push direkt auf `main` ohne Pull Request | Der Workflow führt die Prüfbefehle aus, aber kein `leno check range`; die Commit-Prüfung bleibt beim lokalen Hook |
 | Ein Teil des Repos braucht eigene Entscheidungen | Sie liegen trotzdem in `docs/adr/`; der Bezug steht im ADR |
 | Neuer Repo-Teil mit Konzept | `CONCEPT.md` in seinem Ordner, ADRs, Features und Intents in `docs/` |
 

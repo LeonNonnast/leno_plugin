@@ -42,6 +42,8 @@ claude plugin validate smr/claude-mod && claude plugin test smr/claude-mod
 (cd smr/vscode && npm test)
 ```
 
+Dieselben Befehle und bei Pull Requests `leno check range` führt der CI-Workflow [ci.yml](.github/workflows/ci.yml) aus, sobald das Repo auf GitHub liegt.
+
 ## Arbeitsweise
 
 - Implementierung, Tests, Review und Dokumentation laufen über Subagenten. Der Hauptagent plant, verteilt und fasst zusammen.
