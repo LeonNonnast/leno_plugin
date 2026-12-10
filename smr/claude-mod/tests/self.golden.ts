@@ -19,7 +19,7 @@ export const SELF = {
       "key": "criteria_done",
       "label": "erledigte Akzeptanzkriterien",
       "labelOne": "erledigtes Akzeptanzkriterium",
-      "value": 132
+      "value": 139
     },
     {
       "key": "criteria",
@@ -356,7 +356,7 @@ export const SELF = {
       "component": 5,
       "concept": 5,
       "feature": 16,
-      "intent": 15,
+      "intent": 16,
       "note": 4,
       "findings": 0
     },
@@ -579,6 +579,14 @@ export const SELF = {
             "intents": [
               "I-0015"
             ]
+          },
+          {
+            "text": "Marketplace in Claude Code und Codex einrichten, anzeigen und entfernen: `leno install`, `leno doctor` und `leno uninstall`, ändern erst mit `--yes` (I-0016).",
+            "line": 23,
+            "section": "",
+            "intents": [
+              "I-0016"
+            ]
           }
         ],
         "intents": [
@@ -596,7 +604,8 @@ export const SELF = {
           "I-0012",
           "I-0013",
           "I-0014",
-          "I-0015"
+          "I-0015",
+          "I-0016"
         ]
       },
       {
@@ -631,9 +640,21 @@ export const SELF = {
             "component": null
           },
           {
+            "name": "doctor",
+            "part": "command",
+            "path": "cli/cmd/leno/cmd_doctor.go",
+            "component": null
+          },
+          {
             "name": "files",
             "part": "command",
             "path": "cli/cmd/leno/cmd_files.go",
+            "component": null
+          },
+          {
+            "name": "install",
+            "part": "command",
+            "path": "cli/cmd/leno/cmd_install.go",
             "component": null
           },
           {
@@ -688,6 +709,12 @@ export const SELF = {
             "name": "template",
             "part": "command",
             "path": "cli/cmd/leno/cmd_template.go",
+            "component": null
+          },
+          {
+            "name": "uninstall",
+            "part": "command",
+            "path": "cli/cmd/leno/cmd_uninstall.go",
             "component": null
           },
           {
@@ -1471,57 +1498,57 @@ export const SELF = {
           },
           {
             "name": "Akzeptanzkriterien",
-            "line": 16
+            "line": 18
           },
           {
             "name": "Grenzfälle und Fehlerfälle",
-            "line": 26
+            "line": 28
           },
           {
             "name": "Verweise und offene Fachfragen",
-            "line": 36
+            "line": 44
           }
         ],
         "criteria": [
           {
             "id": "AC-01",
-            "line": 18,
+            "line": 20,
             "text": "Ein Befehl installiert den Marketplace mit allen Plugins für jeden vorhandenen Client (Claude Code, Codex); danach sind die Plugins im jeweiligen Client verfügbar.",
             "isProposal": false
           },
           {
             "id": "AC-02",
-            "line": 19,
+            "line": 21,
             "text": "Derselbe Befehl bringt eine bestehende Installation auf den aktuellen Stand.",
             "isProposal": false
           },
           {
             "id": "AC-03",
-            "line": 20,
+            "line": 22,
             "text": "Ein mehrfacher Aufruf ändert nichts, wenn schon alles aktuell ist, und richtet keinen Schaden an.",
             "isProposal": false
           },
           {
             "id": "AC-04",
-            "line": 21,
+            "line": 23,
             "text": "Ein Befehl zeigt je Client, welche Plugins in welcher Version installiert sind.",
             "isProposal": false
           },
           {
             "id": "AC-05",
-            "line": 22,
+            "line": 24,
             "text": "Fehlt ein Client, meldet die Installation das verständlich und richtet die übrigen trotzdem ein.",
             "isProposal": false
           },
           {
             "id": "AC-06",
-            "line": 23,
+            "line": 25,
             "text": "Ein Befehl entfernt Marketplace und Plugins wieder aus allen Clients.",
             "isProposal": false
           },
           {
             "id": "AC-07",
-            "line": 24,
+            "line": 26,
             "text": "Jeder Befehl meldet am Ende in Alltagssprache, was er getan hat; auf Wunsch auch maschinenlesbar.",
             "isProposal": false
           }
@@ -1530,42 +1557,99 @@ export const SELF = {
           {
             "situation": "Kein Client installiert",
             "expected": "Verständliche Meldung, nichts wird verändert",
-            "line": 30
+            "line": 32
           },
           {
             "situation": "Plugin im Client schon von Hand installiert",
             "expected": "Wird erkannt und übernommen, nicht doppelt installiert",
-            "line": 31
+            "line": 33
           },
           {
             "situation": "Installation bricht mittendrin ab",
             "expected": "Erneuter Aufruf setzt sauber fort",
-            "line": 32
+            "line": 34
           },
           {
             "situation": "Ein Plugin gibt es für einen Client nicht (z. B. Mod nur Claude Code)",
-            "expected": "Wird für diesen Client übersprungen und so gemeldet",
-            "line": 33
+            "expected": "Wird für diesen Client übersprungen und so gemeldet; ein Mod ist erkennbar wie in [ADR-0006](../adr/ADR-0006-cli-children-and-mod-detection.md)",
+            "line": 35
+          },
+          {
+            "situation": "Marketplace gleichen Namens ist im Client aus einem anderen Ordner eingetragen",
+            "expected": "Bleibt beim Einrichten und Entfernen unverändert; Meldung mit beiden Orten und dem nächsten Schritt, der Client wird übersprungen. Entfernen ohne Blick auf den Ort nur, wenn der Name ausdrücklich genannt ist (Vorschlag, offen)",
+            "line": 36
+          },
+          {
+            "situation": "Ordner des Marketplace gibt es nicht mehr",
+            "expected": "Entfernen geht über den Namen des Marketplace; fehlt er, nennt die Meldung die eingetragenen Namen",
+            "line": 37
+          },
+          {
+            "situation": "Plugin ohne Versionsangabe",
+            "expected": "Wird installiert; ob es eine neuere Fassung gibt, ist nicht erkennbar, das wird gemeldet. Aktualisiert wird nur, wenn sich die Version ändert (Vorschlag, offen)",
+            "line": 38
+          },
+          {
+            "situation": "Name eines Plugins oder des Marketplace mit unzulässigen Zeichen",
+            "expected": "Wird übersprungen bzw. abgelehnt und so gemeldet; zulässig sind Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich, vorne Buchstabe oder Ziffer (Vorschlag, offen)",
+            "line": 39
+          },
+          {
+            "situation": "Stand nach dem Ändern nicht lesbar",
+            "expected": "Gilt nicht als erledigt; Meldung, dass der Stand nicht prüfbar ist",
+            "line": 40
+          },
+          {
+            "situation": "Aufruf ohne Bestätigung",
+            "expected": "Zeigt nur, was geschehen würde; nichts wird verändert",
+            "line": 41
           },
           {
             "situation": "Keine Schreibrechte im Konfigurationsordner eines Clients",
             "expected": "Meldung mit betroffenem Ordner, übrige Clients werden eingerichtet",
-            "line": 34
+            "line": 42
           }
         ],
-        "progress": null,
+        "progress": {
+          "covered": [
+            "AC-01",
+            "AC-02",
+            "AC-03",
+            "AC-04",
+            "AC-05",
+            "AC-06",
+            "AC-07"
+          ],
+          "total": 7
+        },
         "open": [
           {
+            "line": 14,
+            "text": "Was sich in den Einstellungen eines Clients ändern würde, zeigt `leno` zuerst nur; geändert wird erst mit ausdrücklicher Bestätigung (`--yes`), weil die Einstellungen dem Nutzer gehören (Vorschlag, offen)."
+          },
+          {
+            "line": 36,
+            "text": "| Marketplace gleichen Namens ist im Client aus einem anderen Ordner eingetragen | Bleibt beim Einrichten und Entfernen unverändert; Meldung mit beiden Orten und dem nächsten Schritt, der Client wird übersprungen. Entfernen ohne Blick auf den Ort nur, wenn der Name ausdrücklich genannt ist (Vorschlag, offen) |"
+          },
+          {
+            "line": 38,
+            "text": "| Plugin ohne Versionsangabe | Wird installiert; ob es eine neuere Fassung gibt, ist nicht erkennbar, das wird gemeldet. Aktualisiert wird nur, wenn sich die Version ändert (Vorschlag, offen) |"
+          },
+          {
             "line": 39,
+            "text": "| Name eines Plugins oder des Marketplace mit unzulässigen Zeichen | Wird übersprungen bzw. abgelehnt und so gemeldet; zulässig sind Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich, vorne Buchstabe oder Ziffer (Vorschlag, offen) |"
+          },
+          {
+            "line": 47,
             "text": "Offen: Wie kommt `leno` selbst auf den Rechner (Download, Paketverwaltung, Skript)?"
           },
           {
-            "line": 40,
-            "text": "Offen: Wie Codex Plugins installiert und ob Codex Hooks aus Plugins lädt, ist ungeprüft."
+            "line": 49,
+            "text": "Offen: Ob Codex Hooks aus Plugins lädt, ist ungeprüft."
           },
           {
-            "line": 41,
-            "text": "Offen: Woher kommt der Marketplace – lokaler Ordner, Git-Repo oder Release?"
+            "line": 50,
+            "text": "Woher kommt der Marketplace: zunächst nur ein lokaler Ordner – `--from <ordner>`, sonst `marketplace:` aus der Nutzereinstellung `~/.leno/config.yaml`, sonst das Repo, in dem `leno` aufgerufen wird, wenn es ein Marketplace ist (Vorschlag, offen). Git-Repo oder Release bleiben offen."
           }
         ]
       },
@@ -4633,6 +4717,48 @@ export const SELF = {
         ]
       },
       {
+        "type": "intent",
+        "id": "I-0016",
+        "title": "Installation über leno",
+        "path": "docs/intents/I-0016-installation.md",
+        "line": 1,
+        "status": "done",
+        "kind": "feature",
+        "feature": "F-0004",
+        "tasks": [
+          {
+            "id": "T1",
+            "title": "Planung – Intent mit Tasks, offene Fachfragen im Feature F-0004 nach Erprobung von claude und codex beantwortet bzw. als Vorschlag festgehalten",
+            "status": "done",
+            "line": 9
+          },
+          {
+            "id": "T2",
+            "title": "leno doctor zeigt je Client, ob er da ist, woher der Marketplace kommt und welche Plugins in welcher Version installiert bzw. verfügbar sind; mit --json",
+            "status": "done",
+            "line": 13
+          },
+          {
+            "id": "T3",
+            "title": "leno install zeigt ohne --yes nur, was es tun würde; mit --yes richtet es Marketplace und Plugins in Claude Code und Codex ein, bringt sie auf den aktuellen Stand, ändert bei aktuellem Stand nichts und überspringt fehlende Clients, Mods bei Codex und Clients ohne Schreibrechte mit Meldung",
+            "status": "done",
+            "line": 18
+          },
+          {
+            "id": "T4",
+            "title": "leno uninstall entfernt Plugins und Marketplace aus allen Clients, ebenfalls erst mit --yes",
+            "status": "done",
+            "line": 23
+          },
+          {
+            "id": "T5",
+            "title": "Befehle im Skill leno-cli und in cli/README beschrieben",
+            "status": "done",
+            "line": 28
+          }
+        ]
+      },
+      {
         "type": "note",
         "id": "N-0001",
         "title": "Den Ort des Marketplace-Repos für Feedback zum Plugin aus der Installation lese…",
@@ -4896,6 +5022,11 @@ export const SELF = {
         "to": "intent:I-0015"
       },
       {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0016"
+      },
+      {
         "kind": "uses",
         "from": "component:smr/claude-mod",
         "to": "component:cli"
@@ -4999,6 +5130,11 @@ export const SELF = {
         "kind": "references",
         "from": "feature:F-0004",
         "to": "adr:ADR-0002"
+      },
+      {
+        "kind": "references",
+        "from": "feature:F-0004",
+        "to": "adr:ADR-0006"
       },
       {
         "kind": "references",
@@ -6609,6 +6745,66 @@ export const SELF = {
         "kind": "covers",
         "from": "intent:I-0015#T7",
         "to": "feature:F-0016#AC-13"
+      },
+      {
+        "kind": "implements",
+        "from": "intent:I-0016",
+        "to": "feature:F-0004"
+      },
+      {
+        "kind": "references",
+        "from": "intent:I-0016",
+        "to": "adr:ADR-0001"
+      },
+      {
+        "kind": "references",
+        "from": "intent:I-0016",
+        "to": "note:N-0001"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0016#T2",
+        "to": "feature:F-0004#AC-04"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0016#T2",
+        "to": "feature:F-0004#AC-07"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0016#T3",
+        "to": "feature:F-0004#AC-01"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0016#T3",
+        "to": "feature:F-0004#AC-02"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0016#T3",
+        "to": "feature:F-0004#AC-03"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0016#T3",
+        "to": "feature:F-0004#AC-05"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0016#T3",
+        "to": "feature:F-0004#AC-07"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0016#T4",
+        "to": "feature:F-0004#AC-06"
+      },
+      {
+        "kind": "covers",
+        "from": "intent:I-0016#T4",
+        "to": "feature:F-0004#AC-07"
       },
       {
         "kind": "references",

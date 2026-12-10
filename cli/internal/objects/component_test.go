@@ -342,3 +342,17 @@ func TestFilterFollowsFindingType(t *testing.T) {
 		t.Errorf("%d von %d Feature-Meldungen", n, feat)
 	}
 }
+
+// IsMod folgt derselben Regel wie die Art „client“ (ADR-0006); leno install
+// richtet Mods nur für Claude Code ein.
+func TestIsMod(t *testing.T) {
+	if !component.IsMod("testdata/arch", "smr/claude-mod") {
+		t.Error("Mod mit modules in hooks/hooks.json nicht erkannt")
+	}
+	if component.IsMod("testdata/components", "plug") {
+		t.Error("Plugin ohne Hooks als Mod erkannt")
+	}
+	if component.IsMod("testdata/components", "fehlt") {
+		t.Error("fehlender Ordner als Mod erkannt")
+	}
+}
