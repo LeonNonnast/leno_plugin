@@ -65,6 +65,15 @@ func (r *Report) summarize() {
 			break
 		}
 	}
+	for _, c := range r.Clients {
+		if len(c.Manual) > 0 && r.Next == "" {
+			what := "einrichten"
+			if r.Command == Uninstall {
+				what = "leeren"
+			}
+			r.Next = fmt.Sprintf("%s von Hand %s (Befehle oben); länger warten: LENO_CLIENT_TIMEOUT=60 leno %s%s", c.Name, what, r.Command, r.args)
+		}
+	}
 	if problems && r.Next == "" {
 		r.Next = "die genannte Ursache beheben und leno " + r.Command + r.args + " erneut aufrufen"
 	}
@@ -139,6 +148,13 @@ func (r *Report) Text() string {
 			continue
 		}
 		fmt.Fprintf(&b, "%s · %s\n", c.Name, c.ConfigDir)
+		if len(c.Manual) > 0 {
+			if c.Marketplace.Action == KeepMarketplace {
+				fmt.Fprintf(&b, "  Marketplace: %s\n", r.marketLine(c))
+			}
+			b.WriteString("  Stand nicht lesbar (siehe unten)\n")
+			continue
+		}
 		if c.State == Blocked || (c.State == Failed && c.Marketplace.Action == DoNothing && len(c.Plugins) == 0) {
 			b.WriteString("  übersprungen (siehe unten)\n")
 			continue

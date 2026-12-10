@@ -14,7 +14,7 @@ tasks:
     title: Jeder Aufruf eines Clients hat eine Zeitgrenze (20 s, LENO_CLIENT_TIMEOUT) und leere Eingabe; antwortet der Client nicht, meldet leno den Aufruf und die Befehle von Hand (manual in leno.install/1), die übrigen Clients laufen weiter
     duties: [test, "docs:leno-guide/skills/leno-cli/SKILL.md"]
     covers: [AC-09]
-    status: open
+    status: done
   - id: T3
     title: README im Stamm für jemanden, der das Repo zum ersten Mal sieht; AGENTS.md nennt es, leno-guide/README und cli/README verweisen dorthin statt die Installation zu wiederholen
     duties: ["file:README.md", "docs:AGENTS.md"]

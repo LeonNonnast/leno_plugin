@@ -5,10 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Die Tests spielen Claude Code und Codex in Go nach; kein echter Client
@@ -54,6 +56,7 @@ type fake struct {
 	plugins map[string]string // Kennung → Version
 	fail    map[string]int    // Befehl → wie oft er noch scheitert
 	blind   bool              // nach einer Änderung scheitert jedes Lesen
+	hang    string            // dieser Aufruf antwortet nicht (Zeitgrenze)
 	calls   []string          // ändernde Aufrufe
 }
 
@@ -67,6 +70,9 @@ func (f *fake) run(args []string) (string, error) {
 	verb := strings.Join(args[:min(2, len(args))], " ")
 	if !strings.Contains(line, "list") {
 		f.calls = append(f.calls, line)
+	}
+	if line == f.hang {
+		return "", &TimeoutError{Cmd: f.id + " " + line, After: DefaultTimeout}
 	}
 	if f.blind && len(f.calls) > 0 && strings.Contains(line, "list") {
 		return "", errors.New("Lesen gescheitert")
@@ -673,5 +679,75 @@ func TestUnverified(t *testing.T) {
 	}
 	if !strings.Contains(r.Text(), "Stand danach nicht prüfbar: Installierte Plugins nicht lesbar") && !strings.Contains(r.Text(), "Stand danach nicht prüfbar: Eingetragene Marketplaces nicht lesbar") {
 		t.Fatalf("%s", r.Text())
+	}
+}
+
+// AC-09: Hängt codex plugin list, gilt Codex als gescheitert mit einer
+// Meldung, die den Aufruf und die Befehle zum Einrichten von Hand nennt;
+// Claude Code wird trotzdem eingerichtet.
+func TestHangingClient(t *testing.T) {
+	w, mp := newWorld(t, "claude", "codex"), marketplace(t)
+	w.clients["codex"].hang = "plugin list --json"
+	for _, command := range []string{Doctor, Install} {
+		r := run(t, w, command, mp, command == Install)
+		cx := client(r, "codex")
+		want := "Codex antwortet nicht auf `codex plugin list` (nach 20 s abgebrochen) – Stand nicht lesbar; Einrichten von Hand: `codex plugin marketplace add " + shellQuote(mp) + "` und `codex plugin add guide@my-plugins`."
+		if r.OK || cx.State != Failed || cx.Message != want {
+			t.Fatalf("%s: ok=%v state=%s\n%s\nerwartet\n%s", command, r.OK, cx.State, cx.Message, want)
+		}
+		if strings.Join(cx.Manual, "|") != "codex plugin marketplace add "+shellQuote(mp)+"|codex plugin add guide@my-plugins" {
+			t.Fatalf("%s: manual %q", command, cx.Manual)
+		}
+		if !strings.Contains(r.Text(), want) {
+			t.Fatalf("%s: Text ohne Meldung:\n%s", command, r.Text())
+		}
+	}
+	if len(w.clients["codex"].calls) != 0 {
+		t.Fatalf("Codex wurde trotz unlesbarem Stand geändert: %v", w.clients["codex"].calls)
+	}
+	// Ist sonst alles aktuell, nennt der nächste Schritt den Weg von Hand.
+	if r := run(t, w, Doctor, mp, false); client(r, "claude").State != Ready || r.Next != "Codex von Hand einrichten (Befehle oben); länger warten: LENO_CLIENT_TIMEOUT=60 leno doctor --from "+shellQuote(mp) {
+		t.Fatalf("doctor: %s\n%s", client(r, "claude").State, r.Text())
+	}
+	// Entfernen nennt die Befehle zum Entfernen von Hand; den Marketplace
+	// nur, wenn er eingetragen ist.
+	w.clients["codex"].markets["my-plugins"] = mp
+	r := run(t, w, Uninstall, mp, false)
+
+	if got := strings.Join(client(r, "codex").Manual, "|"); got != "codex plugin remove guide@my-plugins|codex plugin marketplace remove my-plugins" || !strings.Contains(client(r, "codex").Message, "Entfernen von Hand") {
+		t.Fatalf("uninstall: %q %s", got, client(r, "codex").Message)
+	}
+}
+
+// Der echte Aufruf bricht nach der Zeitgrenze ab, auch wenn ein Kindprozess
+// die Ausgabe offen hält, und meldet einen TimeoutError.
+func TestRunnerTimeout(t *testing.T) {
+	sh, err := exec.LookPath("sh")
+	if err != nil {
+		t.Skip("sh fehlt")
+	}
+	start := time.Now()
+	_, err = runner(200*time.Millisecond)(sh, "-c", "sleep 30; echo fertig")
+	var te *TimeoutError
+	if !errors.As(err, &te) || te.Cmd != "sh -c sleep 30; echo fertig" {
+		t.Fatalf("err=%v", err)
+	}
+	if d := time.Since(start); d > 10*time.Second {
+		t.Fatalf("Abbruch dauerte %s", d)
+	}
+	if err.Error() != "keine Antwort auf sh -c sleep 30; echo fertig nach 0,2 s, abgebrochen" {
+		t.Fatalf("Text: %s", err)
+	}
+	// stdin ist leer: ein Client, der liest, bekommt sofort das Ende.
+	if out, err := runner(5*time.Second)(sh, "-c", "cat; echo ok"); err != nil || strings.TrimSpace(out) != "ok" {
+		t.Fatalf("stdin: out=%q err=%v", out, err)
+	}
+}
+
+func TestClientTimeout(t *testing.T) {
+	for v, want := range map[string]time.Duration{"": DefaultTimeout, "45": 45 * time.Second, "1.5": 1500 * time.Millisecond, "2m": 2 * time.Minute, "0": DefaultTimeout, "-3s": DefaultTimeout, "bald": DefaultTimeout} {
+		if got := clientTimeout(func(string) string { return v }); got != want {
+			t.Errorf("%q: %s, erwartet %s", v, got, want)
+		}
 	}
 }
