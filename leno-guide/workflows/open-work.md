@@ -5,9 +5,10 @@ order: 2
 implements: true
 fields:
   - name: intent
-    label: Intent
+    label: Intent (einer oder mehrere)
     kind: intent
     required: true
+    multiple: true
   - name: task
     label: Task (optional, sonst alle offenen)
     kind: task

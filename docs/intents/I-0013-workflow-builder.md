@@ -51,7 +51,7 @@ Alle Tasks erledigt, zur Prüfung. Umgesetzt wie in [ADR-0007](../adr/ADR-0007-w
 
 ## Offene Arbeitsfragen
 - ADR-0007 ist vorgeschlagen, nicht angenommen; Leon entscheidet Format und Ort (Vorschlag, offen).
-- Privat oder geschäftlich liest `leno` aus `~/.leno/config.yaml` (`private_paths`, `business_paths`, anderer Ort über `LENO_CONFIG`); ohne diese Datei sagt die Leitplanke „Kontext unklar: vor dem ersten Commit fragen“ (Vorschlag, offen, siehe Feature).
+- Privat oder geschäftlich liest `leno` aus `~/.leno/config.yaml` (`private_paths`, `business_paths`, anderer Ort über `LENO_CONFIG`); ohne diese Datei sagt die Leitplanke „Privat oder geschäftlich unklar: vor dem ersten Commit fragen“ (Vorschlag, offen, siehe Feature).
 - Skills installierter Plugins kommen aus `installed_plugins.json` von Claude Code; Skills von Codex und persönliche Skills (`~/.claude/skills`) zählen noch nicht (Vorschlag, offen).
 - Die Auswahl „Eingang“ für den Ablauf „Feedback sammeln und abarbeiten“ folgt mit [I-0014](I-0014-inbox.md); bis dahin ist das Feedback ein Textfeld.
-- Ein separates Review durch einen nicht beteiligten Subagenten steht noch aus.
+- Ein erstes Review durch einen nicht beteiligten Subagenten ist eingearbeitet: mehrere Intents bei „Offenes bearbeiten“ und „Ausliefern“, gemeinsamer Branch geprüft (nicht Basis- oder Entwicklungs-Branch, gültiger Name), Task passend zum Intent, Vorgabe-Felder ohne „keine Angabe“, Vorschau ohne veraltete Läufe, Text eigener Abläufe ohne Steuerzeichen. Eine erneute Prüfung der Änderungen steht aus.

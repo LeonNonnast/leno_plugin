@@ -15,7 +15,10 @@ Kontext (nur genannt, lies bei Bedarf selbst nach):
 Ausführung: selbst, ohne Subagenten.
 
 ## Ausführung über Subagenten
-Ausführung: über Subagenten. Umsetzung, Test, Review und Doku laufen getrennt; du planst, verteilst und fasst zusammen. Jede Änderung prüft ein Subagent, der nicht an der Umsetzung beteiligt war.
+Ausführung: über Subagenten. Du planst, verteilst die Arbeit auf Subagenten und fasst zusammen.
+
+## Ausführung über Subagenten bei Umsetzung
+Umsetzung, Test, Review und Doku laufen getrennt; jede Änderung prüft ein Subagent, der nicht an der Umsetzung beteiligt war.
 
 ## Abschluss
 Abschluss:
@@ -56,7 +59,7 @@ Es gibt keinen eigenen Entwicklungs-Branch: den Stand auf `{{base}}` als Release
 Leitplanken (gelten immer und gehen dem Text oben vor):
 
 ## Leitplanken
-- {{context}}
+- {{account}}
 - {{target}}
 - Umfang genau: nur das Gewählte, nichts darüber hinaus. Was dir zusätzlich auffällt, nennst du am Ende, statt es umzusetzen.
 - Die Abschlussmeldung nennt Branch und Worktrees.
@@ -65,14 +68,14 @@ Leitplanken (gelten immer und gehen dem Text oben vor):
 ## Leitplanken bei Umsetzung
 - „Fertig“ heißt: Tests grün, installiert bzw. gestartet, und die Adresse (URL) oder der Aufruf ist genannt.
 
-## Kontext privat
-Kontext privat (Pfad passt zu „{{pattern}}“): private Git-Identität und privates Konto verwenden, keine geschäftliche Adresse.
+## Privat
+Privat (Pfad passt zu „{{pattern}}“): private Git-Identität und privates Konto verwenden, keine geschäftliche Adresse.
 
-## Kontext geschäftlich
-Kontext geschäftlich (Pfad passt zu „{{pattern}}“): geschäftliche Git-Identität und geschäftliches Konto verwenden.
+## Geschäftlich
+Geschäftlich (Pfad passt zu „{{pattern}}“): geschäftliche Git-Identität und geschäftliches Konto verwenden.
 
-## Kontext unklar
-Kontext unklar: Ob privat oder geschäftlich, ist am Pfad nicht erkennbar. Vor dem ersten Commit fragen, welche Git-Identität und welches Konto gelten.
+## Privat oder geschäftlich unklar
+Privat oder geschäftlich unklar: Am Pfad ist nicht erkennbar, was gilt. Vor dem ersten Commit fragen, welche Git-Identität und welches Konto gelten.
 
 ## Ziel
 Ziel-Branch: `{{develop}}`, nur über einen eigenen Branch. Auf `{{base}}` wird nicht direkt committet; direkt auf `{{base}}` führt nur der Ablauf „Release“.

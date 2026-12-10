@@ -106,11 +106,11 @@ export const WORKFLOWS = {
       "fields": [
         {
           "name": "intent",
-          "label": "Intent",
+          "label": "Intent (einer oder mehrere)",
           "kind": "intent",
           "step": "select",
           "required": true,
-          "multiple": false,
+          "multiple": true,
           "default": "",
           "options": [
             {
@@ -491,11 +491,11 @@ export const WORKFLOWS = {
       "fields": [
         {
           "name": "intent",
-          "label": "Intent",
+          "label": "Intent (einer oder mehrere)",
           "kind": "intent",
           "step": "select",
           "required": true,
-          "multiple": false,
+          "multiple": true,
           "default": "",
           "options": [
             {
@@ -737,7 +737,7 @@ export const RENDERS = [
       "--json"
     ],
     "exitCode": 0,
-    "stdout": "{\n  \"format\": \"leno.workflow-render/1\",\n  \"name\": \"review\",\n  \"prompt\": \"Prüfe I-0001 „Arbeiten mit Intents über leno“ (@docs/intents/I-0001-intent-workflow.md) als Reviewer, der nicht an der Umsetzung beteiligt war.\\n\\n1. Vergleiche den Stand seines Branches mit dem Intent, dem Feature und dessen Akzeptanzkriterien.\\n2. Führe die Prüfbefehle aus AGENTS.md aus.\\n3. Melde Befunde nach Schwere geordnet mit Datei und Zeile; korrigiere nichts selbst.\\n\\nAusführung: über Subagenten. Umsetzung, Test, Review und Doku laufen getrennt; du planst, verteilst und fasst zusammen. Jede Änderung prüft ein Subagent, der nicht an der Umsetzung beteiligt war.\\n\\nKontext (nur genannt, lies bei Bedarf selbst nach):\\n- Skills: leno-intent, leno-cli\\n- Dateien: @AGENTS.md\\n\\nLeitplanken (gelten immer und gehen dem Text oben vor):\\n- Kontext unklar: Ob privat oder geschäftlich, ist am Pfad nicht erkennbar. Vor dem ersten Commit fragen, welche Git-Identität und welches Konto gelten.\\n- Ziel-Branch: `main`, nur über einen eigenen Branch. Auf `main` wird nicht direkt committet; direkt auf `main` führt nur der Ablauf „Release“.\\n- Umfang genau: nur das Gewählte, nichts darüber hinaus. Was dir zusätzlich auffällt, nennst du am Ende, statt es umzusetzen.\\n- Die Abschlussmeldung nennt Branch und Worktrees.\\n- Meldungen und Oberflächen in Alltagssprache.\\n\",\n  \"notes\": []\n}\n",
+    "stdout": "{\n  \"format\": \"leno.workflow-render/1\",\n  \"name\": \"review\",\n  \"prompt\": \"Prüfe I-0001 „Arbeiten mit Intents über leno“ (@docs/intents/I-0001-intent-workflow.md) als Reviewer, der nicht an der Umsetzung beteiligt war.\\n\\n1. Vergleiche den Stand seines Branches mit dem Intent, dem Feature und dessen Akzeptanzkriterien.\\n2. Führe die Prüfbefehle aus AGENTS.md aus.\\n3. Melde Befunde nach Schwere geordnet mit Datei und Zeile; korrigiere nichts selbst.\\n\\nAusführung: über Subagenten. Du planst, verteilst die Arbeit auf Subagenten und fasst zusammen.\\n\\nKontext (nur genannt, lies bei Bedarf selbst nach):\\n- Skills: leno-intent, leno-cli\\n- Dateien: @AGENTS.md\\n\\nLeitplanken (gelten immer und gehen dem Text oben vor):\\n- Privat oder geschäftlich unklar: Am Pfad ist nicht erkennbar, was gilt. Vor dem ersten Commit fragen, welche Git-Identität und welches Konto gelten.\\n- Ziel-Branch: `main`, nur über einen eigenen Branch. Auf `main` wird nicht direkt committet; direkt auf `main` führt nur der Ablauf „Release“.\\n- Umfang genau: nur das Gewählte, nichts darüber hinaus. Was dir zusätzlich auffällt, nennst du am Ende, statt es umzusetzen.\\n- Die Abschlussmeldung nennt Branch und Worktrees.\\n- Meldungen und Oberflächen in Alltagssprache.\\n\",\n  \"notes\": []\n}\n",
     "stderr": ""
   },
   {
@@ -777,7 +777,51 @@ export const RENDERS = [
       "--json"
     ],
     "exitCode": 0,
-    "stdout": "{\n  \"format\": \"leno.workflow-render/1\",\n  \"name\": \"open-work\",\n  \"prompt\": \"Bearbeite Offenes aus I-0001 „Arbeiten mit Intents über leno“ (@docs/intents/I-0001-intent-workflow.md). Art: umsetzen. Task: – („–“ heißt: alle offenen Tasks der Reihe nach).\\n\\n1. Lies den Intent und das Feature, das er umsetzt; prüfe mit `leno intent current`, ob der Intent auf diesem Branch aktiv ist.\\n2. Je Task: umsetzen, testen, den Task auf `done` setzen und mit `Task: I-xxxx/Tn` in der Commit-Nachricht committen.\\n3. Offene Fachfragen hältst du als „(Vorschlag, offen)“ fest, statt sie selbst zu entscheiden.\\n\\nAusführung: selbst, ohne Subagenten.\\n\\nKontext (nur genannt, lies bei Bedarf selbst nach):\\n- Skills: leno-intent, leno-cli, add-object-type\\n\\nAbschluss:\\n- Eigener Branch je Intent (`\u003ctyp\u003e/I-xxxx-\u003ckurzname\u003e`), hier `feature/I-0001-intent-workflow`.\\n- Tests grün, dann Review durch einen separaten Subagenten, der nicht an der Umsetzung beteiligt war.\\n- Kein Remote: statt Pull Request `git merge --no-ff` in den Entwicklungs-Branch `main`.\\n\\nLeitplanken (gelten immer und gehen dem Text oben vor):\\n- Kontext unklar: Ob privat oder geschäftlich, ist am Pfad nicht erkennbar. Vor dem ersten Commit fragen, welche Git-Identität und welches Konto gelten.\\n- Ziel-Branch: `main`, nur über einen eigenen Branch. Auf `main` wird nicht direkt committet; direkt auf `main` führt nur der Ablauf „Release“.\\n- Umfang genau: nur das Gewählte, nichts darüber hinaus. Was dir zusätzlich auffällt, nennst du am Ende, statt es umzusetzen.\\n- Die Abschlussmeldung nennt Branch und Worktrees.\\n- Meldungen und Oberflächen in Alltagssprache.\\n- „Fertig“ heißt: Tests grün, installiert bzw. gestartet, und die Adresse (URL) oder der Aufruf ist genannt.\\n\",\n  \"notes\": []\n}\n",
+    "stdout": "{\n  \"format\": \"leno.workflow-render/1\",\n  \"name\": \"open-work\",\n  \"prompt\": \"Bearbeite Offenes aus I-0001 „Arbeiten mit Intents über leno“ (@docs/intents/I-0001-intent-workflow.md). Art: umsetzen. Task: – („–“ heißt: alle offenen Tasks der Reihe nach).\\n\\n1. Lies den Intent und das Feature, das er umsetzt; prüfe mit `leno intent current`, ob der Intent auf diesem Branch aktiv ist.\\n2. Je Task: umsetzen, testen, den Task auf `done` setzen und mit `Task: I-xxxx/Tn` in der Commit-Nachricht committen.\\n3. Offene Fachfragen hältst du als „(Vorschlag, offen)“ fest, statt sie selbst zu entscheiden.\\n\\nAusführung: selbst, ohne Subagenten.\\n\\nKontext (nur genannt, lies bei Bedarf selbst nach):\\n- Skills: leno-intent, leno-cli, add-object-type\\n\\nAbschluss:\\n- Eigener Branch je Intent (`\u003ctyp\u003e/I-xxxx-\u003ckurzname\u003e`), hier `feature/I-0001-intent-workflow`.\\n- Tests grün, dann Review durch einen separaten Subagenten, der nicht an der Umsetzung beteiligt war.\\n- Kein Remote: statt Pull Request `git merge --no-ff` in den Entwicklungs-Branch `main`.\\n\\nLeitplanken (gelten immer und gehen dem Text oben vor):\\n- Privat oder geschäftlich unklar: Am Pfad ist nicht erkennbar, was gilt. Vor dem ersten Commit fragen, welche Git-Identität und welches Konto gelten.\\n- Ziel-Branch: `main`, nur über einen eigenen Branch. Auf `main` wird nicht direkt committet; direkt auf `main` führt nur der Ablauf „Release“.\\n- Umfang genau: nur das Gewählte, nichts darüber hinaus. Was dir zusätzlich auffällt, nennst du am Ende, statt es umzusetzen.\\n- Die Abschlussmeldung nennt Branch und Worktrees.\\n- Meldungen und Oberflächen in Alltagssprache.\\n- „Fertig“ heißt: Tests grün, installiert bzw. gestartet, und die Adresse (URL) oder der Aufruf ist genannt.\\n\",\n  \"notes\": []\n}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "leno",
+      "workflow",
+      "render",
+      "review",
+      "--set",
+      "intent=I-0001",
+      "--set",
+      "execution=self",
+      "--skills",
+      "leno-intent,leno-cli",
+      "--objects",
+      "AGENTS.md",
+      "--json"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"format\": \"leno.workflow-render/1\",\n  \"name\": \"review\",\n  \"prompt\": \"Prüfe I-0001 „Arbeiten mit Intents über leno“ (@docs/intents/I-0001-intent-workflow.md) als Reviewer, der nicht an der Umsetzung beteiligt war.\\n\\n1. Vergleiche den Stand seines Branches mit dem Intent, dem Feature und dessen Akzeptanzkriterien.\\n2. Führe die Prüfbefehle aus AGENTS.md aus.\\n3. Melde Befunde nach Schwere geordnet mit Datei und Zeile; korrigiere nichts selbst.\\n\\nAusführung: selbst, ohne Subagenten.\\n\\nKontext (nur genannt, lies bei Bedarf selbst nach):\\n- Skills: leno-intent, leno-cli\\n- Dateien: @AGENTS.md\\n\\nLeitplanken (gelten immer und gehen dem Text oben vor):\\n- Privat oder geschäftlich unklar: Am Pfad ist nicht erkennbar, was gilt. Vor dem ersten Commit fragen, welche Git-Identität und welches Konto gelten.\\n- Ziel-Branch: `main`, nur über einen eigenen Branch. Auf `main` wird nicht direkt committet; direkt auf `main` führt nur der Ablauf „Release“.\\n- Umfang genau: nur das Gewählte, nichts darüber hinaus. Was dir zusätzlich auffällt, nennst du am Ende, statt es umzusetzen.\\n- Die Abschlussmeldung nennt Branch und Worktrees.\\n- Meldungen und Oberflächen in Alltagssprache.\\n\",\n  \"notes\": []\n}\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "leno",
+      "workflow",
+      "render",
+      "open-work",
+      "--set",
+      "intent=I-0001,I-0003",
+      "--set",
+      "kind=umsetzen",
+      "--set",
+      "execution=subagents",
+      "--set",
+      "branch=feature/sammel",
+      "--skills",
+      "leno-intent,leno-cli",
+      "--objects",
+      "AGENTS.md",
+      "--json"
+    ],
+    "exitCode": 0,
+    "stdout": "{\n  \"format\": \"leno.workflow-render/1\",\n  \"name\": \"open-work\",\n  \"prompt\": \"Bearbeite Offenes aus I-0001 „Arbeiten mit Intents über leno“ (@docs/intents/I-0001-intent-workflow.md); I-0003 „Eine Ablage für Dokumente“ (@docs/intents/I-0003-docs-layout.md). Art: umsetzen. Task: – („–“ heißt: alle offenen Tasks der Reihe nach).\\n\\n1. Lies den Intent und das Feature, das er umsetzt; prüfe mit `leno intent current`, ob der Intent auf diesem Branch aktiv ist.\\n2. Je Task: umsetzen, testen, den Task auf `done` setzen und mit `Task: I-xxxx/Tn` in der Commit-Nachricht committen.\\n3. Offene Fachfragen hältst du als „(Vorschlag, offen)“ fest, statt sie selbst zu entscheiden.\\n\\nAusführung: über Subagenten. Du planst, verteilst die Arbeit auf Subagenten und fasst zusammen. Umsetzung, Test, Review und Doku laufen getrennt; jede Änderung prüft ein Subagent, der nicht an der Umsetzung beteiligt war.\\n\\nKontext (nur genannt, lies bei Bedarf selbst nach):\\n- Skills: leno-intent, leno-cli\\n- Dateien: @AGENTS.md\\n\\nAbschluss:\\n- Ein gemeinsamer Branch `feature/sammel` für alle gewählten Intents.\\n- Tests grün, dann Review durch einen separaten Subagenten, der nicht an der Umsetzung beteiligt war.\\n- Kein Remote: statt Pull Request `git merge --no-ff` in den Entwicklungs-Branch `main`.\\n\\nLeitplanken (gelten immer und gehen dem Text oben vor):\\n- Privat oder geschäftlich unklar: Am Pfad ist nicht erkennbar, was gilt. Vor dem ersten Commit fragen, welche Git-Identität und welches Konto gelten.\\n- Ziel-Branch: `main`, nur über einen eigenen Branch. Auf `main` wird nicht direkt committet; direkt auf `main` führt nur der Ablauf „Release“.\\n- Umfang genau: nur das Gewählte, nichts darüber hinaus. Was dir zusätzlich auffällt, nennst du am Ende, statt es umzusetzen.\\n- Die Abschlussmeldung nennt Branch und Worktrees.\\n- Meldungen und Oberflächen in Alltagssprache.\\n- „Fertig“ heißt: Tests grün, installiert bzw. gestartet, und die Adresse (URL) oder der Aufruf ist genannt.\\n\",\n  \"notes\": []\n}\n",
     "stderr": ""
   }
 ]

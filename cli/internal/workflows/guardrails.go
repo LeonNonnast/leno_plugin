@@ -14,6 +14,7 @@ const (
 	secContext           = "Kontext"
 	secExecSelf          = "Ausführung selbst"
 	secExecSubagents     = "Ausführung über Subagenten"
+	secExecSubagentsImpl = "Ausführung über Subagenten bei Umsetzung"
 	secFinish            = "Abschluss"
 	secOwnBranch         = "Eigener Branch"
 	secOwnBranchNoIntent = "Eigener Branch ohne Intent"
@@ -27,14 +28,14 @@ const (
 	secPrecedence        = "Vorrang"
 	secGuardrails        = "Leitplanken"
 	secGuardrailsImpl    = "Leitplanken bei Umsetzung"
-	secPrivate           = "Kontext privat"
-	secBusiness          = "Kontext geschäftlich"
-	secUnclear           = "Kontext unklar"
+	secPrivate           = "Privat"
+	secBusiness          = "Geschäftlich"
+	secUnclear           = "Privat oder geschäftlich unklar"
 	secTarget            = "Ziel"
 	secTargetRelease     = "Ziel bei Release"
 )
 
-var sections = []string{secContext, secExecSelf, secExecSubagents, secFinish, secOwnBranch, secOwnBranchNoIntent,
+var sections = []string{secContext, secExecSelf, secExecSubagents, secExecSubagentsImpl, secFinish, secOwnBranch, secOwnBranchNoIntent,
 	secSharedBranch, secRemote, secNoRemote, secFinishRelease, secReleaseRemote, secReleaseNoRemote, secReleaseNoDevelop,
 	secPrecedence, secGuardrails, secGuardrailsImpl, secPrivate, secBusiness, secUnclear, secTarget, secTargetRelease}
 

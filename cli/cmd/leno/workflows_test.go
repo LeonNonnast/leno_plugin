@@ -70,6 +70,26 @@ func TestWorkflowsCommand(t *testing.T) {
 	}
 }
 
+// Text aus repo-eigenen Abläufen kommt ohne Steuer- und Richtungszeichen aufs Terminal.
+func TestWorkflowsTextIsClean(t *testing.T) {
+	fakeEnv(t)
+	root := t.TempDir()
+	writeFiles(t, root, map[string]string{
+		"docs/workflows/status.md": "---\ntitle: Rot\x1b[31m\ndescription: Titel\x1b]0;weg\x07 \u202eumgedreht\nimplements: false\n---\nText\x1b[2J mit\u202e Zeichen\n",
+		"docs/workflows/odd.md":    "---\ntitle: x\ndescription: y\nimplements: false\nb\x1b[2Jse: 1\n---\nText\n",
+	})
+	_, out, _ := call("--root", root, "workflows")
+	_, prompt, _ := call("--root", root, "workflow", "render", "status")
+	for name, text := range map[string]string{"workflows": out, "render": prompt} {
+		if strings.ContainsAny(text, "\x1b\x07\u202e") {
+			t.Errorf("%s: Steuerzeichen im Text:\n%q", name, text)
+		}
+	}
+	if !strings.Contains(out, "Rot [31m") || !strings.Contains(out, "docs/workflows/odd.md:") || !strings.HasPrefix(prompt, "Text [2J mit  Zeichen") {
+		t.Errorf("Text:\n%s\n%s", out, prompt)
+	}
+}
+
 func TestWorkflowRender(t *testing.T) {
 	fakeEnv(t)
 	root := t.TempDir()
@@ -175,22 +195,27 @@ func TestModWorkflows(t *testing.T) {
 			}
 		}
 		json.Unmarshal([]byte(wf), &d)
-		intent := ""
+		intent, second := "", ""
 		for _, w := range d.Workflows {
 			for _, f := range w.Fields {
 				if w.Name == "review" && f.Name == "intent" && len(f.Options) > 0 {
 					intent = f.Options[0].Value
 				}
+				if w.Name == "open-work" && f.Name == "intent" && len(f.Options) > 1 {
+					second = f.Options[1].Value
+				}
 			}
 		}
-		if intent == "" {
-			t.Fatal("kein offener Intent für die Testdaten")
+		if intent == "" || second == "" {
+			t.Fatal("zu wenige offene Intents für die Testdaten (zwei nötig)")
 		}
 		var renders []modRender
 		for _, argv := range [][]string{
 			{"workflow", "render", "review", "--set", "intent=" + intent, "--set", "execution=subagents", "--skills", "leno-intent,leno-cli", "--objects", "AGENTS.md", "--json"},
 			{"workflow", "render", "review", "--set", "execution=subagents", "--skills", "leno-intent,leno-cli", "--objects", "AGENTS.md", "--json"},
 			{"workflow", "render", "open-work", "--set", "intent=" + intent, "--set", "kind=umsetzen", "--set", "execution=self", "--skills", "leno-intent,leno-cli,add-object-type", "--objects", "", "--json"},
+			{"workflow", "render", "review", "--set", "intent=" + intent, "--set", "execution=self", "--skills", "leno-intent,leno-cli", "--objects", "AGENTS.md", "--json"},
+			{"workflow", "render", "open-work", "--set", "intent=" + intent + "," + second, "--set", "kind=umsetzen", "--set", "execution=subagents", "--set", "branch=feature/sammel", "--skills", "leno-intent,leno-cli", "--objects", "AGENTS.md", "--json"},
 		} {
 			code, out, errOut := call(append([]string{"--root", root}, argv...)...)
 			renders = append(renders, modRender{Argv: append([]string{"leno"}, argv...), ExitCode: code, Stdout: out, Stderr: errOut})

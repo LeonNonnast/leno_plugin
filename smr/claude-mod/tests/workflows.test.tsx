@@ -6,7 +6,7 @@ import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
 import { LENO_ABSENT } from '../hooks/model'
-import { EMPTY_BUILDER, NONE, WORKFLOWS_OLD, chooseWorkflow, stepHasInput, judgeRender, judgeWorkflows, parseSkills, parseWorkflows, promptText, renderArgs, stepsOf, toggleMulti } from '../hooks/workflows'
+import { EMPTY_BUILDER, NONE, WORKFLOWS_OLD, chooseWorkflow, optionsOf, stepHasInput, judgeRender, judgeWorkflows, parseSkills, parseWorkflows, promptText, renderArgs, stepsOf, toggleMulti, withValue } from '../hooks/workflows'
 import { RENDERS, SKILLS, WORKFLOWS } from './workflows.golden'
 
 const ROOT = '/repo'
@@ -30,7 +30,8 @@ const typed = { command: 'project-overview', args: '', origin: { kind: 'composer
 type Answer = { exitCode: number; stdout: string; stderr?: string }
 
 /** Engine-Ersatz: leno antwortet mit der echten Ausgabe; `workflow render` nur auf bekannte Aufrufe. */
-function engine(on: On, opts: { workflows?: Answer | 'absent'; skills?: Answer } = {}) {
+function engine(on: On, opts: { workflows?: Answer | 'absent'; skills?: Answer; renderGate?: (n: number) => Promise<void> } = {}) {
+  let renders = 0
   const box = { text: '' }
   const fills: string[] = []
   const runs: string[][] = []
@@ -40,7 +41,7 @@ function engine(on: On, opts: { workflows?: Answer | 'absent'; skills?: Answer }
   on('ui.status', () => ({ value: undefined }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.cwd', () => ({ value: ROOT }))
-  on('process.run', (_, e) => {
+  on('process.run', async (_, e) => {
     runs.push([...e.argv])
     if (e.argv[0] === 'git') return res({ exitCode: 0, stdout: `${ROOT}\n` })
     const cmd = e.argv[1]
@@ -52,6 +53,7 @@ function engine(on: On, opts: { workflows?: Answer | 'absent'; skills?: Answer }
       return w === 'absent' ? { deny: 'spawn leno ENOENT' } : res(w)
     }
     if (cmd === 'skills') return res(opts.skills ?? { exitCode: 0, stdout: JSON.stringify(SKILLS) })
+    if (opts.renderGate) await opts.renderGate(renders++)
     const known = RENDERS.find(r => JSON.stringify(r.argv) === JSON.stringify(e.argv))
     return res(known ?? { exitCode: 1, stdout: '', stderr: `unerwarteter Aufruf: ${e.argv.join(' ')}` })
   })
@@ -74,8 +76,9 @@ async function openFlows($: any) {
 
 const list = parseWorkflows(JSON.stringify(WORKFLOWS)).list!
 const byName = (n: string) => list.find(w => w.name === n)!
-/** Der erste offene Intent, mit dem auch die Testdaten erzeugt wurden. */
+/** Der erste und zweite offene Intent, mit denen auch die Testdaten erzeugt wurden. */
 const INTENT = byName('review').fields.find(f => f.name === 'intent')!.options[0]!.value
+const SECOND = byName('open-work').fields.find(f => f.name === 'intent')!.options[1]!.value
 const rendered = (n: number) => JSON.parse(RENDERS[n]!.stdout) as { prompt: string; notes: string[] }
 const steps = async (ui: any) => (await ui.findAll({ type: 'Text', text: /^\d \S.* ?(→)?$/ })).map((t: any) => t.text)
 
@@ -93,6 +96,9 @@ test('Modell: echte Liste von leno mit den zehn Start-Abläufen, Feldern und Vor
     ['execution', 'execution', 'execution', false],
   ])
   expect(byName('open-work').isImplementing).toBe(true)
+  // Mehrere Intents mit gemeinsamem Branch sind wählbar (AC-08).
+  expect(byName('open-work').fields.find(f => f.name === 'intent')!.isMultiple).toBe(true)
+  expect(byName('ship').fields.find(f => f.name === 'intent')!.isMultiple).toBe(true)
   expect(parseSkills(JSON.stringify(SKILLS)).list!.map(s => s.name)).toContain('leno-intent')
 })
 
@@ -116,6 +122,12 @@ test('Modell: Aufruf von leno workflow render aus der Wahl, Antwort und Fehler',
   expect(ok.prompt!.trimEnd().split('\n\n').at(-1)).toMatch(/^Leitplanken \(gelten immer und gehen dem Text oben vor\):/)
   expect(judgeRender(done(RENDERS[1]!)).problem).toMatch(/^Pflichtfeld „intent“ \(Intent\) fehlt\. Es entsteht kein Prompt\.$/)
   expect(judgeRender({ kind: 'absent' }).problem).toBe(LENO_ABSENT)
+  // Feld mit Vorgabe, aber leer: ausdrücklich leer an leno, sonst nähme leno die Vorgabe.
+  const ow = byName('open-work')
+  const cleared = renderArgs(ow, { ...chooseWorkflow(ow), values: { intent: INTENT, kind: '', execution: '' } })
+  expect(cleared.slice(0, 9)).toEqual(['workflow', 'render', 'open-work', '--set', `intent=${INTENT}`, '--set', 'kind=', '--set', 'execution='])
+  // Ein Feld ohne Vorgabe fehlt, wenn es leer ist.
+  expect(cleared).not.toContain('task=')
   expect(judgeRender({ kind: 'done', exitCode: 0, stdout: '{"format":"leno.workflow-render/9"}', stderr: '', isTruncated: false }).problem).toMatch(/neuere Fassung/)
 })
 
@@ -149,7 +161,7 @@ test('Reiter Abläufe: Schritt für Schritt bis zur Vorschau, Prompt aus leno in
   expect(runs.some(r => r.join(' ') === 'leno workflows --json')).toBe(true)
   expect(runs.some(r => r.join(' ') === 'leno skills --json')).toBe(true)
   await ui.press({ key: 'wf-review' })
-  expect(await steps(ui)).toEqual(['1 Ablauf →', '2 Auswahl aus leno →', '3 Ausführung →', '4 Kontext →', '5 Vorschau'])
+  expect(await steps(ui)).toEqual(['1 Ablauf →', '2 Auswahl →', '3 Ausführung →', '4 Kontext →', '5 Vorschau'])
   // Auswahl aus leno: Intent wählen.
   await ui.press({ key: 'wf-next' })
   // Pflichtfeld ohne Wert: „bitte wählen“, nichts sieht gewählt aus.
@@ -193,9 +205,9 @@ test('Reiter Abläufe: Kontext abwählen und ergänzen, Abschluss-Schritt bei Um
   const { runs } = engine(on)
   let ui = await openFlows($)
   await ui.press({ key: 'wf-open-work' })
-  expect(await steps(ui)).toEqual(['1 Ablauf →', '2 Auswahl aus leno →', '3 Art →', '4 Ausführung →', '5 Kontext →', '6 Abschluss →', '7 Vorschau'])
+  expect(await steps(ui)).toEqual(['1 Ablauf →', '2 Auswahl →', '3 Art →', '4 Ausführung →', '5 Kontext →', '6 Abschluss →', '7 Vorschau'])
   await ui.press({ key: 'wf-next' })
-  await ui.select({ key: 'field-intent', value: INTENT })
+  await ui.press({ key: `multi-intent-${INTENT}` })
   // Task ist nicht Pflicht: „keine Angabe“ ist wählbar.
   expect((await ui.find({ key: 'field-task' }))?.props.value).toBe(NONE)
   await ui.press({ key: 'wf-next' })
@@ -247,6 +259,92 @@ test('Reiter Abläufe: ohne leno sagt der Reiter, wie es eingerichtet wird', asy
   engine(on, { workflows: 'absent' })
   const ui = await openFlows($)
   expect(await ui.find({ type: 'Text', text: LENO_ABSENT })).toBeDefined()
+  await ui.unmount()
+})
+
+test('Modell: Tasks nur aus den gewählten Intents; ein unpassender Task fällt beim Wechsel weg', () => {
+  const ow = byName('open-work')
+  const task = ow.fields.find(f => f.name === 'task')!
+  const all = task.options.map(o => o.value)
+  expect(all.some(v => !v.startsWith(`${INTENT}/`))).toBe(true)
+  const b = withValue(ow, chooseWorkflow(ow), 'intent', INTENT)
+  expect(optionsOf(ow, b, task).map(o => o.value)).toEqual(all.filter(v => v.startsWith(`${INTENT}/`)))
+  // Ohne gewählten Intent: alle offenen Tasks.
+  expect(optionsOf(ow, chooseWorkflow(ow), task).map(o => o.value)).toEqual(all)
+  const other = all.find(v => !v.startsWith(`${INTENT}/`))!
+  const withTask = withValue(ow, chooseWorkflow(ow), 'task', other)
+  expect(withValue(ow, withTask, 'intent', INTENT).values.task).toBe('')
+  expect(withValue(ow, withTask, 'intent', `${INTENT},${other.split('/')[0]}`).values.task).toBe(other)
+})
+
+test('Reiter Abläufe: Feld mit Vorgabe bietet kein „keine Angabe“ an (sonst nähme leno die Vorgabe)', async ($, on) => {
+  engine(on)
+  const ui = await openFlows($)
+  await ui.press({ key: 'wf-open-work' })
+  await ui.press({ key: 'wf-next' })
+  // Task hat keine Vorgabe: „keine Angabe“ bleibt.
+  expect((await ui.find({ key: 'field-task' }))?.props.options.some((o: any) => o.label === '– keine Angabe –')).toBe(true)
+  await ui.press({ key: 'wf-next' })
+  const kind = await ui.find({ key: 'field-kind' })
+  expect(kind?.props.value).toBe('umsetzen')
+  expect(kind?.props.options.map((o: any) => o.value)).toEqual(['planen', 'umsetzen', 'prüfen'])
+  await ui.unmount()
+})
+
+test('Reiter Abläufe: mehrere Intents mit gemeinsamem Branch; Tasks nur aus den gewählten Intents (AC-08)', async ($, on) => {
+  const { runs } = engine(on)
+  let ui = await openFlows($)
+  await ui.press({ key: 'wf-open-work' })
+  await ui.press({ key: 'wf-next' })
+  await ui.press({ key: `multi-intent-${INTENT}` })
+  await ui.press({ key: `multi-intent-${SECOND}` })
+  expect(await ui.find({ type: 'Text', text: new RegExp(`\\[x\\] ${INTENT} `) })).toBeDefined()
+  const tasks = ((await ui.find({ key: 'field-task' }))?.props.options ?? []).map((o: any) => o.value).filter((v: string) => v !== NONE)
+  expect(tasks.length).toBeGreaterThan(0)
+  expect(tasks.every((v: string) => v.startsWith(`${INTENT}/`) || v.startsWith(`${SECOND}/`))).toBe(true)
+  for (let i = 0; i < 4; i++) await ui.press({ key: 'wf-next' })
+  await ui.input({ key: 'field-branch', text: 'feature/sammel', kind: 'change' })
+  await ui.press({ key: 'wf-next' })
+  await ui.unmount()
+  ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(runs.filter(r => r[1] === 'workflow')).toEqual([RENDERS[4]!.argv])
+  const prompt = (await ui.find({ key: 'prompt' }))?.text ?? ''
+  expect(prompt).toBe(rendered(4).prompt.trimEnd())
+  expect(prompt).toMatch(/Ein gemeinsamer Branch `feature\/sammel` für alle gewählten Intents\./)
+  await ui.unmount()
+})
+
+test('Reiter Abläufe: ein älterer Lauf von leno überschreibt die neuere Vorschau nicht', async ($, on) => {
+  const gates: (() => void)[] = []
+  const settle = () => new Promise(r => setTimeout(r, 30))
+  const { runs } = engine(on, { renderGate: n => new Promise<void>(r => (gates[n] = r)) })
+  let ui = await openFlows($)
+  await ui.press({ key: 'wf-review' })
+  await ui.press({ key: 'wf-next' })
+  await ui.select({ key: 'field-intent', value: INTENT })
+  for (let i = 0; i < 3; i++) await ui.press({ key: 'wf-next' })
+  await settle()
+  // Erster Lauf läuft noch; zurück zur Ausführung, „selbst“ wählen, wieder zur Vorschau.
+  await ui.press({ key: 'wf-back' })
+  await ui.press({ key: 'wf-back' })
+  await ui.select({ key: 'field-execution', value: 'self' })
+  await ui.press({ key: 'wf-next' })
+  await ui.press({ key: 'wf-next' })
+  await settle()
+  expect(runs.filter(r => r[1] === 'workflow').map(r => r.join(' '))).toEqual([RENDERS[0]!.argv.join(' '), RENDERS[3]!.argv.join(' ')])
+  // Der alte Lauf endet zuerst: Die Vorschau wartet weiter auf den neuen.
+  gates[0]!()
+  await settle()
+  await ui.unmount()
+  ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ key: 'prompt' })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /Setze den Prompt zusammen/ })).toBeDefined()
+  gates[1]!()
+  await settle()
+  await ui.unmount()
+  ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect((await ui.find({ key: 'prompt' }))?.text).toBe(rendered(3).prompt.trimEnd())
+  expect(rendered(3).prompt).toMatch(/Ausführung: selbst/)
   await ui.unmount()
 })
 

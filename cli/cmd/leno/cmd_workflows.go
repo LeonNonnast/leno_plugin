@@ -9,6 +9,7 @@ import (
 
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
 	"github.com/LeonNonnast/my-plugins/cli/internal/skills"
+	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
 	"github.com/LeonNonnast/my-plugins/cli/internal/workflows"
 )
 
@@ -75,15 +76,16 @@ func runWorkflows(dir string, args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	for _, w := range l.Workflows {
+		// Titel, Beschreibung und Pfad eigener Abläufe kommen aus dem Repo.
 		from := "Leno Guide"
 		if w.Origin == workflows.OriginRepo {
-			from = "Repo: " + w.Path
+			from = "Repo: " + textsafe.Clean(w.Path)
 		}
-		fmt.Fprintf(stdout, "%-12s %s (%s)\n", w.Name, w.Title, from)
-		fmt.Fprintf(stdout, "%-12s %s\n", "", w.Description)
+		fmt.Fprintf(stdout, "%-12s %s (%s)\n", w.Name, textsafe.Clean(w.Title), from)
+		fmt.Fprintf(stdout, "%-12s %s\n", "", textsafe.Clean(w.Description))
 	}
 	for _, f := range l.Findings {
-		fmt.Fprintf(stdout, "%s:%d: %s\n", f.Path, f.Line, f.Message)
+		fmt.Fprintf(stdout, "%s:%d: %s\n", textsafe.Clean(f.Path), f.Line, textsafe.Clean(f.Message))
 	}
 	return 0
 }
@@ -164,7 +166,7 @@ func runWorkflow(dir string, args []string, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprint(stdout, res.Prompt)
 	for _, n := range res.Notes {
-		fmt.Fprintf(stderr, "Hinweis: %s\n", n)
+		fmt.Fprintf(stderr, "Hinweis: %s\n", textsafe.Clean(n))
 	}
 	return 0
 }
@@ -190,7 +192,7 @@ func runSkills(dir string, args []string, stdout, stderr io.Writer) int {
 		if s.Plugin != "" {
 			from += " " + s.Plugin
 		}
-		fmt.Fprintf(stdout, "%s (%s): %s\n", s.Name, from, s.Description)
+		fmt.Fprintf(stdout, "%s (%s): %s\n", textsafe.Clean(s.Name), textsafe.Clean(from), textsafe.Clean(s.Description))
 	}
 	return 0
 }

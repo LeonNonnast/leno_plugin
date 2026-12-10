@@ -22,6 +22,7 @@ import (
 
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
 	"github.com/LeonNonnast/my-plugins/cli/internal/pytext"
+	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
 	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
 )
 
@@ -311,7 +312,8 @@ func Parse(name, rel, text string) (*Workflow, []Finding) {
 			}
 		}
 	}
-	w.Body = strings.TrimSpace(body)
+	// Steuer- und Richtungszeichen aus dem Text des Ablaufs, wie bei den Werten.
+	w.Body = strings.TrimSpace(cleanText(body, true))
 	if w.Body == "" {
 		bad(bodyLine, "Der Text des Prompts fehlt unter dem Kopf.")
 	}
@@ -445,7 +447,7 @@ func CleanObject(p string) (string, error) {
 		return "", bad
 	}
 	for _, r := range p {
-		if unsafeRune(r) {
+		if textsafe.Unsafe(r) {
 			return "", bad
 		}
 	}

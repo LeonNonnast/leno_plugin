@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
+	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
 	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
 )
 
@@ -183,12 +184,5 @@ func installed(getenv func(string) string) []plugin {
 
 // clean: Steuer-, Zeilentrenn- und Richtungszeichen zu Leerzeichen, Leerraum zusammengefasst.
 func clean(s string) string {
-	s = strings.Map(func(r rune) rune {
-		if r <= 0x1f || (r >= 0x7f && r <= 0x9f) || r == 0x200e || r == 0x200f || r == 0x2028 || r == 0x2029 ||
-			(r >= 0x202a && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069) {
-			return ' '
-		}
-		return r
-	}, s)
-	return strings.Join(strings.Fields(s), " ")
+	return strings.Join(strings.Fields(textsafe.Clean(s)), " ")
 }

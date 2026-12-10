@@ -7,7 +7,7 @@
 import type { RenderElement } from 'claude-code'
 
 import type { Workflow, WorkflowField } from '../../types'
-import { NONE, STEP_LABEL, multiValues, noOptions, objectPicks, promptText, skillPicks, stepsOf } from '../workflows'
+import { NONE, STEP_LABEL, multiValues, noOptions, objectPicks, optionsOf, promptText, skillPicks, stepsOf } from '../workflows'
 import type { StepKey } from '../workflows'
 import type { FlowsApi, Tab, TabContext } from './tab'
 
@@ -17,6 +17,7 @@ function field(c: TabContext, f: FlowsApi, w: Workflow, fd: WorkflowField): Rend
   const v = f.builder.values[fd.name] ?? ''
   const label = `${fd.label}${fd.isRequired ? ' (Pflicht)' : ''}`
   const isChoice = fd.kind === 'choice' || fd.kind === 'execution' || fd.kind === 'feature' || fd.kind === 'intent' || fd.kind === 'task'
+  const opts = optionsOf(w, f.builder, fd)
   if (isChoice && fd.options.length === 0) {
     return (
       <Box key={`fieldbox-${fd.name}`} flexDirection="column">
@@ -30,7 +31,7 @@ function field(c: TabContext, f: FlowsApi, w: Workflow, fd: WorkflowField): Rend
     return (
       <Box key={`fieldbox-${fd.name}`} flexDirection="column">
         <Text bold>{label}</Text>
-        {fd.options.map(o => (
+        {opts.map(o => (
           <Button key={`multi-${fd.name}-${o.value}`} plain onPress={() => f.toggleValue(fd.name, o.value)}>
             <Text wrap="truncate-end">{`  ${on.has(o.value) ? '[x]' : '[ ]'} ${o.label}`}</Text>
           </Button>
@@ -40,9 +41,11 @@ function field(c: TabContext, f: FlowsApi, w: Workflow, fd: WorkflowField): Rend
   }
   if (isChoice) {
     // Ohne Wert steht „bitte wählen“ da, damit nichts gewählt aussieht, was nicht gewählt ist.
-    const isSet = fd.options.some(o => o.value === v)
-    const none = fd.isRequired ? (isSet ? [] : [{ value: NONE, label: '– bitte wählen –' }]) : [{ value: NONE, label: '– keine Angabe –' }]
-    const options = [...none, ...fd.options]
+    // Ein Feld mit Vorgabe hat kein „keine Angabe“: leno nähme sonst die Vorgabe.
+    const isSet = opts.some(o => o.value === v)
+    const mustPick = fd.isRequired || !!fd.default
+    const none = mustPick ? (isSet ? [] : [{ value: NONE, label: '– bitte wählen –' }]) : [{ value: NONE, label: '– keine Angabe –' }]
+    const options = [...none, ...opts]
     return (
       <Box key={`fieldbox-${fd.name}`} flexDirection="column">
         <Select key={`field-${fd.name}`} label={label} options={options} value={isSet ? v : NONE} onSelect={x => f.setValue(fd.name, x === NONE ? '' : x)} />

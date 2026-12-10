@@ -274,7 +274,8 @@ export type WorkflowsState = {
 export type Pick = { name: string; isOn: boolean }
 
 /** Vorschau: der Prompt aus `leno workflow render` mit Hinweisen, oder die Meldung von leno. */
-export type Preview = { prompt?: string; notes: string[]; problem?: string; isLoading?: boolean }
+/** Vorschau; `request` kennzeichnet den Lauf von `leno workflow render`, der sie füllen darf. */
+export type Preview = { prompt?: string; notes: string[]; problem?: string; isLoading?: boolean; request?: number }
 
 /** Was im Reiter „Abläufe“ gerade gewählt ist. */
 export type Builder = {

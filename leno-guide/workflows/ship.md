@@ -5,9 +5,10 @@ order: 7
 implements: true
 fields:
   - name: intent
-    label: Intent
+    label: Intent (einer oder mehrere)
     kind: intent
     required: true
+    multiple: true
   - name: branch
     label: Gemeinsamer Branch für mehrere Intents (optional)
     kind: branch

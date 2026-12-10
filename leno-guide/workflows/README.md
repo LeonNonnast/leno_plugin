@@ -35,16 +35,17 @@ Bearbeite Offenes aus {{intent}}. Art: {{kind}}.
 | `text` | mehrere Zeilen | der Text mit Zeilenumbrüchen |
 | `choice` | eine der `options` | der Wert |
 | `feature`, `intent`, `task` | Kennung aus leno (`F-0015`, `I-0013`, `I-0013/T2`); `multiple: true` erlaubt mehrere, durch Komma getrennt | Kennung, Titel und `@Datei` |
-| `execution` | `self` oder `subagents` | der Baustein „Ausführung …“ aus `guardrails.md` |
-| `branch` | Name eines gemeinsamen Branches für mehrere Intents | ersetzt im Abschluss den eigenen Branch je Intent |
+| `execution` | `self` oder `subagents` | der Baustein „Ausführung …“ aus `guardrails.md`; bei `subagents` und `implements: true` dazu „… bei Umsetzung“ |
+| `branch` | Name eines gemeinsamen Branches für mehrere Intents; nicht der Basis- oder Entwicklungs-Branch | ersetzt im Abschluss den eigenen Branch je Intent |
 
-Schritte (`step`) im Mod: `select` (Auswahl aus leno, Standard), `kind` (Art), `execution` (Ausführung, Standard bei `execution`) und `finish` (Abschluss, Standard bei `branch`). Ein Schritt ohne Feld entfällt; Kontext und Vorschau gibt es immer.
+Schritte (`step`) im Mod: `select` (Auswahl, Standard), `kind` (Art), `execution` (Ausführung, Standard bei `execution`) und `finish` (Abschluss, Standard bei `branch`). Ein Schritt ohne Feld entfällt; Kontext und Vorschau gibt es immer.
 
 ## Regeln beim Zusammensetzen
 
 - Ersetzt wird in einem Durchgang: Steht in einem Wert `{{feld}}`, bleibt das wörtlich stehen. Ein Platzhalter, der kein Feld des Ablaufs ist, macht den Ablauf ungültig.
-- Steuer-, Zeilentrenn- und Richtungszeichen in Werten und Titeln werden zu Leerzeichen; Zeilenumbrüche bleiben nur bei `text` (Vorschlag, offen).
-- Ein leeres optionales Feld wird zu „–“.
+- Steuer-, Zeilentrenn- und Richtungszeichen in Werten, Titeln und im Text des Ablaufs werden zu Leerzeichen; Zeilenumbrüche bleiben nur bei `text` (Vorschlag, offen).
+- Ein leeres optionales Feld wird zu „–“; ein Feld mit `default` nur, wenn es ausdrücklich leer gesetzt ist (`--set feld=`), sonst gilt die Vorgabe.
+- Ein Task muss zu einem gewählten Intent gehören; Intents und Tasks müssen offen sein.
 - Danach hängt `leno` aus [guardrails.md](guardrails.md) an: den Kontext, bei `implements: true` den Abschluss und immer die Leitplanken. Ein Ablauf kann sie weder ersetzen noch weglassen. Ein Repo ergänzt eigene Leitplanken als Aufzählung in `docs/workflows/guardrails.md` (Vorschlag, offen).
 - Nur der Ablauf `release` führt auf den Basis-Branch; jeder andere Prompt sagt, dass dort nicht direkt committet wird.
 - Privat oder geschäftlich liest `leno` aus `~/.leno/config.yaml` (anderer Ort: Umgebungsvariable `LENO_CONFIG`) mit `private_paths` und `business_paths`, je eine Liste von Mustern wie `~/workspaces/private.*` (Vorschlag, offen). Passt keins, sagt die Leitplanke „vor dem ersten Commit fragen“.

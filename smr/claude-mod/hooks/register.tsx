@@ -27,7 +27,7 @@ import { LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded, judgeOverview
 import { TABS, stepTab } from './tabs'
 import { allRepos, repoPicker } from './tabs/all'
 import { ADR_ID, workOf } from './work'
-import { EMPTY_BUILDER, RENDER_TIMEOUT_MS, addPick, stepHasInput, chooseWorkflow, judgeRender, judgeWorkflows, objectPicks, promptText, renderArgs, skillPicks, stepsOf, toggleMulti, togglePick } from './workflows'
+import { EMPTY_BUILDER, RENDER_TIMEOUT_MS, addPick, stepHasInput, chooseWorkflow, judgeRender, judgeWorkflows, objectPicks, promptText, renderArgs, skillPicks, stepsOf, toggleMulti, togglePick, withValue } from './workflows'
 import type { Builder } from './workflows'
 import { activeKpi, judgeWorktrees, worktreeRef, worktreesOf } from './worktrees'
 import { ALL, allStatus, chosenRepo, hasChoice, judgeWorkspace, nextWorkspace, prefixOf, refIn, repoDir, workspaceText } from './workspace'
@@ -502,6 +502,9 @@ async function chosenWorkflow($: EngineInterface) {
   return (await read($, workflowsAtom))?.list?.find(w => w.name === b.name)
 }
 
+/** Zählt die Aufrufe von `leno workflow render`; nur der zuletzt gestartete darf die Vorschau füllen. */
+let renderSeq = 0
+
 /** Geht zu einem Schritt; in der Vorschau setzt leno den Prompt zusammen. */
 async function setStep($: EngineInterface, n: number): Promise<void> {
   const w = await chosenWorkflow($)
@@ -513,11 +516,13 @@ async function setStep($: EngineInterface, n: number): Promise<void> {
   const b = await read($, builderAtom)
   const args = renderArgs(w, b)
   const mine = epoch
-  await update($, builderAtom, x => ({ ...x, preview: { notes: [], isLoading: true } }))
+  const request = ++renderSeq
+  await update($, builderAtom, x => ({ ...x, preview: { notes: [], isLoading: true, request } }))
   const ran = await lenoRun($, args, (await whereOf($)).root, RENDER_TIMEOUT_MS)
   if (mine !== epoch) return
-  // Nur, wenn sich die Wahl inzwischen nicht geändert hat.
-  await update($, builderAtom, x => (x.preview?.isLoading && x.name === b.name ? { ...x, preview: judgeRender(ran.run) } : x))
+  // Nur der eigene Lauf, und nur, wenn sich die Wahl inzwischen nicht geändert hat: Jede Änderung
+  // verwirft die Vorschau, ein neuer Lauf bekommt eine neue Kennung.
+  await update($, builderAtom, x => (x.preview?.isLoading && x.preview.request === request ? { ...x, preview: judgeRender(ran.run) } : x))
 }
 
 /** Legt den Prompt der Vorschau ins Eingabefeld; abgeschickt wird nie von selbst (AC-12). */
@@ -661,12 +666,12 @@ export const register: Register = on => {
               if (w) await update($, builderAtom, () => chooseWorkflow(w))
             })().catch(() => undefined),
           setStep: (n: number) => void setStep($, n).catch(() => undefined),
-          setValue: (field: string, value: string) => void changeBuilder($, b => ({ ...b, values: { ...b.values, [field]: value } })).catch(() => undefined),
+          setValue: (field: string, value: string) => void withWorkflow($, (w, b) => withValue(w, b, field, value)),
           toggleValue: (field: string, value: string) =>
-            void (async () => {
-              const fd = (await chosenWorkflow($))?.fields.find(x => x.name === field)
-              if (fd) await changeBuilder($, b => ({ ...b, values: { ...b.values, [field]: toggleMulti(fd, b.values[field], value) } }))
-            })().catch(() => undefined),
+            void withWorkflow($, (w, b) => {
+              const fd = w.fields.find(x => x.name === field)
+              return fd ? withValue(w, b, field, toggleMulti(fd, b.values[field], value)) : b
+            }),
           toggleSkill: (name: string) => void withWorkflow($, (w, b) => ({ ...b, skills: togglePick(skillPicks(w, b), name) })),
           addSkill: (name: string) => void withWorkflow($, (w, b) => ({ ...b, skills: addPick(skillPicks(w, b), name) })),
           toggleObject: (path: string) => void withWorkflow($, (w, b) => ({ ...b, objects: togglePick(objectPicks(w, b), path) })),

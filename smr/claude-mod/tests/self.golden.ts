@@ -3206,7 +3206,7 @@ export const SELF = {
           },
           {
             "name": "Verweise und offene Fachfragen",
-            "line": 88
+            "line": 92
           }
         ],
         "criteria": [
@@ -3237,7 +3237,7 @@ export const SELF = {
           {
             "id": "AC-05",
             "line": 60,
-            "text": "Der Reiter „Abläufe“ führt Schritt für Schritt durch Ablauf, Auswahl aus leno, Art, Ausführung, Kontext, Abschluss und Vorschau; Schritte ohne Felder entfallen.",
+            "text": "Der Reiter „Abläufe“ führt Schritt für Schritt durch Ablauf, Auswahl, Art, Ausführung, Kontext, Abschluss und Vorschau; Schritte ohne Felder entfallen.",
             "isProposal": false
           },
           {
@@ -3267,7 +3267,7 @@ export const SELF = {
           {
             "id": "AC-10",
             "line": 65,
-            "text": "Jeder Prompt endet mit den Leitplanken, die `leno` selbst nach dem Text des Ablaufs anhängt: Kontext privat/geschäftlich aus dem Pfad, Ziel-Branch, genauer Umfang, Abschlussmeldung mit Branch und Worktrees, Alltagssprache; bei Abläufen, die etwas umsetzen, zusätzlich „fertig“ = Tests grün + installiert/gestartet + URL. Ein repo-eigener Ablauf kann keine davon ersetzen oder weglassen.",
+            "text": "Jeder Prompt endet mit den Leitplanken, die `leno` selbst nach dem Text des Ablaufs anhängt: privat oder geschäftlich aus dem Pfad, Ziel-Branch, genauer Umfang, Abschlussmeldung mit Branch und Worktrees, Alltagssprache; bei Abläufen, die etwas umsetzen, zusätzlich „fertig“ = Tests grün + installiert/gestartet + URL. Ein repo-eigener Ablauf kann keine davon ersetzen oder weglassen.",
             "isProposal": false
           },
           {
@@ -3312,7 +3312,7 @@ export const SELF = {
           },
           {
             "situation": "Pfad weder privat noch geschäftlich erkennbar",
-            "expected": "Leitplanke „Kontext unklar: vor dem ersten Commit fragen“",
+            "expected": "Leitplanke „Privat oder geschäftlich unklar: vor dem ersten Commit fragen“",
             "line": 77
           },
           {
@@ -3346,19 +3346,39 @@ export const SELF = {
             "line": 83
           },
           {
+            "situation": "Gemeinsamer Branch ist der Basis- oder Entwicklungs-Branch oder kein gültiger Branchname",
+            "expected": "Meldung mit dem Namen des Felds; kein Prompt",
+            "line": 84
+          },
+          {
+            "situation": "Gewählter Task gehört zu keinem gewählten Intent, oder Task bzw. Intent ist nicht mehr offen",
+            "expected": "Meldung mit dem Namen des Felds; kein Prompt. Der Reiter bietet nur Tasks der gewählten Intents an",
+            "line": 85
+          },
+          {
+            "situation": "Optionales Feld mit Vorgabe (z. B. Art, Ausführung)",
+            "expected": "Der Reiter bietet „keine Angabe“ nicht an; ein ausdrücklich leerer Wert (`--set feld=`) wird zu „–“",
+            "line": 86
+          },
+          {
+            "situation": "`base_branch` aus `leno.yaml` gibt es nicht oder taugt nicht als Branchname",
+            "expected": "Hinweis in der Vorschau",
+            "line": 87
+          },
+          {
             "situation": "Repo-eigener Ablauf enthält eigenen Text gegen die Leitplanken oder einen Platzhalter `{{leitplanken}}`",
             "expected": "Leitplanken stehen trotzdem vollständig am Ende und gehen vor; der Platzhalter gilt als unbekanntes Feld",
-            "line": 84
+            "line": 88
           },
           {
             "situation": "Ablauf ohne Umsetzung (z. B. „Stand und Offenes“, „Review“, „Übergabe“)",
             "expected": "keine Leitplanke „fertig = installiert + URL“ und kein Abschluss-Standard; die übrigen Leitplanken gelten",
-            "line": 85
+            "line": 89
           },
           {
             "situation": "`leno` kennt `workflows` noch nicht",
             "expected": "Hinweis „leno ist zu alt“ wie bei den anderen Reitern",
-            "line": 86
+            "line": 90
           }
         ],
         "progress": {
@@ -3393,19 +3413,19 @@ export const SELF = {
             "text": "Die Leitplanken stehen einmal im Leno Guide; ein Repo kann eigene ergänzen, aber keine abschalten (Vorschlag, offen)."
           },
           {
-            "line": 90,
+            "line": 94,
             "text": "Offen: Format der Vorlage (Markdown mit YAML-Kopf wie die übrigen Leno-Dateien oder reines YAML) und Ort der Standard-Abläufe im Leno Guide; wesentliche Entscheidung, daher ADR. Vorschlag: Markdown mit Kopf unter `leno-guide/workflows/`, eingebettet in `leno` wie die Vorlagen ([ADR-0005](../adr/ADR-0005-templates-in-cli.md)); so umgesetzt, Entscheidung in [ADR-0007](../adr/ADR-0007-workflow-templates.md) (vorgeschlagen)."
           },
           {
-            "line": 91,
+            "line": 95,
             "text": "Offen: Woher kennt `leno` die Skills installierter Plugins? Vorschlag: aus dem Ort des Marketplace ([installation](F-0004-installation.md)) und `.agents/skills` des Repos. Umgesetzt (Vorschlag, offen): `.agents/skills`, Ordner `skills/` im Repo und `installed_plugins.json` von Claude Code ([Vertrag](../../smr/contract/workflows.md#lenoskills1))."
           },
           {
-            "line": 92,
+            "line": 96,
             "text": "Offen: Wo steht die Regel „privat oder geschäftlich aus dem Pfad“? Vorschlag: Nutzereinstellung außerhalb des Repos (z. B. `~/.leno/config.yaml`), weil sie für alle Repos gilt. Umgesetzt (Vorschlag, offen): `~/.leno/config.yaml` bzw. `LENO_CONFIG` mit `private_paths` und `business_paths` ([Aufbau](../../leno-guide/workflows/README.md))."
           },
           {
-            "line": 93,
+            "line": 97,
             "text": "Offen: Welche Werte hat „Ausführung“? Vorschlag: „selbst“ und „über Subagenten (Umsetzung, Test, Review, Doku getrennt)“; so umgesetzt (Vorschlag, offen)."
           }
         ]

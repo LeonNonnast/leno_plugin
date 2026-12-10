@@ -141,7 +141,7 @@ export type StepKey = 'workflow' | 'select' | 'kind' | 'execution' | 'context' |
 
 export const STEP_LABEL: Record<StepKey, string> = {
   workflow: 'Ablauf',
-  select: 'Auswahl aus leno',
+  select: 'Auswahl',
   kind: 'Art',
   execution: 'Ausführung',
   context: 'Kontext',
@@ -208,12 +208,40 @@ export function toggleMulti(f: WorkflowField, v: string | undefined, value: stri
   return f.options.map(o => o.value).filter(x => now.has(x)).join(',')
 }
 
+/** Kennungen der gewählten Intents (Felder der Art `intent`). */
+export function chosenIntents(w: Workflow, b: Builder): string[] {
+  return w.fields.filter(f => f.kind === 'intent').flatMap(f => multiValues(b.values[f.name]))
+}
+
+/**
+ * Möglichkeiten eines Felds: Tasks nur aus den gewählten Intents, damit der Prompt sich nicht
+ * widerspricht; ohne gewählten Intent alle offenen Tasks.
+ */
+export function optionsOf(w: Workflow, b: Builder, f: WorkflowField): WorkflowField['options'] {
+  const intents = chosenIntents(w, b)
+  if (f.kind !== 'task' || intents.length === 0) return f.options
+  return f.options.filter(o => intents.some(i => o.value.startsWith(`${i}/`)))
+}
+
+/** Setzt einen Wert; ein gewählter Task, der zu keinem gewählten Intent mehr gehört, fällt weg. */
+export function withValue(w: Workflow, b: Builder, field: string, value: string): Builder {
+  const next: Builder = { ...b, values: { ...b.values, [field]: value } }
+  for (const f of w.fields) {
+    if (f.kind !== 'task' || !next.values[f.name]) continue
+    const allowed = new Set(optionsOf(w, next, f).map(o => o.value))
+    next.values[f.name] = multiValues(next.values[f.name]).filter(v => allowed.has(v)).join(',')
+  }
+  return next
+}
+
 /** Aufruf von `leno workflow render` für den Baukasten; gleiche Wahl, gleicher Aufruf. */
 export function renderArgs(w: Workflow, b: Builder): string[] {
   const args = ['workflow', 'render', w.name]
   for (const f of w.fields) {
     const v = (b.values[f.name] ?? '').trim()
+    // Ein Feld mit Vorgabe, das leer ist, geht ausdrücklich leer an leno; sonst nähme leno die Vorgabe.
     if (v) args.push('--set', `${f.name}=${b.values[f.name]}`)
+    else if (f.default) args.push('--set', `${f.name}=`)
   }
   const on = (l: Pick[]) => l.filter(p => p.isOn).map(p => p.name).join(',')
   args.push('--skills', on(skillPicks(w, b)), '--objects', on(objectPicks(w, b)), '--json')

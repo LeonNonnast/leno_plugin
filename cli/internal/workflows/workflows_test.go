@@ -213,6 +213,7 @@ func repoWithObjects(t *testing.T) (string, *objects.Index, *List) {
 	write(t, root, map[string]string{
 		"docs/intents/I-0001-fix-bug.md": intentFile,
 		"docs/intents/I-0002-done.md":    strings.Replace(strings.Replace(intentFile, "I-0001", "I-0002", 1), "in_progress", "done", 1),
+		"docs/intents/I-0003-more.md":    strings.Replace(strings.Replace(intentFile, "I-0001", "I-0003", 1), "Fehler beheben", "Mehr", 1),
 		"docs/features/F-0001-export.md": "---\nid: F-0001\n---\n# Feature: Export\n\n## Akzeptanzkriterien\n- AC-01: x\n",
 		"AGENTS.md":                      "# Agenten\n",
 	})
@@ -224,10 +225,10 @@ func repoWithObjects(t *testing.T) (string, *objects.Index, *List) {
 func TestOptions(t *testing.T) {
 	_, _, l := repoWithObjects(t)
 	ow := l.Get("open-work")
-	if got := ow.Field("intent").Options; !reflect.DeepEqual(got, []Option{{"I-0001", "I-0001 Fehler beheben · in Arbeit"}}) {
+	if got := ow.Field("intent").Options; !reflect.DeepEqual(got, []Option{{"I-0001", "I-0001 Fehler beheben · in Arbeit"}, {"I-0003", "I-0003 Mehr · in Arbeit"}}) {
 		t.Errorf("intent: %+v", got)
 	}
-	if got := ow.Field("task").Options; !reflect.DeepEqual(got, []Option{{"I-0001/T1", "I-0001/T1 Ursache finden"}}) {
+	if got := ow.Field("task").Options; !reflect.DeepEqual(got, []Option{{"I-0001/T1", "I-0001/T1 Ursache finden"}, {"I-0003/T1", "I-0003/T1 Ursache finden"}}) {
 		t.Errorf("task: %+v", got)
 	}
 	if got := l.Get("status").Field("feature").Options; len(got) != 1 || got[0].Value != "F-0001" {
@@ -267,7 +268,8 @@ func TestRenderImplements(t *testing.T) {
 		"Tests grün, dann Review durch einen separaten Subagenten",
 		"Kein Remote: statt Pull Request `git merge --no-ff` in den Entwicklungs-Branch `main`.",
 		"Auf `main` wird nicht direkt committet; direkt auf `main` führt nur der Ablauf „Release“.",
-		"Kontext unklar:",
+		"Privat oder geschäftlich unklar:",
+		"Ausführung: über Subagenten. Du planst, verteilst die Arbeit auf Subagenten und fasst zusammen. Umsetzung, Test, Review und Doku laufen getrennt;",
 		"„Fertig“ heißt: Tests grün, installiert bzw. gestartet",
 	} {
 		if !strings.Contains(p, want) {
@@ -286,6 +288,59 @@ func TestRenderImplements(t *testing.T) {
 		!strings.Contains(p, "Danach ein Pull Request auf den Entwicklungs-Branch `dev`.") ||
 		!strings.Contains(p, "Ziel-Branch: `dev`, nur über einen eigenen Branch.") || strings.Contains(p, "hier `fix/") {
 		t.Errorf("Remote/gemeinsam:\n%s", p)
+	}
+}
+
+// AC-08: mehrere Intents mit einem gemeinsamen Branch; Tasks aus beiden.
+func TestRenderSharedBranchForSeveralIntents(t *testing.T) {
+	_, ix, l := repoWithObjects(t)
+	for _, name := range []string{"open-work", "ship"} {
+		in := Input{Set: map[string]string{"intent": "I-0001, I-0003", "branch": "feature/sammel"}}
+		if name == "open-work" {
+			in.Set["task"] = "I-0003/T1"
+		}
+		p := mustRender(t, l, env(ix), name, in).Prompt
+		for _, want := range []string{
+			"I-0001 „Fehler beheben“ (@docs/intents/I-0001-fix-bug.md); I-0003 „Mehr“ (@docs/intents/I-0003-more.md)",
+			"Ein gemeinsamer Branch `feature/sammel` für alle gewählten Intents.",
+		} {
+			if !strings.Contains(p, want) {
+				t.Errorf("%s: fehlt %q\n%s", name, want, p)
+			}
+		}
+	}
+	// Ohne gemeinsamen Branch: kein vorgeschlagener Branch eines einzelnen Intents.
+	p := mustRender(t, l, env(ix), "open-work", Input{Set: map[string]string{"intent": "I-0001,I-0003"}}).Prompt
+	if !strings.Contains(p, "Eigener Branch je Intent (`<typ>/I-xxxx-<kurzname>`).") || strings.Contains(p, "hier `fix/") {
+		t.Errorf("mehrere ohne Branch:\n%s", p)
+	}
+	// Auch der Entwicklungs-Branch ist kein gemeinsamer Branch.
+	e := env(ix)
+	e.Develop = "dev"
+	if _, err := Render(l, e, "open-work", Input{Set: map[string]string{"intent": "I-0001", "branch": "dev"}}); err == nil || !strings.Contains(err.Error(), "„dev“ ist der Basis- oder Entwicklungs-Branch") {
+		t.Errorf("dev: %v", err)
+	}
+}
+
+// Ablauf ohne Umsetzung: Ausführung über Subagenten ohne Sätze über Umsetzung.
+func TestRenderSubagentsWithoutImplements(t *testing.T) {
+	_, ix, l := repoWithObjects(t)
+	p := mustRender(t, l, env(ix), "review", Input{Set: map[string]string{"intent": "I-0001", "execution": "subagents"}}).Prompt
+	if !strings.Contains(p, "Ausführung: über Subagenten. Du planst, verteilst die Arbeit auf Subagenten und fasst zusammen.") || strings.Contains(p, "Umsetzung, Test, Review") {
+		t.Errorf("review:\n%s", p)
+	}
+}
+
+// Steuer- und Richtungszeichen in einem repo-eigenen Ablauf kommen nicht im Prompt an.
+func TestRenderCleansOwnWorkflow(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, map[string]string{
+		"docs/workflows/status.md": "---\ntitle: Böse\x1b]0;x\x07\ndescription: d\u202e\nimplements: false\n---\nZeile\x1b[31m rot\x1b[2J\u202eweiter\nzweite Zeile\n",
+	})
+	_, l := open(t, root)
+	p := mustRender(t, l, env(nil), "status", Input{}).Prompt
+	if !strings.HasPrefix(p, "Zeile [31m rot [2J weiter\nzweite Zeile\n") || strings.ContainsAny(p, "\x1b\x07\u202e") {
+		t.Errorf("Text des Ablaufs nicht bereinigt:\n%q", p)
 	}
 }
 
@@ -334,7 +389,15 @@ func TestRenderValues(t *testing.T) {
 		"task=I-0001/T9":       "Feld „task“: „I-0001/T9“ gibt es nicht.",
 		"execution=beide":      "„beide“ ist keine der Möglichkeiten (self, subagents)",
 		"branch=a b":           "Ein Branchname enthält keine Leerzeichen",
-		"intent=I-0001,I-0002": "nimmt nur einen Wert",
+		"intent=I-0002":        "Feld „intent“: I-0002 ist erledigt; zur Wahl stehen nur offene Intents.",
+		"intent=I-0001,I-0002": "Feld „intent“: I-0002 ist erledigt",
+		"task=I-0001/T2":       "Feld „task“: I-0001/T2 ist nicht mehr offen",
+		"task=I-0003/T1":       "Feld „task“: I-0003/T1 gehört nicht zum gewählten Intent (I-0001).",
+		"branch=main":          "„main“ ist der Basis- oder Entwicklungs-Branch",
+		"branch=feature/`x`":   "keines der Zeichen",
+		"branch=a..b":          "weder „..“",
+		"branch=-x":            "beginnt nicht mit",
+		"branch=x/":            "endet nicht auf",
 	} {
 		k, v, _ := strings.Cut(set, "=")
 		s := map[string]string{"intent": "I-0001", k: v}
@@ -342,7 +405,11 @@ func TestRenderValues(t *testing.T) {
 			t.Errorf("%s: %v", set, err)
 		}
 	}
-	if _, err := Render(l, env(ix), "open-work", Input{}); err == nil || !strings.Contains(err.Error(), "Pflichtfeld „intent“ (Intent) fehlt.") {
+	// Feld mit nur einem Wert.
+	if _, err := Render(l, env(ix), "review", Input{Set: map[string]string{"intent": "I-0001,I-0003"}}); err == nil || !strings.Contains(err.Error(), "nimmt nur einen Wert") {
+		t.Errorf("ein Wert: %v", err)
+	}
+	if _, err := Render(l, env(ix), "open-work", Input{}); err == nil || !strings.Contains(err.Error(), "Pflichtfeld „intent“ (Intent (einer oder mehrere)) fehlt.") {
 		t.Errorf("Pflicht: %v", err)
 	}
 	if _, err := Render(l, env(ix), "gibts", Input{}); err == nil || !strings.Contains(err.Error(), "vorhanden: status, open-work") {
@@ -449,6 +516,19 @@ func TestBranchesFromGit(t *testing.T) {
 	if e.Develop != "dev" || e.HasRemote || e.Base != "main" {
 		t.Fatalf("%+v", e)
 	}
+	// Basis-Branch aus leno.yaml, den es nicht gibt bzw. dessen Name nicht taugt: Hinweis.
+	for base, want := range map[string]string{
+		"trunk":        "Den Basis-Branch „trunk“ (base_branch: in leno.yaml, sonst main) gibt es in diesem Repo nicht.",
+		"tr`unk":       "„tr`unk“ aus leno.yaml (base_branch:) taugt nicht als Branchname",
+		"ma\x1b[31min": "„ma [31min“ aus leno.yaml (base_branch:) taugt nicht als Branchname",
+	} {
+		write(t, root, map[string]string{"leno.yaml": "base_branch: " + base + "\n"})
+		ctx, _ := objects.Open(root)
+		e := NewEnv(ctx, objects.Scan(root), nil, func(string) string { return "" })
+		if strings.ContainsRune(e.Base, 0x1b) || !strings.Contains(e.BaseNote, want) {
+			t.Errorf("%q: Base=%q Hinweis=%q", base, e.Base, e.BaseNote)
+		}
+	}
 }
 
 func TestUserContext(t *testing.T) {
@@ -472,7 +552,7 @@ func TestUserContext(t *testing.T) {
 	}
 	_, ix, l := repoWithObjects(t)
 	e := &Env{Index: ix, Base: "main", Develop: "main", Context: UserContext{ContextPrivate, "~/ws/private.*"}}
-	if p := mustRender(t, l, e, "status", Input{}).Prompt; !strings.Contains(p, "- Kontext privat (Pfad passt zu „~/ws/private.*“): private Git-Identität") {
+	if p := mustRender(t, l, e, "status", Input{}).Prompt; !strings.Contains(p, "- Privat (Pfad passt zu „~/ws/private.*“): private Git-Identität") {
 		t.Errorf("privat:\n%s", p)
 	}
 }

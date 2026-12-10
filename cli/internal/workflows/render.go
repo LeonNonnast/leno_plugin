@@ -12,6 +12,7 @@ import (
 	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
 	intentobj "github.com/LeonNonnast/my-plugins/cli/internal/objects/intent"
+	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
 	"github.com/LeonNonnast/my-plugins/cli/internal/workflow"
 )
 
@@ -21,26 +22,14 @@ const RenderFormat = "leno.workflow-render/1"
 // empty steht im Prompt für ein leeres optionales Feld.
 const empty = "–"
 
-// unsafeRune: Steuer-, Zeilentrenn- und Richtungszeichen, dieselbe
-// Zeichenklasse wie internal/textsafe und CONTROL_CHARS im Mod.
-func unsafeRune(r rune) bool {
-	return r <= 0x1f || (r >= 0x7f && r <= 0x9f) || r == 0x200e || r == 0x200f || r == 0x2028 || r == 0x2029 ||
-		(r >= 0x202a && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069)
-}
-
-// cleanText macht aus diesen Zeichen Leerzeichen; mit keepNewlines bleiben
-// Zeilenumbrüche (\n, auch aus \r\n) erhalten.
+// cleanText macht aus Steuer-, Zeilentrenn- und Richtungszeichen
+// Leerzeichen (internal/textsafe); mit keepNewlines bleiben Zeilenumbrüche
+// (\n, auch aus \r\n) erhalten.
 func cleanText(s string, keepNewlines bool) string {
-	s = strings.ReplaceAll(s, "\r\n", "\n")
-	return strings.Map(func(r rune) rune {
-		if r == '\n' && keepNewlines {
-			return r
-		}
-		if unsafeRune(r) {
-			return ' '
-		}
-		return r
-	}, s)
+	if keepNewlines {
+		return textsafe.CleanLines(s)
+	}
+	return textsafe.Clean(strings.ReplaceAll(s, "\r\n", "\n"))
 }
 
 // Env ist, was ein Prompt außer den Eingaben braucht: Objekte für die
@@ -50,6 +39,7 @@ type Env struct {
 	Base        string
 	Develop     string // Entwicklungs-Branch nach der Regel des Features
 	DevelopNote string // Hinweis, wenn develop: einen fehlenden Branch nennt
+	BaseNote    string // Hinweis, wenn es den Basis-Branch nicht gibt oder der Name nicht taugt
 	HasRemote   bool
 	// Skills sind die verfügbaren Skills; nil: nicht geprüft.
 	Skills  map[string]bool
@@ -61,9 +51,18 @@ type Env struct {
 // NewEnv ermittelt die Umgebung eines Repos.
 func NewEnv(ctx *objects.Context, ix *objects.Index, skills map[string]bool, getenv func(string) string) *Env {
 	rc := ReadConfig(ctx)
+	// base_branch kommt aus leno.yaml und steht im Prompt: bereinigt und geprüft.
+	rc.BaseBranch = strings.TrimSpace(cleanText(rc.BaseBranch, false))
 	g := gitx.Repo{Dir: ctx.Root}
 	e := &Env{Index: ix, Base: rc.BaseBranch, Skills: skills, Context: ReadUserContext(ctx.Root, getenv)}
 	e.Develop, e.DevelopNote = DevelopBranch(rc, func(b string) bool { return branchExists(g, b) })
+	_, hasCommits := g.Try("rev-parse", "--verify", "--quiet", "HEAD")
+	switch {
+	case refProblem(e.Base) != "":
+		e.BaseNote = fmt.Sprintf("Der Basis-Branch „%s“ aus leno.yaml (base_branch:) taugt nicht als Branchname: %s", e.Base, refProblem(e.Base))
+	case hasCommits && !branchExists(g, e.Base):
+		e.BaseNote = fmt.Sprintf("Den Basis-Branch „%s“ (base_branch: in leno.yaml, sonst main) gibt es in diesem Repo nicht.", e.Base)
+	}
 	if out, ok := g.Try("remote"); ok && strings.TrimSpace(out) != "" {
 		e.HasRemote = true
 	}
@@ -92,6 +91,31 @@ func DevelopBranch(rc RepoConfig, exists func(string) bool) (string, string) {
 	return rc.BaseBranch, ""
 }
 
+// refProblem prüft einfache Regeln für Branchnamen (wie git check-ref-format,
+// dazu kein Backtick, weil der Name im Prompt in Backticks steht); leer: taugt.
+func refProblem(b string) string {
+	switch {
+	case b == "":
+		return "Der Name ist leer."
+	case strings.ContainsAny(b, " \t"):
+		return "Ein Branchname enthält keine Leerzeichen."
+	case strings.ContainsAny(b, "`~^:?*[\\"):
+		return "Ein Branchname enthält keines der Zeichen ` ~ ^ : ? * [ \\."
+	case strings.Contains(b, "..") || strings.Contains(b, "@{") || strings.Contains(b, "//"):
+		return "Ein Branchname enthält weder „..“ noch „@{“ noch „//“."
+	case strings.HasPrefix(b, "-") || strings.HasPrefix(b, "/") || strings.HasPrefix(b, "."):
+		return "Ein Branchname beginnt nicht mit „-“, „/“ oder „.“."
+	case strings.HasSuffix(b, "/") || strings.HasSuffix(b, ".") || strings.HasSuffix(b, ".lock") || b == "@":
+		return "Ein Branchname endet nicht auf „/“, „.“ oder „.lock“."
+	}
+	for _, r := range b {
+		if textsafe.Unsafe(r) {
+			return "Ein Branchname enthält keine Steuerzeichen."
+		}
+	}
+	return ""
+}
+
 // branchExists: lokaler Branch oder Branch eines Remotes.
 func branchExists(g gitx.Repo, b string) bool {
 	if _, ok := g.Try("rev-parse", "--verify", "--quiet", "refs/heads/"+b); ok {
@@ -113,6 +137,8 @@ func branchExists(g gitx.Repo, b string) bool {
 }
 
 var statusText = map[string]string{"planned": "geplant", "in_progress": "in Arbeit", "review": "in Prüfung"}
+
+var closedText = map[string]string{"done": "erledigt", "cancelled": "abgebrochen"}
 
 func isOpenIntent(o *objects.Object) bool {
 	return o.Status != "done" && o.Status != "cancelled"
@@ -217,6 +243,10 @@ func resolve(f *Field, v string, ix *objects.Index) (string, *objects.Object, er
 		if o == nil {
 			return "", nil, unknown
 		}
+		// Wie die Möglichkeiten: nur offene Intents.
+		if f.Kind == KindIntent && !isOpenIntent(o) {
+			return "", nil, fmt.Errorf("Feld „%s“: %s ist %s; zur Wahl stehen nur offene Intents.", f.Name, o.ID, closedText[o.Status])
+		}
 		return refOf(o.ID, o.Title, o.Path, 1), o, nil
 	case KindTask:
 		iid, tid, ok := strings.Cut(v, "/")
@@ -226,6 +256,10 @@ func resolve(f *Field, v string, ix *objects.Index) (string, *objects.Object, er
 		}
 		for _, t := range intentTasks(o) {
 			if t.ID == tid {
+				// Wie die Möglichkeiten: nur offene Tasks offener Intents.
+				if !isOpenIntent(o) || (t.Status != "open" && t.Status != "in_progress") {
+					return "", nil, fmt.Errorf("Feld „%s“: %s ist nicht mehr offen; zur Wahl stehen nur offene Tasks.", f.Name, cleanText(v, false))
+				}
 				return refOf(v, t.Title, o.Path, t.Line), o, nil
 			}
 		}
@@ -271,6 +305,8 @@ func Render(l *List, env *Env, name string, in Input) (*Result, error) {
 	res := &Result{Format: RenderFormat, Name: w.Name, Notes: []string{}}
 	vals := map[string]string{}
 	var intents []*objects.Object
+	type taskRef struct{ field, value, intent string }
+	var tasks []taskRef
 	shared := ""
 	for i := range w.Fields {
 		f := &w.Fields[i]
@@ -297,12 +333,19 @@ func Render(l *List, env *Env, name string, in Input) (*Result, error) {
 				v = l.guardrails.text[secExecSelf]
 			case ExecSubagents:
 				v = l.guardrails.text[secExecSubagents]
+				if w.Implements {
+					v += " " + l.guardrails.text[secExecSubagentsImpl]
+				}
 			default:
 				return nil, fmt.Errorf("Feld „%s“: „%s“ ist keine der Möglichkeiten (%s).", f.Name, v, optionValues(f.Options))
 			}
 		case f.Kind == KindBranch:
-			if strings.ContainsAny(v, " \t") {
-				return nil, fmt.Errorf("Feld „%s“: Ein Branchname enthält keine Leerzeichen.", f.Name)
+			if p := refProblem(v); p != "" {
+				return nil, fmt.Errorf("Feld „%s“: %s", f.Name, p)
+			}
+			// Der gemeinsame Branch ist ein eigener Branch; nur „Release“ führt auf den Basis-Branch.
+			if v == env.Base || v == env.Develop {
+				return nil, fmt.Errorf("Feld „%s“: „%s“ ist der Basis- oder Entwicklungs-Branch; der gemeinsame Branch ist ein eigener Branch.", f.Name, v)
 			}
 			shared = v
 		case isSelection(f.Kind):
@@ -327,10 +370,27 @@ func Render(l *List, env *Env, name string, in Input) (*Result, error) {
 				if f.Kind == KindIntent && o != nil {
 					intents = append(intents, o)
 				}
+				if f.Kind == KindTask && o != nil {
+					tasks = append(tasks, taskRef{f.Name, p, o.ID})
+				}
 			}
 			v = strings.Join(texts, "; ")
 		}
 		vals[f.Name] = v
+	}
+	// Ein Task gehört zu einem der gewählten Intents, sonst widerspricht sich der Prompt.
+	if len(intents) > 0 {
+		chosen := map[string]bool{}
+		var ids []string
+		for _, o := range intents {
+			chosen[o.ID] = true
+			ids = append(ids, o.ID)
+		}
+		for _, t := range tasks {
+			if !chosen[t.intent] {
+				return nil, fmt.Errorf("Feld „%s“: %s gehört nicht zum gewählten Intent (%s).", t.field, t.value, strings.Join(ids, ", "))
+			}
+		}
 	}
 	// Text des Ablaufs: ein Durchgang, eingesetzte Werte werden nicht erneut ausgewertet.
 	body := placeholderRE.ReplaceAllStringFunc(w.Body, func(m string) string {
@@ -377,6 +437,9 @@ func Render(l *List, env *Env, name string, in Input) (*Result, error) {
 			"skills": strings.Join(skills, ", "), "objects": strings.Join(refs, " "),
 		}))
 	}
+	if env.BaseNote != "" {
+		res.Notes = append(res.Notes, env.BaseNote)
+	}
 	if env.DevelopNote != "" {
 		res.Notes = append(res.Notes, env.DevelopNote)
 	}
@@ -408,11 +471,11 @@ func Render(l *List, env *Env, name string, in Input) (*Result, error) {
 	// Leitplanken: immer am Ende, gehen dem Text des Ablaufs vor.
 	switch env.Context.Kind {
 	case ContextPrivate:
-		bv["context"] = g.fill(secPrivate, map[string]string{"pattern": cleanText(env.Context.Pattern, false)})
+		bv["account"] = g.fill(secPrivate, map[string]string{"pattern": cleanText(env.Context.Pattern, false)})
 	case ContextBusiness:
-		bv["context"] = g.fill(secBusiness, map[string]string{"pattern": cleanText(env.Context.Pattern, false)})
+		bv["account"] = g.fill(secBusiness, map[string]string{"pattern": cleanText(env.Context.Pattern, false)})
 	default:
-		bv["context"] = g.text[secUnclear]
+		bv["account"] = g.text[secUnclear]
 	}
 	bv["target"] = g.fill(map[bool]string{true: secTargetRelease, false: secTarget}[w.Release], bv)
 	rails := []string{g.text[secPrecedence], g.fill(secGuardrails, bv)}
