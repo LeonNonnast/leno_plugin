@@ -143,8 +143,16 @@ export const CHANGELOG_SELF = {
           ]
         },
         {
-          "text": "Nach dem Erfassen nennt `leno note add` den nächsten Schritt wie `leno adr accept`; `leno note next` und der Reiter „Eingang“ zeigen ihn für noch nicht committete Einträge, ohne aktiven Intent mit Knopf für die Commit-Anweisung (I-0017).",
+          "text": "Marketplace in Claude Code und Codex einrichten, anzeigen und entfernen: `leno install`, `leno doctor` und `leno uninstall`, ändern erst mit `--yes` (I-0016).",
           "line": 23,
+          "section": "",
+          "intents": [
+            "I-0016"
+          ]
+        },
+        {
+          "text": "Nach dem Erfassen nennt `leno note add` den nächsten Schritt wie `leno adr accept`; `leno note next` und der Reiter „Eingang“ zeigen ihn für noch nicht committete Einträge, ohne aktiven Intent mit Knopf für die Commit-Anweisung (I-0017).",
+          "line": 24,
           "section": "",
           "intents": [
             "I-0017"
@@ -152,7 +160,7 @@ export const CHANGELOG_SELF = {
         },
         {
           "text": "Nacharbeit an erledigten Intents über einen Folge-Intent (`leno intent new --followup`); die Commit-Prüfung nennt diesen Weg und prüft bei `git commit --amend` den ganzen Commit (I-0017).",
-          "line": 24,
+          "line": 25,
           "section": "",
           "intents": [
             "I-0017"
@@ -175,20 +183,37 @@ export const CHANGELOG_SELF = {
         "I-0013",
         "I-0014",
         "I-0015",
+        "I-0016",
         "I-0017"
       ]
     }
   ],
   "pending": {
     "since": {
-      "hash": "e24f4f30db5ea8cff091fa15301134f09fa24811",
-      "subject": "docs: note next, Folge-Intent und Amend beschrieben; I-0017 in Prüfung"
+      "hash": "63281d08a5b5de530025ebf2bc718cac48bcb6e0",
+      "subject": "merge: main in feature/I-0017-followups"
     },
-    "count": 0,
+    "count": 1,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
-    "groups": [],
+    "groups": [
+      {
+        "intent": "I-0017",
+        "title": "Nacharbeiten an der Commit-Prüfung und am Eingang",
+        "path": "docs/intents/I-0017-followups.md",
+        "line": 1,
+        "status": "review",
+        "isKnown": true,
+        "count": 1,
+        "commits": [
+          {
+            "hash": "5c9a821da14f3a5d7c7e5f1d16d6fa42ef3fd4f8",
+            "subject": "fix: Review-Befunde zu I-0017"
+          }
+        ]
+      }
+    ],
     "notes": []
   },
   "findings": []

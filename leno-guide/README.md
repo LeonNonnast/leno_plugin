@@ -16,6 +16,8 @@ Die CLI `leno` im `PATH` ([cli/README.md](../cli/README.md)). Ohne `leno` wirken
 
 Marketplace ist dieses Repo; `<repo>` ist der Pfad zum lokalen Klon (oder eine Git-URL).
 
+Für beide Clients auf einmal: `leno install --from <repo>` zeigt, was es einrichten würde, `--yes` führt es aus; `leno doctor` zeigt den Stand ([leno-cli](skills/leno-cli/SKILL.md)). Von Hand:
+
 Claude Code:
 
 ```bash

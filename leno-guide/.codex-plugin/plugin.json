@@ -1,6 +1,6 @@
 {
   "name": "leno-guide",
-  "version": "0.4.0",
+  "version": "0.6.0",
   "description": "Leno Guide: Haltung und Vorgehen für Agenten (Konzept → Feature → Intent → Task), Befehle von leno und Hooks, die vor Änderungen ohne aktiven Intent warnen oder sperren.",
   "author": {
     "name": "Leon Nonnast"
