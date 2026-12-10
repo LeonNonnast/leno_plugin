@@ -132,10 +132,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0011",
               "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
-            },
-            {
-              "value": "I-0014",
-              "label": "I-0014 Eingang für Ideen und Feedback · in Prüfung"
             }
           ],
           "hint": ""
@@ -403,10 +399,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0011",
               "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
-            },
-            {
-              "value": "I-0014",
-              "label": "I-0014 Eingang für Ideen und Feedback · in Prüfung"
             }
           ],
           "hint": ""
@@ -478,10 +470,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0011",
               "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
-            },
-            {
-              "value": "I-0014",
-              "label": "I-0014 Eingang für Ideen und Feedback · in Prüfung"
             }
           ],
           "hint": ""
@@ -544,10 +532,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0011",
               "label": "I-0011 Feature-IDs und verschachtelte Übersicht · in Prüfung"
-            },
-            {
-              "value": "I-0014",
-              "label": "I-0014 Eingang für Ideen und Feedback · in Prüfung"
             }
           ],
           "hint": ""

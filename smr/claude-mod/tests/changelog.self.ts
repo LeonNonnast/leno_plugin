@@ -132,7 +132,7 @@ export const CHANGELOG_SELF = {
       "hash": "fc12359e01318d2a7d5f5bf404060f16ba24ec91",
       "subject": "chore: I-0012 erledigt, Eintrag im Changelog"
     },
-    "count": 17,
+    "count": 18,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
@@ -142,10 +142,14 @@ export const CHANGELOG_SELF = {
         "title": "Eingang für Ideen und Feedback",
         "path": "docs/intents/I-0014-inbox.md",
         "line": 1,
-        "status": "review",
+        "status": "done",
         "isKnown": true,
-        "count": 8,
+        "count": 9,
         "commits": [
+          {
+            "hash": "59d9cb6037946cf9ce29bc9dcbbd5896732305ca",
+            "subject": "fix: zweites Review zu I-0014 – Pfade mit Zeilenangabe, Testdaten des Mods"
+          },
           {
             "hash": "70727057afc235b1650b39548c0ecbb4ef83b256",
             "subject": "fix: Review zu I-0014 – Eingang abgesichert, Kennzahl einheitlich, Ablauf präzisiert"

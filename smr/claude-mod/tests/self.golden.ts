@@ -37,7 +37,7 @@ export const SELF = {
       "key": "intents",
       "label": "Intents in Arbeit",
       "labelOne": "Intent in Arbeit",
-      "value": 6
+      "value": 5
     },
     {
       "key": "tasks",
@@ -4240,7 +4240,7 @@ export const SELF = {
         "title": "Eingang für Ideen und Feedback",
         "path": "docs/intents/I-0014-inbox.md",
         "line": 1,
-        "status": "review",
+        "status": "done",
         "kind": "feature",
         "feature": "F-0013",
         "tasks": [
