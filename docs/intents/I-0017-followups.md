@@ -27,7 +27,7 @@ tasks:
     title: Nacharbeit an erledigten Intents – Ablehnung nennt den Folge-Intent, leno intent new --followup, Regel im Skill leno-intent
     duties: [test, "docs:leno-guide/skills/leno-intent/SKILL.md"]
     covers: [AC-12, AC-13]
-    status: open
+    status: done
   - id: T5
     title: L3 prüft bei git commit --amend den ganzen Commit (N-0003), Eingangseintrag erledigt
     duties: [test, "file:docs/inbox/N-0003-*.md"]

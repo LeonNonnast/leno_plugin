@@ -75,16 +75,26 @@ Meldungen beginnen mit `LENO <Regel>` und nennen unter „Weiter“ den nächste
 
 Begründete Ausnahme als Trailer: `Leno-Exempt: <schlüssel> – <grund>`. Ohne Begründung gilt sie nicht. Schlüssel: eine konkrete Pflicht (`trd:TRD-0007`), eine Pflichtart (`test`, `trd`, `adr`, `changelog`), `trailer`, `scope` oder `all`.
 
-Ohne Trailer zulässig: Merge-Commits, `fixup!`/`squash!`/`amend!`, Commits, die nur die Intent-Datei ändern, Branches aus `exempt_branches`. Mit `mode: warn` meldet Leno nur und blockiert nicht, etwa beim Einführen in ein bestehendes Projekt.
+Ohne Trailer zulässig: Merge-Commits, `fixup!`/`squash!`/`amend!`, Commits auf einem Intent in `planned`, Commits, die nur Intent-Dateien, nur das Changelog (`changelog:` in `leno.yaml`) oder nur beides ändern, Branches aus `exempt_branches`. Auch diese Commits brauchen einen Branch mit Intent (L1). Ein Changelog-Commit ohne Trailer zählt nicht für die Pflicht `changelog` eines Tasks; dafür die Task-Zeile setzen. Mit `mode: warn` meldet Leno nur und blockiert nicht, etwa beim Einführen in ein bestehendes Projekt.
 
 | Situation | Vorgehen |
 |---|---|
+| Nacharbeit an einem erledigten Intent, z. B. ein Befund aus dem Review nach dem Merge | Folge-Intent (siehe „Nacharbeit an erledigten Intents“), nicht wieder öffnen; `Leno-Exempt` nur als Notausgang. |
 | Kleine Korrektur ohne eigenes Ziel | Eigener Intent `patch` oder `bugfix` mit einem Task; der Aufwand ist gering. |
 | Arbeit passt nicht mehr zum Intent | Neuen Intent anlegen, nicht passende Tasks auf `cancelled` setzen. |
 | Task ist zu groß | Neue Tasks ergänzen; IDs nie wiederverwenden. |
 | Pflicht war falsch geschnitten | Pflicht in der Intent-Datei korrigieren; die Änderung bleibt im Diff sichtbar. |
 | Release- oder Notfall-Commit auf `main` | `Leno-Exempt: all – <grund>` oder `exempt_branches`. |
 | Hook lokal umgangen (`--no-verify`) | Die CI prüft jeden Commit des PRs erneut. |
+
+## Nacharbeit an erledigten Intents
+
+Regel (Vorschlag, offen; [intent-workflow](../../../docs/features/F-0005-intent-workflow.md#nacharbeit-an-erledigten-intents)):
+
+- Ein Intent auf `done` oder `cancelled` bleibt so. Er wird nicht wieder geöffnet, auch nicht für einen kleinen Befund; sonst sammelt ein schon gemergter Intent neue Arbeit, und Stand und Changelog stimmen nicht mehr.
+- Nacharbeit bekommt einen Folge-Intent: `leno intent new --followup I-0015 --type bugfix "Titel"` ([Befehl](../leno-cli/SKILL.md)). Er verweist im Abschnitt „Bezug und Änderung“ auf den erledigten Intent und übernimmt dessen Feature. Den Typ nach Art der Nacharbeit wählen: `bugfix` für Fehler, `docs` für Dokumentation, `refactoring` für Umbau; `patch` umfasst nur Abhängigkeits- und Testdateien.
+- Die Commit-Prüfung lehnt Arbeit auf dem Branch eines erledigten Intents und Task-Zeilen zu ihm ab und nennt diesen Weg unter „Weiter“.
+- Notausgang: `Leno-Exempt: all – <grund>`, etwa für eine reine Statuskorrektur nach dem Merge. Häufen sich solche Ausnahmen, die Regel überprüfen.
 
 ## Als Agent
 

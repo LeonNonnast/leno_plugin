@@ -20,7 +20,8 @@ var stdin io.Reader = os.Stdin
 func init() {
 	register(command{name: "intent", order: 30, run: runIntent, help: []string{
 		"leno intent new \"Titel\" [--json]\tIntent mit nächster ID, Branch und Datei anlegen",
-		"(--type <art>, --feature <kennung>, --slug <name>; --no-branch: nur die Datei, Branch als Vorschlag)",
+		"(--type <art>, --feature <kennung>, --slug <name>, --followup <intent>: Nacharbeit an einem erledigten Intent;",
+		" --no-branch: nur die Datei, Branch als Vorschlag)",
 		"leno intent current [--json]\tStand des Branches: aktiver Intent, offene Tasks, Ausnahmen",
 		"leno intent guard <pfad> [--json]\tDarf die Datei jetzt geändert werden? Exit 1: gesperrt",
 		"leno intent hook <name>\tfür Agenten-Hooks: liest Hook-JSON von stdin",
@@ -162,7 +163,7 @@ func runIntentNew(dir string, args []string, stdout, stderr io.Writer) int {
 		case "--no-branch":
 			o.NoBranch = true
 			continue
-		case "--type", "--feature", "--slug", "--title":
+		case "--type", "--feature", "--slug", "--title", "--followup":
 			if !hasVal {
 				if i+1 >= len(args) {
 					return usageError(stderr, fmt.Sprintf("%s braucht einen Wert", name))
@@ -179,6 +180,8 @@ func runIntentNew(dir string, args []string, stdout, stderr io.Writer) int {
 				o.Slug = val
 			case "--title":
 				titles = append(titles, val)
+			case "--followup":
+				o.Followup = val
 			}
 			continue
 		}
@@ -188,7 +191,7 @@ func runIntentNew(dir string, args []string, stdout, stderr io.Writer) int {
 		titles = append(titles, a)
 	}
 	if len(titles) != 1 {
-		return usageError(stderr, `Aufruf: leno intent new "Titel" [--type <art>] [--feature <kennung>] [--slug <name>] [--no-branch] [--json]`)
+		return usageError(stderr, `Aufruf: leno intent new "Titel" [--type <art>] [--feature <kennung>] [--followup <intent>] [--slug <name>] [--no-branch] [--json]`)
 	}
 	o.Title = titles[0]
 	c, err := workflow.NewIntent(dir, o)
