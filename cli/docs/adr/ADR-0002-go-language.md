@@ -1,6 +1,6 @@
 # ADR-0002 – Go als Sprache der CLI
 
-Entscheidungsstatus: vorgeschlagen · Datum: 2026-12-10
+Entscheidungsstatus: angenommen (von Leon entschieden) · Datum: 2026-12-10
 
 ## Entscheidungsfrage und Kontext
 
@@ -16,10 +16,10 @@ Kontext: Die CLI wird von Claude Code, Codex, dem Mod und VS Code aufgerufen und
 
 ## Entscheidung und Gründe
 
-Vorgeschlagen ist **Go** (Leons Tendenz). Gründe: eine Binärdatei läuft für jeden Aufrufer gleich und ohne Voraussetzungen; die smr-CLI liefert erprobte Teile; nur Standardbibliothek hält die Abhängigkeiten klein.
+Entschieden ist **Go** (von Leon entschieden). Gründe: eine Binärdatei läuft für jeden Aufrufer gleich, ohne Laufzeitumgebung; sie startet schnell, was für Hooks zählt; die smr-CLI liefert erprobte Teile als Basis; nur Standardbibliothek hält die Abhängigkeiten klein. Auf dieser Entscheidung baut [ADR-0004](ADR-0004-intent-logic-in-cli.md) auf.
 
 ## Folgen und Neubewertung
 
 - Builds und Releases für Linux, macOS und Windows werden nötig; wie `leno` auf den Rechner kommt, klärt das [Feature Installation](../features/installation.md).
-- Die Leno-Skripte bleiben vorerst Python; eine Ablösung durch `leno`-Unterbefehle ist eine eigene Entscheidung.
+- Die Prüfung der Leno-Skripte wandert nach [ADR-0004](ADR-0004-intent-logic-in-cli.md) in `leno`; die übrigen Skripte (z. B. `create.py`) bleiben vorerst Python, ihre Ablösung ist eine eigene Entscheidung.
 - Neu bewerten, wenn Releases zu aufwendig werden oder Logik zwingend mit den Oberflächen geteilt werden muss.

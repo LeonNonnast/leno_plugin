@@ -7,27 +7,53 @@ Ein Werkzeug, das den Marketplace einrichtet und die Funktionen seiner Plugins b
 Go ab 1.23, nur Standardbibliothek. Aus diesem Ordner:
 
 ```bash
-go build -buildvcs=false -o leno ./cmd/leno
+go build -o leno ./cmd/leno
 ```
 
-`-buildvcs=false` ist nötig, solange das Repo nicht unter Git steht. Die Version setzt `-ldflags "-X main.version=<version>"`, sonst `dev`. Das gebaute Programm nicht einchecken.
+Außerhalb eines Git-Repos (z. B. aus einem entpackten Archiv) braucht `go build` zusätzlich `-buildvcs=false`. Die Version setzt `-ldflags "-X main.version=<version>"`, sonst `dev`. Das gebaute Programm nicht einchecken.
 
 Der Modulpfad `github.com/LeonNonnast/my-plugins/cli` ist vorläufig, bis das Repo auf GitHub liegt.
 
 ## Aufruf
 
 ```bash
-leno help      # Hilfe
-leno version   # Version
+leno help                          # Hilfe
+leno version                       # Version
+leno setup                         # leno.yaml, Intent-Ordner und commit-msg-Hook einrichten
+leno check commit-msg <datei>      # Git-Hook: prüft den entstehenden Commit
+leno check range <basis>..<kopf>   # CI: prüft alle Commits eines PRs; Branch aus der CI-Umgebung oder per --branch
+leno intent status [--json]        # Übersicht der Intents
+leno intent next-id                # nächste freie Intent-ID über alle Branches
 ```
 
-Ein unbekannter Befehl gibt die Hilfe auf stderr aus und endet mit Exit-Code 2.
+`--root <ordner>` vor dem Befehl wählt das Repo, sonst gilt der aktuelle Ordner. Die Prüfung folgt den Regeln aus dem Skill [leno-intent](../leno-guide/skills/leno-intent/SKILL.md) und liest `leno.yaml`; ohne `leno.yaml` prüft sie nichts. Befunde stehen auf stderr und nennen den nächsten Schritt; `mode: warn` meldet nur.
+
+Exit-Codes: 0 in Ordnung, 1 Befund oder Abbruch, 2 falscher Aufruf.
+
+Der Hook, den `leno setup` anlegt, ruft `leno` aus dem `PATH` auf; fehlt `leno`, sagt der Hook das und lässt den Commit nicht zu. `setup` warnt, wenn `leno` nicht im `PATH` liegt. In einen bestehenden Hook fügt `setup` die Zeilen nur ein, wenn er ein Shell-Skript ist (sh, bash, dash, zsh oder ohne Shebang); einen Aufruf der Python-Prüfung ersetzt es. Andere Hooks und symbolische Links ändert `setup` nicht, sondern nennt die Zeilen zum Einbauen.
+
+Pfade in `leno.yaml` (`*_dir`, `concept`, `changelog`) müssen relativ im Repo liegen; leere, absolute oder mit `..` hinausführende Pfade lehnt `leno` ab.
+
+Bewusste Abweichungen von der Python-Prüfung aus `leno-setup`: Pfade mit Umlauten und Sonderzeichen werden richtig gelesen; ein Muster, das sich nicht auswerten lässt, passt auf nichts, statt die Prüfung abzubrechen; Pfade in `leno.yaml` werden geprüft; Intent- und Task-Nummern bestehen nur aus den Ziffern 0–9.
+
+CI-Schritt, z. B. GitHub Actions. Die Prüfung braucht die ganze Historie (`fetch-depth: 0`); den Branch liest `leno` selbst aus `GITHUB_HEAD_REF`. Werte aus dem PR kommen über `env:` statt direkt in die Befehlszeile:
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- run: leno check range "origin/$BASE_REF..HEAD"
+  env:
+    BASE_REF: ${{ github.base_ref }}
+```
 
 ## Prüfen
 
 ```bash
 test -z "$(gofmt -l .)" && go vet ./... && go test ./...
 ```
+
+Ist `python3` vorhanden, lassen die Tests dieselben Fälle auch durch die Python-Prüfung aus `leno-setup` laufen und vergleichen Exit-Code und Regeln; ohne `python3` wird dieser Vergleich übersprungen.
 
 ## Dokumentation
 

@@ -23,7 +23,7 @@ Für den aktuellen Branch: aktiver Intent und offene Tasks. Je Feature: Fortschr
 Ein Agenten-Hook fragt `leno` vor jeder Dateiänderung, ob ein Intent aktiv ist. Planungsdateien bleiben frei.
 
 ### Prüfung bei Commit und in der CI
-Die bestehenden Regeln aus [leno-intent](../../../leno-guide/skills/leno-intent/SKILL.md) laufen über dieselbe CLI. Wo die Logik lebt, klärt [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md).
+Die bestehenden Regeln aus [leno-intent](../../../leno-guide/skills/leno-intent/SKILL.md) laufen über dieselbe CLI: beim Commit über den Git-Hook, in der CI über alle Commits eines PRs. Die Logik lebt in `leno` ([ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md)).
 
 ### Hinweis beim Sitzungsstart
 Zu Beginn einer Sitzung zeigt `leno` den Stand des Branches, z. B. „kein Intent aktiv“ oder „I-0002, T1 offen“.

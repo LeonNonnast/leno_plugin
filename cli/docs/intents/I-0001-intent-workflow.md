@@ -2,13 +2,13 @@
 id: I-0001
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Arbeiten mit Intents über leno"
-status: planned         # planned | in_progress | review | done | cancelled
+status: in_progress     # planned | in_progress | review | done | cancelled
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
   - id: T1
     title: Offene Entscheidungen geklärt (Ort der Prüflogik, Sperre oder Warnung, aktiver Intent)
     duties: [adr:ADR-0004, "file:cli/docs/features/intent-workflow.md"]
-    status: open
+    status: in_progress
   - id: T2
     title: Intent-Vorlage und Schema kennen Feature-Bezug und abgedeckte Akzeptanzkriterien
     duties: ["file:leno-guide/skills/leno-intent/templates/intent.md", test]
@@ -28,7 +28,7 @@ tasks:
   - id: T6
     title: Commit- und CI-Prüfung laufen über leno
     duties: [test]
-    status: open
+    status: in_progress
   - id: T7
     title: Nutzung in README und Skills beschrieben
     duties: ["docs:cli/README.md", "docs:leno-guide/skills/leno-intent/SKILL.md", "docs:leno-guide/skills/leno-setup/SKILL.md"]
@@ -50,6 +50,7 @@ Setzt das Feature [Arbeiten mit Intents über leno](../features/intent-workflow.
 | T7 | – (Dokumentation) |
 
 ## Offene Arbeitsfragen
-- Reihenfolge: T1 vor T2–T6, da die Prüflogik von [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md) abhängt.
-- Prüfung bis T6 (Vorschlag, offen): Bis `leno` prüft, die Python-Prüfung aus `leno-setup` in diesem Repo einrichten, mit `leno.yaml`, die auf `cli/docs/intents`, `cli/docs/features` und `cli/docs/adr` zeigt. Alternative: bis T6 ohne Prüfung arbeiten.
+- Reihenfolge: T1 vor T2–T6, da die Prüflogik von [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md) abhängt. Ort der Prüflogik ist entschieden (ADR-0004 angenommen); offen in T1 sind noch Sperre oder Warnung und die Definition „aktiver Intent“.
+- Übergang (Vorschlag, offen): In diesem Repo `leno setup` ausführen, mit `leno.yaml`, deren Pfade auf `cli/docs/intents`, `cli/docs/features` und `cli/docs/adr` zeigen. Alternative: bis T6 ohne Prüfung arbeiten.
+- Versionsbindung je Repo (offen, siehe [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md)): Wie legt ein Repo fest, welche `leno`-Version prüft?
 - Mehrere Ablagen: Das Repo hat Features im Stamm (`docs/features/`) und unter `cli/docs/`; die Python-Prüfung kennt nur je eine Ablage. Wie damit und mit möglichen ID-Kollisionen umgegangen wird, ist offen (siehe Feature).
