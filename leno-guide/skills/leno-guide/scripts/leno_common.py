@@ -80,7 +80,7 @@ def _scalar(s):
 
 def parse_yaml(text):
     lines = []
-    for raw in text.splitlines():
+    for raw in text.removeprefix('\ufeff').splitlines():
         if not raw.strip() or raw.lstrip().startswith('#'):
             continue
         if '\t' in raw[:len(raw) - len(raw.lstrip())]:
@@ -145,6 +145,7 @@ def _list(lines, i, ind):
 
 
 def frontmatter(text):
+    text = text.removeprefix('\ufeff')  # BOM am Dateianfang ignorieren
     m = re.match(r'^---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)', text, re.S)
     if not m:
         raise ValueError('Kein YAML-Frontmatter zwischen zwei „---“-Zeilen gefunden.')

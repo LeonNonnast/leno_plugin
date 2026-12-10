@@ -34,7 +34,7 @@ Nicht dazu gehören: weitere Objekttypen wie Todos, ADRs oder Intents, die Insta
 - **Auslesen:** Schema ist die Vorlage [feature.md](../../leno-guide/skills/leno-core-function/templates/feature.md). Dazu Ort, Titel, Story (erster Absatz von „Verhalten und Nutzen“), der Verweis auf das zugehörige Konzept (Link auf eine Konzeptdatei), Akzeptanzkriterien mit Kennung (`AC-01`) und Text sowie Grenzfälle mit Situation und erwartetem Verhalten, jeweils mit Fundstelle.
 - **Prüfen:** „Verhalten und Nutzen“ oder „Akzeptanzkriterien“ fehlt; Akzeptanzkriterium ohne Kennung; Kennung doppelt; Abschnitt gehört nicht zum Schema.
 - **Erzeugen:** `create.py feature --title "…" --slug <englischer-slug>`.
-- **Darstellen:** Kennzahlen: Anzahl der Features, je Feature Anzahl der Akzeptanzkriterien und der Prüfmeldungen. Liste: Titel, Story in einem Satz, zugehöriges Konzept. Detail: Story, Akzeptanzkriterien, Grenzfälle. Fortschritt kommt aus den zugehörigen Intents und Tasks (Objekttyp Intent folgt), nicht aus Checkboxen im Feature, weil der Arbeitsstand bei Leno nur im Intent steht. Klickziel: Feature oder einzelnes Kriterium.
+- **Darstellen:** Kennzahlen: Anzahl der Features, je Feature Anzahl der Akzeptanzkriterien und der Prüfmeldungen. Liste: Titel, Story in einem Satz, zugehöriges Konzept. Detail: Story, Akzeptanzkriterien, Grenzfälle. Fortschritt kommt aus den zugehörigen Intents und Tasks (Objekttyp Intent folgt; Quelle des Fortschritts: [intent-workflow AC-05](../../cli/docs/features/intent-workflow.md#akzeptanzkriterien)), nicht aus Checkboxen im Feature, weil der Arbeitsstand bei Leno nur im Intent steht. Klickziel: Feature oder einzelnes Kriterium.
 
 Skizze eines ausgelesenen Objekts (Felder offen, Werte erfunden):
 
@@ -79,7 +79,7 @@ Skizze eines ausgelesenen Objekts (Felder offen, Werte erfunden):
 
 ## Verweise und offene Fachfragen
 
-- Abhängigkeiten: User Story „Installation“ (noch nicht angelegt); Objekttyp Intent für den Fortschritt (noch nicht beschrieben).
+- Abhängigkeiten: User Story „Installation“ (noch nicht angelegt); Objekttyp Intent für den Fortschritt (noch nicht beschrieben; Fortschritt definiert [intent-workflow AC-05](../../cli/docs/features/intent-workflow.md#akzeptanzkriterien)).
 - Offene Fachfragen:
   - **Pflicht- und Kann-Abschnitte im Konzept:** Vorschlag: Pflicht sind Problem, Ziel und Lösungsansatz; die übrigen sind Kann-Abschnitte.
   - **Referenz beim Klick in den Chat:** Vorschlag: die Schreibweise des bestehenden Skills `smr:show` übernehmen, z. B. `@smr:feature/object-adapters/AC-03` oder `@file:<pfad>:<zeile>`.

@@ -15,7 +15,7 @@ Hier werden die Projekte `leno-guide` und `show_me_repo` ohne Git-Historie zusam
 | `leno-guide/skills/leno-guide/` | vorerst nur gemeinsame Werkzeuge (`scripts/`, `references/`); `scripts/leno_common.py` ist die einzige Quelle der Bausteine, die `create.py` und `leno-setup/scripts/leno_check.py` teilen; die `SKILL.md` folgt |
 | `leno-guide/tests/` | Tests der Skripte |
 | `docs/features/` | Features bzw. User Stories mit Akzeptanzkriterien, eine Datei je Feature ([Schema](leno-guide/skills/leno-core-function/SKILL.md)) |
-| `cli/` | Marketplace-CLI `leno` (Go) mit eigenem [CONCEPT.md](cli/CONCEPT.md) und [README](cli/README.md); ADRs und Features unter `cli/docs/` |
+| `cli/` | Marketplace-CLI `leno` (Go) mit eigenem [CONCEPT.md](cli/CONCEPT.md) und [README](cli/README.md); ADRs, Features und Intents unter `cli/docs/` (`adr/`, `features/`, `intents/`) |
 | `.agents/skills/` | Skills für die Arbeit an diesem Repo; `.claude/skills` ist ein Symlink darauf, damit Claude Code sie findet |
 
 Geplant ist `smr/`, das ein Projekt sichtbar macht; wie Objekttypen erkannt, ausgelesen und dargestellt werden, beschreibt das Feature [object-adapters](docs/features/object-adapters.md).

@@ -65,6 +65,11 @@ class YamlSubset(unittest.TestCase):
         data = leno_check.parse_yaml('a: x  # Kommentar\nb:\n  - eins\n  - "zwei # kein Kommentar"\nc: []\n')
         self.assertEqual(data, {'a': 'x', 'b': ['eins', 'zwei # kein Kommentar'], 'c': []})
 
+    def test_bom_is_ignored(self):
+        data = leno_check.frontmatter('\ufeff' + intent())
+        self.assertEqual(data['id'], 'I-0001')
+        self.assertEqual(leno_check.parse_yaml('\ufeffmode: warn\n'), {'mode': 'warn'})
+
     def test_default_config_parses(self):
         cfg = leno_check.parse_yaml(leno_check.DEFAULT_CONFIG_TEXT)
         self.assertEqual(cfg['test_patterns'], leno_check.DEFAULTS['test_patterns'])
