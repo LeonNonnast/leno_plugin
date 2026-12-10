@@ -40,6 +40,8 @@ export interface TabContext {
   prefix?: string
   /** Reiter „Abläufe“: Liste aus leno, was gewählt ist, und die Aktionen dazu. */
   flows?: FlowsApi
+  /** Wechselt zu einem anderen Reiter (key wie in TABS), z. B. von der Kennzahl „Eingang“. */
+  openTab?: (key: string) => void
 }
 
 /** Was der Reiter „Abläufe“ lesen und tun kann. Den Prompt setzt nur leno zusammen. */

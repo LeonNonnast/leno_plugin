@@ -241,7 +241,7 @@ test('Daten von leno: Reiter Start zeigt die Übersicht, auf jeder Oberfläche',
   expect(statuses.at(-1)).toBe('I-0002 · 1/2 Schritte')
 })
 
-test('Reiter: 1 bis 7 wählen, Platzhalter „folgt“, Dateien ohne Änderungen', async ($, on) => {
+test('Reiter: 1 bis 8 wählen, Platzhalter „folgt“, Dateien ohne Änderungen', async ($, on) => {
   engine(on, { leno: [{ exitCode: 0, stdout: overview() }] })
   await open($)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
@@ -262,10 +262,10 @@ test('Reiter: 1 bis 7 wählen, Platzhalter „folgt“, Dateien ohne Änderungen
 })
 
 test('Reiter: ← und → blättern ringsum', () => {
-  expect(TABS.map(t => t.label)).toEqual(['Start', 'Architektur', 'Arbeit', 'Changelog', 'Dateien', 'Worktrees', 'Abläufe'])
+  expect(TABS.map(t => t.label)).toEqual(['Start', 'Architektur', 'Arbeit', 'Changelog', 'Dateien', 'Worktrees', 'Abläufe', 'Eingang'])
   expect(stepTab(0, 'right')).toBe(1)
-  expect(stepTab(6, 'right')).toBe(0)
-  expect(stepTab(0, 'left')).toBe(6)
+  expect(stepTab(7, 'right')).toBe(0)
+  expect(stepTab(0, 'left')).toBe(7)
   expect(stepTab(2, 'left')).toBe(1)
 })
 

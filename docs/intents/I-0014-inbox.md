@@ -25,7 +25,7 @@ tasks:
     title: Kennzahl „Eingang n neu“ auf der Startseite und Reiter „Eingang“ im Mod
     duties: [test]
     covers: [AC-06, AC-07, AC-10]
-    status: open
+    status: done
   - id: T5
     title: Ablauf „Eingang abarbeiten“ im Workflow-Builder mit Statuswechsel im selben Commit und Push nur mit Remote und Zustimmung
     duties: ["file:leno-guide/workflows/*", test]

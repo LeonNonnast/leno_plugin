@@ -76,12 +76,19 @@ func IsMarketplace(root string) bool {
 }
 
 // Slug bildet den Namen im Dateinamen aus dem Text: a-z, Ziffern und
-// Bindestriche, Umlaute umschrieben, höchstens SlugMax Zeichen; bleibt nichts
-// übrig, „eintrag“.
+// Bindestriche, Umlaute umschrieben, höchstens SlugMax Zeichen (wenn möglich
+// am Wortende gekürzt); bleibt nichts übrig, „eintrag“.
 func Slug(text string) string {
 	s := objects.Slugify(text)
 	if len(s) > SlugMax {
-		s = strings.TrimRight(s[:SlugMax], "-")
+		cut := s[:SlugMax]
+		// Lieber am Wortende kürzen, solange genug übrig bleibt.
+		if s[SlugMax] != '-' {
+			if i := strings.LastIndexByte(cut, '-'); i >= SlugMax/2 {
+				cut = cut[:i]
+			}
+		}
+		s = strings.TrimRight(cut, "-")
 	}
 	if s == "" {
 		return "eintrag"

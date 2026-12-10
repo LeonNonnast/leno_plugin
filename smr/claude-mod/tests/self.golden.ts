@@ -19,7 +19,7 @@ export const SELF = {
       "key": "criteria_done",
       "label": "erledigte Akzeptanzkriterien",
       "labelOne": "erledigtes Akzeptanzkriterium",
-      "value": 96
+      "value": 113
     },
     {
       "key": "criteria",
@@ -43,13 +43,19 @@ export const SELF = {
       "key": "tasks",
       "label": "offene Tasks",
       "labelOne": "offener Task",
-      "value": 14
+      "value": 5
     },
     {
       "key": "findings",
       "label": "Prüfmeldungen",
       "labelOne": "Prüfmeldung",
       "value": 0
+    },
+    {
+      "key": "inbox",
+      "label": "neue Einträge im Eingang",
+      "labelOne": "neuer Eintrag im Eingang",
+      "value": 3
     }
   ],
   "concepts": [
@@ -337,17 +343,21 @@ export const SELF = {
     "format": "leno.objects/2",
     "types": [
       "adr",
+      "changelog",
       "component",
       "concept",
       "feature",
-      "intent"
+      "intent",
+      "note"
     ],
     "counts": {
       "adr": 7,
+      "changelog": 1,
       "component": 4,
       "concept": 5,
       "feature": 15,
       "intent": 14,
+      "note": 3,
       "findings": 0
     },
     "objects": [
@@ -439,6 +449,127 @@ export const SELF = {
         ]
       },
       {
+        "type": "changelog",
+        "id": "2026-12-10",
+        "title": "2026-12-10",
+        "path": "CHANGELOG.md",
+        "line": 5,
+        "version": null,
+        "date": "2026-12-10",
+        "items": [
+          {
+            "text": "Arbeiten mit Intents: `leno` prüft jeden Commit auf dem Weg Intent → Task → Commit (I-0001).",
+            "line": 7,
+            "section": "",
+            "intents": [
+              "I-0001"
+            ]
+          },
+          {
+            "text": "Projektübersicht als Mod für Claude Code und als Ansicht in VS Code (I-0002).",
+            "line": 8,
+            "section": "",
+            "intents": [
+              "I-0002"
+            ]
+          },
+          {
+            "text": "Eine Ablage für alle Dokumente unter `docs/` (I-0003).",
+            "line": 9,
+            "section": "",
+            "intents": [
+              "I-0003"
+            ]
+          },
+          {
+            "text": "Objektmodell der CLI: `leno objects`, `leno validate` und `leno new` für Konzepte, Features, Intents und Entscheidungen (I-0004).",
+            "line": 10,
+            "section": "",
+            "intents": [
+              "I-0004"
+            ]
+          },
+          {
+            "text": "Startseite mit Kennzahlen und allen Vorhaben (I-0005).",
+            "line": 11,
+            "section": "",
+            "intents": [
+              "I-0005"
+            ]
+          },
+          {
+            "text": "Reiter „Arbeit“ mit dem Fortschritt je Feature und der Liste „Zu erledigen“ (I-0006).",
+            "line": 12,
+            "section": "",
+            "intents": [
+              "I-0006"
+            ]
+          },
+          {
+            "text": "Reiter „Architektur“ zeigt die Teile des Repos in zwei Ebenen (I-0007).",
+            "line": 13,
+            "section": "",
+            "intents": [
+              "I-0007"
+            ]
+          },
+          {
+            "text": "Reiter „Dateien“ zeigt live, welche Dateien der Agent ändert (I-0008).",
+            "line": 14,
+            "section": "",
+            "intents": [
+              "I-0008"
+            ]
+          },
+          {
+            "text": "Reiter „Worktrees“ zeigt jeden Worktree mit Abstand zur Basis und Zustand (I-0009).",
+            "line": 15,
+            "section": "",
+            "intents": [
+              "I-0009"
+            ]
+          },
+          {
+            "text": "Mehrere Repos in einem Arbeitsordner, mit Auswahl oben rechts (I-0010).",
+            "line": 16,
+            "section": "",
+            "intents": [
+              "I-0010"
+            ]
+          },
+          {
+            "text": "Features mit Kennung (`F-0001`) und ein Baum Feature → Intent → Task im Reiter „Arbeit“ (I-0011).",
+            "line": 17,
+            "section": "",
+            "intents": [
+              "I-0011"
+            ]
+          },
+          {
+            "text": "Reiter „Changelog“ zeigt die Einträge aus `CHANGELOG.md` und was noch fehlt; `leno changelog` liefert dasselbe (I-0012).",
+            "line": 18,
+            "section": "",
+            "intents": [
+              "I-0012"
+            ]
+          }
+        ],
+        "intents": [
+          "I-0001",
+          "I-0002",
+          "I-0003",
+          "I-0004",
+          "I-0005",
+          "I-0006",
+          "I-0007",
+          "I-0008",
+          "I-0009",
+          "I-0010",
+          "I-0011",
+          "I-0012"
+        ]
+      },
+      {
         "type": "component",
         "id": "cli",
         "title": "leno – Marketplace-CLI",
@@ -455,6 +586,12 @@ export const SELF = {
             "name": "adr",
             "part": "command",
             "path": "cli/cmd/leno/cmd_adr.go",
+            "component": null
+          },
+          {
+            "name": "changelog",
+            "part": "command",
+            "path": "cli/cmd/leno/cmd_changelog.go",
             "component": null
           },
           {
@@ -485,6 +622,12 @@ export const SELF = {
             "name": "new",
             "part": "command",
             "path": "cli/cmd/leno/cmd_new.go",
+            "component": null
+          },
+          {
+            "name": "note",
+            "part": "command",
+            "path": "cli/cmd/leno/cmd_note.go",
             "component": null
           },
           {
@@ -2570,7 +2713,16 @@ export const SELF = {
           }
         ],
         "progress": {
-          "covered": [],
+          "covered": [
+            "AC-01",
+            "AC-02",
+            "AC-03",
+            "AC-04",
+            "AC-05",
+            "AC-06",
+            "AC-07",
+            "AC-08"
+          ],
           "total": 8
         },
         "open": [
@@ -2974,7 +3126,17 @@ export const SELF = {
           }
         ],
         "progress": {
-          "covered": [],
+          "covered": [
+            "AC-01",
+            "AC-02",
+            "AC-03",
+            "AC-04",
+            "AC-05",
+            "AC-06",
+            "AC-07",
+            "AC-10",
+            "AC-11"
+          ],
           "total": 11
         },
         "open": [
@@ -3406,7 +3568,7 @@ export const SELF = {
           },
           {
             "line": 44,
-            "text": "Nur bei Abläufen, die etwas umsetzen: „Fertig“ heißt Tests grün, installiert bzw. gestartet, Adresse (URL) oder Aufruf genannt. Ob ein Ablauf etwas umsetzt, steht in seiner Vorlage (Vorschlag, offen); dieselbe Angabe entscheidet über den Abschluss-Standard."
+            "text": "Nur bei Abläufen, die etwas umsetzen: „Fertig“ heißt Tests grün, installiert bzw. gestartet, Adresse (URL) oder Aufruf genannt. Ob ein Ablauf etwas umsetzt, steht in seiner Vorlage (Vorschlag, offen); dieselbe Angabe entscheidet über den Abschluss-Standard. Bei einer Auswahl wie „Art“ kann die Vorlage das auf bestimmte Werte beschränken, z. B. nur „umsetzen“, nicht „planen“ oder „prüfen“ ([Aufbau](../../leno-guide/workflows/README.md); Vorschlag, offen)."
           },
           {
             "line": 48,
@@ -3970,38 +4132,38 @@ export const SELF = {
         "title": "Changelog im Mod",
         "path": "docs/intents/I-0012-changelog-view.md",
         "line": 1,
-        "status": "planned",
+        "status": "done",
         "kind": "feature",
         "feature": "F-0011",
         "tasks": [
           {
             "id": "T1",
             "title": "Objekttyp Changelog-Eintrag aus CHANGELOG.md und die Commits seit dem letzten Eintrag je Intent",
-            "status": "open",
+            "status": "done",
             "line": 9
           },
           {
             "id": "T2",
             "title": "leno changelog mit lesbarer Ausgabe und --json nach Vertrag leno.changelog/1",
-            "status": "open",
+            "status": "done",
             "line": 14
           },
           {
             "id": "T3",
             "title": "Reiter „Changelog“ im Mod mit Einträgen, offenen Gruppen und Klick ins Eingabefeld",
-            "status": "open",
+            "status": "done",
             "line": 19
           },
           {
             "id": "T4",
             "title": "Reiter und Befehl in der Beschreibung von smr und im Skill leno-cli erklärt",
-            "status": "open",
+            "status": "done",
             "line": 24
           },
           {
             "id": "T5",
             "title": "Test belegt, dass die Pflicht changelog dem Ort aus changelog in leno.yaml folgt (schon umgesetzt); leno-intent beschreibt die Datei aus changelog, Standard CHANGELOG.md",
-            "status": "open",
+            "status": "done",
             "line": 28
           }
         ]
@@ -4012,7 +4174,7 @@ export const SELF = {
         "title": "Workflow-Builder",
         "path": "docs/intents/I-0013-workflow-builder.md",
         "line": 1,
-        "status": "review",
+        "status": "done",
         "kind": "feature",
         "feature": "F-0015",
         "tasks": [
@@ -4066,32 +4228,32 @@ export const SELF = {
         "title": "Eingang für Ideen und Feedback",
         "path": "docs/intents/I-0014-inbox.md",
         "line": 1,
-        "status": "planned",
+        "status": "in_progress",
         "kind": "feature",
         "feature": "F-0013",
         "tasks": [
           {
             "id": "T1",
             "title": "Objekttyp Eingangseintrag mit Kennung N-xxxx, leno note add und Prüfung",
-            "status": "open",
+            "status": "done",
             "line": 9
           },
           {
             "id": "T2",
             "title": "Feedback zum Plugin landet ohne Commit im Eingang des Marketplace-Repos, ohne lokalen Klon unter ~/.leno/inbox; Bezug und Text ohne Inhalte des Ausgangsrepos",
-            "status": "open",
+            "status": "done",
             "line": 14
           },
           {
             "id": "T3",
             "title": "Skill leno-guide weist den Agenten an, Behinderungen durch Skill oder leno selbst zu erfassen, Feedback zum Plugin ohne Projektinhalte",
-            "status": "open",
+            "status": "done",
             "line": 19
           },
           {
             "id": "T4",
             "title": "Kennzahl „Eingang n neu“ auf der Startseite und Reiter „Eingang“ im Mod",
-            "status": "open",
+            "status": "done",
             "line": 24
           },
           {
@@ -4107,6 +4269,48 @@ export const SELF = {
             "line": 34
           }
         ]
+      },
+      {
+        "type": "note",
+        "id": "N-0001",
+        "title": "Den Ort des Marketplace-Repos für Feedback zum Plugin aus der Installation lese…",
+        "path": "docs/inbox/N-0001-den-ort-des-marketplace-repos-fuer.md",
+        "line": 10,
+        "status": "neu",
+        "kind": "idee",
+        "from": "mensch",
+        "about": "F-0004",
+        "date": "2026-12-10",
+        "text": "Den Ort des Marketplace-Repos für Feedback zum Plugin aus der Installation lesen, statt ihn mit marketplace: in ~/.leno/config.yaml einzutragen.",
+        "result": ""
+      },
+      {
+        "type": "note",
+        "id": "N-0002",
+        "title": "Einträge, die ohne lokalen Klon unter ~/.leno/inbox/ gelandet sind, beim Abarbe…",
+        "path": "docs/inbox/N-0002-eintraege-die-ohne-lokalen-klon-unter.md",
+        "line": 10,
+        "status": "neu",
+        "kind": "idee",
+        "from": "mensch",
+        "about": "F-0013",
+        "date": "2026-12-10",
+        "text": "Einträge, die ohne lokalen Klon unter ~/.leno/inbox/ gelandet sind, beim Abarbeiten ins Marketplace-Repo übernehmen.",
+        "result": ""
+      },
+      {
+        "type": "note",
+        "id": "N-0003",
+        "title": "Beim Ergänzen einer Task-Zeile mit git commit --amend meldet L3 „keine Testdate…",
+        "path": "docs/inbox/N-0003-beim-ergaenzen-einer-task-zeile-mit-git.md",
+        "line": 10,
+        "status": "neu",
+        "kind": "feedback",
+        "from": "agent",
+        "about": "leno check commit-msg",
+        "date": "2026-12-10",
+        "text": "Beim Ergänzen einer Task-Zeile mit git commit --amend meldet L3 „keine Testdatei geändert“, obwohl der geänderte Commit Tests enthält; geprüft wird offenbar nur, was gerade neu gestaged ist. Ausweg war ein eigener Commit.",
+        "result": ""
       }
     ],
     "relations": [
@@ -4239,6 +4443,66 @@ export const SELF = {
         "kind": "references",
         "from": "adr:ADR-0007",
         "to": "intent:I-0013"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0001"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0002"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0003"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0004"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0005"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0006"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0007"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0008"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0009"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0010"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0011"
+      },
+      {
+        "kind": "references",
+        "from": "changelog:2026-12-10",
+        "to": "intent:I-0012"
       },
       {
         "kind": "uses",
@@ -5819,6 +6083,16 @@ export const SELF = {
         "kind": "covers",
         "from": "intent:I-0014#T5",
         "to": "feature:F-0013#AC-09"
+      },
+      {
+        "kind": "references",
+        "from": "note:N-0001",
+        "to": "feature:F-0004"
+      },
+      {
+        "kind": "references",
+        "from": "note:N-0002",
+        "to": "feature:F-0013"
       }
     ],
     "findings": []

@@ -57,7 +57,12 @@ export interface Item {
   parent: string
   manifest: string
   children: Child[]
+  /** Eintrag im Eingang (Typ note, Feature inbox); fehlt bei anderen Typen. */
+  note?: NoteFields
 }
+
+/** Angaben eines Eintrags im Eingang, wie leno sie liefert (Vertrag: Typ note). */
+export interface NoteFields { kind: string; from: string; about: string; date: string; text: string; result: string }
 
 export interface Objects {
   /** Typen, die leno ausliest; nur für sie gibt es Kennzahlen. */
@@ -145,6 +150,9 @@ function itemOf(o: Obj): Item | undefined {
       type === 'component'
         ? arr(o.children).filter(isObj).map(c => ({ name: str(c.name), part: str(c.part), path: safePath(c.path), component: str(c.component) })).filter(c => c.name)
         : [],
+    ...(type === 'note'
+      ? { note: { kind: str(o.kind), from: str(o.from), about: str(o.about), date: str(o.date), text: str(o.text), result: str(o.result) } }
+      : {}),
   }
 }
 

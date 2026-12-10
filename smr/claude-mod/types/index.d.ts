@@ -121,6 +121,26 @@ export type TreeNode = {
 /** Inhalt des Reiters „Arbeit“. */
 export type Work = { bars: Bar[]; todo: Todo[]; tree: TreeNode[] }
 
+/** Ein Eintrag im Reiter „Eingang“ (Feature inbox), aufbereitet aus einem Objekt vom Typ `note`. */
+export type InboxRow = {
+  key: string
+  /** Kennung, z. B. N-0003. */
+  id: string
+  /** Art, Herkunft und Bezug in Alltagssprache, z. B. „Feedback · Agent · zu leno validate“. */
+  head: string
+  /** Text des Eintrags auf einer Zeile. */
+  text: string
+  /** Ergebnis bzw. Grund fürs Verwerfen; leer bei neuen Einträgen. */
+  result: string
+  target?: Target
+}
+
+/** Einträge eines Status, neue zuerst. */
+export type InboxGroup = { key: string; title: string; rows: InboxRow[] }
+
+/** Inhalt des Reiters „Eingang“; `isKnown` ist false, wenn leno den Eingang noch nicht ausliest. */
+export type Inbox = { isKnown: boolean; fresh: number; groups: InboxGroup[] }
+
 /** Ein Worktree aus `leno worktrees --json` (Vertrag leno.worktrees/1), geprüft. */
 export type Worktree = {
   /** Absoluter Ordner; leer, wenn er als Klickziel unzulässig ist. */
@@ -193,6 +213,8 @@ export type Loaded = {
   view?: View
   start?: StartPage
   work?: Work
+  /** Reiter „Eingang“: Einträge nach Status. */
+  inbox?: Inbox
   problem?: string
   worktrees?: Worktrees
 }

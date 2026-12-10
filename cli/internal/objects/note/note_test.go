@@ -144,6 +144,8 @@ func TestSlug(t *testing.T) {
 		"!!! ???":                  "eintrag",
 		strings.Repeat("abc ", 20): "abc-abc-abc-abc-abc-abc-abc-abc-abc-abc",
 		"Leno validate: Zeile 3":   "leno-validate-zeile-3",
+		"Den Ort des Marketplace-Repos für Feedback zum Plugin": "den-ort-des-marketplace-repos-fuer",
+		strings.Repeat("x", 50):                                 strings.Repeat("x", 40),
 	} {
 		if got := note.Slug(in); got != want || len(got) > note.SlugMax {
 			t.Errorf("Slug(%q) = %q, erwartet %q", in, got, want)

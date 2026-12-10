@@ -201,7 +201,7 @@ test('Reiter Changelog zeigt die echte Ausgabe von leno für dieses Repo (AC-01,
   expect(await ui.find({ key: 'row-entry:0' })).toBeDefined()
   for (const it of d.entries[0]!.items) expect(await ui.find({ key: `row-${it.key}` })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /Features mit Kennung/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /1–7 wechseln den Reiter/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /1–8 wechseln den Reiter/ })).toBeDefined()
   await ui.unmount()
 })
 
