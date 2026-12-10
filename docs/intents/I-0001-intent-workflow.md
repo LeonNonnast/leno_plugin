@@ -28,7 +28,7 @@ tasks:
     title: Änderungen ohne aktiven Intent vor dem Schreiben abfangen, mit Agenten-Hook und Sitzungshinweis
     duties: [test]
     covers: [AC-06, AC-07, AC-09, AC-11]
-    status: open
+    status: done
   - id: T6
     title: Commit- und CI-Prüfung laufen über leno
     duties: [test]

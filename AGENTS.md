@@ -10,7 +10,7 @@ Hier werden die Projekte `leno-guide` und `show_me_repo` ohne Git-Historie zusam
 
 | Ordner | Inhalt |
 | --- | --- |
-| `leno-guide/` | Plugin für Haltung und Vorgehen (Manifest folgt) |
+| `leno-guide/` | Plugin für Haltung und Vorgehen (Manifest folgt); `hooks/hooks.json` hält die Agenten-Hooks (Stand beim Sitzungsstart, Sperre vor dem Schreiben ohne aktiven Intent), wirksam erst mit dem Manifest und der Installation des Plugins |
 | `leno-guide/skills/<name>/` | ein Skill: `SKILL.md`, dazu `references/`, `scripts/`; die Befehle von `leno` beschreibt nur [leno-cli](leno-guide/skills/leno-cli/SKILL.md) |
 | `leno-guide/skills/leno-guide/` | vorerst nur gemeinsame Werkzeuge (`scripts/`, `references/`); `scripts/leno_common.py` hält die Bausteine der Python-Prüfung `leno-setup/scripts/leno_check.py`; die `SKILL.md` folgt |
 | `leno-guide/tests/` | Tests der Skripte |
