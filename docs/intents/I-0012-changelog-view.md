@@ -20,7 +20,7 @@ tasks:
     title: Reiter „Changelog“ im Mod mit Einträgen, offenen Gruppen und Klick ins Eingabefeld
     duties: [test]
     covers: [AC-01, AC-03, AC-06, AC-07]
-    status: in_progress
+    status: done
   - id: T4
     title: Reiter und Befehl in der Beschreibung von smr und im Skill leno-cli erklärt
     duties: ["docs:smr/README.md", "docs:leno-guide/skills/leno-cli/SKILL.md"]
