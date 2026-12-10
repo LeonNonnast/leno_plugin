@@ -165,7 +165,7 @@ func TestReadStates(t *testing.T) {
 	if *d.Intent != "I-0001" || *d.IntentStatus != "done" || *d.ChangedFiles != 1 || *d.Ahead != 1 || *d.Behind != 2 {
 		t.Errorf("done-intent: %+v", d)
 	}
-	if d.Reason != "Intent I-0001 ist erledigt, aber 1 offene Dateien" {
+	if d.Reason != "Intent I-0001 ist erledigt, aber 1 offene Datei" {
 		t.Errorf("Hinweis auf offene Dateien fehlt: %q", d.Reason)
 	}
 	if c := w["dirty"]; *c.ChangedFiles != 2 || *c.Intent != "I-0002" || c.IntentStatus != nil {
@@ -267,6 +267,110 @@ func TestJSONShape(t *testing.T) {
 	for _, s := range []string{"Basis: main · 2 aktiv, 5 ruhend, 2 erledigt", "detached (kein Branch)", "gone (feature/weg) · fehlt"} {
 		if !strings.Contains(text.String(), s) {
 			t.Errorf("Text ohne %q:\n%s", s, text.String())
+		}
+	}
+}
+
+// Aufruf aus einem verknüpften Worktree: leno.yaml und der Intent-Status, die
+// nur im Haupt-Worktree stehen, gelten trotzdem.
+func TestReadFromLinkedWorktree(t *testing.T) {
+	base := t.TempDir()
+	root := filepath.Join(base, "main")
+	os.Mkdir(root, 0o755)
+	git(t, root, oldDate, "init", "-q", "-b", "trunk")
+	write(t, filepath.Join(root, "x.txt"), "x\n")
+	git(t, root, oldDate, "add", ".")
+	git(t, root, oldDate, "commit", "-q", "-m", "x")
+	linked := filepath.Join(base, "linked")
+	git(t, root, oldDate, "worktree", "add", "-q", "-b", "feature/I-0005-x", linked, "trunk")
+	// Nur im Haupt-Worktree: Konfiguration und Intent-Datei.
+	write(t, filepath.Join(root, "leno.yaml"), "base_branch: trunk\n")
+	write(t, filepath.Join(root, "docs/intents/I-0005-x.md"), intentFile("I-0005", "done"))
+
+	for _, from := range []string{root, linked} {
+		l, err := Read(from, Options{Now: now})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if l.Base != "trunk" || !l.BaseFound {
+			t.Fatalf("Aufruf aus %s: Basis %q nicht aus dem Haupt-Worktree", from, l.Base)
+		}
+		w := byName(l)["linked"]
+		if w.IntentStatus == nil || *w.IntentStatus != "done" || w.State != Done {
+			t.Fatalf("Aufruf aus %s: Intent-Status nicht aus dem Haupt-Worktree: %+v", from, w)
+		}
+	}
+}
+
+// Gibt es die Basis nur auf dem Remote, zählt origin/<base>.
+func TestBaseFromRemote(t *testing.T) {
+	base := t.TempDir()
+	up := filepath.Join(base, "up")
+	os.Mkdir(up, 0o755)
+	git(t, up, oldDate, "init", "-q", "-b", "main")
+	write(t, filepath.Join(up, "x.txt"), "x\n")
+	git(t, up, oldDate, "add", ".")
+	git(t, up, oldDate, "commit", "-q", "-m", "x")
+	clone := filepath.Join(base, "clone")
+	git(t, base, oldDate, "clone", "-q", up, clone)
+	git(t, clone, oldDate, "checkout", "-q", "-b", "feature/a")
+	git(t, clone, oldDate, "branch", "-q", "-D", "main")
+	write(t, filepath.Join(clone, "y.txt"), "y\n")
+	git(t, clone, oldDate, "add", ".")
+	git(t, clone, oldDate, "commit", "-q", "-m", "y")
+	l, err := Read(clone, Options{Now: now})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := l.Worktrees[0]
+	if !l.BaseFound || len(l.Findings) != 0 || w.Ahead == nil || *w.Ahead != 1 || *w.Behind != 0 {
+		t.Fatalf("Basis origin/main nicht genutzt: %+v %+v", l, w)
+	}
+}
+
+// Umbenennen mit git mv zählt als eine offene Datei, wie git status es meldet.
+func TestRenameCountsOnce(t *testing.T) {
+	root := t.TempDir()
+	git(t, root, oldDate, "init", "-q", "-b", "main")
+	write(t, filepath.Join(root, "alt.txt"), "inhalt\n")
+	git(t, root, oldDate, "add", ".")
+	git(t, root, oldDate, "commit", "-q", "-m", "x")
+	git(t, root, oldDate, "mv", "alt.txt", "neu.txt")
+	l, err := Read(root, Options{Now: now})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c := l.Worktrees[0].ChangedFiles; c == nil || *c != 1 {
+		t.Fatalf("offene Dateien nach git mv: %v", c)
+	}
+}
+
+// Die Textausgabe nennt fehlende und losgelöste Worktrees und lässt keine
+// Steuerzeichen aus Commit-Betreffen auf das Terminal.
+func TestTextOutput(t *testing.T) {
+	root, wt := repo(t)
+	write(t, filepath.Join(wt["fresh"], "f.txt"), "f\n")
+	git(t, wt["fresh"], newDate, "add", ".")
+	git(t, wt["fresh"], newDate, "commit", "-q", "-m", "böse\x1b[2J\x1b]0;Titel\x07 Ende")
+	l, err := Read(root, Options{Now: now})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s := byName(l)["fresh"].LastCommit.Subject; !strings.Contains(s, "\x1b") {
+		t.Fatalf("JSON soll den Betreff unverändert tragen: %q", s)
+	}
+	var b bytes.Buffer
+	l.Text(&b)
+	out := b.String()
+	for _, s := range []string{"detached (kein Branch)", "gone (feature/weg) · fehlt", "offene Dateien unbekannt",
+		"1 offene Datei ·", "Intent I-0001 ist erledigt, aber 1 offene Datei\n", "böse [2J ]0;Titel  Ende"} {
+		if !strings.Contains(out, s) {
+			t.Errorf("Text ohne %q:\n%s", s, out)
+		}
+	}
+	for _, r := range out {
+		if r != '\n' && (r < 0x20 || (r >= 0x7f && r <= 0x9f)) {
+			t.Fatalf("Steuerzeichen %U in der Textausgabe:\n%q", r, out)
 		}
 	}
 }

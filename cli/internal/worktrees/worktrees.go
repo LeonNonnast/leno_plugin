@@ -18,6 +18,7 @@ import (
 	"github.com/LeonNonnast/my-plugins/cli/internal/check"
 	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
 	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
+	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
 )
 
 // Format ist die Fassung des Vertrags.
@@ -140,22 +141,26 @@ type Options struct {
 	Now time.Time
 }
 
-// Read liest die Worktrees des Repos, in dem root liegt.
+// Read liest die Worktrees des Repos, in dem root liegt. leno.yaml und der
+// Ersatz für den Intent-Status kommen aus dem Haupt-Worktree, damit das
+// Ergebnis nicht davon abhängt, in welchem Worktree leno aufgerufen wird.
 func Read(root string, opt Options) (*List, error) {
 	if opt.Now.IsZero() {
 		opt.Now = time.Now()
-	}
-	cfg, err := intent.LoadConfig(root)
-	if err != nil {
-		return nil, err
-	}
-	if cfg == nil {
-		cfg, _ = intent.ParseConfig("")
 	}
 	g := gitx.Repo{Dir: root}
 	out, err := g.Must("worktree", "list", "--porcelain")
 	if err != nil {
 		return nil, err
+	}
+	entries := parsePorcelain(out)
+	main := mainDir(entries, root)
+	cfg, err := intent.LoadConfig(main)
+	if err != nil {
+		return nil, err
+	}
+	if cfg == nil {
+		cfg, _ = intent.ParseConfig("")
 	}
 	l := &List{Format: Format, Base: cfg.BaseBranch, ActiveHours: ActiveHours,
 		Counts: map[string]int{Active: 0, Dormant: 0, Done: 0}, Worktrees: []Worktree{}, Findings: []Finding{}}
@@ -183,12 +188,11 @@ func Read(root string, opt Options) (*List, error) {
 		}
 	}
 
-	entries := parsePorcelain(out)
 	for i, e := range entries {
 		if e.bare {
 			continue
 		}
-		w := readOne(g, e, i == 0, cfg, root, baseRev, firstParent, opt.Now)
+		w := readOne(g, e, i == 0, cfg, main, baseRev, firstParent, opt.Now)
 		l.Counts[w.State]++
 		l.Worktrees = append(l.Worktrees, w)
 	}
@@ -202,10 +206,23 @@ func Read(root string, opt Options) (*List, error) {
 	return l, nil
 }
 
+// mainDir ist der Haupt-Worktree: der erste Eintrag von git worktree list.
+// Bei einem Repo ohne Arbeitsordner (bare) oder fehlendem Ordner bleibt es
+// beim Worktree, in dem leno läuft.
+func mainDir(entries []entry, root string) string {
+	if len(entries) == 0 || entries[0].bare {
+		return root
+	}
+	if st, err := os.Stat(entries[0].path); err != nil || !st.IsDir() {
+		return root
+	}
+	return entries[0].path
+}
+
 func intp(n int) *int       { return &n }
 func strp(s string) *string { return &s }
 
-func readOne(g gitx.Repo, e entry, isMain bool, cfg *intent.Config, root, baseRev string, firstParent map[string]bool, now time.Time) Worktree {
+func readOne(g gitx.Repo, e entry, isMain bool, cfg *intent.Config, main, baseRev string, firstParent map[string]bool, now time.Time) Worktree {
 	w := Worktree{Path: filepath.ToSlash(e.path), Name: filepath.Base(e.path), IsMain: isMain, Head: e.head}
 	if !e.detached && e.branch != "" {
 		w.Branch = strp(e.branch)
@@ -249,7 +266,7 @@ func readOne(g gitx.Repo, e entry, isMain bool, cfg *intent.Config, root, baseRe
 	if w.Branch != nil {
 		if id := check.BranchIntent(*w.Branch); id != "" {
 			w.Intent = strp(id)
-			if s := intentStatus(e.path, root, w.IsMissing, cfg, id); s != "" {
+			if s := intentStatus(e.path, main, w.IsMissing, cfg, id); s != "" {
 				w.IntentStatus = strp(s)
 			}
 		}
@@ -259,11 +276,11 @@ func readOne(g gitx.Repo, e entry, isMain bool, cfg *intent.Config, root, baseRe
 }
 
 // intentStatus liest den Status des Intents aus dem Worktree selbst, weil er
-// dort fortgeschrieben wird; fehlt er dort, aus dem Haupt-Checkout.
-func intentStatus(wt, root string, missing bool, cfg *intent.Config, id string) string {
-	dirs := []string{root}
+// dort fortgeschrieben wird; fehlt er dort, aus dem Haupt-Worktree.
+func intentStatus(wt, main string, missing bool, cfg *intent.Config, id string) string {
+	dirs := []string{main}
 	if !missing {
-		dirs = []string{wt, root}
+		dirs = []string{wt, main}
 	}
 	for _, d := range dirs {
 		rows, err := intent.All(d, cfg)
@@ -285,7 +302,7 @@ func intentStatus(wt, root string, missing bool, cfg *intent.Config, id string) 
 func stateOf(w Worktree, now time.Time) (string, string) {
 	open := ""
 	if w.ChangedFiles != nil && *w.ChangedFiles > 0 {
-		open = fmt.Sprintf(", aber %d offene Dateien", *w.ChangedFiles)
+		open = ", aber " + openFiles(*w.ChangedFiles)
 	}
 	switch {
 	case w.IntentStatus != nil && *w.IntentStatus == "done":
@@ -303,6 +320,14 @@ func stateOf(w Worktree, now time.Time) (string, string) {
 	return Dormant, fmt.Sprintf("keine offenen Änderungen und kein Commit in den letzten %d Stunden", ActiveHours)
 }
 
+// openFiles nennt die Anzahl offener Dateien in Einzahl oder Mehrzahl.
+func openFiles(n int) string {
+	if n == 1 {
+		return "1 offene Datei"
+	}
+	return fmt.Sprintf("%d offene Dateien", n)
+}
+
 // JSON schreibt die Liste als JSON.
 func (l *List) JSON(w io.Writer) error {
 	enc := json.NewEncoder(w)
@@ -316,9 +341,11 @@ var stateText = map[string]string{Active: "aktiv", Dormant: "ruhend", Done: "erl
 // StateText liefert den Zustand in Alltagssprache.
 func StateText(s string) string { return stateText[s] }
 
-// Text schreibt die Liste für Menschen.
+// Text schreibt die Liste für Menschen. Alles, was aus dem Repo stammt
+// (Namen, Pfade, Commit-Betreffe), läuft durch textsafe.Clean.
 func (l *List) Text(w io.Writer) {
-	fmt.Fprintf(w, "Basis: %s · %d aktiv, %d ruhend, %d erledigt\n", l.Base, l.Counts[Active], l.Counts[Dormant], l.Counts[Done])
+	c := textsafe.Clean
+	fmt.Fprintf(w, "Basis: %s · %d aktiv, %d ruhend, %d erledigt\n", c(l.Base), l.Counts[Active], l.Counts[Dormant], l.Counts[Done])
 	for _, wt := range l.Worktrees {
 		branch := "kein Branch"
 		if wt.Branch != nil {
@@ -330,20 +357,20 @@ func (l *List) Text(w io.Writer) {
 		}
 		files := "offene Dateien unbekannt"
 		if wt.ChangedFiles != nil {
-			files = fmt.Sprintf("%d offene Dateien", *wt.ChangedFiles)
+			files = openFiles(*wt.ChangedFiles)
 		}
 		missing := ""
 		if wt.IsMissing {
 			missing = " · fehlt"
 		}
-		fmt.Fprintf(w, "\n%s (%s)%s\n  %s · %s · %s · %s\n", wt.Name, branch, missing, StateText(wt.State), dist, files, wt.Reason)
-		if c := wt.LastCommit; c != nil {
-			fmt.Fprintf(w, "  letzter Commit %s %s: %s\n", short(c.Hash), c.Time, c.Subject)
+		fmt.Fprintf(w, "\n%s (%s)%s\n  %s · %s · %s · %s\n", c(wt.Name), c(branch), missing, StateText(wt.State), dist, files, c(wt.Reason))
+		if lc := wt.LastCommit; lc != nil {
+			fmt.Fprintf(w, "  letzter Commit %s %s: %s\n", c(short(lc.Hash)), c(lc.Time), c(lc.Subject))
 		}
-		fmt.Fprintf(w, "  %s\n", wt.Path)
+		fmt.Fprintf(w, "  %s\n", c(wt.Path))
 	}
 	for _, f := range l.Findings {
-		fmt.Fprintf(w, "\nHinweis: %s\n", f.Message)
+		fmt.Fprintf(w, "\nHinweis: %s\n", c(f.Message))
 	}
 }
 

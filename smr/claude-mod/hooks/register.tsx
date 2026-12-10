@@ -48,22 +48,47 @@ async function runLeno($: EngineInterface, root: string, command: 'objects' | 'w
 }
 
 /**
- * Liest Objekte und Worktrees aus leno und liefert die fertige Ansicht oder den Grund, warum es
- * keine gibt. Die Worktrees haben ihren eigenen Hinweis; die Kennzahl „aktive Worktrees“ kommt nur
- * dazu, wenn leno sie geliefert hat.
+ * Fügt Objekte und Worktrees zur fertigen Ansicht oder zum Grund, warum es keine gibt. Die Worktrees
+ * haben ihren eigenen Hinweis; die Kennzahl „aktive Worktrees“ kommt nur dazu, wenn leno sie
+ * geliefert hat.
  */
-async function load($: EngineInterface): Promise<Loaded> {
-  const root = await rootOf($)
-  const [objects, trees] = await Promise.all([runLeno($, root, 'objects'), runLeno($, root, 'worktrees')])
+function compose(objects: LenoRun | undefined, worktrees: Loaded['worktrees']): Loaded {
+  if (!objects) return { problem: 'Lese die Projektübersicht …', worktrees }
   const verdict = judgeLeno(objects)
-  const worktrees = worktreesOf(judgeWorktrees(trees))
   if ('objects' in verdict) {
     const view = viewOf(verdict.objects)
-    if (worktrees.list) view.kpis.push(activeKpi(worktrees.list))
+    if (worktrees?.list) view.kpis.push(activeKpi(worktrees.list))
     return { view, worktrees }
   }
   if ('problem' in verdict) return { problem: verdict.problem, worktrees }
   return { problem: LENO_MISSING, worktrees }
+}
+
+/**
+ * Liest Objekte und Worktrees aus leno, beide gleichzeitig und unabhängig: Was zuerst fertig ist,
+ * erscheint zuerst (`publish`), bis dahin bleibt der vorige Stand der Worktrees stehen. So wartet
+ * die Übersicht nicht auf langsame Worktrees und umgekehrt.
+ */
+async function load($: EngineInterface, publish: (l: Loaded) => Promise<void>): Promise<Loaded> {
+  const root = await rootOf($)
+  let objects: LenoRun | undefined
+  let worktrees = (await read($, loaded))?.worktrees
+  // Nacheinander schreiben, jeweils den neuesten Stand: Ein früher gebautes Ergebnis überschreibt
+  // nie ein späteres.
+  let chain = Promise.resolve()
+  const show = () => (chain = chain.then(() => publish(compose(objects, worktrees))))
+  await Promise.all([
+    runLeno($, root, 'objects').then(r => {
+      objects = r
+      return show()
+    }),
+    runLeno($, root, 'worktrees').then(r => {
+      worktrees = worktreesOf(judgeWorktrees(r))
+      return objects ? show() : undefined
+    }),
+  ])
+  await chain
+  return compose(objects, worktrees)
 }
 
 // Neu laden nur einmal gleichzeitig: Wer während eines Laufs fragt, bekommt einen weiteren Lauf
@@ -82,11 +107,16 @@ function refresh($: EngineInterface): Promise<Loaded> {
     do {
       isWanted = false
       const mine = ++generation
-      now = await load($).catch(() => ({ problem: NO_DATA }))
-      if (mine === generation) {
-        await update($, loaded, () => now)
-        $.ui.status(now.view?.status)
+      const publish = async (l: Loaded) => {
+        if (mine !== generation) return
+        await update($, loaded, () => l)
+        $.ui.status(l.view?.status)
       }
+      now = await load($, publish).catch(async () => {
+        const failed = { problem: NO_DATA }
+        await publish(failed)
+        return failed
+      })
     } while (isWanted)
     return now
   }
@@ -144,7 +174,8 @@ export const register: Register = on => {
     const now = await read($, loaded)
     if (!now) return <Text dimColor>Lese die Projektübersicht …</Text>
     const v = now.view
-    if (!v) {
+    // Ohne Objektansicht bleibt der Reiter Worktrees erreichbar, wenn seine Liste da ist.
+    if (!v && (e.props.placement === 'widget' || !now.worktrees?.list)) {
       return (
         <Box flexDirection="column">
           <Text color="warning" wrap="wrap">{now.problem ?? NO_DATA}</Text>
@@ -152,7 +183,7 @@ export const register: Register = on => {
         </Box>
       )
     }
-    if (e.props.placement === 'widget') return <Text wrap="truncate-end">{v.status}</Text>
+    if (v && e.props.placement === 'widget') return <Text wrap="truncate-end">{v.status}</Text>
 
     const at = wrap(await read($, tabAtom))
     const tab = TABS[at]!
@@ -163,12 +194,16 @@ export const register: Register = on => {
             <Button key={`tab-${t.key}`} label={t.label} hotkey={String(n + 1)} plain dimColor={n !== at} onPress={() => selectTab($, n)} />
           ))}
         </Box>
-        {tab.render({
-          ui,
-          loaded: now,
-          toChat: (t: Target) => void toChat($, refOf(t)),
-          toChatWorktree: (dir: string) => void toChat($, worktreeRef(dir)),
-        })}
+        {v || tab.withoutView ? (
+          tab.render({
+            ui,
+            loaded: now,
+            toChat: (t: Target) => void toChat($, refOf(t)),
+            toChatWorktree: (dir: string) => void toChat($, worktreeRef(dir)),
+          })
+        ) : (
+          <Text color="warning" wrap="wrap">{now.problem ?? NO_DATA}</Text>
+        )}
         <Box flexDirection="row" gap={2} marginTop={1}>
           <Text dimColor>← → oder 1–5 wechseln den Reiter.</Text>
           <Button key="reload" label="Neu laden" hotkey="r" plain dimColor onPress={() => refresh($)} />

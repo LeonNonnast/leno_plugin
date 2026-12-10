@@ -27,6 +27,8 @@ export type View = {
 export type Worktree = {
   /** Absoluter Ordner; leer, wenn er als Klickziel unzulässig ist. */
   path: string
+  /** leno hat einen Ordner geliefert, er taugt aber nicht als Klickziel (z. B. Leerzeichen). */
+  isPathRejected: boolean
   name: string
   isMain: boolean
   isMissing: boolean

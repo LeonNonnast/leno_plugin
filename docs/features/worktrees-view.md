@@ -38,5 +38,5 @@ Nicht dazu gehören: Anlegen, Wechseln oder Löschen von Worktrees, entfernte Br
 - Arbeitsstand: [I-0009](../intents/I-0009-worktrees-view.md); baut auf [object-model](object-model.md) auf.
 - Offen: Zählt ein Squash-Merge als gemergt, obwohl die Commits nicht in der Basis liegen? Vorschlag: zusätzlich „Intent `done`“ als Kriterium, wie oben.
 - Offen: Wann gilt ein Branch ohne Intent als gemergt? Vorschlag: Seine Spitze ist in der Basis enthalten, liegt aber nicht auf deren Hauptlinie; so gilt ein frisch abgezweigter Branch nicht als erledigt, ein Fast-Forward-Merge allerdings auch nicht.
-- Offen: Woher kommt der Intent-Status? Vorschlag: aus dem Worktree selbst, weil er dort fortgeschrieben wird; fehlt die Datei dort, aus dem Haupt-Worktree.
-- Offen: Form des Verweises im Eingabefeld. Vorschlag: `@worktree:<ordner>`, vorläufig wie `@file:` im [object-model](object-model.md).
+- Offen: Woher kommt der Intent-Status? Vorschlag: aus dem Worktree selbst, weil er dort fortgeschrieben wird; fehlt die Datei dort, aus dem Haupt-Worktree, gleich aus welchem Worktree `leno worktrees` aufgerufen wird.
+- Offen: Form des Verweises im Eingabefeld. Vorschlag: `@worktree:<ordner>`, vorläufig wie `@file:` im [object-model](object-model.md). Diese Form endet am ersten Leerzeichen; ein Worktree, dessen Ordnerpfad Leerraum enthält (häufig unter Windows und macOS), ist deshalb vorerst nicht klickbar und zeigt das an. Offen ist, ob der Verweis Leerzeichen tragen soll, etwa in Anführungszeichen (Vorschlag, offen).

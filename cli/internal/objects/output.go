@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"strings"
+
+	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
 )
 
 // encode schreibt v als JSON ohne HTML-Ersetzungen und ohne Zeilenende.
@@ -157,25 +159,6 @@ func (ix *Index) JSON(w io.Writer) error {
 	return err
 }
 
-// unsafeRune: Steuer-, Zeilentrenn- und Richtungszeichen. Sie könnten die
-// Terminalausgabe verfälschen; dieselbe Zeichenklasse wie CONTROL_CHARS in
-// smr/claude-mod/hooks/model.ts.
-func unsafeRune(r rune) bool {
-	return r <= 0x1f || (r >= 0x7f && r <= 0x9f) || r == 0x200e || r == 0x200f || r == 0x2028 || r == 0x2029 ||
-		(r >= 0x202a && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069)
-}
-
-// clean ersetzt diese Zeichen in Text aus Repo-Dateien durch ein Leerzeichen,
-// bevor er lesbar ausgegeben wird. Das JSON bleibt unverändert.
-func clean(s string) string {
-	return strings.Map(func(r rune) rune {
-		if unsafeRune(r) {
-			return ' '
-		}
-		return r
-	}, s)
-}
-
 // Text schreibt eine lesbare Liste: je Typ die Objekte, dann die Meldungen.
 func (ix *Index) Text(w io.Writer) {
 	for i, t := range ix.Types {
@@ -191,9 +174,9 @@ func (ix *Index) Text(w io.Writer) {
 		for _, o := range objs {
 			status := ""
 			if o.Status != "" {
-				status = "  [" + clean(o.Status) + "]"
+				status = "  [" + textsafe.Clean(o.Status) + "]"
 			}
-			fmt.Fprintf(w, "  %s  %s%s  %s\n", clean(o.ID), clean(o.Title), status, clean(o.Path))
+			fmt.Fprintf(w, "  %s  %s%s  %s\n", textsafe.Clean(o.ID), textsafe.Clean(o.Title), status, textsafe.Clean(o.Path))
 		}
 	}
 	if len(ix.Findings) > 0 {
@@ -208,7 +191,7 @@ func (ix *Index) Text(w io.Writer) {
 // Steuerzeichen aus Repo-Dateien.
 func (f Finding) String() string {
 	if f.Line > 0 {
-		return fmt.Sprintf("%s:%d: %s", clean(f.Path), f.Line, clean(f.Message))
+		return fmt.Sprintf("%s:%d: %s", textsafe.Clean(f.Path), f.Line, textsafe.Clean(f.Message))
 	}
-	return fmt.Sprintf("%s: %s", clean(f.Path), clean(f.Message))
+	return fmt.Sprintf("%s: %s", textsafe.Clean(f.Path), textsafe.Clean(f.Message))
 }

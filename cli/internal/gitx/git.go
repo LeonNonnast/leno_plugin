@@ -1,7 +1,10 @@
 // Package gitx ruft git auf, wie die Python-Prüfung es tut (git(...) in
 // leno_check.py). Jeder Aufruf läuft mit core.quotePath=false; Dateilisten
 // werden NUL-getrennt gelesen (-z), damit Pfade mit Umlauten oder
-// Sonderzeichen unverändert ankommen.
+// Sonderzeichen unverändert ankommen. Dazu läuft jeder Aufruf mit
+// --no-optional-locks: leno liest nur, und git status soll nebenbei weder
+// den Index schreiben noch index.lock nehmen, während andere Agenten im
+// selben Worktree committen.
 package gitx
 
 import (
@@ -47,8 +50,13 @@ func (r Repo) Must(args ...string) (string, error) {
 	return out, nil
 }
 
+// Argv liefert die Argumente, mit denen git aufgerufen wird.
+func Argv(args ...string) []string {
+	return append([]string{"--no-optional-locks", "-c", "core.quotePath=false"}, args...)
+}
+
 func (r Repo) run(args ...string) (string, string, error) {
-	cmd := exec.Command("git", append([]string{"-c", "core.quotePath=false"}, args...)...)
+	cmd := exec.Command("git", Argv(args...)...)
 	cmd.Dir = r.Dir
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
@@ -58,7 +66,7 @@ func (r Repo) run(args ...string) (string, string, error) {
 
 // Files ruft einen Befehl mit -z auf und liefert die NUL-getrennten Pfade.
 func (r Repo) Files(args ...string) (map[string]bool, error) {
-	cmd := exec.Command("git", append([]string{"-c", "core.quotePath=false"}, args...)...)
+	cmd := exec.Command("git", Argv(args...)...)
 	cmd.Dir = r.Dir
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut

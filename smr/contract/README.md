@@ -71,7 +71,9 @@ Jeder Worktree hat:
 | `ahead`, `behind` | Commits vor und hinter der Basis (bei losgelöstem HEAD zum Commit der Basis); `null`, wenn unbekannt |
 | `changedFiles` | Anzahl nicht committeter Dateien samt neuer, nicht erfasster Dateien |
 | `lastCommit` | `hash`, `subject`, `time` oder `null` |
-| `intent`, `intentStatus` | Intent-ID aus dem Branchnamen (wie die Commit-Prüfung) und sein Status, gelesen aus dem Worktree selbst, sonst aus dem Haupt-Worktree; sonst `null` |
+| `intent`, `intentStatus` | Intent-ID aus dem Branchnamen (wie die Commit-Prüfung) und sein Status, gelesen aus dem Worktree selbst, sonst aus dem Haupt-Worktree (erster Eintrag von `git worktree list`, gleich in welchem Worktree `leno` läuft); sonst `null`. Auch `base` kommt aus `leno.yaml` des Haupt-Worktrees. |
 | `isMerged` | Branch ist in die Basis gemergt: Seine Spitze ist in der Basis enthalten, liegt aber nicht auf deren Hauptlinie (erster Elternteil). Ein nur abgezweigter Branch ohne eigene Commits gilt so nicht als gemergt; ein Fast-Forward-Merge oder Squash-Merge wird nur über den Intent-Status erkannt (Vorschlag, offen). |
 | `state` | genau einer: `done` (Intent `done` oder gemergt) vor `active` (offene Dateien oder Commit jünger als `activeHours`) vor `dormant` |
 | `reason` | Begründung des Zustands in Alltagssprache, z. B. „Intent I-0009 ist erledigt, aber 2 offene Dateien“ |
+
+Der Mod nutzt `path` nur als Klickziel, wenn er absolut ist (`/…` oder Laufwerk wie `C:/…`), kein `..` enthält und keinen Leerraum und keine Steuerzeichen. Sonst steht die Zeile ohne Klickziel da, mit dem Hinweis, dass sie nicht klickbar ist. Ob Leerzeichen im Pfad erlaubt sein sollen, hängt an der Form des Verweises `@worktree:<ordner>` (Vorschlag, offen; siehe [Feature](../../docs/features/worktrees-view.md)).

@@ -8,7 +8,7 @@ import type { Loaded, Target } from '../../types'
 export interface TabContext {
   /** Elemente der Oberfläche, auf der gezeichnet wird. */
   ui: ElementTable
-  /** Was zuletzt aus leno gelesen wurde (immer mit Ansicht, sonst zeichnet register.tsx den Hinweis). */
+  /** Was zuletzt aus leno gelesen wurde (mit Ansicht, außer bei Reitern mit `withoutView`). */
   loaded: Loaded
   /** Legt einen Verweis auf Datei und Zeile ins Eingabefeld des Chats. */
   toChat: (t: Target) => void
@@ -19,6 +19,8 @@ export interface TabContext {
 export interface Tab {
   key: string
   label: string
+  /** Zeichnet auch ohne Objektansicht, z. B. wenn nur `leno objects` scheitert. */
+  withoutView?: boolean
   render: (c: TabContext) => RenderElement
 }
 

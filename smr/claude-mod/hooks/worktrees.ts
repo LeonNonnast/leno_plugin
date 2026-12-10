@@ -25,7 +25,7 @@ const STATES = ['active', 'dormant', 'done'] as const
 
 /**
  * Ordner eines Worktrees als Klickziel: nur absolut (`/…` oder Laufwerk), ohne `..`, ohne Leerraum
- * und Steuerzeichen. Sonst leer (kein Ziel).
+ * und Steuerzeichen. Sonst leer (kein Ziel). Die Regel steht im Vertrag leno.worktrees/1.
  */
 export function safeDir(v: unknown): string {
   if (typeof v !== 'string' || v.length > 1000) return ''
@@ -61,8 +61,10 @@ export function parseWorktrees(text: string): WorktreesParse {
     const state = STATES.find(s => s === w.state)
     if (!name || !state) continue
     const c = isObj(w.lastCommit) ? w.lastCommit : null
+    const path = safeDir(w.path)
     worktrees.push({
-      path: safeDir(w.path),
+      path,
+      isPathRejected: !path && typeof w.path === 'string' && w.path !== '',
       name,
       isMain: w.isMain === true,
       isMissing: w.isMissing === true,
@@ -110,6 +112,9 @@ export function ago(iso: string, now: number): string {
   return `vor ${Math.round(h / 24)} Tagen`
 }
 
+/** Hinweis an Zeilen, deren Ordner kein Klickziel ist. */
+export const NOT_CLICKABLE = 'nicht klickbar: Leerzeichen oder ungewöhnliche Zeichen im Ordnerpfad'
+
 function noteOf(w: Worktree, now: number): string {
   const parts: string[] = []
   if (w.isMissing) parts.push('Ordner fehlt')
@@ -117,6 +122,7 @@ function noteOf(w: Worktree, now: number): string {
   if (w.changedFiles !== null) parts.push(`${w.changedFiles} offene Datei${w.changedFiles === 1 ? '' : 'en'}`)
   if (w.lastCommit) parts.push(`${ago(w.lastCommit.time, now)}: ${w.lastCommit.subject}`.replace(/^: /, ''))
   if (w.reason) parts.push(w.reason)
+  if (w.isPathRejected) parts.push(NOT_CLICKABLE)
   return parts.join(' · ')
 }
 
@@ -132,10 +138,13 @@ export function worktreeGroups(l: WorktreeList, now: number): WorktreeGroup[] {
     key: `worktrees-${s}`,
     title: STATE_TITLE[s],
     rows: l.worktrees
-      .filter(w => w.state === s)
-      .map(w => ({
-        key: `worktree:${w.path || w.name}`,
-        text: `${w.branch ?? 'kein Branch'}${w.isMain ? ' (Haupt-Worktree)' : ''}`,
+      .map((w, n) => ({ w, n }))
+      .filter(({ w }) => w.state === s)
+      .map(({ w, n }) => ({
+        // Gültige Ordner sind eindeutig; ohne Ordner macht die Stelle in der Liste den Schlüssel eindeutig.
+        key: w.path ? `worktree:${w.path}` : `worktree:${n}:${w.name}`,
+        // Ohne Branch unterscheidet erst der Ordnername gleich aussehende Zeilen.
+        text: `${w.branch ?? `kein Branch (${w.name})`}${w.isMain ? ' (Haupt-Worktree)' : ''}`,
         note: noteOf(w, now),
         tone: w.isMissing ? 'warning' : STATE_TONE[s],
         ...(w.path ? { dir: w.path } : {}),

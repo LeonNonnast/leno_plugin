@@ -15,6 +15,7 @@ const TONE = {
 export const worktrees: Tab = {
   key: 'worktrees',
   label: 'Worktrees',
+  withoutView: true,
   render: ({ ui, loaded, toChatWorktree }) => {
     const { Box, Button, Text } = ui
     const wt = loaded.worktrees
