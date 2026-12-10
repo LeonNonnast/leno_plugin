@@ -34,7 +34,7 @@ tasks:
     title: Reiter „Abläufe“ im Mod mit Schritten, Kontext mit Vorauswahl, Vorschau und „ins Eingabefeld“
     duties: [test]
     covers: [AC-05, AC-06, AC-12, AC-13]
-    status: open
+    status: done
   - id: T7
     title: Befehle im Skill leno-cli und der Reiter in der Beschreibung von smr erklärt
     duties: ["docs:leno-guide/skills/leno-cli/SKILL.md", "docs:smr/README.md"]

@@ -262,10 +262,10 @@ test('Reiter: 1 bis 5 wählen, Platzhalter „folgt“, Dateien ohne Änderungen
 })
 
 test('Reiter: ← und → blättern ringsum', () => {
-  expect(TABS.map(t => t.label)).toEqual(['Start', 'Architektur', 'Arbeit', 'Dateien', 'Worktrees'])
+  expect(TABS.map(t => t.label)).toEqual(['Start', 'Architektur', 'Arbeit', 'Dateien', 'Worktrees', 'Abläufe'])
   expect(stepTab(0, 'right')).toBe(1)
-  expect(stepTab(4, 'right')).toBe(0)
-  expect(stepTab(0, 'left')).toBe(4)
+  expect(stepTab(5, 'right')).toBe(0)
+  expect(stepTab(0, 'left')).toBe(5)
   expect(stepTab(2, 'left')).toBe(1)
 })
 
