@@ -16,4 +16,4 @@ Codex lädt laut seiner Doku dieselbe `hooks/hooks.json`, nachdem sie unter `/ho
 
 ## Version
 
-Die Version steht in `.claude-plugin/plugin.json` und `.codex-plugin/plugin.json` und ist in beiden gleich. Claude Code und Codex erkennen eine Aktualisierung an ihr: Vor jedem Merge, der Skills, Hooks oder Abläufe ändert, in beiden Manifesten erhöhen, die mittlere Stelle für Neues, die letzte für Korrekturen.
+Die Version steht in `.claude-plugin/plugin.json` und `.codex-plugin/plugin.json` und ist in beiden gleich. Codex holt sich nur bei geänderter Version eine neue Kopie, `leno install` und `leno doctor` erkennen eine Aktualisierung an ihr (Claude Code liest das Plugin direkt aus dem Klon): Vor jedem Merge, der Skills, Hooks oder Abläufe ändert, in beiden Manifesten erhöhen, die mittlere Stelle für Neues, die letzte für Korrekturen.

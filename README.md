@@ -58,7 +58,12 @@ Plugins für Claude Code und Codex, mit denen Mensch und KI-Agent ein Projekt gl
 
    zeigt je Client, woher der Marketplace kommt und welche Plugins in welcher Version installiert sind.
 
-**Wichtig:** Der Marketplace zeigt auf diesen Ordner. Beim Einrichten und Aktualisieren übernehmen die Clients die Plugins aus dem Stand, der hier gerade ausgecheckt ist. Wer in diesem Ordner den Branch wechselt und dann `leno install --yes` aufruft, installiert den Stand dieses Branches. Darum hier auf `main` bleiben und für Arbeit am Repo einen eigenen Worktree nehmen (`git worktree add …`).
+**Wichtig:** Der Marketplace zeigt auf diesen Ordner, und die beiden Clients nutzen ihn verschieden:
+
+- **Claude Code** liest die Plugins direkt aus diesem Ordner (`claude plugin list` zeigt „Read from: …/leno-guide“). Jede neue Sitzung nutzt den Stand, der hier gerade ausgecheckt ist, auch ohne `leno install`.
+- **Codex** kopiert ein Plugin beim Einrichten nach `~/.codex/plugins/cache/my-plugins/<plugin>/<version>` und nutzt diese Kopie, bis `leno install --yes` eine neue Version einträgt.
+
+Darum hier auf `main` bleiben und für Arbeit am Repo einen eigenen Worktree nehmen (`git worktree add …`). Wer hier den Branch wechselt, ändert damit sofort, was Claude Code lädt.
 
 ## In einem eigenen Projekt mit Leno arbeiten
 
@@ -82,7 +87,7 @@ git pull
 leno install --yes
 ```
 
-Danach eine neue Sitzung starten. Ein Plugin wird nur aktualisiert, wenn sich seine Version geändert hat (`version` in `.claude-plugin/plugin.json`); gleiche Version heißt „aktuell“, auch wenn sich der Inhalt geändert hat. Wer am Repo selbst arbeitet: [Regel zur Version](leno-guide/README.md#version).
+Danach eine neue Sitzung starten. Claude Code sieht den neuen Stand schon nach `git pull`; `leno install --yes` trägt dort nur neue Plugins und die neue Versionsnummer ein. Codex holt sich eine neue Kopie nur, wenn sich die Version geändert hat (`version` in `.codex-plugin/plugin.json`); bei gleicher Version meldet `leno` „aktuell“, auch wenn sich der Inhalt geändert hat. Wer am Repo selbst arbeitet: [Regel zur Version](leno-guide/README.md#version).
 
 ## Entfernen
 
