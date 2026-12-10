@@ -1,0 +1,24 @@
+{
+  "name": "leno-guide",
+  "version": "0.3.0",
+  "description": "Leno Guide: Haltung und Vorgehen für Agenten (Konzept → Feature → Intent → Task), Befehle von leno und Hooks, die vor Änderungen ohne aktiven Intent warnen oder sperren.",
+  "author": {
+    "name": "Leon Nonnast"
+  },
+  "license": "MIT",
+  "keywords": ["leno", "intent", "feature", "konzept", "vorgehen"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Leno Guide",
+    "shortDescription": "Erst verstehen, dann umsetzen",
+    "longDescription": "Der Leno Guide bringt Haltung und Vorgehen in die Arbeit mit Agenten: Konzept, Feature, Intent und Task, jede Information an genau einem Ort. Befehle liefert die CLI leno.",
+    "developerName": "Leon Nonnast",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": [
+      "Welcher Leno-Skill passt zu meiner Aufgabe?",
+      "Leg einen Intent für diese Änderung an.",
+      "Schneide dieses Feature mit Akzeptanzkriterien."
+    ]
+  }
+}

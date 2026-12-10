@@ -12,7 +12,7 @@ COMMON = ROOT / 'skills' / 'leno-guide' / 'scripts' / 'leno_common.py'
 MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli', 'leno-guide'}
 # Verweise auf Dateien, die erst mit einem noch fehlenden Skill kommen. Nur hier eintragen,
 # was wirklich folgt; jeder andere fehlende Verweis lässt den Test scheitern.
-PENDING_REFS = {'../leno-guide/references/session-start.md'}  # folgt mit references/session-start.md von leno-guide
+PENDING_REFS = set()
 
 
 class Skills(unittest.TestCase):
@@ -82,8 +82,6 @@ class Skills(unittest.TestCase):
             with self.subTest(ref=ref):
                 self.assertFalse((ROOT / 'skills' / 'leno-guide' / ref).is_file())
 
-    @unittest.skipUnless((ROOT / 'skills' / 'leno-guide' / 'SKILL.md').is_file(),
-                         'SKILL.md von leno-guide ist noch nicht übernommen')
     def test_listed_perspectives_exist(self):
         text = (ROOT / 'skills' / 'leno-guide' / 'SKILL.md').read_text(encoding='utf-8')
         for name in re.findall(r'^\| `(leno-[a-z-]+)` \|', text, re.M):
@@ -105,7 +103,6 @@ class Skills(unittest.TestCase):
                 self.assertNotIn(name, script)
                 self.assertIn(name, COMMON.read_text(encoding='utf-8'))
 
-    @unittest.skipUnless((ROOT / '.claude-plugin' / 'plugin.json').is_file(), 'Plugin-Manifest folgt')
     def test_plugin_version_matches_script(self):
         plugin = json.loads((ROOT / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))
         self.assertIn(f"VERSION = '{plugin['version']}'", COMMON.read_text(encoding='utf-8'))
