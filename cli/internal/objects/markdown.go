@@ -47,6 +47,29 @@ func (d *Doc) Section(name string) (Section, bool) {
 
 var fence = regexp.MustCompile("^\\s*(```|~~~)")
 
+// Prose erkennt Zeilen, die nicht zum Fließtext gehören: Code-Blöcke (samt
+// Zaunzeilen) und HTML-Kommentare. Zeilen der Reihe nach an Skip geben.
+type Prose struct{ inFence, inComment bool }
+
+// Skip meldet, ob die Zeile in einem Code-Block oder Kommentar liegt.
+func (p *Prose) Skip(l string) bool {
+	t := strings.TrimSpace(l)
+	switch {
+	case fence.MatchString(l):
+		p.inFence = !p.inFence
+	case p.inFence:
+	case p.inComment:
+		if strings.Contains(l, "-->") {
+			p.inComment = false
+		}
+	case strings.HasPrefix(t, "<!--"):
+		p.inComment = !strings.Contains(t, "-->")
+	default:
+		return false
+	}
+	return true
+}
+
 // ParseDoc zerlegt einen Text. Überschriften in Code-Blöcken, Kommentaren und
 // im Frontmatter zählen nicht.
 func ParseDoc(text string) *Doc {

@@ -116,6 +116,32 @@ func TestAdrAcceptUsesTheLineTheReaderShows(t *testing.T) {
 	}
 }
 
+// Statuszeilen in Code-Blöcken und HTML-Kommentaren sind Beispieltext: Weder
+// die Liste noch accept treffen sie.
+func TestAdrStatusIgnoresCodeBlocksAndComments(t *testing.T) {
+	rejected := "# ADR-0008 – F\n\n```markdown\nStatus: vorgeschlagen\n```\n<!--\nStatus: vorgeschlagen\n-->\nEntscheidungsstatus: abgelehnt · Datum: 2026-12-10\n"
+	accepted := "# ADR-0009 – G\n\n~~~\nStatus: angenommen\n~~~\n<!-- Status: angenommen -->\nEntscheidungsstatus: vorgeschlagen · Datum: 2026-12-10\n"
+	dir := adrRepo(t, map[string]string{"ADR-0008-f.md": rejected, "ADR-0009-g.md": accepted})
+	_, list, _ := call("--root", dir, "objects", "--type", "adr")
+	if !strings.Contains(list, "[abgelehnt]") || !strings.Contains(list, "[vorgeschlagen]") || strings.Contains(list, "[angenommen]") {
+		t.Fatalf("objects:\n%s", list)
+	}
+	code, out, errOut := call("--root", dir, "adr", "accept", "ADR-0008")
+	if code == 0 || !strings.Contains(errOut, "ADR-0008-f.md:9") || !strings.Contains(errOut, "„abgelehnt“") {
+		t.Errorf("code=%d err=%q out=%q", code, errOut, out)
+	}
+	if got := readADR(t, dir, "ADR-0008-f.md"); got != rejected {
+		t.Errorf("abgelehnter ADR geändert: %q", got)
+	}
+	code, out, errOut = call("--root", dir, "adr", "accept", "ADR-0009")
+	if code != 0 || !strings.Contains(out, "ADR-0009-g.md:7") {
+		t.Fatalf("code=%d err=%q out=%q", code, errOut, out)
+	}
+	if got := readADR(t, dir, "ADR-0009-g.md"); got != strings.Replace(accepted, ": vorgeschlagen", ": angenommen", 1) {
+		t.Errorf("Datei: %q", got)
+	}
+}
+
 func TestAdrAcceptAbortsWithoutChange(t *testing.T) {
 	cases := []struct {
 		name, file, text, id, want string

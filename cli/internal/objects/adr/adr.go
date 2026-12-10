@@ -31,13 +31,18 @@ var (
 
 // statusLine ist die eine Regel, nach der Leser und `leno adr accept` die
 // Statuszeile finden: die erste Zeile ab dem Inhalt (Index body-1), die mit
-// „Entscheidungsstatus:“ oder „Status:“ beginnt. at ist ihr Index (-1: keine),
+// „Entscheidungsstatus:“ oder „Status:“ beginnt; Code-Blöcke und
+// HTML-Kommentare zählen nicht (objects.Prose). at ist ihr Index (-1: keine),
 // m die Zerlegung nach lineRE. Gibt es keine, ist near der Index der ersten
 // Zeile, die eine Statuszeile sein will (-1: keine). lines sind ohne BOM und
 // ohne „\r“.
 func statusLine(lines []string, body int) (at int, m []string, near int) {
 	near = -1
+	var prose objects.Prose
 	for i := body - 1; i >= 0 && i < len(lines); i++ {
+		if prose.Skip(lines[i]) {
+			continue
+		}
 		if m := lineRE.FindStringSubmatch(lines[i]); m != nil {
 			return i, m, -1
 		}

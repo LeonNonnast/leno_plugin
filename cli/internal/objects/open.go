@@ -35,24 +35,13 @@ var (
 // Frontmatter, Code-Blöcke und HTML-Kommentare zählen nicht.
 func OpenQuestions(d *Doc) []OpenQuestion {
 	out := []OpenQuestion{}
-	inFence, inComment := false, false
+	var prose Prose
 	section := ""
 	for i := d.Body - 1; i >= 0 && i < len(d.Lines); i++ {
 		l := d.Lines[i]
 		t := strings.TrimSpace(l)
 		switch {
-		case fence.MatchString(l):
-			inFence = !inFence
-			continue
-		case inFence:
-			continue
-		case inComment:
-			if strings.Contains(l, "-->") {
-				inComment = false
-			}
-			continue
-		case strings.HasPrefix(t, "<!--"):
-			inComment = !strings.Contains(t, "-->")
+		case prose.Skip(l):
 			continue
 		case strings.HasPrefix(l, "## "):
 			section = strings.TrimSpace(l[3:])
