@@ -4,7 +4,7 @@ smr zeigt, was in einem Repo ansteht: die Vorhaben (`CONCEPT.md`), Features, Ent
 
 | Ordner | Inhalt |
 | --- | --- |
-| `contract/` | Form der Ausgaben von `leno objects` und `leno overview` |
+| `contract/` | Form der Ausgaben von `leno`: Objekte und Startseite ([leno.objects/1, leno.overview/1](contract/README.md)), geänderte Dateien ([leno.files/1](contract/files.md)) |
 | `claude-mod/` | Mod für Claude Code: Bereich „Projektübersicht“ mit Reitern neben dem Chat und Statuszeile |
 | `vscode/` | VS-Code-Ansicht „Projektübersicht“ im Explorer |
 
@@ -16,7 +16,7 @@ Beide Oberflächen brauchen `leno` im `PATH` ([Bauen](../cli/README.md)), z. B. 
 claude --plugin-dir smr/claude-mod
 ```
 
-Im Chat `/project-overview` eingeben. Der Bereich hat fünf Reiter: Start, Architektur, Arbeit, Dateien, Worktrees; ← und → blättern, 1 bis 5 wählen direkt, r lädt neu. Dateien und Worktrees sagen, mit welchem Intent ihr Inhalt folgt.
+Im Chat `/project-overview` eingeben. Der Bereich hat fünf Reiter: Start, Architektur, Arbeit, Dateien, Worktrees; ← und → blättern, 1 bis 5 wählen direkt, r lädt neu. Worktrees sagt, mit welchem Intent sein Inhalt folgt.
 
 ### Startseite
 
@@ -43,7 +43,11 @@ Hat ein Eintrag keine Datei (etwa eine Prüfmeldung zum ganzen Repo), legen Klic
 
 Was zählt und was als ungeklärter Vorschlag gilt, rechnet `leno` aus ([Vertrag](contract/README.md), „Fortschritt und offene Fragen“).
 
-Live mitlesen: Der Bereich liest nach jeder Antwort im Chat neu. Wer am Mod selbst arbeitet, startet Claude Code mit `--plugin-dir smr/claude-mod` aus dem Worktree, in dem er arbeitet; Änderungen am Mod lädt Claude Code dann am Ende jeder Antwort neu.
+### Dateien
+
+Dateien zeigt, welche Dateien im Repo gerade neu (`+`), geändert (`M`), gelöscht (`−`) oder umbenannt (`R`) sind, mit der Gesamtzahl oben; Quelle ist `leno files --json`, also `git status`. Was sich gerade geändert hat, leuchtet etwa zwei Sekunden auf.
+
+Live mitlesen: Der Bereich liest nach jeder Antwort im Chat neu, den Reiter Dateien zusätzlich kurz nachdem der Agent eine Datei geschrieben hat (Edit, Write); du musst dafür nichts tun. Änderungen über die Shell erscheinen spätestens nach der Antwort oder mit r. Wer am Mod selbst arbeitet, startet Claude Code mit `--plugin-dir smr/claude-mod` aus dem Worktree, in dem er arbeitet; Änderungen am Mod lädt Claude Code dann am Ende jeder Antwort neu.
 
 Prüfen: `claude plugin validate smr/claude-mod` und `claude plugin test smr/claude-mod`.
 

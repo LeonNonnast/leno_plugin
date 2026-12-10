@@ -75,6 +75,8 @@ function engine(on: On, opts: { objects: string[]; accept?: Answer | 'absent'; b
       const a = opts.accept ?? 'absent'
       return a === 'absent' ? { deny: 'spawn leno ENOENT' } : res(a)
     }
+    // `leno files` (Reiter „Dateien“) zählt nicht zur Reihe der Übersichten.
+    if (e.argv[1] === 'files') return res({ exitCode: 0, stdout: JSON.stringify({ format: 'leno.files/1', isRepo: true, count: 0, files: [] }) })
     const objects = opts.objects[Math.min(n++, opts.objects.length - 1)]!
     // Der Mod liest `leno overview --json`; die Objekte stecken dort unter `objects`.
     return res({ exitCode: 0, stdout: JSON.stringify({ format: 'leno.overview/1', kpis: [], concepts: [], objects: JSON.parse(objects) }) })
