@@ -10,12 +10,12 @@ tasks:
     title: Fortschritt je Feature aus den abgedeckten Akzeptanzkriterien
     duties: [test]
     covers: [AC-01]
-    status: open
+    status: done
   - id: T2
     title: Liste „Zu erledigen“ aus Entscheidungen, Tasks, Vorschlägen und Prüfmeldungen
     duties: [test]
     covers: [AC-02]
-    status: open
+    status: in_progress
   - id: T3
     title: leno adr accept ändert nur die Statuszeile und prüft danach
     duties: [test]
@@ -38,5 +38,5 @@ Setzt das Feature [Arbeit und Fortschritt](../features/work-progress.md) um. Bra
 Abhängigkeit: beginnt nach [I-0004](I-0004-object-model.md) und zusätzlich nach [I-0001](I-0001-intent-workflow.md) T2, weil der Fortschritt `feature:` und `covers:` auswertet.
 
 ## Offene Arbeitsfragen
-- Erkennungsregel für ungeklärte Vorschläge (Vorschlag im Feature).
+- Erkennungsregel für ungeklärte Vorschläge: umgesetzt wie im Feature vorgeschlagen, beschrieben im [Vertrag](../../smr/contract/README.md) unter „Fortschritt und offene Fragen“; die Entscheidung im Feature bleibt offen (Vorschlag, offen).
 - Statuszeile für `leno adr accept`: die erste Zeile nach dem Kopf, die mit `Entscheidungsstatus:` oder `Status:` beginnt; Wert bis „·“, Zusatz in Klammern entfällt beim Annehmen, das Datum dahinter bleibt unverändert. Ob das Datum beim Annehmen auf heute gesetzt werden soll, ist offen (Vorschlag, offen: bleibt, weil AC-04 „sonst nichts“ verlangt).

@@ -18,7 +18,8 @@
       "title": "Kopf entscheidet",
       "path": "docs/shared/ADR-0002-chosen.md",
       "line": 4,
-      "status": "vorgeschlagen"
+      "status": "vorgeschlagen",
+      "open": []
     }
   ],
   "relations": [],

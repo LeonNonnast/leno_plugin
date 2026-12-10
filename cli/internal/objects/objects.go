@@ -104,6 +104,9 @@ type Adapter struct {
 	Read func(ctx *Context, f File) (*Object, []Finding)
 	// Link prüft und verknüpft, wenn alle Objekte gelesen sind.
 	Link func(ix *Index) ([]Relation, []Finding)
+	// Derive ergänzt Angaben, die erst feststehen, wenn alle Bezüge
+	// geknüpft sind (z. B. der Fortschritt eines Features).
+	Derive func(ix *Index)
 	// New beschreibt das Erzeugen.
 	New *NewSpec
 }
@@ -172,4 +175,10 @@ func Creatable() []string {
 // (Fields eines Features); so verknüpfen andere Typen ohne Abhängigkeit.
 type CriteriaHolder interface {
 	CriterionIDs() []string
+}
+
+// TaskHolder liefert den Status eines Tasks (Fields eines Intents); so
+// wertet ein anderer Typ Tasks aus, ohne vom Intent-Paket abzuhängen.
+type TaskHolder interface {
+	TaskStatus(id string) string
 }

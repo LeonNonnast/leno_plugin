@@ -7,7 +7,7 @@ export const GOLDEN = {
     "intent"
   ],
   "counts": {
-    "adr": 2,
+    "adr": 3,
     "feature": 4,
     "intent": 3,
     "findings": 12
@@ -19,14 +19,30 @@ export const GOLDEN = {
       "title": "CSV als Exportformat",
       "path": "docs/adr/ADR-0001-format.md",
       "line": 1,
-      "status": "angenommen"
+      "status": "angenommen",
+      "open": []
     },
     {
       "type": "adr",
       "id": "ADR-0002",
       "title": "Offene Frage",
       "path": "docs/adr/ADR-0002-open.md",
-      "line": 1
+      "line": 1,
+      "open": []
+    },
+    {
+      "type": "adr",
+      "id": "ADR-0003",
+      "title": "Vorgeschlagen",
+      "path": "docs/adr/ADR-0003-proposed.md",
+      "line": 1,
+      "status": "vorgeschlagen",
+      "open": [
+        {
+          "line": 11,
+          "text": "(Vorschlag, offen) Erst CSV, später JSON."
+        }
+      ]
     },
     {
       "type": "feature",
@@ -47,7 +63,9 @@ export const GOLDEN = {
         }
       ],
       "criteria": [],
-      "cases": []
+      "cases": [],
+      "progress": null,
+      "open": []
     },
     {
       "type": "feature",
@@ -114,6 +132,19 @@ export const GOLDEN = {
           "expected": "Wert bleibt | erhalten",
           "line": 26
         }
+      ],
+      "progress": {
+        "covered": [
+          "AC-01",
+          "AC-03"
+        ],
+        "total": 3
+      },
+      "open": [
+        {
+          "line": 18,
+          "text": "AC-02 (Vorschlag, offen – Format nicht entschieden): Auch JSON ist möglich,"
+        }
       ]
     },
     {
@@ -132,6 +163,10 @@ export const GOLDEN = {
         {
           "name": "Akzeptanzkriterien",
           "line": 6
+        },
+        {
+          "name": "Verweise und offene Fachfragen",
+          "line": 11
         }
       ],
       "criteria": [
@@ -148,7 +183,14 @@ export const GOLDEN = {
           "isProposal": false
         }
       ],
-      "cases": []
+      "cases": [],
+      "progress": null,
+      "open": [
+        {
+          "line": 12,
+          "text": "Offen: Sollen doppelte Kennungen zusammengeführt werden?"
+        }
+      ]
     },
     {
       "type": "feature",
@@ -176,7 +218,9 @@ export const GOLDEN = {
           "isProposal": false
         }
       ],
-      "cases": []
+      "cases": [],
+      "progress": null,
+      "open": []
     },
     {
       "type": "intent",

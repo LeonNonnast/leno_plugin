@@ -65,7 +65,13 @@ func read(_ *objects.Context, f objects.File) (*objects.Object, []objects.Findin
 	if status == "" {
 		out = append(out, objects.Finding{Path: f.Path, Kind: objects.Hint, Message: "Status fehlt (Zeile „Entscheidungsstatus: …“)."})
 	}
-	return &objects.Object{ID: id, Title: title, Line: line, Status: status}, out
+	return &objects.Object{ID: id, Title: title, Line: line, Status: status, Fields: Fields{Open: objects.OpenQuestions(d)}}, out
+}
+
+// Fields sind die Angaben eines ADRs im Vertrag über Status hinaus.
+type Fields struct {
+	// Open: ungeklärte Vorschläge (Kennzeichen „(Vorschlag, offen)“).
+	Open []objects.OpenQuestion `json:"open"`
 }
 
 // Status liefert den Wortlaut des Status ohne Zusatz in Klammern und ohne

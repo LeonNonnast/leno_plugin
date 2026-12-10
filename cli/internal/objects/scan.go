@@ -326,6 +326,11 @@ func Scan(root string) *Index {
 		ix.Relations = append(ix.Relations, rels...)
 		ix.Findings = append(ix.Findings, fs...)
 	}
+	for _, a := range readable {
+		if a.Derive != nil {
+			a.Derive(ix)
+		}
+	}
 	direct := map[string]bool{}
 	for _, r := range ix.Relations {
 		direct[base(r.From)+" "+base(r.To)] = true
