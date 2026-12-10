@@ -1,11 +1,12 @@
 // Mod „Projektübersicht“: zeigt neben dem Chat, was im Repo ansteht, in Reitern (Start, Architektur,
-// Arbeit, Dateien, Worktrees). Die Daten kommen aus `leno overview --json` (Kennzahlen, Konzepte
-// und alle Objekte in einem Aufruf), `leno worktrees --json` und für die geänderten Dateien aus
+// Arbeit, Changelog, Dateien, Worktrees). Die Daten kommen aus `leno overview --json` (Kennzahlen,
+// Konzepte und alle Objekte in einem Aufruf), `leno worktrees --json`, für den Changelog aus
+// `leno changelog --json` (nur solange dieser Reiter offen ist) und für die geänderten Dateien aus
 // `leno files --json`; fehlt leno oder ist es zu alt, steht ein Hinweis da. Der Mod liest keine
 // Markdown-Dateien.
 //
 // Jeder Reiter steht in hooks/tabs/<name>.tsx; hier liegen Laden, Reiterleiste und Tasten
-// (← und → blättern, 1 bis 5 wählen, r lädt neu; im Reiter Architektur Backspace zurück). Neu
+// (← und → blättern, 1 bis 6 wählen, r lädt neu; im Reiter Architektur Backspace zurück). Neu
 // gelesen wird nach jeder Antwort, die geänderten Dateien zusätzlich kurz nach jedem Schreiben
 // einer Datei (Edit, Write).
 //
@@ -18,6 +19,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
 import type { FilesState, Loaded, Place, Target } from '../types'
+import { judgeChangelog, nextChangelog } from './changelog'
 import { FILES_LIMIT, FILES_TIMEOUT_MS, FLASH_MS, SETTLE_MS, judgeFiles, nextFiles, relativeTo } from './files'
 import type { FilesRun } from './files'
 import { LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded, judgeOverview, lenoMissing, lenoNotInPath, lenoOldFor, lenoOldWithOther, plainText, refOf, str, viewOf } from './model'
@@ -39,6 +41,8 @@ const workspaceAtom = atom({ plugin: 'project-overview', key: 'workspace' } as c
 const repoAtom = atom({ plugin: 'project-overview', key: 'repo' } as const, ALL)
 /** Suche über der Auswahl der Repos. */
 const repoSearchAtom = atom({ plugin: 'project-overview', key: 'repoSearch' } as const, '')
+/** Einträge und „Noch nicht im Changelog“ für den Reiter „Changelog“. */
+const changelogAtom = atom({ plugin: 'project-overview', key: 'changelog' } as const, null, { shape: 'changelog-1' })
 /** Geänderte Dateien für den Reiter „Dateien“. */
 const filesAtom = atom({ plugin: 'project-overview', key: 'files' } as const, null, { shape: 'files-1' })
 /** Gewählter Reiter (Index in TABS). */
@@ -344,6 +348,45 @@ function afterWrite($: EngineInterface, path: string): void {
   }
 }
 
+// ── Changelog (Feature changelog-view) ───────────────────────────────────────
+
+// Gelesen wird nur, solange der Reiter offen ist: beim Wechsel dorthin, nach jeder Antwort und mit r.
+// Ein Lauf zur Zeit; wer währenddessen fragt, bekommt einen weiteren. Ein Ergebnis für das vorige
+// Repo wird verworfen (epoch).
+let changelogInFlight: Promise<void> | undefined
+let isChangelogWanted = false
+
+const isChangelogTab = async ($: EngineInterface) => TABS[wrap(await read($, tabAtom))]?.key === 'changelog'
+
+function refreshChangelog($: EngineInterface): Promise<void> {
+  if (changelogInFlight) {
+    isChangelogWanted = true
+    return changelogInFlight
+  }
+  changelogInFlight = (async () => {
+    try {
+      do {
+        isChangelogWanted = false
+        await refreshChangelogOnce($)
+      } while (isChangelogWanted)
+    } finally {
+      changelogInFlight = undefined
+    }
+  })()
+  return changelogInFlight
+}
+
+async function refreshChangelogOnce($: EngineInterface): Promise<void> {
+  if (!(await isChangelogTab($))) return
+  const mine = epoch
+  const where = await whereOf($)
+  // Bei „alle“ sagt der Reiter nur, dass er ein Repo braucht.
+  if (where.isAll) return
+  const verdict = judgeChangelog((await lenoRun($, ['changelog', '--json'], where.root, LENO_TIMEOUT_MS)).run)
+  if (mine !== epoch) return
+  await update($, changelogAtom, prev => nextChangelog(prev, verdict))
+}
+
 // ── Mehrere Repos (Feature multi-repo) ────────────────────────────────────────
 
 // Repos des Arbeitsordners: ein Lauf zur Zeit, Ergebnisse also in der Reihenfolge der Läufe.
@@ -406,10 +449,11 @@ async function selectRepo($: EngineInterface, path: string): Promise<void> {
   await update($, repoAtom, () => path)
   await update($, loaded, () => null)
   await update($, filesAtom, () => null)
+  await update($, changelogAtom, () => null)
   await update($, archAtom, () => [])
   await update($, expandedAtom, () => ({}))
   await clearNotice($)
-  await refreshRepo($)
+  await Promise.all([refreshRepo($), refreshChangelog($).catch(() => undefined)])
 }
 
 /** Hängt Text an das Eingabefeld des Chats an; vorhandener Text bleibt, nichts wird abgeschickt. */
@@ -452,11 +496,14 @@ const wrap = (n: number) => ((n % TABS.length) + TABS.length) % TABS.length
 const selectTab = async ($: EngineInterface, n: number) => {
   await clearNotice($)
   await update($, tabAtom, () => wrap(n))
+  // Der Changelog wird erst gelesen, wenn jemand den Reiter öffnet.
+  void refreshChangelog($).catch(() => undefined)
 }
 
 /** Neu laden von außen (Knopf, Sitzung, Antwort): alte Meldung weg, dann lesen. */
 async function reload($: EngineInterface): Promise<Loaded> {
   await clearNotice($)
+  void refreshChangelog($).catch(() => undefined)
   return refreshAll($)
 }
 
@@ -464,7 +511,7 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'project-overview',
-      description: 'Projektübersicht neben dem Chat öffnen: Start, Architektur, Arbeit, Dateien, Worktrees',
+      description: 'Projektübersicht neben dem Chat öffnen: Start, Architektur, Arbeit, Changelog, Dateien, Worktrees',
     })
     const started = await next(e)
     void reload($).catch(() => undefined)
@@ -592,6 +639,8 @@ export const register: Register = on => {
         toggleOr: (key, atStart) => void update($, expandedAtom, m => ({ ...m, [key]: !(m[key] ?? atStart) })),
         fill: text => void fillChat($, text),
         accept: id => void accept($, id).catch(() => undefined),
+        changelog: tab.key === 'changelog' ? await read($, changelogAtom) : null,
+        prefix,
         notice: await read($, noticeAtom),
         arch: {
           path: await read($, archAtom),
@@ -613,7 +662,7 @@ export const register: Register = on => {
         {note}
         {body}
         <Box flexDirection="row" gap={2} marginTop={1}>
-          <Text dimColor>← → oder 1–5 wechseln den Reiter.</Text>
+          <Text dimColor>{`← → oder 1–${TABS.length} wechseln den Reiter.`}</Text>
           {reloadButton}
         </Box>
       </Box>

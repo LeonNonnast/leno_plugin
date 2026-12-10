@@ -3,7 +3,7 @@
 
 import type { ElementTable, RenderElement } from 'claude-code'
 
-import type { FilesState, Loaded, Target } from '../../types'
+import type { ChangelogState, FilesState, Loaded, Target } from '../../types'
 
 export interface TabContext {
   /** Elemente der Oberfläche, auf der gezeichnet wird. */
@@ -34,6 +34,10 @@ export interface TabContext {
   arch: { path: readonly string[]; open: (key: string) => void; back: () => void }
   /** Legt einen Verweis auf den Ordner eines Worktrees ins Eingabefeld des Chats. */
   toChatWorktree: (dir: string) => void
+  /** Was zuletzt aus `leno changelog` gelesen wurde (null, solange noch nichts da ist). */
+  changelog?: ChangelogState | null
+  /** Im Arbeitsordner der Ordner des Repos mit „/“ davor (für Pfade in Prompts), sonst leer. */
+  prefix?: string
 }
 
 export interface Tab {
