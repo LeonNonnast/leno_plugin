@@ -70,3 +70,32 @@ func TestNoteAddUsage(t *testing.T) {
 		t.Errorf("code=%d err=%q", code, errOut)
 	}
 }
+
+func TestNoteAddPluginFeedbackToMarketplaceClone(t *testing.T) {
+	m := t.TempDir()
+	for _, p := range []string{".claude-plugin/marketplace.json", "leno-guide/skills/leno-cli/SKILL.md"} {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(m, p)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(m, p), []byte("x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	home := t.TempDir()
+	cfg := filepath.Join(home, "config.yaml")
+	if err := os.WriteFile(cfg, []byte("marketplace: "+m+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("HOME", home)
+	t.Setenv("LENO_CONFIG", cfg)
+	dir := t.TempDir()
+	code, out, errOut := call("--root", dir, "note", "add", "--kind", "idee", "--about", "leno-intent", "Beispiel für covers fehlt")
+	want := filepath.Join(m, "docs", "inbox", "N-0001-beispiel-fuer-covers-fehlt.md")
+	if code != 0 || errOut != "" || !strings.HasPrefix(out, want+"\n") || !strings.Contains(out, "im Eingang des Marketplace-Repos") ||
+		!strings.Contains(out, "nicht committet") {
+		t.Fatalf("code=%d out=%q err=%q", code, out, errOut)
+	}
+	if _, err := os.Stat(want); err != nil {
+		t.Error(err)
+	}
+}
