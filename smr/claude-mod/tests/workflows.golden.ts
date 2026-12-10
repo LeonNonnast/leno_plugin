@@ -124,10 +124,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
-            },
-            {
-              "value": "I-0007",
-              "label": "I-0007 Architektur in zwei Ebenen · in Prüfung"
             }
           ],
           "hint": ""
@@ -379,10 +375,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
-            },
-            {
-              "value": "I-0007",
-              "label": "I-0007 Architektur in zwei Ebenen · in Prüfung"
             }
           ],
           "hint": ""
@@ -442,10 +434,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
-            },
-            {
-              "value": "I-0007",
-              "label": "I-0007 Architektur in zwei Ebenen · in Prüfung"
             }
           ],
           "hint": ""
@@ -496,10 +484,6 @@ export const WORKFLOWS = {
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
-            },
-            {
-              "value": "I-0007",
-              "label": "I-0007 Architektur in zwei Ebenen · in Prüfung"
             }
           ],
           "hint": ""

@@ -159,7 +159,7 @@ export const CHANGELOG_SELF = {
       "hash": "4ba86ff863feceeebbe1d86b3b36ed34e503d7ef",
       "subject": "docs: Changelog um I-0013, I-0014 und I-0015 ergänzt"
     },
-    "count": 3,
+    "count": 5,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
@@ -169,10 +169,18 @@ export const CHANGELOG_SELF = {
         "title": "Architektur in zwei Ebenen",
         "path": "docs/intents/I-0007-architecture-view.md",
         "line": 1,
-        "status": "review",
+        "status": "done",
         "isKnown": true,
-        "count": 1,
+        "count": 3,
         "commits": [
+          {
+            "hash": "d13376260d0bd951e66a2d19f4e861771f7fd889",
+            "subject": "docs: I-0007 abgeschlossen"
+          },
+          {
+            "hash": "bf706aaabee500e3209273332cc60a2a3b097ee1",
+            "subject": "fix: Review-Befunde zu I-0007 T4 behoben"
+          },
           {
             "hash": "b0f2fb810d8c6746dd44d51a8c530c972301a23d",
             "subject": "feat: Architektur zeigt „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“"

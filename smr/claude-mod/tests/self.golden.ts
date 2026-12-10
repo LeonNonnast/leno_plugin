@@ -37,7 +37,7 @@ export const SELF = {
       "key": "intents",
       "label": "Intents in Arbeit",
       "labelOne": "Intent in Arbeit",
-      "value": 3
+      "value": 2
     },
     {
       "key": "tasks",
@@ -4177,7 +4177,7 @@ export const SELF = {
         "title": "Architektur in zwei Ebenen",
         "path": "docs/intents/I-0007-architecture-view.md",
         "line": 1,
-        "status": "review",
+        "status": "done",
         "kind": "feature",
         "feature": "F-0001",
         "tasks": [
