@@ -2,7 +2,7 @@
 id: I-0006
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Arbeit und Fortschritt"
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: review          # planned | in_progress | review | done | cancelled
 feature: work-progress
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -29,7 +29,7 @@ tasks:
   - id: T5
     title: Reiter „Arbeit“ in der Beschreibung von smr erklärt
     duties: ["docs:smr/README.md"]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung

@@ -16,7 +16,14 @@ Beide Oberflächen brauchen `leno` im `PATH` ([Bauen](../cli/README.md)), z. B. 
 claude --plugin-dir smr/claude-mod
 ```
 
-Im Chat `/project-overview` eingeben. Der Bereich hat fünf Reiter: Start, Architektur, Arbeit, Dateien, Worktrees; ← und → blättern, 1 bis 5 wählen direkt, r lädt neu. Start zeigt oben die Kennzahlen, darunter Features, Entscheidungen, offene Arbeit (geplant, in Arbeit, in Prüfung) und die Prüfmeldungen von `leno`. Die übrigen Reiter sagen, mit welchem Intent ihr Inhalt folgt. Ein Klick auf eine Zeile legt einen Verweis wie `@file:docs/intents/I-0002-project-overview.md:12` ins Eingabefeld, sodass du direkt dazu weiterfragen kannst. Die Statuszeile nennt den Intent in Arbeit und wie viele seiner Schritte erledigt sind.
+Im Chat `/project-overview` eingeben. Der Bereich hat fünf Reiter: Start, Architektur, Arbeit, Dateien, Worktrees; ← und → blättern, 1 bis 5 wählen direkt, r lädt neu. Start zeigt oben die Kennzahlen, darunter Features, Entscheidungen, offene Arbeit (geplant, in Arbeit, in Prüfung) und die Prüfmeldungen von `leno`. Die übrigen Reiter sagen, mit welchem Intent ihr Inhalt folgt.
+
+Arbeit zeigt, wie weit jedes Feature ist und was als Nächstes zu tun ist ([work-progress](../docs/features/work-progress.md)). Oben steht in einer Zeile, wie die Objekte zusammenhängen: Konzept → Feature → Akzeptanzkriterium ← Task ← Intent → Commits, Entscheidungen wirken quer auf alle. Darunter je Feature ein Balken: wie viele seiner Akzeptanzkriterien erledigte Tasks schon abdecken. „unbekannt“ heißt, dass noch kein Task ein Kriterium dieses Features nennt; „keine Kriterien“, dass das Feature keine hat. Die Liste „Zu erledigen“ sammelt vorgeschlagene Entscheidungen, offene Tasks der Intents in Arbeit, ungeklärte Vorschläge aus Features und Entscheidungen und die Prüfmeldungen, jeweils mit Datei und Zeile. Rechts neben jedem Eintrag sitzt ein kleiner Knopf:
+
+- **annehmen** bei einer vorgeschlagenen Entscheidung: setzt sie mit `leno adr accept` auf „angenommen“, ändert sonst nichts an der Datei und zeigt das Ergebnis der Prüfung.
+- **bearbeiten** bei allen anderen: legt „Bearbeite @…“ ins Eingabefeld. Abgeschickt wird erst, wenn du Enter drückst.
+
+Was zählt und was als ungeklärter Vorschlag gilt, rechnet `leno` aus ([Vertrag](contract/README.md), „Fortschritt und offene Fragen“). Ein Klick auf eine Zeile legt einen Verweis wie `@file:docs/intents/I-0002-project-overview.md:12` ins Eingabefeld, sodass du direkt dazu weiterfragen kannst. Die Statuszeile nennt den Intent in Arbeit und wie viele seiner Schritte erledigt sind.
 
 Live mitlesen: Der Bereich liest nach jeder Antwort im Chat neu. Wer am Mod selbst arbeitet, startet Claude Code mit `--plugin-dir smr/claude-mod` aus dem Worktree, in dem er arbeitet; Änderungen am Mod lädt Claude Code dann am Ende jeder Antwort neu.
 
