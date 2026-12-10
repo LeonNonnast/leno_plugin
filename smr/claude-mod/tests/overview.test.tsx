@@ -512,7 +512,8 @@ test('Architektur: in diesem Repo „Clients (…) → CLI (Befehle)“ (AC-08, 
 test('Architektur: dieses Repo zeigt oben „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“ (AC-08)', () => {
   const a = viewOf(parseOverview(JSON.stringify(SELF)).objects!).architecture!
   const level = archLevel(a, [])
-  expect(level.upper.map(u => u.text)).toEqual(['Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)'])
+  // Weitere Gruppen (z. B. „Plugins (leno-guide)“) dürfen dazukommen; AC-08 verlangt nur diese Zeile.
+  expect(level.upper.map(u => u.text)).toContain('Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)')
   expect(level.lower[0]!.entries.map(e => e.text)).toEqual(['Mod', 'VS-Code-Ansicht'])
 })
 
