@@ -109,4 +109,4 @@ export const editOf = (ref: string) => `Bearbeite ${ref}`
  * Verweis eines Eintrags: Datei und Zeile, ohne Datei (z. B. Prüfmeldung zum ganzen Repo) der
  * Text des Eintrags in Anführungszeichen.
  */
-export const todoRef = (d: Todo) => (d.target ? refOf(d.target) : `„${d.text}“`)
+export const todoRef = (d: Todo, ref: (t: Target) => string = refOf) => (d.target ? ref(d.target) : `„${d.text}“`)

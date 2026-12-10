@@ -80,6 +80,26 @@ Die Kennzahl „aktive Worktrees“ ergänzt der Mod aus `leno worktrees --json`
 
 Fehlt `leno` oder kennt es `overview` noch nicht (Exit-Code 2), sagt der Mod, wie man `leno` einrichtet; sonst gelten die Regeln aus „Was die Oberflächen absichern“.
 
+## Vertrag leno.workspace/1
+
+`leno overview --workspace --json` liefert in einem Arbeitsordner mit mehreren Repos die Startseite je Repo und die Summe der Kennzahlen in einem Aufruf ([multi-repo](../../docs/features/multi-repo.md)). Golden-Test: [testdata](../../cli/internal/workspace/testdata/) in der CLI. Repos sind die direkten Unterordner mit `.git` (Ordner oder Datei), nach Namen sortiert; versteckte Ordner und Verweise zählen nicht (Vorschlag, offen). Pfade sind relativ zum Arbeitsordner mit `/`, keine Zeitstempel.
+
+| Feld | Inhalt |
+| --- | --- |
+| `format` | `leno.workspace/1`; Regeln wie bei `leno.objects/1` |
+| `name` | letzter Teil des Arbeitsordners |
+| `isWorkspace` | `false`, wenn der Ordner selbst in einem Repo liegt; dann steht genau dieses Repo mit `path` `.` in `repos`, und die Oberfläche verhält sich wie bisher |
+| `message` | Hinweis zum ganzen Ordner, z. B. wenn er keine Repos enthält; sonst leer |
+| `kpis[]` | Summe der Kennzahlen aller Repos mit Übersicht, Felder wie in `leno.overview/1`, in der Reihenfolge ihres ersten Auftretens |
+| `missing[]` | Namen der Repos ohne lesbare Übersicht; sie fehlen in der Summe |
+| `repos[]` | je Repo `name`, `path`, `message` (warum es keine Übersicht gibt, sonst leer), `worktreeOf` und `kpis[]` wie in `leno.overview/1` (leer, wenn `message` gesetzt ist) |
+
+`worktreeOf` nennt das Repo im selben Arbeitsordner, zu dem dieser Ordner als weiterer Worktree gehört, sonst ist es leer. Erkannt wird das ohne git: `.git` ist eine Datei mit `gitdir:`, und dieser Ordner enthält `commondir`. Solche Repos stehen in `repos`, zählen aber nicht in `kpis` und nicht in `missing`, damit dasselbe Projekt nicht mehrfach in der Summe steht (Vorschlag, offen).
+
+Je Repo fehlen `concepts` und `objects`, damit die Ausgabe auch bei vielen Repos klein bleibt: Sie wächst nur mit der Zahl der Repos und ihrer Kennzahlen, nicht mit deren Texten. Konzepte und Objekte eines Repos liefert `leno overview --json` in dessen Ordner. Eine feste Grenze für sehr viele Repos gibt es nicht; wird die Ausgabe der Oberfläche zu groß, zeigt sie die zuletzt gelesene Liste weiter (Vorschlag, offen). Die Kennzahl „aktive Worktrees“ ist nicht Teil der Summe.
+
+Bricht das Auslesen eines Repos ab, steht in `message` eine feste Meldung in Alltagssprache; die technische Ursache schreibt `leno` nur auf stderr.
+
 ## Vertrag leno.worktrees/1
 
 Der Reiter „Worktrees“ liest nur die Ausgabe von `leno worktrees --json`. Was die Zustände bedeuten, beschreibt das Feature [Worktrees im Blick](../../docs/features/worktrees-view.md); hier steht nur die Form. Anders als `leno.objects/1` hängt die Ausgabe von der Uhr und von den Ordnern auf dem Rechner ab: Pfade sind absolut, Zeiten in UTC (RFC 3339). Reihenfolge: Haupt-Worktree zuerst, dann nach Pfad.

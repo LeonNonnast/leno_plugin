@@ -15,7 +15,7 @@ const TONE = {
 export const work: Tab = {
   key: 'work',
   label: 'Arbeit',
-  render: ({ ui, loaded, toChat, fill, accept, notice }) => {
+  render: ({ ui, loaded, toChat, ref, fill, accept, notice }) => {
     const { Box, Button, Text } = ui
     const w = loaded.work ?? { bars: [], todo: [] }
     return (
@@ -57,7 +57,7 @@ export const work: Tab = {
             const t = d.target
             const id = d.accept
             // Ohne Datei legt der Klick den Text des Eintrags ins Eingabefeld.
-            const press = t ? () => toChat(t) : fill ? () => fill(todoRef(d)) : undefined
+            const press = t ? () => toChat(t) : fill ? () => fill(todoRef(d, ref)) : undefined
             return (
               <Box key={`todo-${d.key}`} flexDirection="row" justifyContent="space-between" gap={1}>
                 <Box flexShrink={1}>
@@ -72,7 +72,7 @@ export const work: Tab = {
                 {id && accept ? (
                   <Button key={`accept-${d.key}`} label="annehmen" plain onPress={() => accept(id)} />
                 ) : fill ? (
-                  <Button key={`edit-${d.key}`} label="bearbeiten" plain dimColor onPress={() => fill(editOf(todoRef(d)))} />
+                  <Button key={`edit-${d.key}`} label="bearbeiten" plain dimColor onPress={() => fill(editOf(todoRef(d, ref)))} />
                 ) : null}
               </Box>
             )

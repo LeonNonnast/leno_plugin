@@ -45,7 +45,7 @@ CI-Schritt, z. B. GitHub Actions. Die Prüfung braucht die ganze Historie (`fetc
 test -z "$(gofmt -l .)" && go vet ./... && go test ./...
 ```
 
-Golden-Tests für `leno objects --json` liegen unter `internal/objects/testdata/`, für `leno overview --json` unter `internal/overview/testdata/`; neu schreiben mit `go test ./internal/objects -run "Golden|ModCopy" -update` bzw. `go test ./internal/overview -update`, danach den Unterschied prüfen.
+Golden-Tests für `leno objects --json` liegen unter `internal/objects/testdata/`, für `leno overview --json` unter `internal/overview/testdata/`, für `leno overview --workspace --json` unter `internal/workspace/testdata/`; neu schreiben mit `go test ./internal/objects -run "Golden|ModCopy" -update`, `go test ./internal/overview -update` bzw. `go test ./internal/workspace -update`, danach den Unterschied prüfen.
 
 Ist `python3` vorhanden, lassen die Tests dieselben Fälle auch durch die Python-Prüfung aus `leno-setup` laufen und vergleichen Exit-Code und Regeln; ohne `python3` wird dieser Vergleich übersprungen.
 

@@ -4,7 +4,7 @@ smr zeigt, was in einem Repo ansteht: die Vorhaben (`CONCEPT.md`), Features, Ent
 
 | Ordner | Inhalt |
 | --- | --- |
-| `contract/` | Form der Ausgaben von `leno`: Objekte und Startseite ([leno.objects/1, leno.overview/1](contract/README.md)), geänderte Dateien ([leno.files/1](contract/files.md)), Worktrees ([leno.worktrees/1](contract/README.md#vertrag-lenoworktrees1)) |
+| `contract/` | Form der Ausgaben von `leno`: Objekte und Startseite ([leno.objects/1, leno.overview/1](contract/README.md)), mehrere Repos ([leno.workspace/1](contract/README.md#vertrag-lenoworkspace1)), geänderte Dateien ([leno.files/1](contract/files.md)), Worktrees ([leno.worktrees/1](contract/README.md#vertrag-lenoworktrees1)) |
 | `claude-mod/` | Mod für Claude Code: Bereich „Projektübersicht“ mit Reitern neben dem Chat und Statuszeile |
 | `vscode/` | VS-Code-Ansicht „Projektübersicht“ im Explorer |
 
@@ -51,7 +51,20 @@ Dateien zeigt, welche Dateien im Repo gerade neu (`+`), geändert (`M`), gelösc
 
 Worktrees zeigt, was in jedem Worktree des Repos läuft: oben die Basis (`base_branch` aus `leno.yaml`, sonst `main`) und wie viele Worktrees aktiv, ruhend und erledigt sind, darunter je Zustand eine Gruppe. Jede Zeile nennt den Branch, wie viele Commits er vor und hinter der Basis liegt, die offenen Dateien, den letzten Commit und warum er so eingestuft ist. Aktiv heißt: offene Änderungen oder ein Commit in den letzten 24 Stunden; erledigt heißt: gemergt oder sein Intent steht auf `done`; sonst ruhend. Ein fehlender Ordner ist markiert. Ein Klick legt einen Verweis wie `@worktree:/pfad/zum/worktree` ins Eingabefeld; ein Worktree mit Leerzeichen im Ordnerpfad ist vorerst nicht klickbar, die Zeile sagt das. Fehlt die Übersicht der Objekte, bleibt der Reiter Worktrees trotzdem erreichbar. Start zählt die aktiven Worktrees als Kennzahl.
 
-Live mitlesen: Der Bereich liest nach jeder Antwort im Chat neu, den Reiter Dateien zusätzlich kurz nachdem der Agent eine Datei geschrieben hat (Edit, Write); du musst dafür nichts tun. Änderungen über die Shell erscheinen spätestens nach der Antwort oder mit r. Wer am Mod selbst arbeitet, startet Claude Code mit `--plugin-dir smr/claude-mod` aus dem Worktree, in dem er arbeitet; Änderungen am Mod lädt Claude Code dann am Ende jeder Antwort neu.
+### Mehrere Repos
+
+Liegen mehrere Repos in einem Arbeitsordner, der selbst kein Repo ist (z. B. `~/workspaces` mit je einem Ordner pro Repo), steht oben rechts eine Auswahl: „alle“ und jedes Repo ([multi-repo](../docs/features/multi-repo.md)). Als Repo zählt jeder direkte Unterordner mit Git; tiefer wird nicht gesucht. Quelle ist `leno overview --workspace --json`; dasselbe als Text: `leno overview --workspace`.
+
+- **Ein Repo gewählt:** Alle Reiter zeigen dieses Repo, genau wie in einer Sitzung, die im Repo selbst läuft. Verweise tragen den Ordner des Repos davor, z. B. `@file:alpha/docs/intents/I-0001.md:9`, damit sie vom Arbeitsordner aus stimmen.
+- **„alle“:** Start zeigt die Summe der Kennzahlen und darunter jedes Repo mit seinen Kennzahlen; ein Klick auf ein Repo wählt es. Ein Repo ohne lesbare Übersicht steht mit seiner Meldung da, und über der Liste steht, dass es in der Summe fehlt. Die übrigen Reiter sagen, dass sie ein Repo brauchen, und „aktive Worktrees“ fehlt in der Summe (Vorschlag, offen).
+- Liegen weitere Worktrees eines Repos im selben Arbeitsordner (z. B. `projekt` und `projekt-I-0010`), stehen sie mit „Worktree von projekt“ in der Liste und sind wählbar, zählen aber nicht in der Summe (Vorschlag, offen).
+- Klappt ein späteres Lesen der Repos nicht (z. B. weil `leno` bei sehr vielen Repos zu lange braucht), bleiben Liste und Auswahl stehen, und ein Hinweis nennt den Grund.
+- Ab zehn Repos steht über der Auswahl ein Suchfeld, das die Liste nach dem Namen filtert. Ein Repo, dessen Ordnername Leerzeichen oder ungewöhnliche Zeichen enthält, erscheint bei „alle“, ist aber nicht wählbar (Vorschlag, offen).
+- Die Auswahl gilt für die ganze Sitzung, auch wenn der Bereich zu- und wieder aufgeht; eine neue Sitzung beginnt bei „alle“ (Vorschlag, offen).
+
+Läuft die Sitzung in einem Repo, gibt es keine Auswahl, und alles bleibt wie oben beschrieben. Enthält der Ordner keine Repos oder kennt `leno` die Option `--workspace` noch nicht, steht ein Hinweis da, und die Übersicht zeigt den Ordner selbst.
+
+Live mitlesen: Der Bereich liest nach jeder Antwort im Chat neu, den Reiter Dateien zusätzlich kurz nachdem der Agent eine Datei geschrieben hat (Edit, Write); du musst dafür nichts tun. Änderungen über die Shell erscheinen spätestens nach der Antwort oder mit r. Wer am Mod selbst arbeitet, startet Claude Code mit `--plugin-dir smr/claude-mod` aus dem Worktree, in dem er arbeitet; Änderungen am Mod lädt Claude Code dann am Ende jeder Antwort neu. Braucht die Änderung auch ein neues `leno`, baut man es aus demselben Worktree (im Ordner `cli`: `go install ./cmd/leno`), sonst zeigt der Mod den Hinweis, dass `leno` zu alt ist. Um mehrere Repos zu sehen, startet man Claude Code im Arbeitsordner darüber und gibt `--plugin-dir` mit dem vollen Pfad zu `smr/claude-mod` an.
 
 Prüfen: `claude plugin validate smr/claude-mod` und `claude plugin test smr/claude-mod`.
 

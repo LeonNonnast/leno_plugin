@@ -1,0 +1,153 @@
+{
+  "format": "leno.workspace/1",
+  "name": "ws",
+  "isWorkspace": true,
+  "message": "",
+  "kpis": [
+    {
+      "key": "concepts",
+      "label": "Vorhaben",
+      "labelOne": "Vorhaben",
+      "value": 5
+    },
+    {
+      "key": "features",
+      "label": "Features",
+      "labelOne": "Feature",
+      "value": 5
+    },
+    {
+      "key": "criteria",
+      "label": "Akzeptanzkriterien",
+      "labelOne": "Akzeptanzkriterium",
+      "value": 7
+    },
+    {
+      "key": "decisions",
+      "label": "offene Entscheidungen",
+      "labelOne": "offene Entscheidung",
+      "value": 1
+    },
+    {
+      "key": "intents",
+      "label": "Intents in Arbeit",
+      "labelOne": "Intent in Arbeit",
+      "value": 1
+    },
+    {
+      "key": "tasks",
+      "label": "offene Tasks",
+      "labelOne": "offener Task",
+      "value": 2
+    },
+    {
+      "key": "findings",
+      "label": "Prüfmeldungen",
+      "labelOne": "Prüfmeldung",
+      "value": 37
+    }
+  ],
+  "missing": [],
+  "repos": [
+    {
+      "name": "alpha",
+      "path": "alpha",
+      "message": "",
+      "worktreeOf": "",
+      "kpis": [
+        {
+          "key": "concepts",
+          "label": "Vorhaben",
+          "labelOne": "Vorhaben",
+          "value": 4
+        },
+        {
+          "key": "features",
+          "label": "Features",
+          "labelOne": "Feature",
+          "value": 4
+        },
+        {
+          "key": "criteria",
+          "label": "Akzeptanzkriterien",
+          "labelOne": "Akzeptanzkriterium",
+          "value": 6
+        },
+        {
+          "key": "decisions",
+          "label": "offene Entscheidungen",
+          "labelOne": "offene Entscheidung",
+          "value": 1
+        },
+        {
+          "key": "intents",
+          "label": "Intents in Arbeit",
+          "labelOne": "Intent in Arbeit",
+          "value": 1
+        },
+        {
+          "key": "tasks",
+          "label": "offene Tasks",
+          "labelOne": "offener Task",
+          "value": 2
+        },
+        {
+          "key": "findings",
+          "label": "Prüfmeldungen",
+          "labelOne": "Prüfmeldung",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "name": "beta",
+      "path": "beta",
+      "message": "",
+      "worktreeOf": "",
+      "kpis": [
+        {
+          "key": "concepts",
+          "label": "Vorhaben",
+          "labelOne": "Vorhaben",
+          "value": 1
+        },
+        {
+          "key": "features",
+          "label": "Features",
+          "labelOne": "Feature",
+          "value": 1
+        },
+        {
+          "key": "criteria",
+          "label": "Akzeptanzkriterien",
+          "labelOne": "Akzeptanzkriterium",
+          "value": 1
+        },
+        {
+          "key": "decisions",
+          "label": "offene Entscheidungen",
+          "labelOne": "offene Entscheidung",
+          "value": 0
+        },
+        {
+          "key": "intents",
+          "label": "Intents in Arbeit",
+          "labelOne": "Intent in Arbeit",
+          "value": 0
+        },
+        {
+          "key": "tasks",
+          "label": "offene Tasks",
+          "labelOne": "offener Task",
+          "value": 0
+        },
+        {
+          "key": "findings",
+          "label": "Prüfmeldungen",
+          "labelOne": "Prüfmeldung",
+          "value": 5
+        }
+      ]
+    }
+  ]
+}
