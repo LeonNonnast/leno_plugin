@@ -29,7 +29,7 @@ tasks:
     title: Test belegt, dass die Pflicht changelog dem Ort aus changelog in leno.yaml folgt (schon umgesetzt); leno-intent beschreibt die Datei aus changelog, Standard CHANGELOG.md
     duties: [test, "docs:leno-guide/skills/leno-intent/SKILL.md"]
     covers: [AC-08]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
