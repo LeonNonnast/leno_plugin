@@ -2,7 +2,7 @@
 id: I-0018
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Einstieg für Fremde und Zeitgrenze für hängende Clients'
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: review          # planned | in_progress | review | done | cancelled
 feature: F-0004
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
