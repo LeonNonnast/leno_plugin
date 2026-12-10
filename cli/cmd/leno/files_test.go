@@ -141,8 +141,8 @@ func TestFilesOutsideRepo(t *testing.T) {
 }
 
 func TestFilesUsage(t *testing.T) {
-	for _, args := range [][]string{{"files", "--yaml"}, {"files", "--limit", "x"}, {"files", "--limit=-1"}} {
-		if code, _, errOut := call(args...); code != 2 || !strings.Contains(errOut, "leno help") {
+	for _, args := range [][]string{{"files", "--yaml"}, {"files", "--limit", "x"}, {"files", "--limit=-1"}, {"files", "--limit"}} {
+		if code, _, errOut := call(args...); code != 2 || !strings.Contains(errOut, "leno help") || strings.Contains(errOut, "unbekannte Option \"--limit") {
 			t.Errorf("%v: code=%d %s", args, code, errOut)
 		}
 	}

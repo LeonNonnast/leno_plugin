@@ -28,11 +28,14 @@ const filesAtom = atom({ plugin: 'project-overview', key: 'files' } as const, nu
 /** Gewählter Reiter (Index in TABS). */
 const tabAtom = atom({ plugin: 'project-overview', key: 'tab' } as const, 0)
 
-/** Wurzel des Git-Repos des Arbeitsordners (ohne Git der Arbeitsordner); nur beim ersten Mal gefragt. */
-let rootAsked: Promise<string> | undefined
+/**
+ * Wurzel des Git-Repos des Arbeitsordners (ohne Git der Arbeitsordner). Quelle ist rootAtom, also
+ * einmal je Sitzung gefragt; gleichzeitige Fragen teilen sich nur die gerade laufende Abfrage.
+ */
+let rootAsking: Promise<string> | undefined
 function rootOf($: EngineInterface): Promise<string> {
-  // Übersicht und Dateien fragen gleichzeitig: nur ein git-Aufruf.
-  rootAsked ??= (async () => {
+  if (rootAsking) return rootAsking
+  const asking = (async () => {
     const known = await read($, rootAtom)
     if (known) return known
     const cwd = await $.session.cwd()
@@ -40,11 +43,13 @@ function rootOf($: EngineInterface): Promise<string> {
     const root = r && r.exitCode === 0 && r.stdout.trim() ? r.stdout.trim() : cwd
     await update($, rootAtom, () => root)
     return root
-  })().catch(err => {
-    rootAsked = undefined
-    throw err
+  })()
+  rootAsking = asking
+  // Danach gilt wieder rootAtom: kein Wert über die Sitzung hinaus im Modul.
+  void asking.catch(() => undefined).finally(() => {
+    if (rootAsking === asking) rootAsking = undefined
   })
-  return rootAsked
+  return asking
 }
 
 async function runLeno($: EngineInterface, root: string): Promise<LenoRun> {

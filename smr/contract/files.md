@@ -22,7 +22,7 @@ Gleicher Stand ergibt Zeichen für Zeichen dieselbe Ausgabe: Pfade relativ zum R
 | `deleted` | gelöscht | `−` |
 | `renamed` | umbenannt, mit `from` | `R` |
 
-Was `.gitignore` ausschließt, fehlt. Neue Ordner erscheinen als einzelne Dateien (Vorschlag, offen; siehe Feature).
+Was `.gitignore` ausschließt, fehlt. Neue Ordner erscheinen als einzelne Dateien (Vorschlag, offen; siehe Feature). Ein verschachteltes Git-Repo oder nicht eingechecktes Submodul erscheint als ein Eintrag `added`, dessen Pfad mit `/` endet; der Mod macht ihn nicht klickbar.
 
 ## Fehler
 

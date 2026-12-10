@@ -34,6 +34,8 @@ func runFiles(dir string, args []string, stdout, stderr io.Writer) int {
 				return usageError(stderr, fmt.Sprintf("--limit braucht eine Zahl ab 0, nicht %q", args[i+1]))
 			}
 			i++
+		case a == "--limit":
+			return usageError(stderr, "--limit braucht eine Zahl ab 0")
 		case strings.HasPrefix(a, "--limit="):
 			if !setLimit(a[8:]) {
 				return usageError(stderr, fmt.Sprintf("--limit braucht eine Zahl ab 0, nicht %q", a[8:]))

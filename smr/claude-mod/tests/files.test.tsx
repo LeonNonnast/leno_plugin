@@ -74,7 +74,7 @@ const answer = ($: any) => $.turn.complete({ answer: 'fertig', durationMs: 1, is
 
 // ── Modell ────────────────────────────────────────────────────────────────────
 
-test('Modell: Zeichen je Art, Umbenennung mit altem Pfad, Klickziel nur für vorhandene, zulässige Pfade', () => {
+test('Modell: Zeichen je Art, Umbenennung mit altem Pfad, Klickziel nur für vorhandene, zulässige Dateipfade', () => {
   const r = parseFiles(out([
     { path: 'a.md', change: 'added' },
     { path: 'b.go', change: 'modified' },
@@ -82,10 +82,11 @@ test('Modell: Zeichen je Art, Umbenennung mit altem Pfad, Klickziel nur für vor
     { path: 'neu.md', change: 'renamed', from: 'alt.md' },
     { path: '../geheim', change: 'modified' },
     { path: 'x.md', change: 'kaputt' },
+    { path: 'verschachtelt/', change: 'added' },
   ], { count: 9 }))
   const files = r.list!.files
-  expect(files.map(fileText)).toEqual(['+ a.md', 'M b.go', '− c.md', 'R alt.md → neu.md', 'M ../geheim'])
-  expect(files.map(f => f.isClickable)).toEqual([true, true, false, true, false])
+  expect(files.map(fileText)).toEqual(['+ a.md', 'M b.go', '− c.md', 'R alt.md → neu.md', 'M ../geheim', '+ verschachtelt/'])
+  expect(files.map(f => f.isClickable)).toEqual([true, true, false, true, false, false])
   expect(r.list!.count).toBe(9)
   expect(parseFiles(out([], { count: -3 })).list!.count).toBe(0)
   expect(parseFiles(out([], { isRepo: false })).list!.isRepo).toBe(false)

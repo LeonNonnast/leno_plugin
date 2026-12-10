@@ -24,6 +24,8 @@ func TestParseKinds(t *testing.T) {
 		"!! ignoriert.log",
 		" T typ.sh",
 		"?? Ümlaut mit Leerzeichen.md",
+		" A vorgemerkt.txt",
+		"?? verschachtelt/",
 	}, "\x00") + "\x00"
 	got := Parse([]byte(out))
 	want := []File{
@@ -37,12 +39,33 @@ func TestParseKinds(t *testing.T) {
 		{Path: "neuer-name.md", Change: Renamed, From: "alter-name.md"},
 		{Path: "typ.sh", Change: Modified},
 		{Path: "umbenannt-und-geaendert.md", Change: Renamed, From: "vorher.md"},
+		{Path: "verschachtelt/", Change: Added},
+		{Path: "vorgemerkt.txt", Change: Added},
 		{Path: "weg-gestaged.md", Change: Deleted},
 		{Path: "weg.md", Change: Deleted},
 		{Path: "Ümlaut mit Leerzeichen.md", Change: Added},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("\n got %+v\nwant %+v", got, want)
+	}
+}
+
+func TestParseOncePerPath(t *testing.T) {
+	// Nach `git rm --cached a` meldet git `D  a` und `?? a`; nach `git mv b c`
+	// und neuem b meldet `RD c b` den alten Pfad als gelöscht und `?? b` neu.
+	out := "D  a\x00?? a\x00RD c\x00b\x00?? b\x00 M d\x00 M d\x00"
+	got := Parse([]byte(out))
+	want := []File{{Path: "a", Change: Modified}, {Path: "b", Change: Modified}, {Path: "d", Change: Modified}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("\n got %+v\nwant %+v", got, want)
+	}
+}
+
+func TestStatusWithoutOptionalLocks(t *testing.T) {
+	// Ohne diese Option legt git status kurz .git/index.lock an und lässt
+	// gleichzeitige git-Befehle des Agenten scheitern.
+	if len(statusArgs) < 2 || statusArgs[0] != "--no-optional-locks" || statusArgs[1] != "status" {
+		t.Fatalf("%v", statusArgs)
 	}
 }
 

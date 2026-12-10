@@ -57,10 +57,12 @@ export function parseFiles(text: string): { list?: FileList; problem?: string } 
   for (const f of Array.isArray(raw.files) ? raw.files : []) {
     if (!isObj(f) || typeof f.change !== 'string' || !CHANGES.has(f.change)) continue
     const path = safePath(f.path)
-    // Pfad unzulässig: als Text zeigen, aber ohne Klickziel.
+    // Pfad unzulässig: als Text zeigen, aber ohne Klickziel. Ein Pfad mit `/` am Ende ist ein Ordner
+    // (verschachteltes Repo): kein Verweis auf Datei und Zeile.
     const shown = path || str(f.path)
     if (!shown) continue
-    const row: FileRow = { path: shown, change: f.change as FileChange, isClickable: !!path && f.change !== 'deleted' }
+    const isFolder = /[\\/]$/.test(path)
+    const row: FileRow = { path: shown, change: f.change as FileChange, isClickable: !!path && !isFolder && f.change !== 'deleted' }
     if (f.change === 'renamed') row.from = str(f.from)
     files.push(row)
   }

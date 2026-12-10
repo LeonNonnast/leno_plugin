@@ -67,11 +67,28 @@ func Parse(out []byte) []File {
 			}
 		}
 		if f, ok := classify(x, y, path, from); ok {
-			list = append(list, f)
+			list = add(list, f)
 		}
 	}
 	sort.Slice(list, func(i, j int) bool { return list[i].Path < list[j].Path })
 	return list
+}
+
+// add hängt f an oder fasst es mit einem Eintrag desselben Pfads zusammen,
+// damit jede Datei einmal erscheint. Zwei verschiedene Arten für denselben
+// Pfad (etwa `D  a` und `?? a` nach `git rm --cached a`) heißen gemessen am
+// letzten Commit: die Datei gibt es noch, aber anders, also geändert.
+func add(list []File, f File) []File {
+	for i := range list {
+		if list[i].Path != f.Path {
+			continue
+		}
+		if list[i] != f {
+			list[i] = File{Path: f.Path, Change: Modified}
+		}
+		return list
+	}
+	return append(list, f)
 }
 
 // classify bildet den Zustand in Index (x) und Arbeitsordner (y) auf eine
@@ -95,12 +112,17 @@ func classify(x, y byte, path, from string) (File, bool) {
 		return File{Path: path, Change: Modified}, true // Konflikt beim Zusammenführen
 	case x == 'D' || y == 'D':
 		return File{Path: path, Change: Deleted}, true
-	case x == 'A':
+	case x == 'A' || y == 'A': // ' A': mit `git add -N` vorgemerkt, also neu
 		return File{Path: path, Change: Added}, true
 	default:
 		return File{Path: path, Change: Modified}, true
 	}
 }
+
+// statusArgs ruft git status ohne optionale Sperren auf: Sonst frischt git den
+// Index auf und legt kurz .git/index.lock an, und ein gleichzeitiges `git add`
+// oder `git commit` des Agenten oder Nutzers scheitert.
+var statusArgs = []string{"--no-optional-locks", "status", "--porcelain=v1", "-z", "--untracked-files=all"}
 
 // ErrNoGit heißt: git fehlt oder startet nicht.
 var ErrNoGit = errors.New("git fehlt oder startet nicht")
@@ -116,7 +138,7 @@ func Read(dir string) (List, error) {
 	if root == "" {
 		return empty, nil
 	}
-	cmd := exec.Command("git", "status", "--porcelain=v1", "-z", "--untracked-files=all")
+	cmd := exec.Command("git", statusArgs...)
 	cmd.Dir = root
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
