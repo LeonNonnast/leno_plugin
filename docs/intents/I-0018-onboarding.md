@@ -19,7 +19,7 @@ tasks:
     title: README im Stamm für jemanden, der das Repo zum ersten Mal sieht; AGENTS.md nennt es, leno-guide/README und cli/README verweisen dorthin statt die Installation zu wiederholen
     duties: ["file:README.md", "docs:AGENTS.md"]
     covers: [AC-08]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung

@@ -10,7 +10,7 @@ Go ab 1.23, nur Standardbibliothek. Aus diesem Ordner:
 go build -o leno ./cmd/leno
 ```
 
-Zum Benutzen `go install ./cmd/leno`; das legt `leno` nach `GOBIN`, sonst `GOPATH/bin` (meist `~/go/bin`). Liegt dieser Ordner nicht im `PATH`, findet der Mod `leno` trotzdem und sagt das; Hook und Shell brauchen ihn im `PATH`.
+Zum Benutzen installieren, in den `PATH` aufnehmen und aktualisieren: [README im Stamm](../README.md#einrichten). Liegt `leno` nicht im `PATH`, findet der Mod es trotzdem in `GOBIN` bzw. `GOPATH/bin` und sagt das; Hook und Shell brauchen es im `PATH`.
 
 Außerhalb eines Git-Repos (z. B. aus einem entpackten Archiv) und in manchen Worktrees braucht `go build` bzw. `go install` zusätzlich `-buildvcs=false`. Die Version setzt `-ldflags "-X main.version=<version>"`, sonst `dev`. Das gebaute Programm nicht einchecken.
 
