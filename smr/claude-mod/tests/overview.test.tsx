@@ -17,6 +17,8 @@ import { OVERVIEW } from './overview.golden'
 import { ARCH_GOLDEN } from './golden-arch'
 // Ausgabe von leno für das Beispiel-Repo mit Grenzfällen (cli/internal/objects/testdata/components).
 import { COMPONENTS_GOLDEN } from './golden-components'
+// Echte Ausgabe von `leno overview --json` für dieses Repo (TestModSelf in cli/internal/overview).
+import { SELF } from './self.golden'
 
 const ROOT = '/repo'
 
@@ -505,6 +507,13 @@ test('Architektur: in diesem Repo „Clients (…) → CLI (Befehle)“ (AC-08, 
   expect(level.lower[1]!.entries.map(e => `${e.text}: ${e.note}`)).toEqual(['objects: Befehl', 'validate: Befehl'])
   expect(level.lower[1]!.entries[0]!.target).toEqual({ path: 'cli/cmd/leno/cmd_objects.go', line: 1 })
   expect(level.lower[0]!.entries.map(e => `${e.text}: ${e.note}`)).toEqual(['Mod: keine Teile', 'VS-Code-Ansicht: keine Teile'])
+})
+
+test('Architektur: dieses Repo zeigt oben „Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)“ (AC-08)', () => {
+  const a = viewOf(parseOverview(JSON.stringify(SELF)).objects!).architecture!
+  const level = archLevel(a, [])
+  expect(level.upper.map(u => u.text)).toEqual(['Clients (Mod, VS-Code-Ansicht) → CLI (Befehle)'])
+  expect(level.lower[0]!.entries.map(e => e.text)).toEqual(['Mod', 'VS-Code-Ansicht'])
 })
 
 test('Architektur: immer genau zwei Ebenen, nach Art gruppiert, Kreis ohne Absturz (AC-01, AC-04)', () => {

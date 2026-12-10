@@ -1,7 +1,7 @@
 ---
 uses: [cli]
 ---
-# Client VS Code – Konzept
+# VS-Code-Ansicht – Konzept
 
 Teil von [smr](../CONCEPT.md).
 
