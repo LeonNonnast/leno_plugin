@@ -61,6 +61,7 @@ const (
 	Implements = "implements" // Intent setzt ein Feature um (feature: im Intent)
 	Covers     = "covers"     // Task deckt ein Akzeptanzkriterium ab (covers: im Task)
 	References = "references" // Link in einer Datei auf ein anderes Objekt
+	Uses       = "uses"       // Komponente nutzt eine andere (Manifest oder uses: im Konzept)
 )
 
 // File ist eine Datei, die ein Adapter auslesen soll.
@@ -102,11 +103,18 @@ type Adapter struct {
 	ConfigKeys []string
 	// Read liest eine Datei dieses Typs.
 	Read func(ctx *Context, f File) (*Object, []Finding)
+	// Discover findet Objekte, die keine einzelne Markdown-Datei sind (z. B.
+	// Ordner mit Manifest), samt ihren Beziehungen. Läuft nach dem Lesen der
+	// Dateien und vor Link; die Objekte zählen nicht für Links auf Dateien.
+	Discover func(ctx *Context) ([]*Object, []Relation, []Finding)
 	// Link prüft und verknüpft, wenn alle Objekte gelesen sind.
 	Link func(ix *Index) ([]Relation, []Finding)
 	// New beschreibt das Erzeugen.
 	New *NewSpec
 }
+
+// Reads meldet, ob der Typ Objekte ausliest (aus Dateien oder selbst gefunden).
+func (a *Adapter) Reads() bool { return a.Read != nil || a.Discover != nil }
 
 var (
 	mu       sync.Mutex
@@ -150,7 +158,7 @@ func Adapters() []*Adapter {
 func Readable() []*Adapter {
 	var out []*Adapter
 	for _, a := range Adapters() {
-		if a.Read != nil {
+		if a.Reads() {
 			out = append(out, a)
 		}
 	}

@@ -1,0 +1,5 @@
+{
+  "name": "project-overview",
+  "displayName": "Projektübersicht",
+  "engines": { "vscode": "^1.90.0" }
+}

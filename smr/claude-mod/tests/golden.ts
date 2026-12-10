@@ -3,11 +3,13 @@ export const GOLDEN = {
   "format": "leno.objects/1",
   "types": [
     "adr",
+    "component",
     "feature",
     "intent"
   ],
   "counts": {
     "adr": 2,
+    "component": 0,
     "feature": 4,
     "intent": 3,
     "findings": 12

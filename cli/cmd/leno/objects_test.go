@@ -65,7 +65,7 @@ func TestObjectsByTypeAsList(t *testing.T) {
   ]`) {
 		t.Fatalf("code=%d\n%s", code, out)
 	}
-	if code, _, errOut := call("--root", dir, "objects", "--type", "concept"); code != 2 || !strings.Contains(errOut, "möglich: adr, feature, intent") {
+	if code, _, errOut := call("--root", dir, "objects", "--type", "concept"); code != 2 || !strings.Contains(errOut, "möglich: adr, component, feature, intent") {
 		t.Errorf("concept hat noch keinen Adapter: code=%d %s", code, errOut)
 	}
 	if code, _, errOut := call("--root", dir, "objects", "--yaml"); code != 2 || !strings.Contains(errOut, "leno help") {
@@ -239,5 +239,43 @@ func TestTemplate(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, "eigene.md"), []byte("# {{id}} eigen\n"), 0o644)
 	if code, out, _ := call("--root", dir, "template", "adr"); code != 0 || out != "# {{id}} eigen\n" {
 		t.Errorf("Projektvorlage: code=%d %q", code, out)
+	}
+}
+
+// AC-07 (architecture-view): leno objects --type component --json liefert
+// Komponenten mit Art, Kindern und Beziehungen.
+func TestObjectsComponents(t *testing.T) {
+	dir := fixture(t, "arch")
+	code, out, errOut := call("--root", dir, "objects", "--type", "component", "--json")
+	if code != 0 || errOut != "" {
+		t.Fatalf("code=%d err=%q", code, errOut)
+	}
+	var d struct {
+		Types   []string `json:"types"`
+		Objects []struct {
+			ID       string `json:"id"`
+			Kind     string `json:"kind"`
+			Children []struct {
+				Name string `json:"name"`
+				Part string `json:"part"`
+			} `json:"children"`
+		} `json:"objects"`
+		Relations []struct{ Kind, From, To string } `json:"relations"`
+	}
+	if err := json.Unmarshal([]byte(out), &d); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(d.Types, ",") != "component" || len(d.Objects) != 4 {
+		t.Fatalf("%s", out)
+	}
+	if o := d.Objects[0]; o.ID != "cli" || o.Kind != "cli" || len(o.Children) != 2 || o.Children[0].Part != "command" {
+		t.Errorf("cli: %+v", o)
+	}
+	if len(d.Relations) != 2 || d.Relations[0].Kind != "uses" || d.Relations[0].To != "component:cli" {
+		t.Errorf("Beziehungen: %+v", d.Relations)
+	}
+	code, out, _ = call("--root", dir, "objects", "--type", "component")
+	if code != 0 || !strings.HasPrefix(out, "Komponenten (4)\n") || !strings.Contains(out, "  smr/vscode  VS-Code-Ansicht  smr/vscode/CONCEPT.md\n") {
+		t.Errorf("Liste:\n%s", out)
 	}
 }

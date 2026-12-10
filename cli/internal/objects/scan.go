@@ -168,6 +168,10 @@ func (ix *Index) OfType(t string) []*Object {
 
 var skipDirs = map[string]bool{"node_modules": true, "testdata": true, "vendor": true}
 
+// SkipDir meldet, ob ein Ordner beim Durchsuchen ausgelassen wird: versteckte
+// Ordner, node_modules, vendor und testdata.
+func SkipDir(name string) bool { return strings.HasPrefix(name, ".") || skipDirs[name] }
+
 // markdown liefert alle Markdown-Dateien unter root, sortiert. Versteckte
 // Ordner, node_modules, vendor und testdata zählen nicht.
 func markdown(root string) ([]string, []Finding) {
@@ -184,7 +188,7 @@ func markdown(root string) ([]string, []Finding) {
 			return nil
 		}
 		if d.IsDir() {
-			if p != root && (strings.HasPrefix(d.Name(), ".") || skipDirs[d.Name()]) {
+			if p != root && SkipDir(d.Name()) {
 				return fs.SkipDir
 			}
 			return nil
@@ -227,7 +231,7 @@ func claim(ctx *Context, rel, text string, readable []*Adapter) (a *Adapter, f *
 			return nil, &Finding{Path: rel, Line: headerLine(text), Kind: Hint, Message: fmt.Sprintf("Objekttyp „%s“ im Kopf ist unbekannt.", h)}, nil
 		}
 		if a.Read == nil {
-			return nil, nil, nil // Typ ohne Adapter zum Auslesen: fehlt in der Ausgabe
+			return nil, nil, nil // Typ liest keine einzelnen Dateien: fehlt in der Ausgabe
 		}
 		return a, nil, []string{a.Type}
 	}
@@ -311,6 +315,28 @@ func Scan(root string) *Index {
 		ix.docs[rel] = ParseDoc(text)
 		ix.Objects = append(ix.Objects, o)
 	}
+	for _, a := range readable {
+		if a.Discover == nil {
+			continue
+		}
+		objs, rels, fs := a.Discover(ctx)
+		for _, o := range objs {
+			o.Type = a.Type
+			if prev, dup := ix.byKey[o.Key()]; dup {
+				ix.Findings = append(ix.Findings, Finding{Path: o.Path, Line: o.Line, Kind: Error,
+					Message: fmt.Sprintf("Kennung %s gibt es schon in %s.", o.ID, prev.Path)})
+				continue
+			}
+			ix.byKey[o.Key()] = o
+			ix.Objects = append(ix.Objects, o)
+		}
+		ix.Relations = append(ix.Relations, rels...)
+		ix.Findings = append(ix.Findings, fs...)
+		// Meldungen folgen beim Filter dem Typ, der sie gefunden hat.
+		for _, f := range fs {
+			ix.claim(f.Path, a.Type)
+		}
+	}
 	sort.SliceStable(ix.Objects, func(i, j int) bool {
 		a, b := ix.Objects[i], ix.Objects[j]
 		if a.Type != b.Type {
@@ -340,10 +366,22 @@ func Scan(root string) *Index {
 	return ix
 }
 
+func (ix *Index) claim(p, typ string) {
+	for _, t := range ix.claimed[p] {
+		if t == typ {
+			return
+		}
+	}
+	ix.claimed[p] = append(ix.claimed[p], typ)
+}
+
 // references: Links einer Objektdatei auf die Datei eines anderen Objekts.
 func references(ix *Index) []Relation {
 	var out []Relation
 	for _, o := range ix.Objects {
+		if ix.docs[o.Path] == nil || ix.byPath[o.Path] != o {
+			continue // selbst gefundenes Objekt, keine eigene Datei
+		}
 		seen := map[string]bool{}
 		for _, l := range Links(o.Path, ix.docs[o.Path]) {
 			t := ix.byPath[l.Target]
