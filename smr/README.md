@@ -1,10 +1,10 @@
 # smr – das Projekt sichtbar machen
 
-smr zeigt, was in einem Repo ansteht: die Vorhaben (`CONCEPT.md`), Features, Entscheidungen (ADRs), die laufende Arbeit aus den Intents und die Architektur aus den Komponenten. Worum es geht, steht im [Konzept](CONCEPT.md). Erkannt und ausgelesen wird nur in `leno`; die Oberflächen zeigen die Ausgabe von `leno overview --json` bzw. `leno objects --json` an, der Mod für die Reiter Dateien und Worktrees zusätzlich `leno files --json` und `leno worktrees --json`, für die Details im Reiter Arbeit `leno show --json` ([Verträge](contract/README.md)).
+smr zeigt, was in einem Repo ansteht: die Vorhaben (`CONCEPT.md`), Features, Entscheidungen (ADRs), die laufende Arbeit aus den Intents und die Architektur aus den Komponenten. Worum es geht, steht im [Konzept](CONCEPT.md). Erkannt und ausgelesen wird nur in `leno`; die Oberflächen zeigen die Ausgabe von `leno overview --json` bzw. `leno objects --json` an, der Mod für die Reiter Changelog, Dateien, Worktrees und Abläufe zusätzlich `leno changelog --json`, `leno files --json`, `leno worktrees --json`, `leno workflows --json` und `leno skills --json`, für die Details im Reiter Arbeit `leno show --json` ([Verträge](contract/README.md)).
 
 | Ordner | Inhalt |
 | --- | --- |
-| `contract/` | Form der Ausgaben von `leno`: Objekte und Startseite ([leno.objects/2, leno.overview/1](contract/README.md)), mehrere Repos ([leno.workspace/1](contract/README.md#vertrag-lenoworkspace1)), geänderte Dateien ([leno.files/1](contract/files.md)), Worktrees ([leno.worktrees/1](contract/README.md#vertrag-lenoworktrees1)), Details ([leno.show/1](contract/README.md#vertrag-lenoshow1)), Annehmen ([leno.adr-accept/1](contract/README.md#vertrag-lenoadr-accept1)) |
+| `contract/` | Form der Ausgaben von `leno`: Objekte und Startseite ([leno.objects/2, leno.overview/1](contract/README.md)), mehrere Repos ([leno.workspace/1](contract/README.md#vertrag-lenoworkspace1)), geänderte Dateien ([leno.files/1](contract/files.md)), Worktrees ([leno.worktrees/1](contract/README.md#vertrag-lenoworktrees1)), Changelog ([leno.changelog/1](contract/README.md#vertrag-lenochangelog1)), Abläufe und Skills ([leno.workflows/1, leno.workflow-render/1, leno.skills/1](contract/workflows.md)), Details ([leno.show/1](contract/README.md#vertrag-lenoshow1)), Annehmen ([leno.adr-accept/1](contract/README.md#vertrag-lenoadr-accept1)) |
 | `claude-mod/` | Mod für Claude Code: Bereich „Projektübersicht“ mit Reitern neben dem Chat und Statuszeile |
 | `vscode/` | VS-Code-Ansicht „Projektübersicht“ im Explorer |
 
@@ -16,13 +16,13 @@ Beide Oberflächen brauchen `leno` ([Bauen](../cli/README.md)), z. B. aus dem Or
 claude --plugin-dir smr/claude-mod
 ```
 
-Im Chat `/project-overview` eingeben. Der Bereich hat fünf Reiter: Start, Architektur, Arbeit, Dateien, Worktrees; ← und → blättern, 1 bis 5 wählen direkt, r lädt neu.
+Im Chat `/project-overview` eingeben. Der Bereich hat acht Reiter: Start, Architektur, Arbeit, Changelog, Dateien, Worktrees, Abläufe, Eingang; ← und → blättern, 1 bis 8 wählen direkt, r lädt neu.
 
 ### Startseite
 
 Der Reiter Start ist die Startseite ([overview-start](../docs/features/F-0008-overview-start.md)) und beantwortet beim Wiedereinstieg: Wie steht es um das Projekt, und worum geht es in seinen Vorhaben?
 
-- **Kennzahlen** oben: Vorhaben, Features, Akzeptanzkriterien, offene Entscheidungen, Intents in Arbeit, offene Tasks, erledigte Akzeptanzkriterien, Prüfmeldungen, geänderte Dateien und aktive Worktrees. Eine Kennzahl ohne gültigen Wert fehlt, statt 0 zu zeigen.
+- **Kennzahlen** oben: Vorhaben, Features, Akzeptanzkriterien, offene Entscheidungen, Intents in Arbeit, offene Tasks, erledigte Akzeptanzkriterien, Prüfmeldungen, geänderte Dateien, aktive Worktrees und „Eingang: n neu“; ein Klick auf diese öffnet den Reiter [Eingang](#eingang). Eine Kennzahl ohne gültigen Wert fehlt, statt 0 zu zeigen.
 - **Vorhaben** darunter: jedes Konzept des Repos mit seinem Titel, das oberste zuerst, dann nach Ordner. Ein Klick klappt ein Vorhaben auf oder zu; beim Öffnen ist nur das oberste aufgeklappt. Aufgeklappt stehen da: **Idee** (das Problem und das Ziel in einem Satz), **Vision**, **Mission** und **Strategie**. Fehlt etwas davon, steht dort ein kurzer Hinweis, und `leno` zählt es als Prüfmeldung.
 - Darunter vorerst Features, Entscheidungen, offene Arbeit und Prüfmeldungen.
 
@@ -58,6 +58,10 @@ Ein Klick auf ein Kriterium, einen Task oder ein Feature legt wie bisher einen V
 
 Was zählt und was als ungeklärter Vorschlag gilt, rechnet `leno` aus ([Vertrag](contract/README.md), „Fortschritt und offene Fragen“).
 
+### Changelog
+
+Changelog zeigt, was sich im Projekt getan hat ([changelog-view](../docs/features/F-0011-changelog-view.md)). Oben steht „Noch nicht im Changelog“: die Commits seit der letzten Änderung von `CHANGELOG.md` (ohne Merge-Commits), je Intent zusammengefasst mit Kennung, Titel, Status und Anzahl; Commits ohne Task-Zeile `Task: I-xxxx/Tn` stehen unter „ohne Intent“, eine Kennung ohne Intent-Datei mit „Intent nicht gefunden“. Ein Klick auf eine Gruppe legt einen Prompt wie „Ergänze CHANGELOG.md um I-0011 (Feature-IDs und verschachtelte Übersicht) @file:docs/intents/I-0011-feature-ids.md:1“ ins Eingabefeld; abgeschickt wird erst mit Enter. Darunter stehen die Einträge der Datei, neueste zuerst, je mit Überschrift und Punkten; ein Klick legt einen Verweis auf die Zeile ins Eingabefeld. Gibt es noch kein `CHANGELOG.md`, sagt der Reiter das, zählt die Commits seit Beginn (höchstens die letzten 200) und schlägt beim Klick vor, die Datei anzulegen. Eine andere Datei wählt `changelog:` in `leno.yaml`. Gelesen wird nur, solange der Reiter offen ist: beim Öffnen, nach jeder Antwort und mit r. Dasselbe als Text: `leno changelog`.
+
 ### Dateien
 
 Dateien zeigt, welche Dateien im Repo gerade neu (`+`), geändert (`M`), gelöscht (`−`) oder umbenannt (`R`) sind, mit der Gesamtzahl oben; Quelle ist `leno files --json`, also `git status`. Was sich gerade geändert hat, leuchtet etwa zwei Sekunden auf.
@@ -65,6 +69,22 @@ Dateien zeigt, welche Dateien im Repo gerade neu (`+`), geändert (`M`), gelösc
 ### Worktrees
 
 Worktrees zeigt, was in jedem Worktree des Repos läuft: oben die Basis (`base_branch` aus `leno.yaml`, sonst `main`) und wie viele Worktrees aktiv, ruhend und erledigt sind, darunter je Zustand eine Gruppe. Jede Zeile nennt den Branch, wie viele Commits er vor und hinter der Basis liegt, die offenen Dateien, den letzten Commit und warum er so eingestuft ist. Aktiv heißt: offene Änderungen oder ein Commit in den letzten 24 Stunden; erledigt heißt: gemergt oder sein Intent steht auf `done`; sonst ruhend. Ein fehlender Ordner ist markiert. Ein Klick legt einen Verweis wie `@worktree:/pfad/zum/worktree` ins Eingabefeld; ein Worktree mit Leerzeichen im Ordnerpfad ist vorerst nicht klickbar, die Zeile sagt das. Fehlt die Übersicht der Objekte, bleibt der Reiter Worktrees trotzdem erreichbar. Start zählt die aktiven Worktrees als Kennzahl.
+
+### Abläufe
+
+Abläufe baut einen Auftrag an den Agenten per Klick zusammen, damit er jedes Mal denselben Kontext, dieselben Leitplanken und denselben Abschluss bekommt ([workflow-builder](../docs/features/F-0015-workflow-builder.md)). Oben steht, durch welche Schritte es geht; „weiter“ und „zurück“ führen hindurch:
+
+1. **Ablauf** wählen, z. B. „Offenes bearbeiten“ oder „Review“. Die Standard-Abläufe kommen aus dem [Leno Guide](../leno-guide/workflows/README.md); eigene des Repos unter `docs/workflows/` ersetzen einen Standard gleichen Namens und sind markiert. Ist eine eigene Vorlage fehlerhaft, steht die Meldung mit Datei und Zeile darunter.
+2. **Auswahl:** Feature, Intent oder Task aus Listen, die `leno` liefert, oder ein freier Text wie die Idee. Bei „Offenes bearbeiten“ und „Ausliefern“ sind mehrere Intents wählbar; Tasks stehen nur aus den gewählten Intents zur Wahl. Gibt es nichts zur Auswahl (z. B. keine offenen Tasks), steht dort ein Hinweis.
+3. **Art** (z. B. planen, umsetzen, prüfen), **Ausführung** (selbst oder über Subagenten) und **Abschluss** (gemeinsamer Branch für mehrere Intents, nicht der Basis- oder Entwicklungs-Branch), soweit der Ablauf diese Felder hat; sonst entfällt der Schritt.
+4. **Kontext:** vorausgewählte Skills und Dateien, abwählbar per Klick; weitere Skills aus „Skill ergänzen“, weitere Dateien per Pfad. Genannt werden nur Namen und `@Datei`, nicht der Inhalt. Ein Skill, den `leno skills` nicht findet, ist als „nicht installiert“ markiert.
+5. **Vorschau:** der ganze Prompt, wie `leno workflow render` ihn zusammensetzt, darüber Hinweise (z. B. ein nicht installierter Skill oder ein Entwicklungs-Branch aus `leno.yaml`, den es nicht gibt). Fehlt ein Pflichtfeld, steht die Meldung von `leno` da. **ins Eingabefeld** legt den Prompt ins Eingabefeld; abgeschickt wird erst, wenn du Enter drückst.
+
+Am Ende jedes Prompts hängt `leno` die Leitplanken an, die kein Ablauf ersetzen kann; bei Abläufen, die etwas umsetzen, davor den Abschluss mit eigenem Branch, Tests, Review und Pull Request bzw. `merge --no-ff` in den Entwicklungs-Branch. In einem Schritt mit Textfeld bewegen ← und → den Cursor statt den Reiter zu wechseln; 1 bis 8 wechseln weiter. Dasselbe ohne Mod: `leno workflows` und `leno workflow render` ([Befehle](../leno-guide/skills/leno-cli/SKILL.md)).
+
+### Eingang
+
+Eingang zeigt Ideen, Feedback und Fehler, die beim Arbeiten festgehalten wurden ([inbox](../docs/features/F-0013-inbox.md)): nach Status in der Reihenfolge neu, übernommen, erledigt, verworfen, je Zeile Kennung, Art, Herkunft (Mensch oder Agent), Bezug und Text, bei abgearbeiteten Einträgen das Ergebnis. Ein Klick legt einen Verweis auf den Eintrag ins Eingabefeld. Festgehalten wird mit `leno note add` ([Befehle](../leno-guide/skills/leno-cli/SKILL.md)), auch vom Agenten selbst, wenn ihn ein Leno-Skill, `leno` oder der Mod behindert; abgearbeitet mit dem Ablauf „Eingang abarbeiten“ im Reiter Abläufe. Kennt `leno` den Eingang noch nicht, sagt der Reiter, dass es zu alt ist.
 
 ### Mehrere Repos
 

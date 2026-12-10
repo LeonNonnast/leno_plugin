@@ -2,7 +2,7 @@
 id: I-0014
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Eingang für Ideen und Feedback'
-status: planned         # planned | in_progress | review | done | cancelled
+status: done            # planned | in_progress | review | done | cancelled
 feature: F-0013
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -10,31 +10,31 @@ tasks:
     title: Objekttyp Eingangseintrag mit Kennung N-xxxx, leno note add und Prüfung
     duties: [test, "file:smr/contract/README.md"]
     covers: [AC-01, AC-02, AC-03]
-    status: open
+    status: done
   - id: T2
     title: Feedback zum Plugin landet ohne Commit im Eingang des Marketplace-Repos, ohne lokalen Klon unter ~/.leno/inbox; Bezug und Text ohne Inhalte des Ausgangsrepos
     duties: [test]
     covers: [AC-04, AC-11]
-    status: open
+    status: done
   - id: T3
     title: Skill leno-guide weist den Agenten an, Behinderungen durch Skill oder leno selbst zu erfassen, Feedback zum Plugin ohne Projektinhalte
     duties: ["file:leno-guide/skills/leno-guide/SKILL.md"]
     covers: [AC-05]
-    status: open
+    status: done
   - id: T4
     title: Kennzahl „Eingang n neu“ auf der Startseite und Reiter „Eingang“ im Mod
     duties: [test]
     covers: [AC-06, AC-07, AC-10]
-    status: open
+    status: done
   - id: T5
     title: Ablauf „Eingang abarbeiten“ im Workflow-Builder mit Statuswechsel im selben Commit und Push nur mit Remote und Zustimmung
     duties: ["file:leno-guide/workflows/*", test]
     covers: [AC-08, AC-09]
-    status: open
+    status: done
   - id: T6
     title: Befehl im Skill leno-cli und Reiter in der Beschreibung von smr erklärt
     duties: ["docs:leno-guide/skills/leno-cli/SKILL.md", "docs:smr/README.md"]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
@@ -45,4 +45,4 @@ Abhängigkeit: beginnt nach [I-0013](I-0013-workflow-builder.md), weil das Abarb
 ## Offene Arbeitsfragen
 - Den Ort des Marketplace-Repos kennt `leno` erst mit der [Installation](../features/F-0004-installation.md); bis dahin eine Nutzereinstellung (Vorschlag, offen, siehe Feature).
 - Eingangseinträge als Planungsdateien der Leno-Prüfung (`inbox_dir` wie `intents_dir`) ändern die Prüfregel L1 (Vorschlag, offen; betrifft [intent-workflow](../features/F-0005-intent-workflow.md)).
-- T3 braucht die `SKILL.md` des Skills leno-guide, die es noch nicht gibt; T3 legt sie an, falls sie bis dahin fehlt.
+- T3 hat die `SKILL.md` des Skills leno-guide angelegt; `references/session-start.md` folgt weiterhin.

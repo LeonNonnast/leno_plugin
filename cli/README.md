@@ -12,7 +12,7 @@ go build -o leno ./cmd/leno
 
 Zum Benutzen `go install ./cmd/leno`; das legt `leno` nach `GOBIN`, sonst `GOPATH/bin` (meist `~/go/bin`). Liegt dieser Ordner nicht im `PATH`, findet der Mod `leno` trotzdem und sagt das; Hook und Shell brauchen ihn im `PATH`.
 
-Außerhalb eines Git-Repos (z. B. aus einem entpackten Archiv) braucht `go build` zusätzlich `-buildvcs=false`. Die Version setzt `-ldflags "-X main.version=<version>"`, sonst `dev`. Das gebaute Programm nicht einchecken.
+Außerhalb eines Git-Repos (z. B. aus einem entpackten Archiv) und in manchen Worktrees braucht `go build` bzw. `go install` zusätzlich `-buildvcs=false`. Die Version setzt `-ldflags "-X main.version=<version>"`, sonst `dev`. Das gebaute Programm nicht einchecken.
 
 Der Modulpfad `github.com/LeonNonnast/my-plugins/cli` ist vorläufig, bis das Repo auf GitHub liegt.
 
@@ -37,6 +37,8 @@ Details und Annehmen für den Reiter „Arbeit“ ([feature-tree](../docs/featur
 Den CI-Schritt (GitHub Actions, Azure Pipelines) beschreibt der Skill [leno-cli](../leno-guide/skills/leno-cli/SKILL.md#ci).
 
 Arbeiten mit Intents ([intent-workflow](../docs/features/F-0005-intent-workflow.md)): `leno intent new` legt Intent und Branch in einem Schritt an, `leno intent current` zeigt den Stand des Branches, `leno intent guard` entscheidet, ob eine Datei ohne aktiven Intent geändert werden darf. Die Agenten-Hooks des Plugins leno-guide ([hooks.json](../leno-guide/hooks/hooks.json)) rufen dafür `leno intent hook session-start` und `leno intent hook pre-write`; was geschieht, wenn `leno` fehlt, steht als offene Frage im Feature. Der Code liegt in `internal/workflow/`.
+
+Abläufe für Prompts ([workflow-builder](../docs/features/F-0015-workflow-builder.md)): `leno workflows`, `leno workflow render` und `leno skills`, Code in `internal/workflows/` und `internal/skills/` (nicht zu verwechseln mit `internal/workflow/`). Die Standard-Abläufe stehen im Leno Guide (`leno-guide/workflows/`); `leno` bettet eine Kopie unter `internal/workflows/std/` ein ([ADR-0007](../docs/adr/ADR-0007-workflow-templates.md)). Nach einer Änderung dort `go generate ./...` ausführen; `TestStdCopy` meldet eine veraltete Kopie. Die Testdaten des Mods schreibt `go test ./cmd/leno -run TestModWorkflows -self`.
 
 ## Prüfen
 

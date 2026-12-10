@@ -16,6 +16,7 @@ import (
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects/concept"
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects/feature"
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects/intent"
+	"github.com/LeonNonnast/my-plugins/cli/internal/objects/note"
 )
 
 // Format ist die Kennung des Vertrags.
@@ -102,6 +103,14 @@ func Build(ix *objects.Index) *Overview {
 	add(intent.Type, "intents", "Intents in Arbeit", "Intent in Arbeit", running)
 	add(intent.Type, "tasks", "offene Tasks", "offener Task", open)
 	add("", "findings", "Prüfmeldungen", "Prüfmeldung", len(ix.Findings))
+	// Eingang: neue Einträge (Feature inbox); der Mod zeigt „Eingang: n neu“.
+	fresh := 0
+	for _, n := range ix.OfType(note.Type) {
+		if n.Status == "neu" {
+			fresh++
+		}
+	}
+	add(note.Type, "inbox", "neue Einträge im Eingang", "neuer Eintrag im Eingang", fresh)
 	// Geänderte Dateien und aktive Worktrees hängen vom Arbeitsstand ab, nicht
 	// von den Dateien; sie ergänzt die Oberfläche aus leno files und leno
 	// worktrees (Vertrag leno.overview/1).

@@ -1,6 +1,9 @@
 package check
 
 import (
+	"sort"
+	"strings"
+
 	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
 	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
 	"github.com/LeonNonnast/my-plugins/cli/internal/pytext"
@@ -43,14 +46,34 @@ func ExemptBranch(branch string, cfg *intent.Config) string {
 }
 
 // Planning meldet, ob rel (relativ zum Repo, mit „/“) eine Planungsdatei
-// ist: Intent, Feature, ADR, TRD oder das Konzept aus leno.yaml (concept).
+// ist: Intent, Feature, ADR, TRD, Eintrag im Eingang (inbox_dir; Vorschlag,
+// offen, Feature inbox) oder das Konzept aus leno.yaml (concept).
 // Einzige Quelle dieser Menge: L1 erlaubt bei planned nur sie, die Sperre
 // gibt sie immer frei (Feature intent-workflow, AC-07).
 func Planning(rel string, cfg *intent.Config) bool {
 	return under(rel, cfg.IntentsDir) || under(rel, cfg.AdrDir) || under(rel, cfg.TrdDir) ||
-		under(rel, cfg.FeaturesDir) || rel == cfg.Concept
+		under(rel, cfg.FeaturesDir) || (cfg.InboxDir != "" && under(rel, cfg.InboxDir)) || rel == cfg.Concept
 }
 
 // ResolveBase liefert die Merge-Base von HEAD mit base_branch (lokal, sonst
 // origin/…); "" wenn es keine gibt.
 func ResolveBase(g gitx.Repo, cfg *intent.Config) string { return resolveBase(g, cfg) }
+
+// TaskIntents liefert die Intents der Task-Zeilen „Task: I-xxxx/Tn“ einer
+// Commit-Nachricht, jeden einmal und sortiert. Dieselbe Regel wie die
+// Commit-Prüfung (eigene Zeile an beliebiger Stelle, Groß- und
+// Kleinschreibung egal); der Reiter „Changelog“ ordnet Commits danach zu.
+// Die Kennung kommt groß geschrieben zurück („task: i-0001/t1“ ergibt
+// I-0001), so wie sie in den Intents steht.
+func TaskIntents(msg string) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, r := range tasksIn(CleanMessage(msg)) {
+		if id := strings.ToUpper(r.Intent); !seen[id] {
+			seen[id] = true
+			out = append(out, id)
+		}
+	}
+	sort.Strings(out)
+	return out
+}

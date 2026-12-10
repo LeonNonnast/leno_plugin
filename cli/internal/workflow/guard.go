@@ -85,7 +85,7 @@ func Guard(dir, file string) (*Decision, error) {
 		return d, nil
 	}
 	d.Reason = fmt.Sprintf("%s ändern geht erst mit einem aktiven Intent. %s", rel, st.Message)
-	d.Next = st.Next + " Planungsdateien (Intent, Feature, ADR, TRD, Konzept) sind immer frei."
+	d.Next = st.Next + " Planungsdateien (Intent, Feature, ADR, TRD, Eingang, Konzept) sind immer frei."
 	if st.Mode == "warn" {
 		d.Warn = true
 		d.Reason += " (mode: warn – die Änderung geht trotzdem durch.)"

@@ -3,7 +3,7 @@
 
 import type { ElementTable, RenderElement } from 'claude-code'
 
-import type { FilesState, Loaded, ShowState, Target, TreeNode, WorkFilter } from '../../types'
+import type { Builder, ChangelogState, FilesState, Loaded, ShowState, Target, TreeNode, WorkFilter, WorkflowsState } from '../../types'
 
 export interface TabContext {
   /** Elemente der Oberfläche, auf der gezeichnet wird. */
@@ -43,6 +43,33 @@ export interface TabContext {
   arch: { path: readonly string[]; open: (key: string) => void; back: () => void }
   /** Legt einen Verweis auf den Ordner eines Worktrees ins Eingabefeld des Chats. */
   toChatWorktree: (dir: string) => void
+  /** Was zuletzt aus `leno changelog` gelesen wurde (null, solange noch nichts da ist). */
+  changelog?: ChangelogState | null
+  /** Im Arbeitsordner der Ordner des Repos mit „/“ davor (für Pfade in Prompts), sonst leer. */
+  prefix?: string
+  /** Reiter „Abläufe“: Liste aus leno, was gewählt ist, und die Aktionen dazu. */
+  flows?: FlowsApi
+  /** Wechselt zu einem anderen Reiter (key wie in TABS), z. B. von der Kennzahl „Eingang“. */
+  openTab?: (key: string) => void
+}
+
+/** Was der Reiter „Abläufe“ lesen und tun kann. Den Prompt setzt nur leno zusammen. */
+export interface FlowsApi {
+  data: WorkflowsState
+  builder: Builder
+  /** Ablauf wählen; Felder bekommen ihre Vorauswahl. */
+  choose: (name: string) => void
+  /** Zu einem Schritt gehen; die Vorschau fragt leno nach dem Prompt. */
+  setStep: (n: number) => void
+  setValue: (field: string, value: string) => void
+  /** Wert eines Felds mit mehreren Möglichkeiten an- oder abwählen. */
+  toggleValue: (field: string, value: string) => void
+  toggleSkill: (name: string) => void
+  addSkill: (name: string) => void
+  toggleObject: (path: string) => void
+  addObject: (path: string) => void
+  /** Legt den Prompt der Vorschau ins Eingabefeld, ohne abzuschicken. */
+  fill: () => void
 }
 
 export interface Tab {

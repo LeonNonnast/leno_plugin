@@ -22,13 +22,36 @@ var (
 	DutyKinds    = []string{"adr", "trd", "docs", "file", "test", "changelog", "concept"}
 )
 
+// statusWords: Status von Intents und Tasks in Alltagssprache, dieselben
+// Wörter wie im Mod (smr/claude-mod/hooks/model.ts).
+var statusWords = map[string]string{
+	"open": "offen", "in_progress": "in Arbeit", "done": "erledigt", "cancelled": "abgebrochen",
+	"planned": "geplant", "review": "in Prüfung",
+}
+
+// StatusWord liefert einen Status in Alltagssprache; Unbekanntes bleibt.
+func StatusWord(status string) string {
+	if w, ok := statusWords[status]; ok {
+		return w
+	}
+	return status
+}
+
+// DefaultInboxDir ist der Eingang, wenn leno.yaml kein inbox_dir nennt.
+const DefaultInboxDir = "docs/inbox"
+
 // Config ist die ausgewertete leno.yaml mit Standardwerten.
 type Config struct {
 	Mode, BaseBranch                        string
 	IntentsDir, FeaturesDir, AdrDir, TrdDir string
 	Concept, Changelog                      string
-	ExemptBranches, TestPatterns            []string
-	DocsPatterns, DependencyPatterns        []string
+	// InboxDir ist der Eingang für Ideen und Feedback (inbox_dir, Standard
+	// docs/inbox; Feature inbox). Ist der Pfad ungültig, ist InboxDir leer
+	// und InboxProblem nennt den Grund; die übrige leno.yaml bleibt gültig,
+	// damit `leno validate` die Stelle mit Zeile melden kann.
+	InboxDir, InboxProblem           string
+	ExemptBranches, TestPatterns     []string
+	DocsPatterns, DependencyPatterns []string
 }
 
 // Dir liefert den Ordner für adr oder trd.
@@ -154,6 +177,15 @@ func ParseConfig(raw string) (*Config, error) {
 		Concept: rel("concept"), Changelog: rel("changelog"),
 		ExemptBranches: asList(cfg.Get("exempt_branches")), TestPatterns: asList(cfg.Get("test_patterns")),
 		DocsPatterns: asList(cfg.Get("docs_patterns")), DependencyPatterns: asList(cfg.Get("dependency_patterns")),
+	}
+	c.InboxDir = DefaultInboxDir
+	if v := cfg.Get("inbox_dir"); v != nil {
+		if p, ok := cleanRel(yamlsubset.Str(v)); ok {
+			c.InboxDir = p
+		} else {
+			c.InboxDir = ""
+			c.InboxProblem = fmt.Sprintf("inbox_dir „%s“ ist ungültig – erlaubt ist nur ein relativer Pfad innerhalb des Repos (kein absoluter Pfad, kein ..), z. B. docs/inbox.", yamlsubset.Str(v))
+		}
 	}
 	if len(bad) > 0 {
 		return nil, fmt.Errorf("leno.yaml: ungültiger Pfad bei %s – erlaubt sind nur relative Pfade innerhalb des Repos, z. B. docs/intents.",

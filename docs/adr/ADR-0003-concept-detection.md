@@ -1,6 +1,6 @@
 # ADR-0003 – Erkennung eines Konzepts
 
-Entscheidungsstatus: vorgeschlagen · Datum: 2026-12-10
+Entscheidungsstatus: angenommen · Datum: 2026-12-10
 
 Änderung im Vorschlag: Der Dateiname wird exakt geprüft (`CONCEPT.md`, Groß- und Kleinschreibung zählen), und das Zusammenwirken der drei Quellen ist klargestellt.
 

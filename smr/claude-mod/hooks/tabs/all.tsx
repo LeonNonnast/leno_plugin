@@ -5,6 +5,7 @@
 import type { ElementTable, RenderElement } from 'claude-code'
 
 import type { WorkspaceInfo } from '../../types'
+import { INBOX_KPI, inboxKpiText } from '../inbox'
 import { kpiLabel } from '../model'
 import { ALL_HINT, SEARCH_FROM, kpiLine, missingNote, repoOptions, sumTitle, worktreeNote } from '../workspace'
 
@@ -37,11 +38,15 @@ export function allRepos(ui: ElementTable, info: WorkspaceInfo, tab: string, cho
     <Box flexDirection="column">
       <Text dimColor>{sumTitle(info)}</Text>
       <Box flexDirection="row" gap={2} flexWrap="wrap" marginBottom={1}>
-        {info.kpis.map(k => (
-          <Text key={`kpi-${k.key}`}>
-            <Text bold>{String(k.value)}</Text> {kpiLabel(k)}
-          </Text>
-        ))}
+        {info.kpis.map(k =>
+          k.key === INBOX_KPI ? (
+            <Text key={`kpi-${k.key}`}>{inboxKpiText(k.value)}</Text>
+          ) : (
+            <Text key={`kpi-${k.key}`}>
+              <Text bold>{String(k.value)}</Text> {kpiLabel(k)}
+            </Text>
+          ),
+        )}
       </Box>
       {note ? (
         <Text key="missing" color="warning" wrap="wrap">

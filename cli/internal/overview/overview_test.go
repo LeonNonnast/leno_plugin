@@ -87,7 +87,7 @@ func TestKpisAndOrder(t *testing.T) {
 		kpis = append(kpis, k.Key+"="+itoa(k.Value))
 	}
 	// Dateien und Worktrees fehlen, bis es ihre Quelle gibt (kein 0).
-	if got := strings.Join(kpis, " "); got != "concepts=4 features=4 criteria_done=2 criteria=6 decisions=1 intents=1 tasks=2 findings=36" {
+	if got := strings.Join(kpis, " "); got != "concepts=4 features=4 criteria_done=2 criteria=6 decisions=1 intents=1 tasks=2 findings=48 inbox=1" {
 		t.Errorf("Kennzahlen: %s", got)
 	}
 	var order []string

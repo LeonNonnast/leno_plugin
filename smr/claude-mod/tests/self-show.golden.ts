@@ -10,7 +10,7 @@ export const SELF_SHOW: Record<string, unknown> = {
     "title": "Erkennung eines Konzepts",
     "path": "docs/adr/ADR-0003-concept-detection.md",
     "line": 1,
-    "status": "vorgeschlagen",
+    "status": "angenommen",
     "sections": [
       {
         "name": "Entscheidungsfrage und Kontext",

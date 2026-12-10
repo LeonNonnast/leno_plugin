@@ -138,6 +138,26 @@ export type ShowState = { details?: ShowDetails; isLoading?: boolean; isMissing?
 /** Inhalt des Reiters „Arbeit“. */
 export type Work = { tree: TreeNode[] }
 
+/** Ein Eintrag im Reiter „Eingang“ (Feature inbox), aufbereitet aus einem Objekt vom Typ `note`. */
+export type InboxRow = {
+  key: string
+  /** Kennung, z. B. N-0003. */
+  id: string
+  /** Art, Herkunft und Bezug in Alltagssprache, z. B. „Feedback · Agent · zu leno validate“. */
+  head: string
+  /** Text des Eintrags auf einer Zeile. */
+  text: string
+  /** Ergebnis bzw. Grund fürs Verwerfen; leer bei neuen Einträgen. */
+  result: string
+  target?: Target
+}
+
+/** Einträge eines Status, neue zuerst. */
+export type InboxGroup = { key: string; title: string; rows: InboxRow[] }
+
+/** Inhalt des Reiters „Eingang“; `isKnown` ist false, wenn leno den Eingang noch nicht ausliest. */
+export type Inbox = { isKnown: boolean; fresh: number; groups: InboxGroup[] }
+
 /** Ein Worktree aus `leno worktrees --json` (Vertrag leno.worktrees/1), geprüft. */
 export type Worktree = {
   /** Absoluter Ordner; leer, wenn er als Klickziel unzulässig ist. */
@@ -210,6 +230,8 @@ export type Loaded = {
   view?: View
   start?: StartPage
   work?: Work
+  /** Reiter „Eingang“: Einträge nach Status. */
+  inbox?: Inbox
   problem?: string
   worktrees?: Worktrees
 }
@@ -244,6 +266,109 @@ export type FilesState = {
   flash: string[]
 }
 
+/** Ein Punkt eines Changelog-Eintrags. */
+export type ChangelogItem = { key: string; text: string; section: string; target?: Target }
+
+/** Ein Eintrag des Changelogs (`##`-Abschnitt), neueste oben. */
+export type ChangelogEntry = { key: string; title: string; items: ChangelogItem[]; target?: Target }
+
+/** Ein Commit mit Kennung und erster Zeile. */
+export type ChangelogCommit = { hash: string; subject: string }
+
+/** Commits eines Intents, die noch nicht im Changelog stehen; `intent` leer heißt „ohne Intent“. */
+export type ChangelogGroup = {
+  key: string
+  intent: string
+  title: string
+  /** false: Den Intent gibt es nicht (mehr). */
+  isKnown: boolean
+  status: string
+  count: number
+  commits: ChangelogCommit[]
+  /** Intent-Datei als Verweis im Prompt. */
+  target?: Target
+}
+
+/** Was `leno changelog --json` geliefert hat (Vertrag leno.changelog/1). */
+export type ChangelogData = {
+  /** Changelog-Datei relativ zum Repo. */
+  path: string
+  exists: boolean
+  since: ChangelogCommit | null
+  count: number
+  isLimited: boolean
+  groups: ChangelogGroup[]
+  notes: string[]
+  entries: ChangelogEntry[]
+  findings: { key: string; text: string; target?: Target }[]
+}
+
+/** Was der Reiter „Changelog“ zuletzt gelesen hat; beides, wenn ein späteres Lesen fehlschlug. */
+export type ChangelogState = { data?: ChangelogData; problem?: string }
+
+/** Ein Feld eines Ablaufs aus `leno workflows --json` (leno.workflows/1), geprüft. */
+export type WorkflowField = {
+  name: string
+  label: string
+  kind: 'line' | 'text' | 'choice' | 'feature' | 'intent' | 'task' | 'note' | 'execution' | 'branch'
+  /** Schritt im Reiter „Abläufe“. */
+  step: 'select' | 'kind' | 'execution' | 'finish'
+  isRequired: boolean
+  isMultiple: boolean
+  default: string
+  /** Möglichkeiten (choice, execution, Auswahl aus leno). */
+  options: { value: string; label: string }[]
+  /** Warum eine Auswahl aus leno leer ist (z. B. keine offenen Tasks). */
+  hint: string
+}
+
+/** Ein Ablauf des Workflow-Builders. */
+export type Workflow = {
+  name: string
+  title: string
+  description: string
+  /** Repo-eigener Ablauf (sonst aus dem Leno Guide). */
+  isOwn: boolean
+  path: string
+  /** Setzt etwas um: Abschluss-Standard im Prompt. */
+  isImplementing: boolean
+  fields: WorkflowField[]
+  skills: string[]
+  objects: string[]
+}
+
+/** Ein verfügbarer Skill aus `leno skills --json`. */
+export type SkillInfo = { name: string; description: string; from: string }
+
+/** Reiter „Abläufe“: die Liste aus leno oder der Grund, warum es keine gibt. */
+export type WorkflowsState = {
+  list?: Workflow[]
+  skills?: SkillInfo[]
+  /** Prüfmeldungen zu repo-eigenen Abläufen, mit Datei und Zeile. */
+  findings: string[]
+  problem?: string
+}
+
+/** Ein Skill oder eine Datei im Kontext, an- oder abgewählt. */
+export type Pick = { name: string; isOn: boolean }
+
+/** Vorschau: der Prompt aus `leno workflow render` mit Hinweisen, oder die Meldung von leno. */
+/** Vorschau; `request` kennzeichnet den Lauf von `leno workflow render`, der sie füllen darf. */
+export type Preview = { prompt?: string; notes: string[]; problem?: string; isLoading?: boolean; request?: number }
+
+/** Was im Reiter „Abläufe“ gerade gewählt ist. */
+export type Builder = {
+  /** Name des Ablaufs; leer, solange keiner gewählt ist. */
+  name: string
+  /** Schritt (Index in den Schritten des Ablaufs). */
+  step: number
+  values: Record<string, string>
+  /** Kontext; null heißt: wie der Ablauf ihn vorauswählt. */
+  skills: Pick[] | null
+  objects: Pick[] | null
+  preview?: Preview
+}
+
 declare module 'claude-code' {
   interface PluginState {
     'project-overview': {
@@ -251,6 +376,7 @@ declare module 'claude-code' {
       files: Shaped<FilesState | null>
       place: Shaped<Place | null>
       workspace: Shaped<WorkspaceState | null>
+      changelog: Shaped<ChangelogState | null>
       /** Gewähltes Repo (Ordner) im Arbeitsordner; leer heißt „alle“. */
       repo: string
       /** Suche über der Auswahl der Repos. */
@@ -265,6 +391,9 @@ declare module 'claude-code' {
       filter: WorkFilter
       /** Details aus `leno show` je Kennung; gelten bis zum nächsten Neuladen. */
       details: Shaped<Record<string, ShowState>>
+      /** Reiter „Abläufe“: Liste aus leno und was gerade gewählt ist. */
+      workflows: Shaped<WorkflowsState | null>
+      builder: Shaped<Builder>
     }
   }
 }

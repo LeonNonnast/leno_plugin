@@ -18,7 +18,7 @@ Als jemand, der beim Arbeiten eine Idee hat oder merkt, dass etwas hakt, halte i
 - **Status:** `neu`, `übernommen`, `erledigt` oder `verworfen`,
 - Datum, Text und später das **Ergebnis** (Verweis auf Feature, Intent oder Commit bzw. Grund fürs Verwerfen).
 
-Der Slug im Dateinamen entsteht aus dem Text: Kleinbuchstaben `a-z`, Ziffern und Bindestriche, Umlaute umschrieben (`ä` → `ae`), alles andere wird zum Bindestrich, höchstens 40 Zeichen (Vorschlag, offen); bleibt nichts übrig, heißt er `eintrag`. `inbox_dir` muss ein Pfad relativ zum Stamm des Repos sein und darf ihn nicht verlassen (kein absoluter Pfad, kein `..`); sonst meldet `leno validate` einen Fehler, und `leno note add` legt nichts an.
+Der Slug im Dateinamen entsteht aus dem Text: Kleinbuchstaben `a-z`, Ziffern und Bindestriche, Umlaute umschrieben (`ä` → `ae`), alles andere wird zum Bindestrich, höchstens 40 Zeichen (Vorschlag, offen); bleibt nichts übrig, heißt er `eintrag`. `inbox_dir` muss ein Pfad relativ zum Stamm des Repos sein und darf ihn nicht verlassen (kein absoluter Pfad, kein `..`); sonst meldet `leno validate` einen Fehler, und `leno note add` legt nichts an. Zeigt der Eingang über einen Link aus dem Repo hinaus, legt `leno note add` ebenfalls nichts an.
 
 ### Objekttyp Eingangseintrag (`note`)
 Nach [object-model](F-0007-object-model.md) und [add-object-type](../../.agents/skills/add-object-type/SKILL.md):
@@ -32,14 +32,14 @@ Nach [object-model](F-0007-object-model.md) und [add-object-type](../../.agents/
 Eingangseinträge zählen für die Leno-Prüfung wie Intents als Planungsdateien, damit man sie auch auf einem Branch mit Intent `planned` committen kann (Vorschlag, offen).
 
 ### Feedback zum Plugin
-Bezieht sich ein Eintrag auf Leno selbst – einen Skill des Leno Guide, `leno` oder den Mod –, schreibt `leno` ihn nicht ins aktuelle Repo, sondern in den Eingang des Marketplace-Repos. Den Ort kennt `leno` aus der Installation ([installation](F-0004-installation.md)) oder aus `marketplace:` in `leno.yaml` (Vorschlag, offen). Gibt es keinen lokalen Klon, landet der Eintrag unter `~/.leno/inbox/`. Die Meldung nennt immer, wohin geschrieben wurde.
+Bezieht sich ein Eintrag auf Leno selbst – einen Skill des Leno Guide, `leno` oder den Mod –, schreibt `leno` ihn nicht ins aktuelle Repo, sondern in den Eingang des Marketplace-Repos. Den Ort kennt `leno` aus `marketplace:` in der Nutzereinstellung `~/.leno/config.yaml` (Vorschlag, offen; später aus der [Installation](F-0004-installation.md), siehe offene Fachfragen). Gibt es keinen lokalen Klon, landet der Eintrag unter `~/.leno/inbox/`. Die Meldung nennt immer, wohin geschrieben wurde.
 
 `leno note add` schreibt in einem anderen Repo als dem aktuellen nur die Datei und committet dort nie. Committet wird der Eintrag erst beim Abarbeiten im Marketplace-Repo selbst, mit dessen Git-Identität; die Identität des Ausgangsrepos (z. B. eine repo-lokale geschäftliche Adresse) gelangt so nie in das Marketplace-Repo.
 
 Feedback zum Plugin beschreibt nur das Verhalten des Plugins, nie Inhalte des Projekts, in dem es auftrat; so gelangen keine Kunden- oder Geschäftsdaten in das private Marketplace-Repo. Durchgesetzt wird das so:
 
 - **Bezug** ist bei Feedback zum Plugin nur ein Skill-Name, ein `leno`-Befehl oder `mod`, nie ein Pfad oder eine Kennung des Ausgangsrepos.
-- **Text:** Enthält er den Pfad, den Ordnernamen oder den Namen des Remotes des Ausgangsrepos, legt `leno note add` nichts an und nennt die Stelle; der Text wird dann neu und allgemein formuliert (Vorschlag, offen).
+- **Text und Bezug:** Nennen sie den Pfad oder Ordnernamen des Ausgangsrepos, aus einem Remote die Adresse, einen eigenen Host, Eigentümer bzw. Organisation, Projekt oder Namen des Repos, einen Pfad, den es im Ausgangsrepo gibt, oder den Namen einer Datei, die Git dort verfolgt, legt `leno note add` nichts an und nennt die Stelle; der Text wird dann neu und allgemein formuliert. Verglichen wird ohne Rücksicht auf Groß- und Kleinschreibung, Umlaute und Trennzeichen (`Geheim_Repo` = `geheim-repo`). Pfade, die Leno selbst anlegt (`docs/inbox`, `leno.yaml` …), und bekannte Git-Hosts (`github.com` …) zählen nicht. Das ist eine Annäherung, keine vollständige Erkennung: Ein Kundenname, der weder im Ordner noch im Remote steht, oder ein umschriebener Inhalt kommt durch; dafür gilt die Anweisung im Skill (Vorschlag, offen).
 - Der Skill leno-guide weist den Agenten an, Feedback zum Plugin ohne Dateinamen, Pfade, Kunden- oder Projektnamen und ohne Auszüge aus dem Projekt zu formulieren.
 
 ### Der Agent erfasst selbst
@@ -64,14 +64,14 @@ Nicht dazu gehören: Einträge aus fremden Systemen (Issues, E-Mails), Abstimmen
 - AC-01: `leno note add --kind idee|feedback|fehler --about <ziel> "Text"` legt `docs/inbox/N-xxxx-<slug>.md` mit Kennung, Art, Herkunft Mensch, Bezug, Status „neu“, Datum und Text an und nennt den Pfad.
 - AC-02: Mit `--from agent` steht als Herkunft der Agent.
 - AC-03: `leno validate` meldet unbekannte Art oder Status, fehlenden Bezug, einen übernommenen oder erledigten Eintrag ohne Ergebnis, einen verworfenen Eintrag ohne Grund und ein `inbox_dir` außerhalb des Repos, jeweils mit Datei und Zeile; der Slug im Dateinamen besteht nur aus `a-z`, Ziffern und Bindestrichen.
-- AC-04: Bezieht sich ein Eintrag auf einen Skill, `leno` oder den Mod, schreibt `leno` ihn in den Eingang des Marketplace-Repos (Ort aus Installation oder `leno.yaml`), ohne lokalen Klon nach `~/.leno/inbox/`; die Meldung nennt den Ort.
+- AC-04: Bezieht sich ein Eintrag auf einen Skill, `leno` oder den Mod, schreibt `leno` ihn in den Eingang des Marketplace-Repos (Ort aus `marketplace:` in `~/.leno/config.yaml`, Vorschlag, offen), ohne lokalen Klon nach `~/.leno/inbox/`; die Meldung nennt den Ort.
 - AC-05: Der Skill leno-guide weist den Agenten an, Behinderungen durch einen Skill oder `leno` selbst mit `--from agent` zu erfassen und in seiner Abschlussmeldung zu nennen.
 - AC-06: Die Startseite zeigt die Kennzahl „Eingang: n neu“; ein Klick darauf öffnet den Reiter „Eingang“.
 - AC-07: Der Reiter „Eingang“ zeigt alle Einträge nach Status, neue zuerst, je mit Art, Herkunft, Bezug und Text; ein Klick legt einen Verweis ins Eingabefeld.
 - AC-08: Im Workflow-Builder gibt es den Ablauf „Eingang abarbeiten“: je Eintrag Feature oder Intent anlegen, direkt korrigieren mit dem Standard-Abschluss oder verwerfen; danach steht der Status mit Ergebnis im Eintrag, bei einer Korrektur im selben Commit.
 - AC-09: Gepusht wird nur, wenn es einen Remote gibt und der Mensch zugestimmt hat; sonst bleibt es beim lokalen Commit, und die Abschlussmeldung sagt das.
 - AC-10: `leno objects --json` liefert Eingangseinträge als Typ `note`; die Tests des Mods zeigen Kennzahl und Reiter aus der echten Ausgabe von `leno` für dieses Repo.
-- AC-11: Feedback zum Plugin aus einem anderen Repo: `leno note add` schreibt im Marketplace-Repo bzw. unter `~/.leno/inbox/` nur die Datei und committet dort nicht; als Bezug nimmt es nur einen Skill, einen `leno`-Befehl oder den Mod an, und einen Text mit Pfad, Ordnernamen oder Remote des Ausgangsrepos lehnt es mit Hinweis auf die Stelle ab (Vorschlag, offen).
+- AC-11: Feedback zum Plugin aus einem anderen Repo: `leno note add` schreibt im Marketplace-Repo bzw. unter `~/.leno/inbox/` nur die Datei und committet dort nicht; als Bezug nimmt es nur einen Skill, einen `leno`-Befehl oder den Mod an, und einen Text mit Pfad, Ordnernamen, Remote (Adresse, Eigentümer, Name) oder einem Pfad bzw. Dateinamen des Ausgangsrepos lehnt es mit Hinweis auf die Stelle ab, auch in anderer Schreibweise (Vorschlag, offen).
 
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |
@@ -81,7 +81,9 @@ Nicht dazu gehören: Einträge aus fremden Systemen (Issues, E-Mails), Abstimmen
 | Derselbe Text wird zweimal erfasst | zwei Einträge; abgeglichen wird beim Abarbeiten |
 | Bezug nennt etwas, das es nicht gibt | Eintrag entsteht; `leno validate` gibt einen Hinweis |
 | Eintrag aus einem geschäftlichen Repo zum Plugin | landet im Marketplace-Repo als Datei ohne Commit; enthält nur das Verhalten des Plugins, keine Projektinhalte |
-| Eintrag zum Plugin aus einem geschäftlichen Repo nennt im Bezug oder Text einen Pfad, den Ordner- oder Kundennamen des Ausgangsrepos | `leno note add` legt nichts an und nennt die Stelle (Vorschlag, offen) |
+| Eintrag zum Plugin aus einem geschäftlichen Repo nennt im Bezug oder Text einen Pfad, den Ordnernamen oder den Kundennamen, soweit er im Ordner oder Remote steht | `leno note add` legt nichts an und nennt die Stelle (Vorschlag, offen); ein Kundenname, der nirgends im Repo steht, wird nicht erkannt |
+| `inbox_dir` oder `docs/inbox` ist ein Link aus dem Repo hinaus | `leno note add` legt nichts an |
+| Zwei `leno note add` gleichzeitig (z. B. parallele Agenten) | verschiedene Kennungen |
 | Text ergibt keinen Slug (nur Sonderzeichen) oder ist sehr lang | Slug `eintrag` bzw. auf 40 Zeichen gekürzt; die Kennung hält den Namen eindeutig |
 | `inbox_dir` ist absolut oder enthält `..` | `leno validate` meldet einen Fehler; `leno note add` legt nichts an |
 | Kein Remote | Abarbeiten endet mit lokalem Commit bzw. `merge --no-ff`; kein Push |
@@ -90,6 +92,6 @@ Nicht dazu gehören: Einträge aus fremden Systemen (Issues, E-Mails), Abstimmen
 
 ## Verweise und offene Fachfragen
 - Arbeitsstand: [I-0014](../intents/I-0014-inbox.md); baut auf [workflow-builder](F-0015-workflow-builder.md) (Ablauf „Eingang abarbeiten“) und [feature-ids](F-0012-feature-ids.md) (Kennung) auf.
-- Offen: Woher kennt `leno` den Ort des Marketplace-Repos, solange es die Installation ([installation](F-0004-installation.md)) noch nicht gibt? Vorschlag: `marketplace:` in `~/.leno/config.yaml`, sonst `~/.leno/inbox/`.
-- Offen: Wie gelangen Einträge aus `~/.leno/inbox/` später ins Marketplace-Repo? Vorschlag: der Ablauf „Eingang abarbeiten“ bietet an, sie zu übernehmen.
+- Offen: Den Ort des Marketplace-Repos aus der [Installation](F-0004-installation.md) lesen statt aus `~/.leno/config.yaml`: Eintrag [N-0001](../inbox/N-0001-den-ort-des-marketplace-repos-fuer.md) im Eingang.
+- Beantwortet: Einträge aus `~/.leno/inbox/` übernimmt der Ablauf [Eingang abarbeiten](../../leno-guide/workflows/inbox.md) (Schritt 1) mit neuer Kennung ins Marketplace-Repo (Vorschlag, offen).
 - Offen: Heißen Art und Status im Kopf deutsch (`idee`, `neu`) wie in der Befehlszeile? Vorschlag: ja, wie im Befehl.

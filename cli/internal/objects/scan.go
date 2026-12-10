@@ -423,7 +423,15 @@ func Scan(root string) *Index {
 		}
 		rels, fs := a.Link(ix)
 		ix.Relations = append(ix.Relations, rels...)
-		ix.Findings = append(ix.Findings, fs...)
+		// Eine Meldung zu einer Datei, die keinem Typ zugeordnet ist (z. B.
+		// CHANGELOG.md, deren Einträge der Adapter selbst findet), folgt beim
+		// Filter dem Typ, der sie gefunden hat.
+		for _, f := range fs {
+			if len(ix.claimed[f.Path]) == 0 {
+				f.typ = a.Type
+			}
+			ix.Findings = append(ix.Findings, f)
+		}
 	}
 	for _, a := range readable {
 		if a.Derive != nil {
@@ -485,8 +493,8 @@ func configTargets(ctx *Context, readable []*Adapter) []Finding {
 			p := ConfigPath(ctx.Config, k)
 			if _, err := os.Stat(filepath.Join(ctx.Root, filepath.FromSlash(p))); err != nil {
 				kind := Error
-				if strings.HasSuffix(k, "_dir") || k == "concept" {
-					kind = Hint // noch nicht angelegt; Konzept mit leno new concept
+				if strings.HasSuffix(k, "_dir") || k == "concept" || k == "changelog" {
+					kind = Hint // noch nicht angelegt; Konzept mit leno new concept, Changelog mit dem ersten Eintrag
 				}
 				out = append(out, Finding{Path: "leno.yaml", Line: line, Kind: kind,
 					Message: fmt.Sprintf("%s verweist auf „%s“, das es im Repo nicht gibt.", k, p)})

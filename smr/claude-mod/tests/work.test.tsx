@@ -145,6 +145,10 @@ export const find = (ns: TreeNode[], key: string): TreeNode | undefined => {
 }
 const allKeys = (ns: TreeNode[]): string[] => ns.flatMap(n => [n.key, ...allKeys(n.children)])
 
+/** Status eines Objekts in der echten Ausgabe für dieses Repo; die Tests hängen so nicht am Stand der Arbeit. */
+const selfStatus = (id: string): string =>
+  String((SELF.objects as unknown as { objects: { id?: string; status?: string }[] }).objects.find(o => o.id === id)?.status ?? '')
+
 // ── Modell ────────────────────────────────────────────────────────────────────
 
 test('Modell: Balken je Feature – abgedeckt von gesamt, unbekannt, keine Kriterien', () => {
@@ -325,21 +329,25 @@ test('Modell: Baum aus der echten Ausgabe von leno für dieses Repo (AC-14)', ()
     expect(groups).toEqual([CRITERIA, QUESTIONS, TASKS].filter(g => groups.includes(g)))
     expect(f.children.every(c => c.children.length > 0)).toBe(true)
   }
-  // Diese Arbeit: F-0016 mit I-0015 unter „Tasks“, offen, weil I-0015 läuft.
+  // F-0016 mit I-0015 unter „Tasks“; offen, solange I-0015 läuft (in Arbeit oder in Prüfung).
   const tree16 = find(tree, 'tree:feature:F-0016')!
   expect(tree16.text).toBe('F-0016 Arbeit als Baum je Feature')
   expect(find(tree, 'tree:feature:F-0016/tasks/intent:I-0015')?.children.length).toBeGreaterThan(1)
-  expect(tree16.isOpenAtStart).toBe(true)
+  expect(tree16.isOpenAtStart).toBe(['in_progress', 'review'].includes(selfStatus('I-0015')))
   // F-0016 hat Kriterien und offene Fragen aus der Datei.
   expect(find(tree, 'tree:feature:F-0016/criteria')!.children.length).toBe(14)
   expect(find(tree, 'tree:feature:F-0016/questions')!.children.some(n => n.kind === 'question' && /^Offen:/.test(n.text))).toBe(true)
   // I-0011 setzt F-0012 um und deckt Kriterien von F-0014 ab: dort mit Hinweis.
   expect(find(tree, 'tree:feature:F-0012/tasks/intent:I-0011')?.note).not.toMatch(COVERS_ONLY)
   expect(find(tree, 'tree:feature:F-0014/tasks/intent:I-0011')?.note).toMatch(COVERS_ONLY)
-  // ADR-0003 ist vorgeschlagen und steht bei jedem Feature, das darauf verweist, mit „annehmen“.
-  const adr3 = allKeys(tree).filter(k => k.endsWith('/adr:ADR-0003'))
-  expect(adr3.length).toBeGreaterThan(1)
-  expect(adr3.every(k => find(tree, k)!.accept === 'ADR-0003')).toBe(true)
+  // ADR-0003 steht bei jedem Feature, das darauf verweist; „annehmen“ trägt eine Entscheidung genau dann, wenn sie vorgeschlagen ist.
+  expect(allKeys(tree).filter(k => k.endsWith('/adr:ADR-0003')).length).toBeGreaterThan(1)
+  const adrKeys = allKeys(tree).filter(k => /\/adr:ADR-\d{4}$/.test(k))
+  expect(adrKeys.length).toBeGreaterThan(0)
+  for (const k of adrKeys) {
+    const id = k.slice(k.lastIndexOf(':') + 1)
+    expect(find(tree, k)!.accept).toBe(selfStatus(id) === 'vorgeschlagen' ? id : undefined)
+  }
   // Jeder Schlüssel ist einmalig, auch bei geteilten Entscheidungen und Intents.
   const keys = allKeys(tree)
   expect(keys.filter((k, n) => keys.indexOf(k) !== n)).toEqual([])
@@ -439,7 +447,13 @@ test('Reiter Arbeit zeigt den Baum aus der echten Ausgabe für dieses Repo (AC-1
   const ui = await openWork($)
   await ui.press({ key: 'filter' }) // „Alle“: auch Erledigtes
   const tree = treeOf(parseOverview(JSON.stringify(SELF)).objects!)
+  // Auf- oder zugeklappt wie im Modell, je nach Stand des Repos.
+  const sign = (key: string) => (find(tree, key)!.isOpenAtStart ? '▾' : '▸')
+  expect((await ui.find({ key: 'toggle-tree:feature:F-0016' }))?.text).toBe(sign('tree:feature:F-0016'))
+  if (find(tree, 'tree:feature:F-0016')!.isOpenAtStart) await ui.press({ key: 'toggle-tree:feature:F-0016' })
+  await ui.press({ key: 'toggle-tree:feature:F-0016' })
   expect((await ui.find({ key: 'toggle-tree:feature:F-0016' }))?.text).toBe('▾')
+  if (!find(tree, 'tree:feature:F-0016/tasks')!.isOpenAtStart) await ui.press({ key: 'toggle-tree:feature:F-0016/tasks' })
   expect((await ui.find({ key: 'toggle-tree:feature:F-0016/tasks' }))?.text).toBe('▾')
   expect(await ui.find({ key: 'row-tree:feature:F-0016/tasks/intent:I-0015' })).toBeDefined()
   // Alles aufklappen: keine zwei Zeilen mit demselben Schlüssel (geteilte Entscheidungen und Intents).
@@ -529,8 +543,9 @@ test('Modell: Filter auf der echten Ausgabe – unter „Offen“ nichts Erledig
   // Ein Feature ohne Offenes fehlt unter „Offen“.
   const closed = tree.filter(n => n.kind === 'feature' && n.isDone).map(n => n.key)
   expect(open.filter(n => closed.includes(n.key))).toEqual([])
-  // Diese Arbeit bleibt sichtbar.
-  expect(find(open, 'tree:feature:F-0016/tasks/intent:I-0015')).toBeDefined()
+  // Laufende Arbeit bleibt sichtbar: jeder Intent, der nicht erledigt oder abgebrochen ist.
+  const running = allKeys(tree).filter(k => /\/intent:I-\d{4}$/.test(k) && !['done', 'cancelled'].includes(selfStatus(k.slice(k.lastIndexOf(':') + 1))))
+  for (const k of running) expect(find(open, k)).toBeDefined()
 })
 
 test('Filter: beim Öffnen „Offen“, Taste f schaltet auf „Alle“ und zurück; der Reiter zeigt, welcher gilt', async ($, on) => {

@@ -50,7 +50,13 @@
       "key": "findings",
       "label": "Prüfmeldungen",
       "labelOne": "Prüfmeldung",
-      "value": 42
+      "value": 54
+    },
+    {
+      "key": "inbox",
+      "label": "neue Einträge im Eingang",
+      "labelOne": "neuer Eintrag im Eingang",
+      "value": 1
     }
   ],
   "missing": [],
@@ -107,7 +113,13 @@
           "key": "findings",
           "label": "Prüfmeldungen",
           "labelOne": "Prüfmeldung",
-          "value": 36
+          "value": 48
+        },
+        {
+          "key": "inbox",
+          "label": "neue Einträge im Eingang",
+          "labelOne": "neuer Eintrag im Eingang",
+          "value": 1
         }
       ]
     },
@@ -164,6 +176,12 @@
           "label": "Prüfmeldungen",
           "labelOne": "Prüfmeldung",
           "value": 6
+        },
+        {
+          "key": "inbox",
+          "label": "neue Einträge im Eingang",
+          "labelOne": "neuer Eintrag im Eingang",
+          "value": 0
         }
       ]
     }

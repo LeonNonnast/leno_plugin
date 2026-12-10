@@ -52,6 +52,25 @@ function overview(repo: string) {
   return JSON.stringify({ format: 'leno.overview/1', kpis: [kpi('decisions', 'offene Entscheidungen', 1, 'offene Entscheidung')], concepts: [], objects })
 }
 
+/** Ausgabe von `leno changelog --json` eines Repos: ein Eintrag, ein Intent mit Commits, die fehlen. */
+const changelog = (repo: string) =>
+  JSON.stringify({
+    format: 'leno.changelog/1',
+    path: 'CHANGELOG.md',
+    exists: true,
+    entries: [{ type: 'changelog', id: '1.0', title: `1.0 ${repo}`, path: 'CHANGELOG.md', line: 3, items: [{ text: `Anfang ${repo}`, line: 4, section: '', intents: [] }], intents: [] }],
+    pending: {
+      since: { hash: 'abcdef0123456789abcdef0123456789abcdef01', subject: 'docs: Changelog' },
+      count: 2,
+      limit: 200,
+      isLimited: false,
+      isShallow: false,
+      groups: [{ intent: 'I-0001', title: `Arbeit ${repo}`, path: 'docs/intents/I-0001.md', line: 1, status: 'in_progress', isKnown: true, count: 2, commits: [{ hash: '1111111111111111111111111111111111111111', subject: `feat: ${repo}` }] }],
+      notes: [],
+    },
+    findings: [],
+  })
+
 const files = (path: string) => JSON.stringify({ format: 'leno.files/1', isRepo: true, count: 1, files: [{ path, change: 'modified' }] })
 
 const PANE = {
@@ -71,6 +90,8 @@ type Opts = {
   isRepo?: boolean
   /** Übersicht eines Repos, je Ordner; Standard: overview(<ordner>). */
   overview?: (cwd: string) => Promise<Answer> | Answer
+  /** Antwort auf `leno changelog --json`, je Ordner; fehlt: leno ohne Antwort. */
+  changelog?: (cwd: string) => Promise<Answer> | Answer
 }
 
 /** Engine-Ersatz: Sitzung in /ws; leno antwortet je Ordner (cwd) anders. */
@@ -103,6 +124,7 @@ function engine(on: On, opts: Opts) {
     const name = cwd.split('/').pop() ?? ''
     if (e.argv[1] === 'overview') return res(opts.overview ? await opts.overview(cwd) : { exitCode: 0, stdout: overview(name) })
     if (e.argv[1] === 'files') return res({ exitCode: 0, stdout: files(`${name}.md`) })
+    if (e.argv[1] === 'changelog' && opts.changelog) return res(await opts.changelog(cwd))
     return { deny: 'spawn leno ENOENT' } // worktrees: hier nicht geprüft
   })
   on('prompt.read', () => ({ value: { text: box.text, cursor: box.text.length } }))
@@ -391,5 +413,107 @@ test('leno kennt „--workspace“ noch nicht: Hinweis, Übersicht des Ordners w
   expect(await ui.find({ key: 'repo' })).toBeUndefined()
   expect(await ui.find({ type: 'Text', text: /leno overview --workspace/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /Entscheidung ws/ })).toBeDefined()
+  await ui.unmount()
+})
+
+// ── Reiter Changelog im Arbeitsordner ─────────────────────────────────────────
+
+test('Arbeitsordner: Changelog bei „alle“ nur ein Hinweis; ein verspätetes Ergebnis des vorigen Repos wird verworfen, parallele Anfragen werden ein Lauf', async ($, on) => {
+  const gates: Record<string, () => void> = {}
+  const waiting: Record<string, Promise<void>> = {
+    alpha: new Promise<void>(r => (gates.alpha = r)),
+    beta: new Promise<void>(r => (gates.beta = r)),
+  }
+  const settle = () => new Promise(r => setTimeout(r, 30))
+  const { runs, fills } = engine(on, {
+    workspace: { exitCode: 0, stdout: workspace(TWO) },
+    changelog: async cwd => {
+      const name = cwd.split('/').pop()!
+      await waiting[name]
+      return { exitCode: 0, stdout: changelog(name) }
+    },
+  })
+  const changelogRuns = () => runs.filter(r => r.endsWith('leno changelog --json'))
+  await open($)
+  let ui = await mount($)
+  // „alle“: der Reiter sagt, dass er ein Repo braucht; leno läuft nicht im Arbeitsordner.
+  await ui.press({ key: 'tab-changelog' })
+  await settle()
+  await ui.unmount()
+  ui = await mount($)
+  expect(await ui.find({ type: 'Text', text: ALL_HINT })).toBeDefined()
+  expect(changelogRuns()).toEqual([])
+
+  // alpha wählen: der Lauf für alpha hängt.
+  await ui.select({ key: 'repo', value: 'alpha' })
+  await settle()
+  expect(changelogRuns()).toEqual([`${WS}/alpha: leno changelog --json`])
+  // Währenddessen auf beta umschalten und neu laden: zwei Anfragen, danach ein einziger Lauf für beta.
+  await ui.select({ key: 'repo', value: 'beta' })
+  await ui.press({ key: 'reload' })
+  await settle()
+  expect(changelogRuns().length).toBe(1)
+  // alpha antwortet erst jetzt: Es erscheint nicht, beta wird noch gelesen.
+  gates.alpha!()
+  await settle()
+  await ui.unmount()
+  expect(changelogRuns()).toEqual([`${WS}/alpha: leno changelog --json`, `${WS}/beta: leno changelog --json`])
+  ui = await mount($)
+  expect(await ui.find({ type: 'Text', text: /Arbeit alpha/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /Lese den Changelog/ })).toBeDefined()
+  gates.beta!()
+  await settle()
+  await ui.unmount()
+  expect(changelogRuns().length).toBe(2)
+  ui = await mount($)
+  expect((await ui.find({ key: 'repo' }))?.props.value).toBe('beta')
+  expect(await ui.find({ type: 'Text', text: /Arbeit beta/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /alpha/ })).toBeUndefined()
+  // Der Prompt nennt das Changelog und den Intent mit dem Ordner des Repos davor.
+  await ui.press({ key: 'row-group:I-0001' })
+  expect(fills).toEqual(['Ergänze beta/CHANGELOG.md um I-0001 (Arbeit beta) @file:beta/docs/intents/I-0001.md:1 '])
+  await ui.press({ key: 'row-entry:0' })
+  expect(fills.at(-1)).toBe('@file:beta/CHANGELOG.md:3 ')
+
+  // Zurück auf „alle“: wieder nur der Hinweis, kein weiterer Lauf.
+  await ui.select({ key: 'repo', value: ALL })
+  await settle()
+  await ui.unmount()
+  ui = await mount($)
+  expect(await ui.find({ type: 'Text', text: ALL_HINT })).toBeDefined()
+  expect(changelogRuns().length).toBe(2)
+  await ui.unmount()
+})
+
+test('Arbeitsordner: schlägt ein späteres Lesen des Changelogs fehl, bleiben die Daten mit „Stand veraltet“', async ($, on) => {
+  let answer: Answer | undefined
+  const settle = () => new Promise(r => setTimeout(r, 30))
+  engine(on, {
+    workspace: { exitCode: 0, stdout: workspace(TWO) },
+    changelog: cwd => answer ?? { exitCode: 0, stdout: changelog(cwd.split('/').pop()!) },
+  })
+  await open($)
+  let ui = await mount($)
+  await ui.select({ key: 'repo', value: 'alpha' })
+  await ui.press({ key: 'tab-changelog' })
+  await settle()
+  await ui.unmount()
+  ui = await mount($)
+  expect(await ui.find({ type: 'Text', text: /Arbeit alpha/ })).toBeDefined()
+  expect(await ui.find({ key: 'stale' })).toBeUndefined()
+  answer = { exitCode: 1, stdout: '' }
+  await ui.press({ key: 'reload' })
+  await settle()
+  await ui.unmount()
+  ui = await mount($)
+  expect(await ui.find({ type: 'Text', text: /^Stand veraltet\. .*beendet mit Fehler 1/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Arbeit alpha/ })).toBeDefined()
+  // Klappt es wieder, verschwindet der Hinweis.
+  answer = undefined
+  await ui.press({ key: 'reload' })
+  await settle()
+  await ui.unmount()
+  ui = await mount($)
+  expect(await ui.find({ key: 'stale' })).toBeUndefined()
   await ui.unmount()
 })

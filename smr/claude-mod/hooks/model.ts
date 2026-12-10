@@ -8,6 +8,7 @@
 // erkannt, ausgelesen und verknüpft wird nur in leno.
 
 import type { ArchComponent, ArchPart, Architecture, ConceptCard, ConceptPart, Group, Kpi, Row, StartPage, Target, View } from '../types'
+import { INBOX_KPI, inboxKpiText } from './inbox'
 
 export type { ArchComponent, ArchPart, Architecture, ConceptCard, ConceptPart, Group, Kpi, Row, StartPage, Target, View }
 
@@ -57,7 +58,12 @@ export interface Item {
   parent: string
   manifest: string
   children: Child[]
+  /** Eintrag im Eingang (Typ note, Feature inbox); fehlt bei anderen Typen. */
+  note?: NoteFields
 }
+
+/** Angaben eines Eintrags im Eingang, wie leno sie liefert (Vertrag: Typ note). */
+export interface NoteFields { kind: string; from: string; about: string; date: string; text: string; result: string }
 
 export interface Objects {
   /** Typen, die leno ausliest; nur für sie gibt es Kennzahlen. */
@@ -150,6 +156,9 @@ function itemOf(o: Obj): Item | undefined {
       type === 'component'
         ? arr(o.children).filter(isObj).map(c => ({ name: str(c.name), part: str(c.part), path: safePath(c.path), component: str(c.component) })).filter(c => c.name)
         : [],
+    ...(type === 'note'
+      ? { note: { kind: str(o.kind), from: str(o.from), about: str(o.about), date: str(o.date), text: str(o.text), result: str(o.result) } }
+      : {}),
   }
 }
 
@@ -402,7 +411,8 @@ export const refOf = (t: Target) => `@file:${t.path}:${t.line}`
 
 /** Wert und Bezeichnung einer Kennzahl, bei 1 in der Einzahl (z. B. „1 offene Entscheidung“). */
 export const kpiLabel = (k: Kpi): string => (k.value === 1 && k.labelOne ? k.labelOne : k.label)
-export const kpiText = (k: Kpi): string => `${k.value} ${kpiLabel(k)}`
+/** Eine Kennzahl als Text; der Eingang heißt überall „Eingang: n neu“ (Feature inbox, AC-06). */
+export const kpiText = (k: Kpi): string => (k.key === INBOX_KPI ? inboxKpiText(k.value) : `${k.value} ${kpiLabel(k)}`)
 
 /** Die Übersicht als reiner Text, für Oberflächen ohne Bereich. */
 export function plainText(v: View): string {

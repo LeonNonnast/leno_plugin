@@ -9,10 +9,10 @@ SKILLS = sorted((ROOT / 'skills').glob('*/SKILL.md'))
 COMMON = ROOT / 'skills' / 'leno-guide' / 'scripts' / 'leno_common.py'
 
 # Skills, die bereits in dieses Plugin übernommen sind. Bei jeder Übernahme ergänzen.
-MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli'}
+MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli', 'leno-guide'}
 # Verweise auf Dateien, die erst mit einem noch fehlenden Skill kommen. Nur hier eintragen,
 # was wirklich folgt; jeder andere fehlende Verweis lässt den Test scheitern.
-PENDING_REFS = {'../leno-guide/references/session-start.md'}  # folgt mit der SKILL.md von leno-guide
+PENDING_REFS = {'../leno-guide/references/session-start.md'}  # folgt mit references/session-start.md von leno-guide
 
 
 class Skills(unittest.TestCase):
@@ -72,7 +72,7 @@ class Skills(unittest.TestCase):
                 self.assertIsNone(call.search(path.read_text(encoding='utf-8')))
         cli = (ROOT / 'skills' / 'leno-cli' / 'SKILL.md').read_text(encoding='utf-8')
         for cmd in ('objects', 'validate', 'new', 'template', 'intent status', 'intent next-id', 'intent new', 'intent current',
-                    'intent guard', 'intent hook', 'setup', 'check commit-msg', 'check range', 'adr accept'):
+                    'intent guard', 'intent hook', 'setup', 'check commit-msg', 'check range', 'adr accept', 'note add'):
             with self.subTest(cmd=cmd):
                 self.assertIn(f'`leno {cmd}', cli)
 
@@ -89,6 +89,14 @@ class Skills(unittest.TestCase):
         for name in re.findall(r'^\| `(leno-[a-z-]+)` \|', text, re.M):
             with self.subTest(skill=name):
                 self.assertTrue((ROOT / 'skills' / name / 'SKILL.md').is_file())
+
+    def test_guide_tells_agent_to_report_hindrances(self):
+        # Feature inbox, AC-05: der Agent hält Behinderungen durch Leno selbst fest
+        # (--from agent), ohne Projektinhalte, und nennt sie in der Abschlussmeldung.
+        text = (ROOT / 'skills' / 'leno-guide' / 'SKILL.md').read_text(encoding='utf-8')
+        for part in ('`--from agent`', 'Abschlussmeldung', 'keine Dateinamen, Pfade, Kunden- oder Projektnamen', '../leno-cli/SKILL.md'):
+            with self.subTest(part=part):
+                self.assertIn(part, text.replace('Keine Dateinamen', 'keine Dateinamen'))
 
     def test_shared_parts_exist_only_in_leno_common(self):
         script = (ROOT / 'skills' / 'leno-setup' / 'scripts' / 'leno_check.py').read_text(encoding='utf-8')

@@ -2,17 +2,21 @@
   "format": "leno.objects/2",
   "types": [
     "adr",
+    "changelog",
     "component",
     "concept",
     "feature",
-    "intent"
+    "intent",
+    "note"
   ],
   "counts": {
     "adr": 0,
+    "changelog": 0,
     "component": 0,
     "concept": 0,
     "feature": 0,
     "intent": 0,
+    "note": 0,
     "findings": 0
   },
   "objects": [],
