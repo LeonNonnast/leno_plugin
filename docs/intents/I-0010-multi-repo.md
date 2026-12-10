@@ -15,7 +15,7 @@ tasks:
     title: Auswahl der Repos oben rechts im Mod, gilt für alle Reiter
     duties: [test]
     covers: [AC-02, AC-03, AC-04]
-    status: open
+    status: done
   - id: T3
     title: Arbeit mit mehreren Repos in der Beschreibung von smr erklärt
     duties: ["docs:smr/README.md"]

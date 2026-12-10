@@ -8,25 +8,38 @@
 // (← und → blättern, 1 bis 5 wählen, r lädt neu; im Reiter Architektur Backspace zurück). Neu
 // gelesen wird nach jeder Antwort, die geänderten Dateien zusätzlich kurz nach jedem Schreiben
 // einer Datei (Edit, Write).
+//
+// Ist der Arbeitsordner selbst kein Repo, enthält aber Repos, liest der Mod dazu
+// `leno overview --workspace --json` und zeigt oben rechts eine Auswahl der Repos und „alle“
+// (Feature multi-repo). Ein gewähltes Repo zeigen alle Reiter wie ein einzelnes; bei „alle“ zeigt
+// Start die Summe und jedes Repo.
 
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
-import type { FilesState, Loaded, Target } from '../types'
+import type { FilesState, Loaded, Place, Target } from '../types'
 import { FILES_LIMIT, FILES_TIMEOUT_MS, FLASH_MS, SETTLE_MS, judgeFiles, nextFiles, relativeTo } from './files'
 import type { FilesRun } from './files'
 import { LENO_MISSING, LENO_TIMEOUT_MS, NO_DATA, archBack, archOpen, isExpanded, judgeOverview, plainText, refOf, str, viewOf } from './model'
 import type { LenoRun } from './model'
 import { TABS, stepTab } from './tabs'
+import { allRepos, repoPicker } from './tabs/all'
 import { ADR_ID, workOf } from './work'
 import { activeKpi, judgeWorktrees, worktreeRef, worktreesOf } from './worktrees'
+import { ALL, allStatus, chosenRepo, hasChoice, judgeWorkspace, prefixOf, refIn, repoDir, workspaceText } from './workspace'
 
 const PANE = 'project-overview'
 const TITLE = 'Projektübersicht'
 
-const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-6' })
-/** Wurzel des Repos, einmal je Sitzung ermittelt. */
-const rootAtom = atom({ plugin: 'project-overview', key: 'root' } as const, '')
+const loaded = atom({ plugin: 'project-overview', key: 'loaded' } as const, null, { shape: 'loaded-7' })
+/** Wurzel des Repos (ohne Git der Arbeitsordner), einmal je Sitzung ermittelt. */
+const placeAtom = atom({ plugin: 'project-overview', key: 'place' } as const, null, { shape: 'place-1' })
+/** Repos des Arbeitsordners; null, solange nicht gelesen oder der Ordner selbst ein Repo ist. */
+const workspaceAtom = atom({ plugin: 'project-overview', key: 'workspace' } as const, null, { shape: 'workspace-1' })
+/** Gewähltes Repo im Arbeitsordner (Ordner); ALL heißt „alle“. Gilt für die ganze Sitzung (Vorschlag, offen). */
+const repoAtom = atom({ plugin: 'project-overview', key: 'repo' } as const, ALL)
+/** Suche über der Auswahl der Repos. */
+const repoSearchAtom = atom({ plugin: 'project-overview', key: 'repoSearch' } as const, '')
 /** Geänderte Dateien für den Reiter „Dateien“. */
 const filesAtom = atom({ plugin: 'project-overview', key: 'files' } as const, null, { shape: 'files-1' })
 /** Gewählter Reiter (Index in TABS). */
@@ -39,33 +52,54 @@ const noticeAtom = atom({ plugin: 'project-overview', key: 'notice' } as const, 
 const archAtom = atom({ plugin: 'project-overview', key: 'arch' } as const, [] as string[])
 
 /**
- * Wurzel des Git-Repos des Arbeitsordners (ohne Git der Arbeitsordner). Quelle ist rootAtom, also
+ * Wurzel des Git-Repos des Arbeitsordners (ohne Git der Arbeitsordner). Quelle ist placeAtom, also
  * einmal je Sitzung gefragt; gleichzeitige Fragen teilen sich nur die gerade laufende Abfrage.
  */
-let rootAsking: Promise<string> | undefined
-function rootOf($: EngineInterface): Promise<string> {
-  if (rootAsking) return rootAsking
+let placeAsking: Promise<Place> | undefined
+function placeOf($: EngineInterface): Promise<Place> {
+  if (placeAsking) return placeAsking
   const asking = (async () => {
-    const known = await read($, rootAtom)
+    const known = await read($, placeAtom)
     if (known) return known
     const cwd = await $.session.cwd()
     const r = await $.process.run(['git', 'rev-parse', '--show-toplevel'], { cwd, timeoutMs: 5000 }).catch(() => undefined)
-    const root = r && r.exitCode === 0 && r.stdout.trim() ? r.stdout.trim() : cwd
-    await update($, rootAtom, () => root)
-    return root
+    const isRepo = !!(r && r.exitCode === 0 && r.stdout.trim())
+    const place = { root: isRepo ? r!.stdout.trim() : cwd, isRepo }
+    await update($, placeAtom, () => place)
+    return place
   })()
-  rootAsking = asking
-  // Danach gilt wieder rootAtom: kein Wert über die Sitzung hinaus im Modul.
+  placeAsking = asking
+  // Danach gilt wieder placeAtom: kein Wert über die Sitzung hinaus im Modul.
   void asking.catch(() => undefined).finally(() => {
-    if (rootAsking === asking) rootAsking = undefined
+    if (placeAsking === asking) placeAsking = undefined
   })
   return asking
 }
 
-async function runLeno($: EngineInterface, root: string, command: 'overview' | 'worktrees'): Promise<LenoRun> {
+/** Welchen Ordner die Reiter zeigen und was vor jeden Pfad eines Verweises gehört. */
+type Where = { root: string; prefix: string; isAll: boolean }
+
+/** Das Repo der Sitzung; im Arbeitsordner das gewählte Repo oder bei „alle“ keins. */
+async function whereOf($: EngineInterface): Promise<Where> {
+  const place = await placeOf($)
+  const ws = place.isRepo ? null : await read($, workspaceAtom)
+  if (!hasChoice(ws)) return { root: place.root, prefix: '', isAll: false }
+  const repo = chosenRepo(ws.info, await read($, repoAtom))
+  return repo ? { root: repoDir(place.root, repo.path), prefix: prefixOf(repo.path), isAll: false } : { root: place.root, prefix: '', isAll: true }
+}
+
+/** Was leno liefern soll; workspace ist `leno overview --workspace`. */
+type LenoCommand = 'overview' | 'worktrees' | 'workspace'
+const ARGV: Record<LenoCommand, string[]> = {
+  overview: ['leno', 'overview', '--json'],
+  worktrees: ['leno', 'worktrees', '--json'],
+  workspace: ['leno', 'overview', '--workspace', '--json'],
+}
+
+async function runLeno($: EngineInterface, root: string, command: LenoCommand): Promise<LenoRun> {
   const started = Date.now()
   try {
-    const r = await $.process.run(['leno', command, '--json'], { cwd: root, timeoutMs: LENO_TIMEOUT_MS })
+    const r = await $.process.run(ARGV[command], { cwd: root, timeoutMs: LENO_TIMEOUT_MS })
     return { kind: 'done', exitCode: r.exitCode, stdout: r.stdout, isTruncated: r.isStdoutTruncated }
   } catch (err) {
     // Abgelehnt heißt: startet nicht (leno fehlt) oder läuft noch nach der Frist.
@@ -99,7 +133,9 @@ function compose(objects: LenoRun | undefined, worktrees: Loaded['worktrees']): 
  * die Übersicht nicht auf langsame Worktrees und umgekehrt.
  */
 async function load($: EngineInterface, publish: (l: Loaded) => Promise<void>): Promise<Loaded> {
-  const root = await rootOf($)
+  const { root, isAll } = await whereOf($)
+  // Bei „alle“ gibt es nur die Summe aus `leno overview --workspace`.
+  if (isAll) return { isAll: true }
   let objects: LenoRun | undefined
   let worktrees = (await read($, loaded))?.worktrees
   // Nacheinander schreiben, jeweils den neuesten Stand: Ein früher gebautes Ergebnis überschreibt
@@ -139,13 +175,19 @@ function refresh($: EngineInterface): Promise<Loaded> {
       const publish = async (l: Loaded) => {
         if (mine !== generation) return
         await update($, loaded, () => l)
-        $.ui.status(l.view?.status)
+        const ws = l.isAll ? await read($, workspaceAtom) : null
+        $.ui.status(l.view?.status ?? (hasChoice(ws) ? allStatus(ws.info) : undefined))
       }
-      now = await load($, publish).catch(async () => {
-        const failed = { problem: NO_DATA }
-        await publish(failed)
-        return failed
-      })
+      now = await load($, publish)
+        .then(async l => {
+          if (l.isAll) await publish(l)
+          return l
+        })
+        .catch(async () => {
+          const failed = { problem: NO_DATA }
+          await publish(failed)
+          return failed
+        })
     } while (isWanted)
     return now
   }
@@ -156,6 +198,9 @@ function refresh($: EngineInterface): Promise<Loaded> {
 }
 
 // ── Geänderte Dateien ─────────────────────────────────────────────────────────
+
+/** Die Meldung von „annehmen“ gilt nur bis zum nächsten Neu laden, Reiter- oder Repowechsel. */
+const clearNotice = ($: EngineInterface) => update($, noticeAtom, () => '')
 
 /** Werkzeuge, nach denen die Liste neu gelesen wird: Der Agent hat eine Datei geschrieben. */
 const WRITING_TOOLS = ['Edit', 'Write', 'NotebookEdit']
@@ -174,6 +219,8 @@ async function runFiles($: EngineInterface, root: string): Promise<FilesRun> {
 
 /** Seit dem letzten Lauf geschriebene Dateien (relativ zum Repo); sie leuchten nach dem Lauf auf. */
 const touched = new Set<string>()
+/** Zählt, wie oft das Repo gewechselt wurde: Ein Ergebnis für das vorige Repo wird verworfen. */
+let epoch = 0
 let filesInFlight: Promise<void> | undefined
 let isFilesWanted = false
 let settleTimer: Timer | undefined
@@ -188,11 +235,16 @@ function refreshFiles($: EngineInterface): Promise<void> {
   const run = async () => {
     do {
       isFilesWanted = false
+      const mine = epoch
+      const where = await whereOf($)
+      // Bei „alle“ zeigt der Reiter Dateien nur einen Hinweis.
+      if (where.isAll) continue
       const wrote = [...touched]
       touched.clear()
-      const verdict = await runFiles($, await rootOf($))
+      const verdict = await runFiles($, where.root)
         .then(judgeFiles)
         .catch(() => ({ problem: 'Die geänderten Dateien ließen sich nicht lesen.' }))
+      if (mine !== epoch) continue
       let now: FilesState | undefined
       await update($, filesAtom, prev => (now = nextFiles(prev, verdict, wrote)))
       if (now?.flash.length) unflashLater($)
@@ -232,8 +284,42 @@ function afterWrite($: EngineInterface, path: string): void {
   }
 }
 
-/** Liest Übersicht und Dateien neu. */
-const refreshAll = ($: EngineInterface) => Promise.all([refresh($), refreshFiles($).catch(() => undefined)]).then(([now]) => now)
+// ── Mehrere Repos (Feature multi-repo) ────────────────────────────────────────
+
+/** Liest die Repos des Arbeitsordners; im Repo selbst nichts (AC-04). */
+async function refreshWorkspace($: EngineInterface): Promise<void> {
+  const place = await placeOf($)
+  if (place.isRepo) return
+  const ws = judgeWorkspace(await runLeno($, place.root, 'workspace'))
+  await update($, workspaceAtom, () => ws)
+}
+
+/** Liest Übersicht und Dateien des gezeigten Repos neu. */
+const refreshRepo = ($: EngineInterface) => Promise.all([refresh($), refreshFiles($).catch(() => undefined)]).then(([now]) => now)
+
+/** Liest Repos des Arbeitsordners, dann Übersicht und Dateien neu. */
+async function refreshAll($: EngineInterface): Promise<Loaded> {
+  await refreshWorkspace($).catch(() => undefined)
+  return refreshRepo($)
+}
+
+/**
+ * Wählt ein Repo oder „alle“: Alles Gelesene des vorigen gilt nicht mehr, Ergebnisse, die noch
+ * unterwegs sind, werden verworfen; danach lesen alle Reiter das neue Repo.
+ */
+async function selectRepo($: EngineInterface, path: string): Promise<void> {
+  if ((await read($, repoAtom)) === path) return
+  generation++
+  epoch++
+  touched.clear()
+  await update($, repoAtom, () => path)
+  await update($, loaded, () => null)
+  await update($, filesAtom, () => null)
+  await update($, archAtom, () => [])
+  await update($, expandedAtom, () => ({}))
+  await clearNotice($)
+  await refreshRepo($)
+}
 
 /** Hängt Text an das Eingabefeld des Chats an; vorhandener Text bleibt, nichts wird abgeschickt. */
 async function fillChat($: EngineInterface, text: string): Promise<void> {
@@ -243,8 +329,8 @@ async function fillChat($: EngineInterface, text: string): Promise<void> {
   if (!filled.isFilled) $.ui.toast(`Konnte nichts ins Eingabefeld legen: ${text}`)
 }
 
-/** Legt eine Referenz auf Datei und Zeile ins Eingabefeld des Chats. */
-const toChat = ($: EngineInterface, t: Target) => fillChat($, refOf(t))
+/** Legt eine Referenz auf Datei und Zeile ins Eingabefeld des Chats; im Arbeitsordner mit dem Repo davor. */
+const toChat = ($: EngineInterface, t: Target, prefix: string) => fillChat($, prefix ? refIn(prefix)(t) : refOf(t))
 
 /** Wie lange `leno adr accept` brauchen darf. */
 const ACCEPT_TIMEOUT_MS = 10000
@@ -258,7 +344,7 @@ async function accept($: EngineInterface, id: string): Promise<void> {
   const say = (text: string) => update($, noticeAtom, () => text)
   await say(`Nehme ${id} an …`)
   const r = await $.process
-    .run(['leno', 'adr', 'accept', id], { cwd: await rootOf($), timeoutMs: ACCEPT_TIMEOUT_MS })
+    .run(['leno', 'adr', 'accept', id], { cwd: (await whereOf($)).root, timeoutMs: ACCEPT_TIMEOUT_MS })
     .catch(() => undefined)
   if (!r) await say(`${id} nicht angenommen: leno ließ sich nicht ausführen.`)
   else if (r.exitCode === 2) await say(`${id} nicht angenommen: leno kennt „adr accept“ noch nicht. ${LENO_MISSING}`)
@@ -272,8 +358,6 @@ async function accept($: EngineInterface, id: string): Promise<void> {
 }
 
 const wrap = (n: number) => ((n % TABS.length) + TABS.length) % TABS.length
-/** Die Meldung von „annehmen“ gilt nur bis zum nächsten Neu laden oder Reiterwechsel. */
-const clearNotice = ($: EngineInterface) => update($, noticeAtom, () => '')
 
 const selectTab = async ($: EngineInterface, n: number) => {
   await clearNotice($)
@@ -308,14 +392,16 @@ export const register: Register = on => {
   on('classic.PostToolUse', { tool_name: WRITING_TOOLS }, async ($, e, next) => {
     const done = await next(e)
     const input = (typeof e.tool_input === 'object' && e.tool_input !== null ? e.tool_input : {}) as { file_path?: unknown; notebook_path?: unknown }
-    const root = await rootOf($).catch(() => '')
-    afterWrite($, relativeTo(root, input.file_path ?? input.notebook_path))
+    const where = await whereOf($).catch(() => undefined)
+    if (where && !where.isAll) afterWrite($, relativeTo(where.root, input.file_path ?? input.notebook_path))
     return done
   }).catch(($, e, next) => next(e)) // nur Beobachter: nie etwas blockieren
 
   on('command.run', { command: 'project-overview' }, async $ => {
     const now = await reload($)
     const opened = await $.ui.open({ id: PANE, title: TITLE, focus: true })
+    const ws = now.isAll ? await read($, workspaceAtom) : null
+    if (hasChoice(ws)) return { text: opened.isPlaced ? `Projektübersicht geöffnet · ${allStatus(ws.info)}.` : workspaceText(ws.info) }
     if (opened.isPlaced) return { text: now.view ? `Projektübersicht geöffnet · ${now.view.status}.` : (now.problem ?? NO_DATA) }
     return { text: now.view ? plainText(now.view) : (now.problem ?? NO_DATA) }
   })
@@ -337,54 +423,104 @@ export const register: Register = on => {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const ui = $.ui.resolve(e)
     const { Box, Button, Text } = ui
+    const isWidget = e.props.placement === 'widget'
     const now = await read($, loaded)
-    if (!now) return <Text dimColor>Lese die Projektübersicht …</Text>
-    const v = now.view
-    // Ohne Objektansicht bleibt der Reiter Worktrees erreichbar, wenn seine Liste da ist.
-    if (!v && (e.props.placement === 'widget' || !now.worktrees?.list)) {
+
+    // Arbeitsordner mit Repos: Auswahl oben rechts (AC-02); im Repo selbst keine (AC-04).
+    const place = await read($, placeAtom)
+    const ws = place && !place.isRepo ? await read($, workspaceAtom) : null
+    const choice = hasChoice(ws) ? ws.info : undefined
+    const repo = choice ? chosenRepo(choice, await read($, repoAtom)) : undefined
+    const isAll = !!choice && !repo
+    const prefix = repo ? prefixOf(repo.path) : ''
+    const picker = choice
+      ? repoPicker(
+          ui,
+          choice,
+          repo ? repo.path : ALL,
+          await read($, repoSearchAtom),
+          path => void selectRepo($, path).catch(() => undefined),
+          text => void update($, repoSearchAtom, () => text),
+        )
+      : null
+    // Hinweis zum Arbeitsordner: leno zu alt oder keine Repos darin; die Übersicht zeigt dann den Ordner selbst.
+    const wsNote = ws?.problem || (ws?.info && !choice ? ws.info.message : '')
+    const note = wsNote ? (
+      <Text key="ws-note" dimColor wrap="wrap">
+        {wsNote}
+      </Text>
+    ) : null
+    const reloadButton = <Button key="reload" label="Neu laden" hotkey="r" plain dimColor onPress={() => reload($)} />
+
+    if (isWidget && choice && isAll) return <Text wrap="truncate-end">{allStatus(choice)}</Text>
+    if (!now && !isAll) {
+      if (isWidget || !picker) return <Text dimColor>Lese die Projektübersicht …</Text>
       return (
         <Box flexDirection="column">
-          <Text color="warning" wrap="wrap">{now.problem ?? NO_DATA}</Text>
-          <Button key="reload" label="Neu laden" hotkey="r" plain dimColor onPress={() => reload($)} />
+          <Box flexDirection="row" justifyContent="flex-end">{picker}</Box>
+          <Text dimColor>Lese die Projektübersicht …</Text>
         </Box>
       )
     }
-    if (v && e.props.placement === 'widget') return <Text wrap="truncate-end">{v.status}</Text>
+    const v = isAll ? undefined : now?.view
+    // Ohne Objektansicht bleibt der Reiter Worktrees erreichbar, wenn seine Liste da ist.
+    if (!isAll && !v && (isWidget || !now?.worktrees?.list)) {
+      return (
+        <Box flexDirection="column">
+          {!isWidget && picker ? (
+            <Box flexDirection="row" justifyContent="flex-end">
+              {picker}
+            </Box>
+          ) : null}
+          {isWidget ? null : note}
+          <Text color="warning" wrap="wrap">{now?.problem ?? NO_DATA}</Text>
+          {reloadButton}
+        </Box>
+      )
+    }
+    if (v && isWidget) return <Text wrap="truncate-end">{v.status}</Text>
 
     const at = wrap(await read($, tabAtom))
     const tab = TABS[at]!
     const chosen = await read($, expandedAtom)
+    const ref = refIn(prefix)
+    let body
+    if (choice && isAll) body = allRepos(ui, choice, tab.key, path => void selectRepo($, path).catch(() => undefined))
+    else if (now && (v || tab.withoutView)) {
+      body = tab.render({
+        ui,
+        loaded: now,
+        files: tab.key === 'files' ? await read($, filesAtom) : null,
+        toChat: t => void toChat($, t, prefix),
+        ref,
+        toChatWorktree: dir => void fillChat($, worktreeRef(dir)),
+        isOpen: (key, index) => isExpanded(chosen, key, index),
+        toggle: (key, index) => void update($, expandedAtom, m => ({ ...m, [key]: !isExpanded(m, key, index) })),
+        fill: text => void fillChat($, text),
+        accept: id => void accept($, id).catch(() => undefined),
+        notice: await read($, noticeAtom),
+        arch: {
+          path: await read($, archAtom),
+          open: key => void update($, archAtom, p => archOpen(v?.architecture, p, key)),
+          back: () => void update($, archAtom, p => archBack(v?.architecture, p)),
+        },
+      })
+    } else body = <Text color="warning" wrap="wrap">{now?.problem ?? NO_DATA}</Text>
     return (
       <Box flexDirection="column">
-        <Box flexDirection="row" gap={2} flexWrap="wrap" marginBottom={1}>
-          {TABS.map((t, n) => (
-            <Button key={`tab-${t.key}`} label={t.label} hotkey={String(n + 1)} plain dimColor={n !== at} onPress={() => selectTab($, n)} />
-          ))}
+        <Box flexDirection="row" justifyContent="space-between" gap={2} marginBottom={1}>
+          <Box flexDirection="row" gap={2} flexWrap="wrap" flexShrink={1}>
+            {TABS.map((t, n) => (
+              <Button key={`tab-${t.key}`} label={t.label} hotkey={String(n + 1)} plain dimColor={n !== at} onPress={() => selectTab($, n)} />
+            ))}
+          </Box>
+          {picker}
         </Box>
-        {v || tab.withoutView ? (
-          tab.render({
-            ui,
-            loaded: now,
-            files: tab.key === 'files' ? await read($, filesAtom) : null,
-            toChat: t => void toChat($, t),
-            toChatWorktree: dir => void fillChat($, worktreeRef(dir)),
-            isOpen: (key, index) => isExpanded(chosen, key, index),
-            toggle: (key, index) => void update($, expandedAtom, m => ({ ...m, [key]: !isExpanded(m, key, index) })),
-            fill: text => void fillChat($, text),
-            accept: id => void accept($, id).catch(() => undefined),
-            notice: await read($, noticeAtom),
-            arch: {
-              path: await read($, archAtom),
-              open: key => void update($, archAtom, p => archOpen(v?.architecture, p, key)),
-              back: () => void update($, archAtom, p => archBack(v?.architecture, p)),
-            },
-          })
-        ) : (
-          <Text color="warning" wrap="wrap">{now.problem ?? NO_DATA}</Text>
-        )}
+        {note}
+        {body}
         <Box flexDirection="row" gap={2} marginTop={1}>
           <Text dimColor>← → oder 1–5 wechseln den Reiter.</Text>
-          <Button key="reload" label="Neu laden" hotkey="r" plain dimColor onPress={() => reload($)} />
+          {reloadButton}
         </Box>
       </Box>
     )

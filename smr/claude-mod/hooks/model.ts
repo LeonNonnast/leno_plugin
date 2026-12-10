@@ -442,16 +442,25 @@ export function parseOverview(text: string): OverviewResult {
   }
   const inner = objectsOf(raw.objects)
   if (!inner.objects) return { problem: inner.problem }
-  const kpis: Kpi[] = arr(raw.kpis)
+  return { start: { kpis: kpisFrom(raw.kpis), concepts: conceptsFrom(raw.concepts) }, objects: inner.objects }
+}
+
+/** Kennzahlen aus leno (Feld `kpis`); ohne gültigen Wert entfallen sie, statt 0 zu zeigen. */
+export function kpisFrom(v: unknown): Kpi[] {
+  return arr(v)
     .filter(isObj)
     .filter(k => KPI_KEY.test(str(k.key)) && typeof k.value === 'number' && Number.isInteger(k.value) && k.value >= 0)
     .map(k => ({ key: str(k.key), label: str(k.label) || str(k.key), ...(str(k.labelOne) ? { labelOne: str(k.labelOne) } : {}), value: k.value as number }))
+}
+
+/** Konzepte aus leno (Feld `concepts`) als Karten der Startseite. */
+export function conceptsFrom(v: unknown): ConceptCard[] {
   const concepts: ConceptCard[] = []
-  for (const c of arr(raw.concepts)) {
+  for (const c of arr(v)) {
     const item = isObj(c) ? itemOf(c) : undefined
     if (item && item.type === 'concept') concepts.push(cardOf(item))
   }
-  return { start: { kpis, concepts }, objects: inner.objects }
+  return concepts
 }
 
 export type OverviewVerdict = { start: StartPage; objects: Objects } | { fallback: true } | { problem: string }

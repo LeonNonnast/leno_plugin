@@ -133,8 +133,37 @@ export type Worktrees = {
   problem?: string
 }
 
+/** Ein Repo eines Arbeitsordners aus `leno overview --workspace --json` (leno.workspace/1), geprüft. */
+export type RepoEntry = {
+  name: string
+  /** Ordner relativ zum Arbeitsordner, Wert der Auswahl; leer, wenn das Repo nicht wählbar ist. */
+  path: string
+  kpis: Kpi[]
+  /** Warum es keine Übersicht gibt; sonst leer. */
+  problem: string
+}
+
+/** Ein Arbeitsordner mit seinen Repos und der Summe der Kennzahlen. */
+export type WorkspaceInfo = {
+  name: string
+  repos: RepoEntry[]
+  kpis: Kpi[]
+  /** Repos, die in der Summe fehlen. */
+  missing: string[]
+  /** Hinweis zum ganzen Ordner, z. B. wenn er keine Repos enthält. */
+  message: string
+}
+
+/** Was der Mod über den Arbeitsordner weiß: Repos, nichts (kein Arbeitsordner) oder ein Hinweis. */
+export type WorkspaceState = { info?: WorkspaceInfo; problem?: string }
+
+/** Wo die Sitzung läuft: Wurzel des Repos oder, ohne Git, der Arbeitsordner. */
+export type Place = { root: string; isRepo: boolean }
+
 /** Was der Mod zuletzt gelesen hat: die fertige Ansicht oder der Grund, warum es keine gibt. */
 export type Loaded = {
+  /** Bei „alle“ im Arbeitsordner: Es gibt nur die Summe (aus WorkspaceState), keine Ansicht eines Repos. */
+  isAll?: boolean
   view?: View
   start?: StartPage
   work?: Work
@@ -174,6 +203,19 @@ export type FilesState = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'project-overview': { loaded: Shaped<Loaded | null>; files: Shaped<FilesState | null>; root: string; tab: number; expanded: Record<string, boolean>; notice: string; arch: string[] }
+    'project-overview': {
+      loaded: Shaped<Loaded | null>
+      files: Shaped<FilesState | null>
+      place: Shaped<Place | null>
+      workspace: Shaped<WorkspaceState | null>
+      /** Gewähltes Repo (Ordner) im Arbeitsordner; leer heißt „alle“. */
+      repo: string
+      /** Suche über der Auswahl der Repos. */
+      repoSearch: string
+      tab: number
+      expanded: Record<string, boolean>
+      notice: string
+      arch: string[]
+    }
   }
 }

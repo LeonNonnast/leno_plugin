@@ -14,6 +14,8 @@ export interface TabContext {
   files: FilesState | null
   /** Legt einen Verweis auf Datei und Zeile ins Eingabefeld des Chats. */
   toChat: (t: Target) => void
+  /** Verweis auf Datei und Zeile, wie toChat ihn einfügt (im Arbeitsordner mit dem Ordner des Repos davor). */
+  ref?: (t: Target) => string
   /** Ist ein aufklappbarer Eintrag (index: Platz in seiner Liste) aufgeklappt? */
   isOpen: (key: string, index: number) => boolean
   /** Klappt einen Eintrag auf oder zu. */
