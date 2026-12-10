@@ -320,7 +320,7 @@ func Check(snap *Snapshot, branch string, cfg *intent.Config) ([]Finding, []stri
 
 	// L1 – Lebenszyklus
 	if status == "planned" && len(planning) > 0 {
-		out = append(out, Finding{"L1", fmt.Sprintf("Intent %s ist planned; erlaubt sind nur Planungsdateien (Intent, Feature, ADR, TRD, %s). Betroffen: %s.",
+		out = append(out, Finding{"L1", fmt.Sprintf("Intent %s ist planned; erlaubt sind nur Planungsdateien (Intent, Feature, ADR, TRD, Eingang, %s). Betroffen: %s.",
 			iid, cfg.Concept, strings.Join(head(planning, 5), ", ")),
 			"Im selben Commit 'status: in_progress' setzen, sobald die Umsetzung beginnt."})
 	}

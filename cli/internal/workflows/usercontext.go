@@ -1,12 +1,11 @@
 package workflows
 
 import (
-	"os"
 	"path"
 	"path/filepath"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
+	"github.com/LeonNonnast/my-plugins/cli/internal/userconfig"
 )
 
 // Kontext eines Repos, abgeleitet aus seinem Pfad.
@@ -22,37 +21,17 @@ type UserContext struct {
 	Pattern string
 }
 
-// UserConfigPath ist der Ort der Nutzereinstellung außerhalb des Repos:
-// LENO_CONFIG oder ~/.leno/config.yaml (Vorschlag, offen).
-func UserConfigPath(getenv func(string) string) string {
-	if p := getenv("LENO_CONFIG"); p != "" {
-		return p
-	}
-	if h := getenv("HOME"); h != "" {
-		return filepath.Join(h, ".leno", "config.yaml")
-	}
-	return ""
-}
+// UserConfigPath ist der Ort der Nutzereinstellung außerhalb des Repos
+// (userconfig.Path).
+func UserConfigPath(getenv func(string) string) string { return userconfig.Path(getenv) }
 
 // ReadUserContext liest private_paths und business_paths aus der
 // Nutzereinstellung und prüft den Pfad des Repos dagegen. Ein Muster gilt
 // für den Ordner selbst und alles darunter; ~ steht für HOME. Passen beide,
 // gilt der Kontext als unklar.
 func ReadUserContext(root string, getenv func(string) string) UserContext {
-	p := UserConfigPath(getenv)
-	if p == "" {
-		return UserContext{}
-	}
-	raw, err := os.ReadFile(p)
-	if err != nil {
-		return UserContext{}
-	}
-	data, err := yamlsubset.Parse(string(raw))
-	if err != nil {
-		return UserContext{}
-	}
-	m, ok := data.(*yamlsubset.Map)
-	if !ok {
+	m := userconfig.Read(getenv)
+	if m == nil {
 		return UserContext{}
 	}
 	home := getenv("HOME")
@@ -79,12 +58,7 @@ func ReadUserContext(root string, getenv func(string) string) UserContext {
 	return UserContext{}
 }
 
-func expandHome(pat, home string) string {
-	if home != "" && (pat == "~" || strings.HasPrefix(pat, "~/")) {
-		return filepath.ToSlash(home) + pat[1:]
-	}
-	return pat
-}
+func expandHome(pat, home string) string { return userconfig.ExpandHome(pat, home) }
 
 // matchesPath prüft den Ordner und jeden übergeordneten Ordner gegen das Muster.
 func matchesPath(dir, pat string) bool {

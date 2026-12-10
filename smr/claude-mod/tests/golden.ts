@@ -7,7 +7,8 @@ export const GOLDEN = {
     "component",
     "concept",
     "feature",
-    "intent"
+    "intent",
+    "note"
   ],
   "counts": {
     "adr": 3,
@@ -16,7 +17,8 @@ export const GOLDEN = {
     "concept": 4,
     "feature": 4,
     "intent": 3,
-    "findings": 38
+    "note": 5,
+    "findings": 48
   },
   "objects": [
     {
@@ -558,6 +560,76 @@ export const GOLDEN = {
           "line": 7
         }
       ]
+    },
+    {
+      "type": "note",
+      "id": "N-0001",
+      "title": "Export schneller machen.",
+      "path": "docs/inbox/N-0001-export-schneller.md",
+      "line": 10,
+      "status": "neu",
+      "kind": "idee",
+      "from": "mensch",
+      "about": "docs/features/export.md",
+      "date": "2026-12-01",
+      "text": "Export schneller machen.",
+      "result": ""
+    },
+    {
+      "type": "note",
+      "id": "N-0002",
+      "title": "Meldung ohne Zeile.",
+      "path": "docs/inbox/N-0002-ohne-ergebnis.md",
+      "line": 10,
+      "status": "erledigt",
+      "kind": "fehler",
+      "from": "agent",
+      "about": "leno validate",
+      "date": "2026-12-02",
+      "text": "Meldung ohne Zeile.",
+      "result": ""
+    },
+    {
+      "type": "note",
+      "id": "N-0003",
+      "title": "Export dauert lange.",
+      "path": "docs/inbox/N-0003-verworfen.md",
+      "line": 10,
+      "status": "verworfen",
+      "kind": "feedback",
+      "from": "mensch",
+      "about": "I-0099",
+      "date": "2026-12-03",
+      "text": "Export dauert lange.",
+      "result": "doppelt zu N-0001"
+    },
+    {
+      "type": "note",
+      "id": "N-0004",
+      "title": "N-0004",
+      "path": "docs/inbox/N-0004-falsch.md",
+      "line": 1,
+      "status": "offen",
+      "kind": "wunsch",
+      "from": "roboter",
+      "about": "",
+      "date": "",
+      "text": "",
+      "result": ""
+    },
+    {
+      "type": "note",
+      "id": "N-0006",
+      "title": "Den Mod schöner machen.",
+      "path": "docs/inbox/N-0006-Gross_Klein.md",
+      "line": 10,
+      "status": "übernommen",
+      "kind": "idee",
+      "from": "mensch",
+      "about": "mod",
+      "date": "2026-12-04",
+      "text": "Den Mod schöner machen.",
+      "result": "I-0001"
     }
   ],
   "relations": [
@@ -625,6 +697,11 @@ export const GOLDEN = {
       "kind": "covers",
       "from": "intent:I-0001#T1",
       "to": "feature:export#AC-03"
+    },
+    {
+      "kind": "references",
+      "from": "note:N-0001",
+      "to": "feature:export"
     }
   ],
   "findings": [
@@ -783,6 +860,66 @@ export const GOLDEN = {
       "line": 9,
       "kind": "error",
       "message": "Akzeptanzkriterium ohne Kennung (AC-01 …)."
+    },
+    {
+      "path": "docs/inbox/N-0002-ohne-ergebnis.md",
+      "line": 6,
+      "kind": "error",
+      "message": "Status „erledigt“ ohne Ergebnis (result: Commit der Korrektur)."
+    },
+    {
+      "path": "docs/inbox/N-0003-verworfen.md",
+      "line": 5,
+      "kind": "hint",
+      "message": "Bezug „I-0099“ gibt es im Repo nicht."
+    },
+    {
+      "path": "docs/inbox/N-0004-falsch.md",
+      "line": 1,
+      "kind": "error",
+      "message": "Bezug fehlt (about: z. B. ein Pfad, eine Kennung wie F-0003, ein Skill, ein leno-Befehl oder mod)."
+    },
+    {
+      "path": "docs/inbox/N-0004-falsch.md",
+      "line": 1,
+      "kind": "hint",
+      "message": "Datum fehlt (date: JJJJ-MM-TT)."
+    },
+    {
+      "path": "docs/inbox/N-0004-falsch.md",
+      "line": 1,
+      "kind": "hint",
+      "message": "Text fehlt."
+    },
+    {
+      "path": "docs/inbox/N-0004-falsch.md",
+      "line": 2,
+      "kind": "error",
+      "message": "Der Dateiname nennt N-0004, der Kopf N-0005; beides muss übereinstimmen."
+    },
+    {
+      "path": "docs/inbox/N-0004-falsch.md",
+      "line": 3,
+      "kind": "error",
+      "message": "Art „wunsch“ ist unbekannt; erlaubt: idee, feedback, fehler."
+    },
+    {
+      "path": "docs/inbox/N-0004-falsch.md",
+      "line": 4,
+      "kind": "error",
+      "message": "Herkunft „roboter“ ist unbekannt; erlaubt: mensch, agent."
+    },
+    {
+      "path": "docs/inbox/N-0004-falsch.md",
+      "line": 5,
+      "kind": "error",
+      "message": "Status „offen“ ist unbekannt; erlaubt: neu, übernommen, erledigt, verworfen."
+    },
+    {
+      "path": "docs/inbox/N-0006-Gross_Klein.md",
+      "line": 1,
+      "kind": "error",
+      "message": "Dateiname „N-0006-Gross_Klein.md“ hat nicht die Form N-0001-<slug>.md; der Slug besteht nur aus a-z, Ziffern und Bindestrichen."
     },
     {
       "path": "docs/intents/I-0001-export.md",

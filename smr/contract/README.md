@@ -9,7 +9,7 @@ Gleiche Dateien ergeben Zeichen für Zeichen dieselbe Ausgabe, auf jedem Rechner
 | Feld | Inhalt |
 | --- | --- |
 | `format` | `leno.objects/2`. Eine neue Fassung bekommt eine neue Nummer; ein Client, der sie nicht kennt, zeigt einen Hinweis statt Daten. Zusätzliche Felder ergeben keine neue Fassung, Clients übergehen Felder, die sie nicht kennen (Vorschlag, offen). |
-| `types` | Typen, die `leno` ausliest, z. B. `["adr", "component", "concept", "feature", "intent"]`. Nur für sie gibt es Kennzahlen; ein Typ ohne Adapter fehlt hier und in `objects`. |
+| `types` | Typen, die `leno` ausliest, z. B. `["adr", "changelog", "component", "concept", "feature", "intent", "note"]`. Nur für sie gibt es Kennzahlen; ein Typ ohne Adapter fehlt hier und in `objects`. |
 | `counts` | Anzahl je Typ aus `types` und `findings` |
 | `objects[]` | die Objekte, siehe unten |
 | `relations[]` | Beziehungen: `kind`, `from`, `to` |
@@ -26,6 +26,7 @@ Jedes Objekt hat `type`, `id`, `title`, `path` (relativ zum Repo), `line` und, w
 | `concept` | Ordner relativ zum Repo, `.` im Stamm | `title` nach der Titelregel aus [overview-start](../../docs/features/F-0008-overview-start.md); `folder`, `depth` (0 im Stamm), `kind` (aus dem Kopf oder `null`), `uses[]` (aus dem Kopf); `idea` mit `text`, `problem`, `goal` (leer, wenn der Teil fehlt) und `line` (Zeile von „Ziel“, sonst von „Problem“; 0, wenn beides fehlt); `sections[]` mit `name`, `line`, `text` (ohne Kommentare, Platzhalterzeilen der Vorlage wie `[Wohin soll es gehen?]` und Hervorhebungen, Zeilen bleiben erhalten; leer heißt: Abschnitt ist leer); `message`: warum die Datei nicht ausgelesen werden konnte (z. B. `Datei nicht lesbar.`, dann Titel aus dem Ordner, `line` 1, keine Abschnitte), sonst leer |
 | `intent` | `I-0001` | `status`, `kind` (feature, bugfix, refactoring, docs, patch), `feature` (Wortlaut aus `feature:`, also die Kennung des Features, oder `null`), `tasks[]` mit `id`, `title`, `status`, `line` |
 | `changelog` | Version aus der Überschrift, sonst Datum (`JJJJ-MM-TT`), sonst die Überschrift; gibt es sie zweimal, ab der zweiten mit Zähler, z. B. `2026-12-10 (2)` (Vorschlag, offen) | ein Eintrag ist ein `##`-Abschnitt des Changelogs ([changelog-view](../../docs/features/F-0011-changelog-view.md)); `title` ist die Überschrift, `path` die Changelog-Datei, `line` die Zeile der Überschrift; `version` und `date` (aus der Überschrift oder `null`); `items[]` mit `text` (Folgezeilen angehängt), `line`, `section` (Unterabschnitt wie `### Added`, sonst leer) und `intents[]` (genannte Kennungen `I-…`); `intents[]` des ganzen Eintrags, jede einmal |
+| `note` | Kennung aus dem Dateinamen `N-0001-<slug>.md` ([inbox](../../docs/features/F-0013-inbox.md)) | ein Eintrag im Eingang: `status` (`neu`, `übernommen`, `erledigt`, `verworfen`, Wortlaut aus dem Kopf), `title` (erste Zeile des Texts, höchstens 80 Zeichen), `line` (Zeile, an der der Text beginnt); `kind` (`idee`, `feedback`, `fehler`), `from` (`mensch`, `agent`), `about` (Bezug, Wortlaut aus dem Kopf), `date` (`JJJJ-MM-TT` oder leer), `text` (ganzer Text, Zeilen bleiben erhalten), `result` (Ergebnis bzw. Grund fürs Verwerfen, sonst leer). Unbekannte Werte stehen unverändert da; dafür gibt es eine Meldung |
 | `component` | Ordner relativ zum Repo, z. B. `smr/claude-mod` | `kind` (`client`, `cli`, `plugin`, `other`), `kindFrom` (`manifest`, `concept`, `none`), `dir`, `concept` und `manifest` (Pfad oder `null`), `parent` (ID der umgebenden Komponente oder `null`), `children[]` mit `name`, `part` (`component`, `command`, `program`, `package`), `path` (Datei oder leer), `component` (ID, wenn das Kind selbst Komponente ist, sonst `null`) |
 
 Eine Komponente hat keine eigene Markdown-Datei: `path` ist ihr `CONCEPT.md`, sonst ihr erstes Manifest; `title` ist der Konzepttitel ohne „– Konzept“, sonst der Name aus dem Manifest, sonst der Ordnername. Erkennen und Regeln: [architecture-view](../../docs/features/F-0001-architecture-view.md).
@@ -46,12 +47,13 @@ Ein Objekt heißt in `from` und `to` `<typ>:<id>`, ein Teil davon `<typ>:<id>#<t
 | `uses` | Komponente nutzt eine andere: aus einem Manifest abgeleitet oder aus `uses:` im Konzeptkopf | `component:smr/claude-mod` → `component:cli` |
 | `references` | Link in der Datei auf die Datei eines anderen Objekts, sofern nicht schon eine der Beziehungen oben | `feature:F-0001` → `adr:ADR-0005` |
 | `references` | auch: Eintrag im Changelog nennt einen Intent | `changelog:0.2.0` → `intent:I-0001` |
+| `references` | auch: Eintrag im Eingang nennt im Bezug eine Kennung oder die Datei eines Objekts | `note:N-0001` → `feature:F-0003` |
 
 Nennt ein Intent ein Feature oder Kriterium, das es nicht gibt, oder in einem umgestellten Repo das Feature noch mit dem Namen statt der Kennung, oder `uses:` eine Komponente, die es nicht gibt, fehlt die Beziehung; dafür gibt es eine Meldung mit Datei und Zeile.
 
 ## Erkennen
 
-Rangfolge nach [ADR-0003](../../docs/adr/ADR-0003-concept-detection.md): Typangabe im YAML-Kopf (`object: <typ>`, `object: none` schließt aus; Name des Feldes: Vorschlag, offen), dann der Ordner aus `leno.yaml`, dann die Ablage-Konvention (`docs/features/*.md`, `docs/adr/ADR-*.md`, `docs/intents/I-*.md`, exakt `CONCEPT.md` in jedem Ordner). Versteckte Ordner, `node_modules`, `vendor` und `testdata` werden nicht gelesen; Komponenten suchen zusätzlich nicht in Build-Ordnern (`dist`, `build`, `out`, `target`; Vorschlag, offen). Komponenten werden nicht über diese Rangfolge erkannt, sondern am Ordner (Konzept oder Manifest). Changelog-Einträge ebenfalls nicht: Quelle ist die eine Datei aus `changelog:` in `leno.yaml`, Standard `CHANGELOG.md`; jeder `##`-Abschnitt darin ist ein Eintrag.
+Rangfolge nach [ADR-0003](../../docs/adr/ADR-0003-concept-detection.md): Typangabe im YAML-Kopf (`object: <typ>`, `object: none` schließt aus; Name des Feldes: Vorschlag, offen), dann der Ordner aus `leno.yaml`, dann die Ablage-Konvention (`docs/features/*.md`, `docs/adr/ADR-*.md`, `docs/intents/I-*.md`, `docs/inbox/N-*.md` bzw. `inbox_dir`, exakt `CONCEPT.md` in jedem Ordner). Versteckte Ordner, `node_modules`, `vendor` und `testdata` werden nicht gelesen; Komponenten suchen zusätzlich nicht in Build-Ordnern (`dist`, `build`, `out`, `target`; Vorschlag, offen). Komponenten werden nicht über diese Rangfolge erkannt, sondern am Ordner (Konzept oder Manifest). Changelog-Einträge ebenfalls nicht: Quelle ist die eine Datei aus `changelog:` in `leno.yaml`, Standard `CHANGELOG.md`; jeder `##`-Abschnitt darin ist ein Eintrag.
 
 ## Was die Oberflächen absichern
 
@@ -80,6 +82,7 @@ Rangfolge nach [ADR-0003](../../docs/adr/ADR-0003-concept-detection.md): Typanga
 | `intents` | Intents in Arbeit / Intent in Arbeit | Intents mit Status `in_progress` oder `review` |
 | `tasks` | offene Tasks / offener Task | Tasks `open` oder `in_progress` in Intents, die nicht `done` oder `cancelled` sind |
 | `findings` | Prüfmeldungen / Prüfmeldung | alle Meldungen aus `objects` |
+| `inbox` | neue Einträge im Eingang / neuer Eintrag im Eingang | Einträge im Eingang mit Status `neu` ([inbox](../../docs/features/F-0013-inbox.md)); der Mod zeigt sie als „Eingang: n neu“ |
 
 Zwei Kennzahlen hängen vom Arbeitsstand ab statt von den Dateien und stehen deshalb nicht in `kpis`: „geänderte Dateien“ ergänzt der Mod aus `count` von `leno files --json` ([leno.files/1](files.md), [files-view](../../docs/features/F-0003-files-view.md)), „aktive Worktrees“ aus `leno worktrees --json` ([unten](#vertrag-lenoworktrees1), [worktrees-view](../../docs/features/F-0010-worktrees-view.md)). Fehlt die Quelle, fehlt die Kennzahl, statt 0 zu zeigen.
 

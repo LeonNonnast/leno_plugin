@@ -46,12 +46,13 @@ func ExemptBranch(branch string, cfg *intent.Config) string {
 }
 
 // Planning meldet, ob rel (relativ zum Repo, mit „/“) eine Planungsdatei
-// ist: Intent, Feature, ADR, TRD oder das Konzept aus leno.yaml (concept).
+// ist: Intent, Feature, ADR, TRD, Eintrag im Eingang (inbox_dir; Vorschlag,
+// offen, Feature inbox) oder das Konzept aus leno.yaml (concept).
 // Einzige Quelle dieser Menge: L1 erlaubt bei planned nur sie, die Sperre
 // gibt sie immer frei (Feature intent-workflow, AC-07).
 func Planning(rel string, cfg *intent.Config) bool {
 	return under(rel, cfg.IntentsDir) || under(rel, cfg.AdrDir) || under(rel, cfg.TrdDir) ||
-		under(rel, cfg.FeaturesDir) || rel == cfg.Concept
+		under(rel, cfg.FeaturesDir) || (cfg.InboxDir != "" && under(rel, cfg.InboxDir)) || rel == cfg.Concept
 }
 
 // ResolveBase liefert die Merge-Base von HEAD mit base_branch (lokal, sonst
