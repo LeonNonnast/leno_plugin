@@ -6,7 +6,7 @@ Entscheidungsstatus: angenommen · Datum: 2026-12-10
 
 Über welches Werkzeug werden die deterministischen Funktionen der Plugins und die Einrichtung des Marketplace bereitgestellt?
 
-Kontext: [Konzept der CLI](../../CONCEPT.md). Die Plugins bleiben getrennt (Leno Guide, smr), brauchen aber feste Regeln, die Agenten und Oberflächen gleich nutzen. Die Einrichtung für Claude Code und Codex soll ein Schritt sein ([Feature Installation](../features/installation.md)).
+Kontext: [Konzept der CLI](../../cli/CONCEPT.md). Die Plugins bleiben getrennt (Leno Guide, smr), brauchen aber feste Regeln, die Agenten und Oberflächen gleich nutzen. Die Einrichtung für Claude Code und Codex soll ein Schritt sein ([Feature Installation](../features/installation.md)).
 
 ## Erwogene Alternativen
 

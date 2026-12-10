@@ -8,7 +8,7 @@ smr zeigt, was in einem Repo ansteht: Vorhaben (`CONCEPT.md`), Features, Entsche
 | `claude-mod/` | Mod für Claude Code: Bereich „Projektübersicht“ neben dem Chat und Statuszeile |
 | `vscode/` | VS-Code-Ansicht „Projektübersicht“ im Explorer |
 
-Die Vorschau erzeugt `python3 smr/contract/gen_preview.py` neu. Solange `leno objects --json` noch nicht verfügbar ist ([I-0002](../cli/docs/intents/I-0002-project-overview.md), T4), zeigen beide Oberflächen die Vorschau und sagen das deutlich.
+Die Vorschau erzeugt `python3 smr/contract/gen_preview.py` neu. Solange `leno objects --json` noch nicht verfügbar ist ([I-0004](../docs/intents/I-0004-object-model.md)), zeigen beide Oberflächen die Vorschau und sagen das deutlich.
 
 ## Claude Code
 
@@ -16,7 +16,7 @@ Die Vorschau erzeugt `python3 smr/contract/gen_preview.py` neu. Solange `leno ob
 claude --plugin-dir smr/claude-mod
 ```
 
-Im Chat `/project-overview` eingeben. Der Bereich zeigt oben die Kennzahlen, darunter Vorhaben, Features, Entscheidungen und offene Arbeit (geplant, in Arbeit, in Prüfung). Ein Klick auf eine Zeile legt einen Verweis wie `@file:cli/docs/intents/I-0002-project-overview.md:12` ins Eingabefeld, sodass du direkt dazu weiterfragen kannst. Die Statuszeile nennt den Intent in Arbeit und wie viele seiner Schritte erledigt sind.
+Im Chat `/project-overview` eingeben. Der Bereich zeigt oben die Kennzahlen, darunter Vorhaben, Features, Entscheidungen und offene Arbeit (geplant, in Arbeit, in Prüfung). Ein Klick auf eine Zeile legt einen Verweis wie `@file:docs/intents/I-0002-project-overview.md:12` ins Eingabefeld, sodass du direkt dazu weiterfragen kannst. Die Statuszeile nennt den Intent in Arbeit und wie viele seiner Schritte erledigt sind.
 
 Prüfen: `claude plugin validate smr/claude-mod` und `claude plugin test smr/claude-mod`.
 

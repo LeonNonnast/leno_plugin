@@ -57,5 +57,4 @@ Ist `python3` vorhanden, lassen die Tests dieselben Fälle auch durch die Python
 
 ## Dokumentation
 
-- Entscheidungen: [docs/adr/](docs/adr/)
-- Features: [docs/features/](docs/features/)
+- Entscheidungen, Features und Intents liegen für das ganze Repo unter [docs/](../docs/) (`adr/`, `features/`, `intents/`).

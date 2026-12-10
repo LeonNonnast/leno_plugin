@@ -277,7 +277,7 @@ export function statusOf(o: Objects): string {
   return `${pre}${first.id} · ${done(first)}/${counted(first)} Schritte${more}`
 }
 
-/** Referenz für das Eingabefeld des Chats (Format vorläufig, siehe Feature object-adapters). */
+/** Referenz für das Eingabefeld des Chats (Format vorläufig, siehe Feature object-model). */
 export const refOf = (t: Target) => `@file:${t.path}:${t.line}`
 
 /** Die Übersicht als reiner Text, für Oberflächen ohne Bereich. */

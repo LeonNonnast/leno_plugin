@@ -5,7 +5,7 @@ Entscheidungsstatus: angenommen (von Leon entschieden) · Datum: 2026-12-10
 ## Entscheidungsfrage und Kontext
 Wo lebt die Logik, die Intents prüft, ihren Stand ermittelt und Änderungen ohne Intent abfängt, wenn `leno` diese Aufgaben übernimmt ([Feature intent-workflow](../features/intent-workflow.md))?
 
-Heute liegt die Prüfung in Python: [leno_check.py](../../../leno-guide/skills/leno-setup/scripts/leno_check.py) mit [leno_common.py](../../../leno-guide/skills/leno-guide/scripts/leno_common.py); `leno-setup` kopiert beide versioniert nach `.leno/` ins Zielprojekt. `leno` ist eine Go-Binärdatei ([ADR-0001](ADR-0001-marketplace-cli.md), Sprache nach [ADR-0002](ADR-0002-go-language.md), angenommen).
+Heute liegt die Prüfung in Python: [leno_check.py](../../leno-guide/skills/leno-setup/scripts/leno_check.py) mit [leno_common.py](../../leno-guide/skills/leno-guide/scripts/leno_common.py); `leno-setup` kopiert beide versioniert nach `.leno/` ins Zielprojekt. `leno` ist eine Go-Binärdatei ([ADR-0001](ADR-0001-marketplace-cli.md), Sprache nach [ADR-0002](ADR-0002-go-language.md), angenommen).
 
 ## Erwogene Alternativen
 - **A – nach Go portieren:** `leno` ist die einzige Quelle; die Python-Prüfung entfällt. Nachteile: Zielprojekte und CI brauchen die Binärdatei; Portierung samt Tests kostet Aufwand; das Plugin leno-guide prüft dann nicht mehr ohne `leno`.
@@ -19,8 +19,8 @@ Entschieden ist **A** (von Leon entschieden). Gründe: eine Quelle für Regeln u
 - **Portierung:** Die Regeln werden samt Tests nach Go übertragen; die Python-Tests sind die Referenz für gleiches Verhalten. Ein Vergleichstest in `cli/cmd/leno` lässt dieselben Fälle durch beide Prüfungen laufen, solange es die Python-Prüfung gibt.
 - **Übergang ist faktisch C:** Bis `leno` die Python-Prüfung ablöst, existieren beide. Regeländerungen werden in dieser Zeit eingefroren oder an beiden Stellen gemacht; danach wird die Python-Prüfung entfernt.
 - **Versionsdrift:** Heute liegt die Prüfung versioniert im Repo (`.leno/`). Eine global installierte Binärdatei kann je Rechner und CI eine andere Version haben. Nötig ist eine Versionsbindung je Repo, z. B. eine geforderte `leno`-Version in `leno.yaml`, die die CLI prüft.
-- **Plugins nicht mehr eigenständig:** Die Prüfung des Plugins leno-guide hängt an `leno`. Das steht in Spannung zu „Plugins bleiben getrennt“ in [cli/CONCEPT.md](../../CONCEPT.md); dort ist zu klären, ob die CLI Funktionen nur bündelt oder auch besitzt.
+- **Plugins nicht mehr eigenständig:** Die Prüfung des Plugins leno-guide hängt an `leno`. Das steht in Spannung zu „Plugins bleiben getrennt“ in [cli/CONCEPT.md](../../cli/CONCEPT.md); dort ist zu klären, ob die CLI Funktionen nur bündelt oder auch besitzt.
 - **CI-Verteilung:** Wie `leno` in die CI kommt, hängt am Feature [Installation](../features/installation.md).
-- **Folgefrage:** Gehört auch das Erzeugen von Dateien (`create.py`) in die CLI?
+- **Folgefrage:** Gehört auch das Erzeugen von Dateien (`create.py`) in die CLI? Entschieden in [ADR-0005](ADR-0005-templates-in-cli.md).
 - **Abhängigkeit:** Fällt die Sprache in ADR-0002 nicht auf Go, ist diese Entscheidung neu zu bewerten.
 - **Neu bewerten,** wenn die Binärdatei in Zielprojekten oder der CI nicht verlässlich und in der geforderten Version verfügbar ist.
