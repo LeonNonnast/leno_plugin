@@ -14,22 +14,22 @@ tasks:
     title: Abläufe aus dem Leno Guide und docs/workflows laden, repo-eigene ersetzen den Standard; leno workflows --json
     duties: [test]
     covers: [AC-01, AC-02]
-    status: open
+    status: done
   - id: T3
     title: leno workflow render mit Feldern, Abschluss-Standard, Regel für den Entwicklungs-Branch und Leitplanken
     duties: [test]
     covers: [AC-03, AC-07, AC-08, AC-09, AC-10]
-    status: open
+    status: done
   - id: T4
     title: leno skills --json listet die Skills aus Plugins und .agents/skills
     duties: [test]
     covers: [AC-04]
-    status: open
+    status: done
   - id: T5
     title: Start-Abläufe als Standard im Leno Guide geschrieben
     duties: ["file:leno-guide/workflows/*"]
     covers: [AC-11]
-    status: open
+    status: done
   - id: T6
     title: Reiter „Abläufe“ im Mod mit Schritten, Kontext mit Vorauswahl, Vorschau und „ins Eingabefeld“
     duties: [test]
