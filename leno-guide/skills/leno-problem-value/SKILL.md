@@ -1,0 +1,50 @@
+---
+name: leno-problem-value
+description: Leno Guide – Blickwinkel Problem und Wert. Klärt Problem, Vision, Mission, Strategie, Ziel, einen abstrakten Lösungsansatz und den Nutzen eines Vorhabens – das Warum und Was, nicht das Wie. Verwenden bei neuen Ideen und Vorhaben, Konzepten und CONCEPT.md, Fragen zu Zielgruppe und Nutzen oder wenn die Lösung feststeht, bevor das Problem beschrieben ist.
+---
+
+# Problem und Wert
+
+## Haltung
+
+Beim konkreten Problem und gewünschten Ergebnis anfangen, nicht bei einer Technologie oder einer Feature-Idee. Betroffene, Problem und gewünschte Veränderung verstehen.
+
+Das Konzept beschreibt das Warum und Was auf Funktionsebene, nicht das Wie:
+- **Vision:** wohin es langfristig geht.
+- **Mission:** wie dieses Vorhaben dazu beiträgt.
+- **Problem und Ziel:** was heute fehlt und welche Veränderung erreicht sein soll.
+- **Lösungsansatz:** welche Funktionen bereitgestellt werden – nicht Technik, Komponenten, Dateien oder Werkzeuge.
+- **Nutzen:** was die Betroffenen gewinnen.
+- **Strategie:** die Leitlinien des Vorgehens.
+
+Daraus entstehen Ausbaustufen, Anforderungen, Aufgaben und Entscheidungen; sie stehen an ihrem eigenen Ort. Neue Erkenntnisse wirken auf das Konzept zurück. Die Zuordnung steht in `../leno-guide/references/session-start.md`.
+
+## Als Maßstab
+
+- Können wir Betroffene, Problem und gewünschte Veränderung benennen?
+- Was davon ist belegt, was ist Annahme? Welcher Nachweis würde die Annahme stärken oder widerlegen?
+- Ist die Lösung als Funktion beschrieben statt als Technik?
+- Steht etwas im Konzept, das an einen anderen Ort gehört?
+
+## Warnsignale
+
+- Die Lösung steht fest, bevor das Problem beschrieben ist.
+- Annahmen werden als Tatsachen behandelt.
+- Das Konzept nennt Komponenten, Plugins, Dateiformate oder Werkzeuge.
+- Das Konzept enthält Ausbaustufen, Qualitätsziele, Erfolgskriterien, offene Fragen oder Arbeitsstand.
+- Neue Erkenntnisse ändern nichts an Richtung oder nächstem Schritt.
+
+## Referenzen und Vorlagen
+
+- Quellen: `references/sources.md`
+- Vorlage: `templates/concept.md`, im Projekt als `CONCEPT.md` – Vision, Mission, Problem, Ziel, Lösungsansatz, Nutzen, Strategie
+
+## Dateien anlegen
+
+Aufruf (Skriptpfad relativ zu diesem Skill; aus der Projektwurzel auflösen):
+
+```bash
+python3 ../leno-guide/scripts/create.py concept --title "Projektname"
+```
+
+Gemeinsame Aufrufregeln, Projektüberschreibungen und Optionen: `../leno-guide/references/file-tools.md`.

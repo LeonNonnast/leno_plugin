@@ -1,0 +1,41 @@
+---
+name: leno-core-function
+description: Leno Guide – Blickwinkel Kernfunktion und Einfachheit. Bestimmt den zusammenhängenden Kern eines Artefakts, begrenzt den Umfang bewusst und beschreibt Features mit Story, nummerierten Akzeptanzkriterien und Grenzfällen in docs/features/. Verwenden beim Anlegen oder Schärfen eines Features oder einer User Story, beim Schreiben von Akzeptanzkriterien und Definition of Done, beim Schneiden von Umfang oder wenn der Umfang wächst.
+---
+
+# Kernfunktion und Einfachheit
+
+## Haltung
+
+**Problem und Kern zuerst.** Eine sorgfältig gestaltete, zusammenhängende Kernfunktion und bewusst begrenzter Umfang. Weitere Funktionen brauchen einen nachvollziehbaren Nutzen. Einfach heißt nicht „möglichst wenig“, sondern verlässlich zum gewünschten Ergebnis kommen.
+
+Das Feature ist der maßgebliche Ort für fachliches Verhalten und Akzeptanzkriterien. Intent, TRD und ADR verweisen darauf. Arbeitsstatus nur im Intent; allgemeine Definition of Done verlinken, nicht kopieren. Bei kleinen Änderungen genügt der Intent.
+
+## Features anlegen
+
+- **Ort:** `docs/features/<slug>.md`, englischer Slug; den Ordner ändert `features_dir` in `leno.yaml`.
+- **Anlegen:** `python3 ../leno-guide/scripts/create.py feature --title "…" --slug <english-slug>`; danach fachlich ausfüllen.
+- **Schema:** die `##`-Überschriften der Vorlage [templates/feature.md](templates/feature.md). Nicht umbenennen, keine weiteren `##`-Abschnitte; Teilfälle als `###` unter „Umfang und Grenzen“.
+- **Ein Feature = eine Datei.** Alles, was zum Feature gehört, steht darin – auch, wie ein Objekttyp erkannt, ausgelesen und dargestellt wird. Keine zweite Beschreibungsdatei daneben.
+- **Akzeptanzkriterien:** nummeriert (`AC-01`, `AC-02` …), beobachtbar und fachlich. Kennungen werden nie neu vergeben. Annahmen als „(Vorschlag, offen)“ kennzeichnen.
+- **Entscheidungen:** Offene Entscheidungen unter „Verweise und offene Fachfragen“ benennen; wesentliche werden ADRs.
+
+## Als Maßstab
+
+- Welcher zusammenhängende Ablauf stiftet den zentralen Nutzen?
+- Welche Funktion unterstützt ihn konkret?
+- Was lassen wir vorerst weg?
+- Woran ist beobachtbar, dass der Kern funktioniert (Akzeptanzkriterien)?
+
+## Warnsignale
+
+- Viele Funktionen, aber keine wirklich gut.
+- Umfang wächst, ohne dass jemand den Nutzen benennen kann.
+- Ein Akzeptanzkriterium beschreibt Technik statt beobachtbares Verhalten.
+- Zum selben Feature gibt es eine zweite Datei.
+
+## Referenzen
+
+- Quellen: [references/sources.md](references/sources.md)
+- Aufrufregeln, Projektüberschreibungen und Optionen: `../leno-guide/references/file-tools.md`
+- Inhaltszuordnung: `../leno-guide/references/session-start.md`
