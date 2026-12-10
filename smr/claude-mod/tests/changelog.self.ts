@@ -141,6 +141,14 @@ export const CHANGELOG_SELF = {
           "intents": [
             "I-0015"
           ]
+        },
+        {
+          "text": "Marketplace in Claude Code und Codex einrichten, anzeigen und entfernen: `leno install`, `leno doctor` und `leno uninstall`, ändern erst mit `--yes` (I-0016).",
+          "line": 23,
+          "section": "",
+          "intents": [
+            "I-0016"
+          ]
         }
       ],
       "intents": [
@@ -158,7 +166,8 @@ export const CHANGELOG_SELF = {
         "I-0012",
         "I-0013",
         "I-0014",
-        "I-0015"
+        "I-0015",
+        "I-0016"
       ]
     }
   ],
@@ -167,11 +176,46 @@ export const CHANGELOG_SELF = {
       "hash": "0d325f94ae2f8da7aeab834ebeb4e63fe1ea0b51",
       "subject": "docs: I-0001 T8 erledigt, Intent in Prüfung"
     },
-    "count": 11,
+    "count": 19,
     "limit": 200,
     "isLimited": false,
     "isShallow": false,
     "groups": [
+      {
+        "intent": "I-0016",
+        "title": "Installation über leno",
+        "path": "docs/intents/I-0016-installation.md",
+        "line": 1,
+        "status": "done",
+        "isKnown": true,
+        "count": 6,
+        "commits": [
+          {
+            "hash": "c1d5a5408d19e06345bacadc8d14caabff110d09",
+            "subject": "fix: nächster Schritt wiederholt --from, --name und --client"
+          },
+          {
+            "hash": "47bd62f294c412d999bf22d66b3c971ae2916cde",
+            "subject": "docs: Grenzfälle der Installation und Befehle nach dem Review ergänzt"
+          },
+          {
+            "hash": "37731883a14afa2ae92787bbed999c807192ae41",
+            "subject": "fix: Review-Befunde zu leno install, doctor und uninstall"
+          },
+          {
+            "hash": "ce1618294ced2b3e9bdd075cd0863b53b85f98d9",
+            "subject": "docs: leno install, doctor und uninstall im Skill leno-cli und in cli/README"
+          },
+          {
+            "hash": "6feb280f450600c798404e07f54cea3e3d21c872",
+            "subject": "feat: leno install, doctor und uninstall für Claude Code und Codex"
+          },
+          {
+            "hash": "df9016de95624df565a419571ea6978e9c793f02",
+            "subject": "docs: Intent I-0016 und offene Fachfragen der Installation geklärt"
+          }
+        ]
+      },
       {
         "intent": "I-0001",
         "title": "Arbeiten mit Intents über leno",
@@ -179,8 +223,16 @@ export const CHANGELOG_SELF = {
         "line": 1,
         "status": "review",
         "isKnown": true,
-        "count": 3,
+        "count": 5,
         "commits": [
+          {
+            "hash": "bd869bef7260092d3df320416fc9f1199078da83",
+            "subject": "test: Mod-Tests hängen nicht mehr am Stand von I-0001"
+          },
+          {
+            "hash": "37a805896a9f52ea5bbf133513469d81998e21b7",
+            "subject": "test: Testdaten des Mods nach dem Merge von I-0001 neu erzeugt"
+          },
           {
             "hash": "c384c57d0ce1b48f18eb62ff442531073d6067e7",
             "subject": "fix: leno-cli verlinkt das CI-Beispiel nicht mehr aus dem Plugin hinaus"
