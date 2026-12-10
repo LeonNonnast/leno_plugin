@@ -12,6 +12,7 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 // version wird beim Release per -ldflags "-X main.version=…" gesetzt.
@@ -59,6 +60,16 @@ func usage() string {
 	})
 	var b strings.Builder
 	b.WriteString("leno – CLI des Marketplace\n\nAufruf:\n  leno [--root <ordner>] <befehl>\n\n")
+	// Die Befehlsspalte ist so breit wie der längste Befehl, damit jede
+	// Beschreibung mit Abstand beginnt.
+	width := 0
+	for _, c := range list {
+		for _, h := range c.help {
+			if call, desc, _ := strings.Cut(h, "\t"); desc != "" && utf8.RuneCountInString(call) > width {
+				width = utf8.RuneCountInString(call)
+			}
+		}
+	}
 	for _, c := range list {
 		for _, h := range c.help {
 			call, desc, _ := strings.Cut(h, "\t")
@@ -66,7 +77,7 @@ func usage() string {
 				fmt.Fprintf(&b, "        %s\n", call)
 				continue
 			}
-			fmt.Fprintf(&b, "  %-36s %s\n", call, desc)
+			fmt.Fprintf(&b, "  %-*s  %s\n", width, call, desc)
 		}
 	}
 	b.WriteString("\n--root wählt das Repo (Standard: aktueller Ordner).\n")

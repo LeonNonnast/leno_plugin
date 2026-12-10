@@ -22,6 +22,13 @@ func references(path, text string, snap *Snapshot, cfg *intent.Config) []Finding
 		return nil
 	}
 	var out []Finding
+	for _, p := range f.RefProblems() {
+		out = append(out, Finding{"L7", fmt.Sprintf("%s:%d: %s", path, p.Line, p.Message),
+			"Nach der Vorlage korrigieren (leno template intent): feature: ein Name, covers: Kennungen wie AC-01."})
+	}
+	if f.FeatureBad() {
+		return out
+	}
 	var criteria map[string]bool
 	featurePath := ""
 	if f.Feature != nil {

@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
+	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
 	"github.com/LeonNonnast/my-plugins/cli/internal/workflow"
 )
 
@@ -22,9 +23,10 @@ func init() {
 		"(--type <art>, --feature <name>, --slug <name>; --no-branch: nur die Datei, Branch als Vorschlag)",
 		"leno intent current [--json]\tStand des Branches: aktiver Intent, offene Tasks, Ausnahmen",
 		"leno intent guard <pfad> [--json]\tDarf die Datei jetzt geändert werden? Exit 1: gesperrt",
-		"leno intent hook session-start|pre-write\tfür Agenten-Hooks: liest Hook-JSON von stdin",
+		"leno intent hook <name>\tfür Agenten-Hooks: liest Hook-JSON von stdin",
+		"(<name>: session-start für den Sitzungshinweis, pre-write für die Sperre)",
 		"leno intent status [--json]\tÜbersicht der Intents",
-		"leno intent next-id\tnächste freie Intent-ID über alle Branches",
+		"leno intent next-id [--json]\tnächste freie Intent-ID über alle Branches",
 	}})
 }
 
@@ -71,11 +73,11 @@ func runIntent(dir string, args []string, stdout, stderr io.Writer) int {
 				return abort(stderr, err)
 			}
 		case d.Allowed && d.Warn:
-			fmt.Fprintf(stdout, "frei (nur Warnung): %s\n  → Weiter: %s\n", d.Reason, d.Next)
+			fmt.Fprintf(stdout, "frei (nur Warnung): %s\n  → Weiter: %s\n", textsafe.Clean(d.Reason), textsafe.Clean(d.Next))
 		case d.Allowed:
-			fmt.Fprintf(stdout, "frei: %s\n", d.Reason)
+			fmt.Fprintf(stdout, "frei: %s\n", textsafe.Clean(d.Reason))
 		default:
-			fmt.Fprintf(stdout, "gesperrt: %s\n  → Weiter: %s\n", d.Reason, d.Next)
+			fmt.Fprintf(stdout, "gesperrt: %s\n  → Weiter: %s\n", textsafe.Clean(d.Reason), textsafe.Clean(d.Next))
 		}
 		if !d.Allowed {
 			return 1
@@ -85,19 +87,21 @@ func runIntent(dir string, args []string, stdout, stderr io.Writer) int {
 		if len(args) != 2 {
 			return usageError(stderr, "Aufruf: leno intent hook session-start|pre-write")
 		}
-		var err error
+		// Bricht ein Hook ab (Exit 1), zeigt Claude Code die Meldung und
+		// macht weiter; die Meldung sagt je Hook, was das bedeutet.
 		switch args[1] {
 		case "session-start":
-			err = workflow.SessionStart(dir, stdin, stdout)
+			if err := workflow.SessionStart(dir, stdin, stdout); err != nil {
+				fmt.Fprintf(stderr, "LENO · Stand des Branches nicht ermittelbar: %s\n  → Weiter: leno intent current von Hand aufrufen.\n", textsafe.Clean(err.Error()))
+				return 1
+			}
 		case "pre-write":
-			err = workflow.PreWrite(dir, stdin, stdout)
+			if err := workflow.PreWrite(dir, stdin, stdout); err != nil {
+				fmt.Fprintf(stderr, "LENO · Sperre abgebrochen, die Änderung geht ohne Prüfung durch: %s\n  → Weiter: leno intent current von Hand aufrufen; Commit- und CI-Prüfung greifen weiter.\n", textsafe.Clean(err.Error()))
+				return 1
+			}
 		default:
 			return usageError(stderr, fmt.Sprintf("unbekannter Hook %q", args[1]))
-		}
-		if err != nil {
-			// Exit 1: Claude Code zeigt die Meldung und lässt die Änderung durch.
-			fmt.Fprintf(stderr, "LENO · Hook abgebrochen, die Änderung geht ohne Prüfung durch: %s\n  → Weiter: leno intent current von Hand aufrufen; Commit- und CI-Prüfung greifen weiter.\n", err)
-			return 1
 		}
 		return 0
 	case "status":
@@ -107,10 +111,11 @@ func runIntent(dir string, args []string, stdout, stderr io.Writer) int {
 		}
 		return intent.Status(dir, asJSON, stdout, stderr)
 	case "next-id":
-		if len(args) != 1 {
-			return usageError(stderr, "next-id erwartet keine Argumente")
+		asJSON, rest, ok := jsonFlag(args[1:])
+		if !ok || len(rest) > 0 {
+			return usageError(stderr, "Aufruf: leno intent next-id [--json]")
 		}
-		return intent.NextID(dir, stdout, stderr)
+		return intent.NextID(dir, asJSON, stdout, stderr)
 	default:
 		return usageError(stderr, fmt.Sprintf("unbekannter Intent-Befehl %q", args[0]))
 	}
@@ -192,7 +197,7 @@ func runIntentNew(dir string, args []string, stdout, stderr io.Writer) int {
 		if asJSON {
 			writeJSONTo(stdout, map[string]any{"format": workflow.NewFormat, "ok": false, "message": p.Text, "next": p.Next})
 		}
-		fmt.Fprintf(stderr, "LENO · %s\n  → Weiter: %s\n", p.Text, p.Next)
+		fmt.Fprintf(stderr, "LENO · %s\n  → Weiter: %s\n", textsafe.Clean(p.Text), textsafe.Clean(p.Next))
 		return 1
 	}
 	if err != nil {
@@ -204,6 +209,6 @@ func runIntentNew(dir string, args []string, stdout, stderr io.Writer) int {
 		}
 		return 0
 	}
-	fmt.Fprintf(stdout, "%s\n→ Weiter: %s\n", c.Message, c.Next)
+	fmt.Fprintf(stdout, "%s\n→ Weiter: %s\n", textsafe.Clean(c.Message), textsafe.Clean(c.Next))
 	return 0
 }

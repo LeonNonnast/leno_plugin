@@ -137,8 +137,12 @@ func Status(dir string, asJSON bool, stdout, stderr io.Writer) int {
 
 var idRE = regexp.MustCompile(`^I-([0-9]+)`)
 
-// NextID gibt die nächste freie Intent-ID über Arbeitsverzeichnis und alle Branches aus.
-func NextID(dir string, stdout, stderr io.Writer) int {
+// NextIDFormat ist die Kennung der JSON-Ausgabe von `leno intent next-id`.
+const NextIDFormat = "leno.intent-next-id/1"
+
+// NextID gibt die nächste freie Intent-ID über Arbeitsverzeichnis und alle
+// Branches aus; mit asJSON als {"format", "id", "next"}.
+func NextID(dir string, asJSON bool, stdout, stderr io.Writer) int {
 	root, cfg, code := rootAndConfig(dir, stderr)
 	if cfg == nil {
 		return code
@@ -147,7 +151,24 @@ func NextID(dir string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return report.Abort(stderr, err)
 	}
-	fmt.Fprintln(stdout, id)
+	if !asJSON {
+		fmt.Fprintln(stdout, id)
+		return 0
+	}
+	m := yamlsubset.NewMap()
+	m.Set("format", NextIDFormat)
+	m.Set("id", id)
+	m.Set("next", `Intent mit Branch und Datei anlegen: leno intent new "Titel".`)
+	raw, err := m.MarshalJSON()
+	if err != nil {
+		return report.Abort(stderr, err)
+	}
+	var b bytes.Buffer
+	if err := json.Indent(&b, raw, "", "  "); err != nil {
+		return report.Abort(stderr, err)
+	}
+	b.WriteByte('\n')
+	stdout.Write(b.Bytes())
 	return 0
 }
 

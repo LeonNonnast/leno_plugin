@@ -60,7 +60,23 @@ type Fields struct {
 
 	featureLine int
 	covers      []Cover
+	refProblems []RefProblem
+	featureBad  bool // feature: ist kein einzelner Name
 }
+
+// RefProblem ist ein Formfehler in feature: oder covers: mit Zeile.
+type RefProblem struct {
+	Line    int
+	Message string
+}
+
+// RefProblems liefert die Formfehler in feature: und covers: mit Zeile;
+// die Commit-Prüfung meldet sie als L7, `leno validate` als Fehler.
+func (f Fields) RefProblems() []RefProblem { return f.refProblems }
+
+// FeatureBad meldet, ob feature: kein einzelner Name ist; dann prüft
+// niemand Feature und covers: weiter (der Formfehler ist schon gemeldet).
+func (f Fields) FeatureBad() bool { return f.featureBad }
 
 // Cover ist ein Eintrag aus covers: mit Fundstelle.
 type Cover struct {
@@ -110,8 +126,18 @@ func read(_ *objects.Context, f objects.File) (*objects.Object, []objects.Findin
 			fields.featureLine = i + 1
 		}
 	}
-	if v := in.Get("feature"); v != nil {
-		if s := strings.TrimSpace(yamlsubset.Str(v)); s != "" {
+	for _, p := range in.RefProblems {
+		at := fields.featureLine
+		if p.Task != "" {
+			at = coversLine[p.Task]
+		} else {
+			fields.featureBad = true
+		}
+		fields.refProblems = append(fields.refProblems, RefProblem{Line: line(at), Message: p.Message})
+		out = append(out, objects.Finding{Path: f.Path, Line: line(at), Kind: objects.Error, Message: p.Message})
+	}
+	if v, ok := in.Get("feature").(string); ok {
+		if s := strings.TrimSpace(v); s != "" {
 			fields.Feature = &s
 		}
 	}
@@ -171,6 +197,8 @@ func link(ix *objects.Index) ([]objects.Relation, []objects.Finding) {
 		}
 		for _, c := range f.covers {
 			switch {
+			case f.featureBad:
+				// schon gemeldet: feature: ist kein einzelner Name
 			case f.Feature == nil:
 				out = append(out, objects.Finding{Path: o.Path, Line: c.Line, Kind: objects.Error,
 					Message: NoFeatureMessage(c)})

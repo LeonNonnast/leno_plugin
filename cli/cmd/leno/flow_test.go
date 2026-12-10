@@ -361,6 +361,19 @@ var scenarios = []scenario{
 			{writes: []wfile{w("docs/features/export.md", strings.Replace(exportFeature, "- AC-02: CSV.\n", "", 1))},
 				commit: "docs: AC-02 weg\n\nTask: I-0001/T1", fail: "L7", contains: []string{"AC-02"}},
 		}},
+	// Formfehler in covers: und feature: meldet L7 mit Zeile; L1 bleibt wie
+	// in der Python-Prüfung, die beide Felder nicht kennt.
+	{name: "l7_reference_form", deviation: "L7 gibt es nur in leno; Python kennt feature: und covers: nicht und lässt den Commit durch (ADR-0004)",
+		steps: []step{
+			{branch: "feature/I-0001-export", writes: []wfile{
+				w("docs/features/export.md", exportFeature),
+				w("docs/intents/I-0001-export.md", refIntent("export", "[AC1]")),
+				w("src/app.py", "x = 1\n"),
+			}, commit: "feat: x\n\nTask: I-0001/T1", fail: "L7",
+				contains: []string{"docs/intents/I-0001-export.md:14: Task T2: covers „AC1“ ist keine Kennung"}},
+			{writes: []wfile{w("docs/intents/I-0001-export.md", refIntent("[export, b]", "[AC-01]"))},
+				commit: "feat: x\n\nTask: I-0001/T1", fail: "L7", contains: []string{"docs/intents/I-0001-export.md:6: feature „"}},
+		}},
 	{name: "exempt_branch", steps: []step{
 		{branch: "release/1.0", writes: []wfile{
 			w("leno.yaml", strings.Replace(defaultCfg(), "exempt_branches: []", "exempt_branches: [release/*]", 1)),

@@ -213,7 +213,7 @@ func TestIntentCurrentStates(t *testing.T) {
 		t.Errorf("ausgenommen: %+v", st)
 	}
 	os.Remove(filepath.Join(r.path, "leno.yaml"))
-	if st := r.current(); st.State != workflow.Unconfigured || !strings.Contains(st.Next, "leno setup") {
+	if st := r.current(); st.State != workflow.None || st.Configured || !strings.Contains(st.Next, "leno setup") {
 		t.Errorf("ohne leno.yaml: %+v", st)
 	}
 	if code, _, errOut := call("--root", t.TempDir(), "intent", "current"); code != 1 || !strings.Contains(errOut, "Kein Git-Repository") || !strings.Contains(errOut, "→ Weiter") {
@@ -240,10 +240,14 @@ func TestIntentGuard(t *testing.T) {
 		!strings.Contains(d.Next, "leno intent new") || !strings.Contains(d.Reason, "Kein Intent aktiv") {
 		t.Fatalf("main: %+v", d)
 	}
-	for _, p := range []string{"docs/intents/I-0009-x.md", "docs/features/neu.md", "docs/adr/ADR-0002-x.md", "docs/trd/TRD-0002.md", "CONCEPT.md", "app/CONCEPT.md"} {
+	for _, p := range []string{"docs/intents/I-0009-x.md", "docs/features/neu.md", "docs/adr/ADR-0002-x.md", "docs/trd/TRD-0002.md", "CONCEPT.md"} {
 		if d := guard(filepath.Join(r.path, p)); !d.Allowed || !strings.Contains(d.Reason, "Planungsdatei") {
 			t.Errorf("%s: %+v", p, d)
 		}
+	}
+	// Nur das Konzept aus leno.yaml ist Planungsdatei, wie in L1 (check.Planning).
+	if d := guard(filepath.Join(r.path, "app", "CONCEPT.md")); d.Allowed {
+		t.Errorf("app/CONCEPT.md ist keine Planungsdatei: %+v", d)
 	}
 	if d := guard(filepath.Join(t.TempDir(), "x.txt")); !d.Allowed {
 		t.Errorf("außerhalb: %+v", d)

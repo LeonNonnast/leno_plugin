@@ -2,7 +2,7 @@
 id: I-0001
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: "Arbeiten mit Intents über leno"
-status: review          # planned | in_progress | review | done | cancelled
+status: in_progress     # planned | in_progress | review | done | cancelled
 feature: intent-workflow
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -25,9 +25,9 @@ tasks:
     covers: [AC-04, AC-05, AC-10, AC-11]
     status: done
   - id: T5
-    title: Änderungen ohne aktiven Intent vor dem Schreiben abfangen, mit Agenten-Hook und Sitzungshinweis
+    title: Sperre und Sitzungshinweis in leno (leno intent guard, leno intent hook) und Hook-Datei des Plugins leno-guide
     duties: [test]
-    covers: [AC-06, AC-07, AC-09, AC-11]
+    covers: [AC-07, AC-11]
     status: done
   - id: T6
     title: Commit- und CI-Prüfung laufen über leno
@@ -38,6 +38,11 @@ tasks:
     title: Nutzung in README und Skills beschrieben; leno-setup beschreibt die Einrichtung über leno statt über leno_check.py (zusammen mit I-0004 T11)
     duties: ["docs:cli/README.md", "docs:leno-guide/skills/leno-intent/SKILL.md", "docs:leno-guide/skills/leno-setup/SKILL.md"]
     status: done
+  - id: T8
+    title: Plugin leno-guide bekommt Manifest und Eintrag im Marketplace, damit Sperre und Sitzungshinweis in Claude Code wirken
+    duties: [test, "file:leno-guide/.claude-plugin/plugin.json"]
+    covers: [AC-06, AC-09]
+    status: open
 ---
 
 ## Bezug und Änderung
@@ -49,5 +54,6 @@ Setzt das Feature [Arbeiten mit Intents über leno](../features/intent-workflow.
 - Versionsbindung je Repo (offen, siehe [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md)): Wie legt ein Repo fest, welche `leno`-Version prüft?
 - Aus Leons Ideensammlung vom 2026-12-10 (Punkt 7) gehören hierher: `feature:` und `covers:` in Vorlage und Schema (T2; ausgewertet für den Fortschrittsbalken wird schon seit [I-0006](I-0006-work-progress.md)), Intent in einem Schritt anlegen (T3) und Skills auf `leno` statt Python umstellen (T7, für leno-setup zusammen mit [I-0004](I-0004-object-model.md) T11).
 - Mehrere Ablagen: In diesem Repo gibt es seit [I-0003](I-0003-docs-layout.md) nur noch `docs/`; für andere Repos bleibt die Frage im Feature offen.
-- Umgesetzt als Vorschlag, offen: `leno intent new` zweigt vom aktuellen Stand ab (nicht von `base_branch`) und lehnt ungesicherte Änderungen an bekannten Dateien ab; neue, noch nicht erfasste Dateien gehen mit. Die Commit-Prüfung (L7) sucht Features nur in `features_dir`.
-- Folgt: Python-Prüfung (`leno-setup/scripts/leno_check.py`, `leno_common.py`) samt Tests entfernen, sobald kein Repo sie mehr nutzt ([ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md)); Manifest des Plugins leno-guide, damit die Hooks wirksam werden; prüfen, ob Codex Hooks aus Plugins lädt.
+- Umgesetzt als Vorschlag, offen: `leno intent new` zweigt vom aktuellen Stand ab (nicht von `base_branch`) und lehnt ungesicherte Änderungen an bekannten Dateien ab; neue, noch nicht erfasste Dateien gehen mit. Wo Features gesucht werden, steht im [Feature](../features/intent-workflow.md) (offene Fachfragen).
+- T8: Ohne Manifest lädt Claude Code die Hooks aus `leno-guide/hooks/hooks.json` nicht; AC-06 und AC-09 sind deshalb erst mit T8 zu beobachten. `leno intent guard` und `leno intent hook` funktionieren schon (T5). Wie das Manifest aussieht und ob leno-guide in den Marketplace gehört, entscheidet Leon (Vorschlag, offen).
+- Folgt: Python-Prüfung (`leno-setup/scripts/leno_check.py`, `leno_common.py`) samt Tests entfernen, sobald kein Repo sie mehr nutzt ([ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md)); prüfen, ob Codex Hooks aus Plugins lädt.

@@ -323,7 +323,7 @@ func Check(snap *Snapshot, branch string, cfg *intent.Config) ([]Finding, []stri
 		if f != cfg.Changelog {
 			work = append(work, f)
 		}
-		if !(under(f, cfg.IntentsDir) || under(f, cfg.AdrDir) || under(f, cfg.TrdDir) || under(f, cfg.FeaturesDir) || f == cfg.Concept) {
+		if !Planning(f, cfg) {
 			planning = append(planning, f)
 		}
 	}

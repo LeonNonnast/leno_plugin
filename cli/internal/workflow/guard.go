@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
+	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
 )
 
 // GuardFormat ist die Kennung der JSON-Ausgabe von `leno intent guard`.
@@ -64,19 +65,19 @@ func Guard(dir, file string) (*Decision, error) {
 		return d, nil
 	}
 	d.File = rel
-	st, err := Current(root)
+	st, err := current(root, false)
 	if err != nil {
 		return nil, err
 	}
 	d.State = st
 	switch {
-	case st.State == Unconfigured:
-		d.Reason = st.Message
+	case !st.Configured:
+		d.Reason = "Hier ist Leno nicht eingerichtet (keine leno.yaml) – die Änderung ist frei."
 		return d, nil
 	case rel == ".git" || strings.HasPrefix(rel, ".git/"):
 		d.Reason = "Git-Verwaltung – nicht Sache der Sperre."
 		return d, nil
-	case planning(rel, st.cfg):
+	case planning(rel, st.cfg) && planningResolved(root, file, st.cfg):
 		d.Reason = fmt.Sprintf("%s ist eine Planungsdatei; sie ist immer frei.", rel)
 		return d, nil
 	case st.Free():
@@ -92,6 +93,48 @@ func Guard(dir, file string) (*Decision, error) {
 	}
 	d.Allowed = false
 	return d, nil
+}
+
+// planningResolved meldet, ob file auch nach Auflösen aller Links eine
+// Planungsdatei ist. Sonst gäbe ein Link im Planungsordner (z. B.
+// docs/intents/link -> ../../cli) Dateien außerhalb frei.
+func planningResolved(root, file string, cfg *intent.Config) bool {
+	realRoot, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		return false
+	}
+	real, err := resolveExisting(file)
+	if err != nil {
+		return false
+	}
+	rel, err := filepath.Rel(realRoot, real)
+	if err != nil || rel == "." || filepath.IsAbs(rel) || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return false
+	}
+	return planning(filepath.ToSlash(rel), cfg)
+}
+
+// resolveExisting löst die Links im Pfad auf: die Datei selbst, wenn es sie
+// gibt (auch ein Link auf eine Datei), sonst das nächste vorhandene
+// Elternverzeichnis samt dem noch fehlenden Rest.
+func resolveExisting(file string) (string, error) {
+	dir, rest := file, ""
+	for {
+		if _, err := os.Lstat(dir); err == nil {
+			break
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return "", os.ErrNotExist
+		}
+		rest = filepath.Join(filepath.Base(dir), rest)
+		dir = parent
+	}
+	real, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(real, rest), nil
 }
 
 // relInside liefert file relativ zu root (mit „/“), auch wenn einer der

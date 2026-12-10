@@ -8,7 +8,7 @@ Befehls- und Feldnamen in diesem Feature sind Beispiele, keine Festlegung.
 
 ### Begriffe
 - **Aktiver Intent** (Vorschlag, offen): Der aktuelle Branch nennt die ID eines Intents, dessen Status `in_progress` oder `review` ist. Ein Intent mit `planned` erlaubt nur Planungsdateien, wie die bisherige Regel L1.
-- **Planungsdatei:** Intent, Feature, ADR, TRD und Konzept (`CONCEPT.md`, auch in Unterordnern) – dieselbe Menge, die L1 für `planned` erlaubt, in jeder Ablage des Repos.
+- **Planungsdatei:** Intent, Feature, ADR, TRD und das Konzept aus `leno.yaml` (`concept`, z. B. `CONCEPT.md` im Wurzelordner) – genau die Menge, die L1 für `planned` erlaubt. Ein `CONCEPT.md` in einem Unterordner zählt nicht dazu.
 
 ### Intent anlegen
 Ein Schritt (z. B. `leno intent new "Titel"`) vergibt die nächste freie ID, legt den Branch und die Intent-Datei aus der Leno-Vorlage an und verknüpft auf Wunsch das zugehörige Feature.
@@ -72,8 +72,9 @@ Nicht dazu: Planung und Inhalt der Intents (bleibt beim Skill), Darstellung in M
 - Konzept: [cli/CONCEPT.md](../../cli/CONCEPT.md); Entscheidungen: [ADR-0001](../adr/ADR-0001-marketplace-cli.md), [ADR-0004](../adr/ADR-0004-intent-logic-in-cli.md). Arbeitsstand: [I-0001](../intents/I-0001-intent-workflow.md).
 - Offen: Sperrt der Hook oder warnt er nur? Vorschlag, umgesetzt: Ohne aktiven Intent sperrt er (auf `main` wie auf jedem Branch), mit `mode: warn` meldet er nur; auf einem Branch mit aktivem Intent ist alles frei – Leon entscheidet.
 - Offen: Definition „aktiver Intent“ (Vorschlag oben, so umgesetzt: `in_progress` oder `review`).
+- Offen: Welche Befehle meint AC-11 mit „jeder Befehl“? Vorschlag, umgesetzt: alle Befehle, die Auskunft geben (`intent new`, `current`, `guard`, `status`, `next-id`, `validate`, `check`), haben `--json`; die Hooks antworten ohnehin als JSON.
 - Offen: Verhalten, wenn `leno` fehlt oder abbricht – Vorschlag, umgesetzt: warnen und durchlassen, weil Commit- und CI-Prüfung ohnehin greifen und ein kaputtes Werkzeug die Arbeit nicht anhalten soll – Leon entscheidet.
-- Offen: Die Commit-Prüfung sucht Features nur in `features_dir`, `leno validate` auch über Kopf und Ablage-Konvention (Vorschlag, offen; betrifft AC-03 bei mehreren Ablagen).
+- Offen: Die Commit-Prüfung (L7) sucht Features nur in `features_dir`, `leno validate` auch über Kopf und Ablage-Konvention. Damit `leno intent new` keinen Intent anlegt, den die Commit-Prüfung ablehnt, nimmt es mit `--feature` nur Features aus `features_dir` an (Vorschlag, offen; betrifft AC-03 bei mehreren Ablagen).
 - Offen: Mehrere Ablagen in einem Repo – wie werden sie benannt, und gilt eine ID-Folge für alle?
 - Offen: Wem gehört die Einrichtung im Zielprojekt (Hooks, CI, `leno.yaml`)? Vorschlag: Feature [Installation](installation.md) oder eigenes Feature „Projekt einrichten“.
 - Offen: endgültige Befehlsnamen; lädt Codex Hooks aus Plugins (ungeprüft, betrifft AC-06 und AC-09)?

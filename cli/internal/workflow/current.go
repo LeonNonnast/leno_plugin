@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path"
 	"path/filepath"
 	"strings"
 
@@ -28,15 +27,14 @@ const CurrentFormat = "leno.intent-current/1"
 
 // Zustände des Branches.
 const (
-	Active       = "active"       // Intent in_progress oder review
-	Planned      = "planned"      // Intent geplant: nur Planungsdateien frei
-	Closed       = "closed"       // Intent done oder cancelled
-	None         = "none"         // Branch nennt keine Intent-ID
-	Detached     = "detached"     // kein Branch ausgecheckt
-	Missing      = "missing"      // Branch nennt eine ID, die Datei fehlt
-	Invalid      = "invalid"      // Intent-Datei fehlerhaft oder mehrfach
-	Exempt       = "exempt"       // Branch fällt unter exempt_branches
-	Unconfigured = "unconfigured" // keine leno.yaml
+	Active   = "active"   // Intent in_progress oder review
+	Planned  = "planned"  // Intent geplant: nur Planungsdateien frei
+	Closed   = "closed"   // Intent done oder cancelled
+	None     = "none"     // Branch nennt keine Intent-ID
+	Detached = "detached" // kein Branch ausgecheckt
+	Missing  = "missing"  // Branch nennt eine ID, die Datei fehlt
+	Invalid  = "invalid"  // Intent-Datei fehlerhaft oder mehrfach
+	Exempt   = "exempt"   // Branch fällt unter exempt_branches
 )
 
 // NewHint ist der Befehl zum Anlegen eines Intents samt Branch.
@@ -77,6 +75,9 @@ type State struct {
 	State  string  `json:"state"`
 	// Active: Ein Intent ist aktiv; Änderungen an allen Dateien sind frei.
 	Active bool `json:"active"`
+	// Configured: Es gibt eine leno.yaml. Ohne sie gilt die Standardablage
+	// für den Stand, aber es gibt keine Sperre und keine Prüfung.
+	Configured bool `json:"configured"`
 	// Mode aus leno.yaml (strict, warn); leer ohne leno.yaml.
 	Mode   string      `json:"mode"`
 	Intent *IntentInfo `json:"intent"`
@@ -86,16 +87,19 @@ type State struct {
 	ExemptBranch *string `json:"exemptBranch"`
 	// Exemptions: Leno-Exempt in den Commits seit der Basis.
 	Exemptions []Exemption `json:"exemptions"`
-	Message    string      `json:"message"`
-	Next       string      `json:"next"`
+	// NoBase: base_branch ist weder lokal noch auf origin zu finden; dann
+	// sind die Ausnahmen nicht ermittelt (Exemptions bleibt leer).
+	NoBase  bool   `json:"noBase"`
+	Message string `json:"message"`
+	Next    string `json:"next"`
 
 	root string
 	cfg  *intent.Config
 }
 
-// Free meldet, ob Änderungen an jeder Datei frei sind (aktiver Intent oder
-// ausgenommener Branch).
-func (s *State) Free() bool { return s.State == Active || s.State == Exempt || s.State == Unconfigured }
+// Free meldet, ob Änderungen an jeder Datei frei sind (aktiver Intent,
+// ausgenommener Branch oder keine leno.yaml).
+func (s *State) Free() bool { return s.State == Active || s.State == Exempt || !s.Configured }
 
 // ErrNoRepo: kein Git-Repository.
 var ErrNoRepo = fmt.Errorf("Kein Git-Repository – hier gibt es keinen Stand eines Branches.")
@@ -114,7 +118,11 @@ func Word(status string) string {
 }
 
 // Current ermittelt den Stand des Branches im Repo, das dir enthält.
-func Current(dir string) (*State, error) {
+func Current(dir string) (*State, error) { return current(dir, true) }
+
+// current ermittelt den Stand; withExemptions false spart das Lesen der
+// Commits seit der Basis (die Sperre braucht die Ausnahmen nicht).
+func current(dir string, withExemptions bool) (*State, error) {
 	root, err := gitx.Root(dir)
 	if err != nil {
 		return nil, err
@@ -128,12 +136,17 @@ func Current(dir string) (*State, error) {
 		return nil, err
 	}
 	if cfg == nil {
-		st.State = Unconfigured
-		st.Message = "Hier ist Leno nicht eingerichtet (keine leno.yaml); es gibt keine Sperre und keine Prüfung."
-		st.Next = "Bei Bedarf einrichten: leno setup."
-		return st, nil
+		// Ohne leno.yaml gilt die Standardablage: Ein mit `leno intent new`
+		// angelegter Intent erscheint im Stand (AC-01); Sperre und Prüfung
+		// gibt es erst mit leno.yaml.
+		if cfg, err = intent.ParseConfig(""); err != nil {
+			return nil, err
+		}
+		defer st.unconfigured()
+	} else {
+		st.Configured, st.Mode = true, cfg.Mode
 	}
-	st.cfg, st.Mode = cfg, cfg.Mode
+	st.cfg = cfg
 	g := gitx.Repo{Dir: root}
 	branch := check.CurrentBranch(g)
 	if branch == "" {
@@ -143,8 +156,10 @@ func Current(dir string) (*State, error) {
 		return st, nil
 	}
 	st.Branch = &branch
-	if err := st.exemptions(g, cfg); err != nil {
-		return nil, err
+	if withExemptions {
+		if err := st.exemptions(g, cfg); err != nil {
+			return nil, err
+		}
 	}
 	if p := check.ExemptBranch(branch, cfg); p != "" {
 		st.ExemptBranch = &p
@@ -178,6 +193,14 @@ func Current(dir string) (*State, error) {
 	}
 	st.read(files[0], iid)
 	return st, nil
+}
+
+// unconfigured ergänzt die Meldung ohne leno.yaml.
+func (st *State) unconfigured() {
+	st.Message += " Leno ist hier nicht eingerichtet (keine leno.yaml): Es gilt die Standardablage, es gibt keine Sperre und keine Prüfung."
+	if !st.Active {
+		st.Next += " Sperre und Commit-Prüfung einrichten: leno setup."
+	}
 }
 
 // intentFiles liefert die Intent-Dateien einer ID im Arbeitsordner.
@@ -270,11 +293,14 @@ func (st *State) exemptions(g gitx.Repo, cfg *intent.Config) error {
 	if _, ok := g.Try("rev-parse", "--verify", "-q", "HEAD"); !ok {
 		return nil // noch kein Commit
 	}
-	spec := "HEAD"
-	if b := check.ResolveBase(g, cfg); b != "" {
-		spec = b + "..HEAD"
+	b := check.ResolveBase(g, cfg)
+	if b == "" {
+		// Ohne Basis ließe sich nur die ganze Historie lesen; die Ausnahmen
+		// gehörten dann nicht zu diesem Branch.
+		st.NoBase = true
+		return nil
 	}
-	out, err := g.Must("log", "--no-merges", "--reverse", "--format=%h%x1f%s%x1f%B%x1e", spec)
+	out, err := g.Must("log", "--no-merges", "--reverse", "--format=%h%x1f%s%x1f%B%x1e", b+"..HEAD")
 	if err != nil {
 		return err
 	}
@@ -312,7 +338,7 @@ func (st *State) Text(w io.Writer) {
 	}
 	fmt.Fprintln(w, objects.Clean(st.Message))
 	if st.Intent != nil {
-		fmt.Fprintf(w, "  %s\n", st.Intent.File)
+		fmt.Fprintf(w, "  %s\n", objects.Clean(st.Intent.File))
 	}
 	if len(st.OpenTasks) > 0 {
 		fmt.Fprintf(w, "Offene Tasks (%d):\n", len(st.OpenTasks))
@@ -326,26 +352,22 @@ func (st *State) Text(w io.Writer) {
 			fmt.Fprintf(w, "  %s  %s – %s  (%s)\n", e.Commit, objects.Clean(e.Key), objects.Clean(e.Reason), objects.Clean(e.Subject))
 		}
 	}
+	if st.NoBase {
+		fmt.Fprintf(w, "Ausnahmen (Leno-Exempt) nicht ermittelt: Die Basis „%s“ gibt es weder lokal noch auf origin.\n", objects.Clean(st.cfg.BaseBranch))
+	}
 	fmt.Fprintf(w, "→ Weiter: %s\n", objects.Clean(st.Next))
 }
 
-// Short ist der Stand in einer Zeile, z. B. für den Sitzungshinweis.
+// Short ist der Stand in einer Zeile, z. B. für den Sitzungshinweis;
+// Steuerzeichen aus Titeln und Branchnamen sind entfernt.
 func (st *State) Short() string {
 	s := st.Message
 	if n := len(st.Exemptions); n > 0 {
 		s += fmt.Sprintf(" %d Ausnahme(n) per Leno-Exempt auf diesem Branch.", n)
 	}
-	return s + " → " + st.Next
+	return objects.Clean(s + " → " + st.Next)
 }
 
-// planning meldet, ob rel eine Planungsdatei ist: Intent, Feature, ADR, TRD
-// oder Konzept (CONCEPT.md in jedem Ordner) – dieselbe Menge, die L1 für
-// planned erlaubt.
-func planning(rel string, cfg *intent.Config) bool {
-	for _, d := range []string{cfg.IntentsDir, cfg.FeaturesDir, cfg.AdrDir, cfg.TrdDir} {
-		if strings.HasPrefix(rel, d+"/") {
-			return true
-		}
-	}
-	return rel == cfg.Concept || path.Base(rel) == "CONCEPT.md"
-}
+// planning meldet, ob rel eine Planungsdatei ist; dieselbe Menge, die L1
+// für planned erlaubt (check.Planning).
+func planning(rel string, cfg *intent.Config) bool { return check.Planning(rel, cfg) }

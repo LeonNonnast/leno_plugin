@@ -58,13 +58,23 @@ func TestParse(t *testing.T) {
 		{"---\ntype: docs\nstatus: planned\ntasks:\n  - id: T1\n    status: open\n  - id: T1\n    status: open\n---\n", "Task-ID T1 ist doppelt vergeben."},
 		{"---\ntype: docs\nstatus: planned\ntasks:\n  - id: T1\n    status: fertig\n---\n", "Task T1: status „fertig“ ungültig"},
 		{"---\ntype: docs\nstatus: planned\ntasks:\n  - id: T1\n    status: open\n    duties: [foo:bar]\n---\n", "Task T1: Pflicht „foo:bar“ unbekannt"},
-		{"---\ntype: docs\nstatus: planned\nfeature: [a, b]\n---\n", "feature „['a', 'b']“ muss ein einzelner Name sein"},
-		{"---\ntype: docs\nstatus: planned\ntasks:\n  - id: T1\n    status: open\n    covers: [AC-01, Export]\n---\n", "Task T1: covers „Export“ ist keine Kennung"},
 	}
 	for _, c := range cases {
 		_, errs := Parse(c.text)
 		if !strings.Contains(strings.Join(errs, "|"), c.want) {
 			t.Errorf("%q: %v, erwartet %q", c.text, errs, c.want)
+		}
+	}
+	// Formfehler in feature: und covers: sind Bezugsfehler (L7), keine
+	// Fehler von Parse: L1 bleibt wie in der Python-Prüfung.
+	refs := []struct{ text, task, want string }{
+		{"---\ntype: docs\nstatus: planned\nfeature: [a, b]\n---\n", "", "feature „['a', 'b']“ muss ein einzelner Name sein"},
+		{"---\ntype: docs\nstatus: planned\ntasks:\n  - id: T1\n    status: open\n    covers: [AC-01, Export]\n---\n", "T1", "Task T1: covers „Export“ ist keine Kennung"},
+	}
+	for _, c := range refs {
+		in, errs := Parse(c.text)
+		if len(errs) > 0 || len(in.RefProblems) != 1 || in.RefProblems[0].Task != c.task || !strings.Contains(in.RefProblems[0].Message, c.want) {
+			t.Errorf("%q: %v %+v, erwartet %q", c.text, errs, in.RefProblems, c.want)
 		}
 	}
 }

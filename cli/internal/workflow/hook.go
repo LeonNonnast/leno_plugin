@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"strings"
+
+	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
 )
 
 // Agenten-Hooks (Claude Code; Plugin leno-guide, hooks/hooks.json): Der Hook
@@ -57,7 +59,7 @@ func SessionStart(dir string, stdin io.Reader, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	if st.State == Unconfigured {
+	if !st.Configured {
 		return nil
 	}
 	var ctx strings.Builder
@@ -101,11 +103,11 @@ func PreWrite(dir string, stdin io.Reader, stdout io.Writer) error {
 			"hookSpecificOutput": map[string]any{
 				"hookEventName":            "PreToolUse",
 				"permissionDecision":       "deny",
-				"permissionDecisionReason": fmt.Sprintf("LENO · %s → Weiter: %s", d.Reason, d.Next),
+				"permissionDecisionReason": objects.Clean(fmt.Sprintf("LENO · %s → Weiter: %s", d.Reason, d.Next)),
 			},
 		})
 	case d.Warn:
-		return writeJSON(stdout, map[string]any{"systemMessage": fmt.Sprintf("LENO · %s → Weiter: %s", d.Reason, d.Next)})
+		return writeJSON(stdout, map[string]any{"systemMessage": objects.Clean(fmt.Sprintf("LENO · %s → Weiter: %s", d.Reason, d.Next))})
 	}
 	return nil
 }

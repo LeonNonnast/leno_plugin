@@ -96,7 +96,7 @@ func NewIntent(dir string, o NewOptions) (*Created, error) {
 	}
 	c := &Created{Format: NewFormat}
 	if o.Feature != "" {
-		id, err := ResolveFeature(objects.Scan(root), o.Feature)
+		id, err := ResolveFeature(objects.Scan(root), ctx.Config.FeaturesDir, o.Feature)
 		if err != nil {
 			return nil, err
 		}
@@ -181,13 +181,19 @@ func NewIntent(dir string, o NewOptions) (*Created, error) {
 
 // ResolveFeature findet ein Feature nach seinem Namen (Dateiname ohne .md).
 // Ein unbekannter oder mehrdeutiger Name wird abgelehnt (AC-02); die
-// Meldung nennt ähnliche Features.
-func ResolveFeature(ix *objects.Index, name string) (string, error) {
+// Meldung nennt ähnliche Features. Angenommen wird nur ein Feature in
+// featuresDir, weil die Commit-Prüfung (L7) es nur dort sucht; sonst legte
+// leno einen Intent an, den die eigene Prüfung ablehnt.
+func ResolveFeature(ix *objects.Index, featuresDir, name string) (string, error) {
 	next := "Mit --feature genau einen vorhandenen Namen angeben (Dateiname ohne .md); alle Features: leno objects --type feature."
 	if o := ix.Get("feature", name); o != nil {
 		if paths := ix.Paths("feature", name); len(paths) > 1 {
 			return "", &Problem{fmt.Sprintf("Das Feature „%s“ ist mehrdeutig: %s; nichts angelegt.", name, strings.Join(paths, ", ")),
 				"Eine der Dateien umbenennen, sodass jeder Name einmal vorkommt."}
+		}
+		if want := featuresDir + "/" + o.ID + ".md"; o.Path != want {
+			return "", &Problem{fmt.Sprintf("Das Feature „%s“ liegt in %s, nicht in %s/; die Commit-Prüfung (L7) fände es dort nicht. Nichts angelegt.", o.ID, o.Path, featuresDir),
+				fmt.Sprintf("Die Feature-Datei nach %s verschieben (features_dir in leno.yaml) oder den Intent ohne --feature anlegen.", want)}
 		}
 		if !plainName.MatchString(o.ID) {
 			return "", &Problem{fmt.Sprintf("Den Namen „%s“ kann feature: nicht aufnehmen; nichts angelegt.", o.ID),
