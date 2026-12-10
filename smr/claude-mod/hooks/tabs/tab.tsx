@@ -20,6 +20,10 @@ export interface TabContext {
   isOpen: (key: string, index: number) => boolean
   /** Klappt einen Eintrag auf oder zu. */
   toggle: (key: string, index: number) => void
+  /** Ist ein Eintrag aufgeklappt? Ohne eigene Wahl gilt `atStart` (z. B. Baum im Reiter Arbeit). */
+  isOpenOr: (key: string, atStart: boolean) => boolean
+  /** Klappt einen Eintrag mit Vorgabe `atStart` auf oder zu. */
+  toggleOr: (key: string, atStart: boolean) => void
   /** Hängt Text an das Eingabefeld an, ohne abzuschicken. */
   fill?: (text: string) => void
   /** Nimmt eine Entscheidung an (`leno adr accept <id>`) und lädt danach neu. */

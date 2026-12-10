@@ -140,3 +140,36 @@ func TestKpiText(t *testing.T) {
 		}
 	}
 }
+
+var self = flag.Bool("self", false, "Ausgabe für dieses Repo als Testdaten des Mods schreiben")
+
+const selfHead = "// Echte Ausgabe von `leno overview --json` für dieses Repo (Feature nested-overview, AC-08).\n" +
+	"// Erzeugt mit: (cd cli && go test ./internal/overview -run TestModSelf -self); nicht von Hand ändern.\n" +
+	"export const SELF = "
+
+// TestModSelf schreibt mit -self die Startseite dieses Repos als Testdaten
+// des Mods (smr/claude-mod/tests/self.golden.ts). Das Repo ändert sich mit
+// jeder Arbeit; ohne -self prüft der Test deshalb nur, dass die Datei da ist
+// und dieselbe Fassung der Verträge hat wie leno.
+func TestModSelf(t *testing.T) {
+	root := filepath.Join("..", "..", "..")
+	cp := filepath.Join(root, "smr", "claude-mod", "tests", "self.golden.ts")
+	if *self {
+		if err := os.WriteFile(cp, append([]byte(selfHead), render(t, root)...), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b, err := os.ReadFile(cp)
+	if err != nil {
+		t.Fatalf("%s fehlt; mit -self erzeugen (%v)", cp, err)
+	}
+	var d struct {
+		Format  string `json:"format"`
+		Objects struct {
+			Format string `json:"format"`
+		} `json:"objects"`
+	}
+	if err := json.Unmarshal(bytes.TrimPrefix(b, []byte(selfHead)), &d); err != nil || d.Format != overview.Format || d.Objects.Format != objects.Format {
+		t.Errorf("%s hat eine andere Fassung (%s, %s); mit -self neu erzeugen (%v)", cp, d.Format, d.Objects.Format, err)
+	}
+}

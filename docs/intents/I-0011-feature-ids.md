@@ -42,7 +42,7 @@ tasks:
     title: Dieses Repo mit leno migrate feature-ids umgestellt; Golden-Ausgaben und Kopien im Mod neu, Mod liest leno.objects/2 und zeigt die Kennung vor dem Titel
     duties: [test]
     covers: [AC-07, AC-09]
-    status: in_progress
+    status: done
   - id: T7
     title: Skills leno-core-function, leno-intent, leno-cli und add-object-type beschreiben die Kennung, je nur ihren Teil
     duties:
@@ -55,15 +55,18 @@ tasks:
   - id: T8
     title: Reiter „Arbeit“ als Baum Feature → Intent → Task mit Entscheidungen, „ohne Feature“, Zeichen links und sauberem Umbruch (nested-overview AC-01 bis AC-05, AC-08)
     duties: [test]
-    status: open
+    covers: [F-0014/AC-01, F-0014/AC-02, F-0014/AC-03, F-0014/AC-04, F-0014/AC-05, F-0014/AC-08]
+    status: done
   - id: T9
     title: Mod findet leno auch in ~/go/bin und trennt die Hinweise „nicht im PATH“, „nicht installiert“ und „zu alt“ (nested-overview AC-06, AC-07)
     duties: [test]
-    status: open
+    covers: [F-0014/AC-06, F-0014/AC-07]
+    status: done
   - id: T10
     title: Startseite zeigt die Kennzahlen erledigte Akzeptanzkriterien und geänderte Dateien (Lücke zu overview-start AC-01; nach T5 mit covers F-xxxx/AC-01 von overview-start)
     duties: [test, "file:smr/contract/README.md"]
-    status: in_progress
+    covers: [F-0008/AC-01]
+    status: done
   - id: T11
     title: AGENTS.md nennt in der Zeile zu smr alle Verträge, auch leno.workspace/1 und leno.worktrees/1
     duties: ["docs:AGENTS.md"]

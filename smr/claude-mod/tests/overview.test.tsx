@@ -5,7 +5,7 @@
 import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import { ARCH_NONE, ARCH_NO_PARTS, ARCH_UNKNOWN, LENO_MISSING, NO_CONCEPT, archBack, archLevel, archOpen, cardOf, isExpanded, judgeLeno, judgeOverview, kpiText, num, parseObjects, parseOverview, safePath, statusOf, str, viewOf } from '../hooks/model'
+import { ARCH_NONE, ARCH_NO_PARTS, ARCH_UNKNOWN, LENO_ABSENT, LENO_OLD, NO_CONCEPT, archBack, archLevel, archOpen, cardOf, isExpanded, judgeLeno, judgeOverview, kpiText, num, parseObjects, parseOverview, safePath, statusOf, str, viewOf } from '../hooks/model'
 import { TABS, stepTab } from '../hooks/tabs'
 import { NOT_CLICKABLE, activeKpi, ago, headOf, judgeWorktrees, parseWorktrees, safeDir, worktreeGroups } from '../hooks/worktrees'
 // Echte Ausgabe von leno für das Beispiel-Repo der CLI. Kopie von cli/internal/objects/testdata/repo.golden.json,
@@ -214,8 +214,8 @@ test('Modell: Texte ohne Steuerzeichen auf einer Zeile, Zeilen nur als ganze Zah
 })
 
 test('Modell: Antwort von leno beurteilen', () => {
-  expect(judgeLeno({ kind: 'absent' })).toEqual({ fallback: true })
-  expect(judgeLeno({ kind: 'done', exitCode: 2, stdout: '', isTruncated: false })).toEqual({ fallback: true })
+  expect(judgeLeno({ kind: 'absent' })).toEqual({ fallback: true, why: 'absent' })
+  expect(judgeLeno({ kind: 'done', exitCode: 2, stdout: '', isTruncated: false })).toEqual({ fallback: true, why: 'old' })
   expect(judgeLeno({ kind: 'timeout' })).toEqual({ problem: 'leno hat keine lesbare Übersicht geliefert (keine Antwort in der erwarteten Zeit).' })
   expect(judgeLeno({ kind: 'done', exitCode: 1, stdout: '', isTruncated: false })).toEqual({ problem: 'leno hat keine lesbare Übersicht geliefert (beendet mit Fehler 1).' })
   expect(judgeLeno({ kind: 'done', exitCode: 0, stdout: json(), isTruncated: true })).toEqual({ problem: 'leno hat keine lesbare Übersicht geliefert (Ausgabe zu groß).' })
@@ -254,8 +254,8 @@ test('Reiter: 1 bis 5 wählen, Platzhalter „folgt“, Dateien ohne Änderungen
   await ui.press({ key: 'tab-files' })
   expect(await ui.find({ type: 'Text', text: /keine Änderungen/ })).toBeDefined()
   await ui.press({ key: 'tab-worktrees' })
-  // Ohne `leno worktrees` sagt der Reiter, wie leno eingerichtet wird.
-  expect(await ui.find({ type: 'Text', text: /leno worktrees/ })).toBeDefined()
+  // Ohne leno sagt der Reiter, wie leno eingerichtet wird.
+  expect(await ui.find({ type: 'Text', text: /leno ist nicht installiert/ })).toBeDefined()
   await ui.press({ key: 'tab-start' })
   expect(await ui.find({ key: 'row-task:I-0002/T2' })).toBeDefined()
   await ui.unmount()
@@ -269,22 +269,25 @@ test('Reiter: ← und → blättern ringsum', () => {
   expect(stepTab(2, 'left')).toBe(1)
 })
 
-test('leno fehlt oder ist zu alt: Hinweis zum Einrichten statt Daten', async ($, on) => {
+test('leno fehlt: „nicht installiert“, nie zugleich „zu alt“ (nested-overview AC-07)', async ($, on) => {
   const { statuses } = engine(on, { leno: ['absent'] })
   await open($)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  expect(await ui.find({ type: 'Text', text: /leno fehlt hier oder ist zu alt/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: LENO_ABSENT })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /zu alt/ })).toBeUndefined()
   expect(await ui.find({ key: 'reload' })).toBeDefined()
   await ui.unmount()
   expect(statuses.at(-1)).toBeUndefined()
 })
 
-test('leno kennt den Befehl noch nicht (Exit 2): derselbe Hinweis', async ($, on) => {
+test('leno kennt den Befehl noch nicht (Exit 2): „zu alt“, nie zugleich „nicht installiert“ (AC-07)', async ($, on) => {
   engine(on, { leno: [{ exitCode: 2, stdout: '' }] })
   await open($)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  expect(await ui.find({ type: 'Text', text: /go install \.\/cmd\/leno/ })).toBeDefined()
-  expect(LENO_MISSING).toMatch(/leno overview/)
+  expect(await ui.find({ type: 'Text', text: LENO_OLD })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /nicht installiert/ })).toBeUndefined()
+  expect(LENO_OLD).toMatch(/leno overview/)
+  expect(LENO_OLD).toMatch(/go install \.\/cmd\/leno/)
   await ui.unmount()
 })
 
@@ -429,7 +432,7 @@ test('Startseite: Kennzahlen ohne gültigen Wert entfallen, statt 0 zu zeigen', 
   const r = parseOverview(overview({ kpis: [{ key: 'files', label: 'geänderte Dateien', value: null }, { key: 'Böse Taste', value: 1 }, ...KPIS] }))
   expect(r.start!.kpis.map(k => k.key)).toEqual(['concepts', 'features', 'findings'])
   expect(judgeOverview({ kind: 'done', exitCode: 0, stdout: overview(), isTruncated: false })).toHaveProperty('start')
-  expect(judgeOverview({ kind: 'done', exitCode: 2, stdout: '', isTruncated: false })).toEqual({ fallback: true })
+  expect(judgeOverview({ kind: 'done', exitCode: 2, stdout: '', isTruncated: false })).toEqual({ fallback: true, why: 'old' })
 })
 
 test('Startseite im Bereich: Kennzahlen oben, oberstes Konzept auf, zweites zu; Klick klappt um', async ($, on) => {
@@ -707,8 +710,8 @@ test('Worktrees-Modell: losgelöste Worktrees mit verworfenem Ordner bleiben unt
 })
 
 test('Worktrees-Modell: Antwort von leno beurteilen', () => {
-  expect(judgeWorktrees({ kind: 'absent' }).problem).toMatch(/leno worktrees/)
-  expect(judgeWorktrees({ kind: 'done', exitCode: 2, stdout: '', isTruncated: false }).problem).toMatch(/zu alt/)
+  expect(judgeWorktrees({ kind: 'absent' }).problem).toMatch(/nicht installiert/)
+  expect(judgeWorktrees({ kind: 'done', exitCode: 2, stdout: '', isTruncated: false }).problem).toMatch(/zu alt: Es kennt „leno worktrees“/)
   expect(judgeWorktrees({ kind: 'timeout' }).problem).toMatch(/keine Antwort/)
   expect(judgeWorktrees({ kind: 'done', exitCode: 1, stdout: '', isTruncated: false }).problem).toMatch(/Fehler 1/)
   expect(judgeWorktrees({ kind: 'done', exitCode: 0, stdout: 'x', isTruncated: false }).problem).toMatch(/kein gültiges JSON/)
@@ -742,7 +745,7 @@ test('Reiter Worktrees: leno ohne „worktrees“ – Hinweis im Reiter, Start o
   expect(await ui.find({ type: 'Text', text: /aktive Worktrees/ })).toBeUndefined()
   expect(await ui.find({ key: 'row-task:I-0002/T2' })).toBeDefined()
   await ui.press({ key: 'tab-worktrees' })
-  expect(await ui.find({ type: 'Text', text: /„leno worktrees“\. leno fehlt hier oder ist zu alt/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /leno ist zu alt: Es kennt „leno worktrees“ noch nicht/ })).toBeDefined()
   await ui.unmount()
 })
 

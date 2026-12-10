@@ -5,7 +5,7 @@
 // und Begründungen kommen fertig aus leno; hier wird nur angezeigt.
 
 import type { Kpi, Row, Worktree, WorktreeList, Worktrees } from '../types'
-import { str } from './model'
+import { LENO_ABSENT, lenoOldFor, str } from './model'
 import type { LenoRun } from './model'
 
 export type { Worktree, WorktreeList, Worktrees }
@@ -81,16 +81,15 @@ export function parseWorktrees(text: string): WorktreesParse {
   return { list: { base: str(raw.base) || 'main', baseFound: raw.baseFound !== false, worktrees, findings } }
 }
 
-/** Fehlt leno oder kennt es `worktrees` noch nicht. */
-export const WORKTREES_MISSING =
-  'Für die Worktrees braucht es leno mit dem Befehl „leno worktrees“. leno fehlt hier oder ist zu alt. Einrichten: im Ordner cli des Marketplace „go install ./cmd/leno“, danach neu laden.'
+/** leno kennt `worktrees` noch nicht; fehlt leno ganz, gilt LENO_ABSENT. */
+export const WORKTREES_OLD = lenoOldFor('leno worktrees')
 
 /** Wie der Aufruf von `leno worktrees --json` ausging, als Liste oder Hinweis. */
 export function judgeWorktrees(r: LenoRun): WorktreesParse {
   const problem = (why: string) => ({ problem: `leno hat keine lesbare Liste der Worktrees geliefert (${why}).` })
-  if (r.kind === 'absent') return { problem: WORKTREES_MISSING }
+  if (r.kind === 'absent') return { problem: LENO_ABSENT }
   if (r.kind === 'timeout') return problem('keine Antwort in der erwarteten Zeit')
-  if (r.exitCode === 2) return { problem: WORKTREES_MISSING }
+  if (r.exitCode === 2) return { problem: WORKTREES_OLD }
   if (r.exitCode !== 0) return problem(`beendet mit Fehler ${r.exitCode}`)
   if (r.isTruncated) return problem('Ausgabe zu groß')
   const parsed = parseWorktrees(r.stdout)
@@ -162,5 +161,5 @@ export const worktreeRef = (dir: string) => `@worktree:${dir}`
 
 /** Was der Mod für den Reiter speichert: die Liste oder der Grund, warum es keine gibt. */
 export function worktreesOf(r: WorktreesParse): Worktrees {
-  return r.list ? { list: r.list } : { problem: r.problem ?? WORKTREES_MISSING }
+  return r.list ? { list: r.list } : { problem: r.problem ?? LENO_ABSENT }
 }

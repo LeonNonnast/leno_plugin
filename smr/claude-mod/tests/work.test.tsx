@@ -2,12 +2,15 @@
 // einen Verweis ins Eingabefeld, „bearbeiten“ eine Anweisung, „annehmen“ ruft leno adr accept auf.
 // Die Tests laufen ohne Dateisystem und Prozesse: jede Hook hier steht für die Engine.
 
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import { parseObjects } from '../hooks/model'
-import { CHAIN, barOf, barsOf, todoOf, todoRef } from '../hooks/work'
+import { LENO_ABSENT, lenoNotInPath, lenoOldWithOther, parseObjects, parseOverview } from '../hooks/model'
+import { CHAIN, NO_FEATURE, barOf, barsOf, todoOf, todoRef, treeOf } from '../hooks/work'
+import type { TreeNode } from '../hooks/work'
 import { GOLDEN } from './golden'
+// Echte Ausgabe von `leno overview --json` für dieses Repo (nested-overview AC-08).
+import { SELF } from './self.golden'
 
 const ROOT = '/repo'
 
@@ -39,7 +42,10 @@ const DATA = {
     },
     { type: 'intent', id: 'I-0007', title: 'Geplant', path: 'docs/intents/I-0007.md', line: 1, status: 'planned', tasks: [{ id: 'T1', title: 'nicht laufend', status: 'open', line: 8 }] },
   ],
-  relations: [],
+  relations: [
+    { kind: 'implements', from: 'intent:I-0006', to: 'feature:a' },
+    { kind: 'references', from: 'feature:a', to: 'adr:ADR-0001' },
+  ],
   findings: [{ path: 'docs/intents/I-0006.md', line: 10, kind: 'error', message: 'Task T1 nennt AC-99; das gibt es im Feature „a“ nicht.' }],
 }
 
@@ -57,7 +63,7 @@ const typed = { command: 'project-overview', args: '', origin: { kind: 'composer
 type Answer = { exitCode: number; stdout: string; stderr?: string }
 
 /** Engine-Ersatz: `leno overview` antwortet der Reihe nach mit den Objekten aus `objects`, `leno adr accept` mit `accept`. */
-function engine(on: On, opts: { objects: string[]; accept?: Answer | 'absent'; box?: string }) {
+function engine(on: On, opts: { objects: string[]; accept?: Answer | 'absent'; box?: string; onlyIn?: string; oldInPath?: boolean }) {
   const box = { text: opts.box ?? '' }
   const fills: string[] = []
   const runs: string[][] = []
@@ -71,6 +77,10 @@ function engine(on: On, opts: { objects: string[]; accept?: Answer | 'absent'; b
   on('process.run', (_, e) => {
     runs.push([...e.argv])
     if (e.argv[0] === 'git') return res({ exitCode: 0, stdout: `${ROOT}\n` })
+    // leno liegt nur in einem Ordner von `go install`, nicht im PATH.
+    if (opts.onlyIn !== undefined && e.argv[0] !== `${opts.onlyIn}/leno`) return { deny: 'spawn leno ENOENT' }
+    // Das leno im PATH ist zu alt und kennt keinen Befehl.
+    if (opts.oldInPath && e.argv[0] === 'leno') return res({ exitCode: 2, stdout: '' })
     if (e.argv[1] === 'adr') {
       const a = opts.accept ?? 'absent'
       return a === 'absent' ? { deny: 'spawn leno ENOENT' } : res(a)
@@ -170,20 +180,73 @@ test('Modell: echte Ausgabe von leno (Golden-Datei) ergibt Balken und Liste', ()
 
 // ── Mod ───────────────────────────────────────────────────────────────────────
 
-test('Reiter Arbeit: Kette, Balken und Liste', async ($, on) => {
+test('Reiter Arbeit: Kette, Baum und Liste', async ($, on) => {
   engine(on, { objects: [json()] })
   const ui = await openWork($)
   expect(await ui.find({ type: 'Text', text: CHAIN })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /Export\s+███░░░░░░░\s+1 von 4 Kriterien abgedeckt/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /Ohne Bezug\s+unbekannt/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /Leer\s+keine Kriterien/ })).toBeDefined()
+  // Feature a hat einen Intent in Arbeit: offen, mit Balken; darunter Intent, Tasks und Entscheidung.
+  expect((await ui.find({ key: 'toggle-tree:feature:a' }))?.text).toBe('▾')
+  expect((await ui.find({ key: 'bar-tree:feature:a' }))?.text).toBe('███░░░░░░░ 1/4')
+  expect(await ui.find({ type: 'Text', text: /^I-0006 Arbeit\s+in Arbeit · 1 von 3 Tasks erledigt$/ })).toBeDefined()
+  expect(await ui.find({ key: 'row-tree:task:I-0006/T2' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^2 erledigt$/ })).toBeDefined()
+  expect(await ui.find({ key: 'row-tree:task:I-0006/T1' })).toBeUndefined()
+  expect(await ui.find({ key: 'row-tree:adr:ADR-0001' })).toBeDefined()
+  // Features ohne Intent: zu, mit „unbekannt“ bzw. „keine Kriterien“ und ohne Zeichen, wenn nichts darunter steht.
+  expect(await ui.find({ type: 'Text', text: /^Ohne Bezug\s+unbekannt$/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^Leer\s+keine Kriterien$/ })).toBeDefined()
+  expect(await ui.find({ key: 'toggle-tree:feature:b' })).toBeUndefined()
+  // „ohne Feature“: geplanter Intent und nicht verwiesene Entscheidungen, zu.
+  expect((await ui.find({ key: 'toggle-tree:none' }))?.text).toBe('▸')
+  expect(await ui.find({ type: 'Text', text: new RegExp(`^${NO_FEATURE}\\s+1 Intent, 2 Entscheidungen$`) })).toBeDefined()
+  expect(await ui.find({ key: 'row-tree:intent:I-0007' })).toBeUndefined()
   expect(await ui.find({ type: 'Text', text: /^Zu erledigen \(6\)$/ })).toBeDefined()
   expect(await ui.find({ key: 'accept-decision:ADR-0003' })).toBeDefined()
   expect(await ui.find({ key: 'edit-decision:ADR-0003' })).toBeUndefined()
   expect(await ui.find({ key: 'edit-task:I-0006/T2' })).toBeDefined()
   expect(await ui.find({ key: 'accept-task:I-0006/T2' })).toBeUndefined()
-  // Geplante Intents laufen nicht: ihre Tasks fehlen.
+  // Geplante Intents laufen nicht: ihre Tasks fehlen in „Zu erledigen“.
   expect(await ui.find({ type: 'Text', text: /nicht laufend/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('Baum: Klick auf das Zeichen klappt, Klick auf den Text legt einen Verweis ins Eingabefeld (AC-03)', async ($, on) => {
+  const { box } = engine(on, { objects: [json()] })
+  const ui = await openWork($)
+  await ui.press({ key: 'toggle-tree:none' })
+  expect((await ui.find({ key: 'toggle-tree:none' }))?.text).toBe('▾')
+  expect(await ui.find({ key: 'row-tree:intent:I-0007' })).toBeDefined()
+  expect(await ui.find({ key: 'row-tree:adr:ADR-0003' })).toBeDefined()
+  await ui.press({ key: 'toggle-tree:feature:a' })
+  expect((await ui.find({ key: 'toggle-tree:feature:a' }))?.text).toBe('▸')
+  expect(await ui.find({ key: 'row-tree:intent:I-0006' })).toBeUndefined()
+  await ui.press({ key: 'toggle-tree:feature:a' })
+  await ui.press({ key: 'toggle-tree:done:I-0006' })
+  expect(await ui.find({ key: 'row-tree:task:I-0006/T1' })).toBeDefined()
+  expect(box.text).toBe('')
+  await ui.press({ key: 'row-tree:feature:a' })
+  await ui.press({ key: 'row-tree:task:I-0006/T1' })
+  expect(box.text).toBe('@file:docs/features/a.md:1 @file:docs/intents/I-0006.md:8 ')
+  await ui.unmount()
+})
+
+test('Baum: Zeichen links, Text bricht unter sich um, Balken und Zahl bleiben zusammen (AC-03, AC-05)', async ($, on) => {
+  engine(on, { objects: [json()] })
+  const ui = await openWork($)
+  const row = (await ui.find({ key: 'tree-tree:feature:a' }))!
+  const [glyph, text, bar] = row.children as { props: Record<string, unknown> }[]
+  expect(row.props.flexDirection).toBe('row')
+  // Erst das Zeichen in fester Breite, dann der Text, der schrumpfen und umbrechen darf …
+  expect(glyph!.props).toMatchObject({ flexShrink: 0, width: 1 })
+  expect(row.text.startsWith('▾')).toBe(true)
+  expect(text!.props).toMatchObject({ flexShrink: 1 })
+  expect(await ui.find({ type: 'Text', text: /^Export$/ })).toMatchObject({ props: { wrap: 'wrap' } })
+  // … dann Balken und Zahl in einem eigenen Block, der nicht schrumpft.
+  expect(bar!.props).toMatchObject({ key: 'bar-tree:feature:a', flexShrink: 0 })
+  expect(row.text.endsWith('███░░░░░░░ 1/4')).toBe(true)
+  // Eingerückt wird die ganze Zeile, also auch die Fortsetzung eines Umbruchs.
+  expect((await ui.find({ key: 'tree-tree:intent:I-0006' }))?.props.paddingLeft).toBe(2)
+  expect((await ui.find({ key: 'tree-tree:task:I-0006/T2' }))?.props.paddingLeft).toBe(4)
   await ui.unmount()
 })
 
@@ -191,7 +254,7 @@ test('Reiter Arbeit: leere Liste sagt „nichts zu erledigen“', async ($, on) 
   engine(on, { objects: [json({ objects: [DATA.objects[0], DATA.objects[5]], findings: [] })] })
   const ui = await openWork($)
   expect(await ui.find({ type: 'Text', text: /nichts zu erledigen/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /Leer\s+keine Kriterien/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^Leer\s+keine Kriterien$/ })).toBeDefined()
   await ui.unmount()
 })
 
@@ -201,7 +264,7 @@ test('Klick auf einen Eintrag legt einen Verweis ins Eingabefeld, ohne etwas abz
   await ui.press({ key: 'row-task:I-0006/T2' })
   expect(fills).toEqual([' @file:docs/intents/I-0006.md:12 '])
   expect(box.text).toBe('Schau @file:docs/intents/I-0006.md:12 ')
-  await ui.press({ key: 'bar-feature:a' })
+  await ui.press({ key: 'row-tree:feature:a' })
   expect(box.text).toBe('Schau @file:docs/intents/I-0006.md:12 @file:docs/features/a.md:1 ')
   await ui.unmount()
 })
@@ -278,5 +341,146 @@ test('Meldung von „annehmen“ verschwindet beim Neu laden und beim Reiterwech
   await ui.press({ key: 'tab-start' })
   await ui.press({ key: 'tab-work' })
   expect(await ui.find(notice)).toBeUndefined()
+  await ui.unmount()
+})
+
+// ── Baum (Feature nested-overview) ───────────────────────────────────────────
+
+const flat = (ns: TreeNode[], depth = 0): string[] => ns.flatMap(n => [`${'  '.repeat(depth)}${n.text}`, ...flat(n.children, depth + 1)])
+const find = (ns: TreeNode[], key: string): TreeNode | undefined => {
+  for (const n of ns) {
+    if (n.key === key) return n
+    const hit = find(n.children, key)
+    if (hit) return hit
+  }
+  return undefined
+}
+
+test('Modell: Baum Feature → Intent → Task, Entscheidungen beim Feature, Rest „ohne Feature“ (AC-01, AC-02, AC-04)', () => {
+  const tree = treeOf(parseObjects(json()).objects!)
+  expect(flat(tree)).toEqual([
+    'Export',
+    '  I-0006 Arbeit',
+    '    T2 Liste',
+    '    T3 Später',
+    '    2 erledigt',
+    '      T1 Fortschritt',
+    '      T4 Weg',
+    '  ADR-0001 Fest',
+    'Ohne Bezug',
+    'Leer',
+    NO_FEATURE,
+    '  I-0007 Geplant',
+    '    T1 nicht laufend',
+    '  ADR-0002 Weg',
+    '  ADR-0003 Erkennen',
+  ])
+  expect(tree.filter(n => n.isOpenAtStart).map(n => n.key)).toEqual(['tree:feature:a'])
+  expect(find(tree, 'tree:feature:a')?.progress).toEqual({ covered: 1, total: 4 })
+  expect(find(tree, 'tree:feature:b')?.note).toBe('unbekannt')
+  expect(find(tree, 'tree:intent:I-0007')?.note).toBe('geplant · 0 von 1 Tasks erledigt')
+  expect(find(tree, 'tree:adr:ADR-0003')?.tone).toBe('warning')
+})
+
+test('Modell: eine Entscheidung steht bei jedem Feature, das auf sie verweist; unbekanntes Feature heißt „ohne Feature“', () => {
+  const o = parseObjects(
+    json({
+      relations: [
+        { kind: 'references', from: 'feature:a', to: 'adr:ADR-0001' },
+        { kind: 'references', from: 'feature:b', to: 'adr:ADR-0001' },
+        // Intent nennt ein Feature, das es nicht gibt: leno liefert keine Beziehung.
+      ],
+    }),
+  ).objects!
+  const tree = treeOf(o)
+  expect(find(tree, 'tree:feature:a')?.children.map(n => n.key)).toEqual(['tree:adr:ADR-0001'])
+  expect(find(tree, 'tree:feature:b')?.children.map(n => n.key)).toEqual(['tree:adr:ADR-0001'])
+  const none = find(tree, 'tree:none')!
+  expect(none.children.map(n => n.key)).toEqual(['tree:intent:I-0006', 'tree:intent:I-0007', 'tree:adr:ADR-0002', 'tree:adr:ADR-0003'])
+  // Ein laufender Intent ohne Feature öffnet die Gruppe.
+  expect(none.isOpenAtStart).toBe(true)
+})
+
+test('Modell: Features mit Kennung stehen mit der Kennung vor dem Titel (feature-ids AC-09)', () => {
+  const o = parseObjects(
+    JSON.stringify({
+      format: 'leno.objects/2',
+      types: ['feature', 'intent'],
+      objects: [
+        { type: 'feature', id: 'F-0003', slug: 'export', title: 'Export', path: 'docs/features/F-0003-export.md', line: 4, criteria: [], progress: null, open: [] },
+        { type: 'intent', id: 'I-0001', title: 'Bauen', path: 'docs/intents/I-0001.md', line: 1, status: 'review', feature: 'F-0003', tasks: [] },
+      ],
+      relations: [{ kind: 'implements', from: 'intent:I-0001', to: 'feature:F-0003' }],
+      findings: [],
+    }),
+  ).objects!
+  expect(o.items[0]?.slug).toBe('export')
+  const tree = treeOf(o)
+  expect(tree.map(n => [n.text, n.isOpenAtStart])).toEqual([['F-0003 Export', true]])
+  expect(barsOf(o)[0]?.text).toBe('F-0003 Export')
+})
+
+test('Modell: Baum aus der echten Ausgabe von leno für dieses Repo (AC-08)', () => {
+  const r = parseOverview(JSON.stringify(SELF))
+  const tree = treeOf(r.objects!)
+  const features = tree.filter(n => n.kind === 'feature')
+  // Jedes Feature hat seine Kennung vor dem Titel, in der Reihenfolge der Kennungen.
+  expect(features.length).toBeGreaterThan(10)
+  expect(features.every(n => /^F-\d{4} /.test(n.text))).toBe(true)
+  expect(features.map(n => n.text.slice(0, 6))).toEqual([...features.map(n => n.text.slice(0, 6))].sort())
+  // Diese Arbeit: Feature-IDs mit I-0011 darunter, offen, weil der Intent läuft.
+  const ids = features.find(n => n.text === 'F-0012 Feature-IDs')!
+  expect(ids.children.some(n => n.key === 'tree:intent:I-0011')).toBe(true)
+  expect(ids.isOpenAtStart).toBe(true)
+  expect(find(tree, 'tree:intent:I-0011')!.children.length).toBeGreaterThan(0)
+  // ADR-0005 (Vorlagen in der CLI) steht bei jedem Feature, das darauf verweist.
+  expect(features.filter(n => n.children.some(c => c.key === 'tree:adr:ADR-0005')).length).toBeGreaterThan(1)
+  // Ein Feature ohne laufenden Intent ist zu.
+  expect(features.filter(n => !n.children.some(c => c.kind === 'intent' && c.isOpenAtStart)).every(n => !n.isOpenAtStart)).toBe(true)
+})
+
+test('Reiter Arbeit zeigt den Baum aus der echten Ausgabe für dieses Repo (AC-08)', async ($, on) => {
+  engine(on, { objects: [JSON.stringify(SELF.objects)] })
+  const ui = await openWork($)
+  expect((await ui.find({ key: 'toggle-tree:feature:F-0012' }))?.text).toBe('▾')
+  expect(await ui.find({ type: 'Text', text: /^F-0012 Feature-IDs$/ })).toBeDefined()
+  expect(await ui.find({ key: 'row-tree:intent:I-0011' })).toBeDefined()
+  await ui.unmount()
+})
+
+test('leno nur in ~/go/bin: Mod funktioniert und sagt „nicht im PATH“ mit Abhilfe (AC-06)', async ($, on) => {
+  mock.env(on, { HOME: '/home/leon' })
+  const { runs } = engine(on, { objects: [json()], onlyIn: '/home/leon/go/bin' })
+  const ui = await openWork($)
+  expect(await ui.find({ key: 'row-tree:feature:a' })).toBeDefined()
+  const note = lenoNotInPath('/home/leon/go/bin')
+  expect(note).toMatch(/^leno liegt nicht im PATH/)
+  expect(note).toMatch(/export PATH="\/home\/leon\/go\/bin:\$PATH"/)
+  expect(await ui.find({ type: 'Text', text: note })).toBeDefined()
+  // Zuerst wird der PATH gefragt, dann ~/go/bin.
+  expect(runs.filter(r => r[1] === 'overview').map(r => r[0])).toContain('leno')
+  expect(runs.filter(r => r[1] === 'overview').map(r => r[0])).toContain('/home/leon/go/bin/leno')
+  await ui.unmount()
+})
+
+test('leno weder im PATH noch in ~/go/bin: „nicht installiert“ (AC-07)', async ($, on) => {
+  mock.env(on, { HOME: '/home/leon' })
+  engine(on, { objects: [json()], onlyIn: '/nirgends' })
+  await $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true })
+  await $.command.run(typed)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: LENO_ABSENT })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /nicht im PATH|zu alt/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('leno im PATH zu alt, in ~/go/bin ein passendes: „zu alt“ nennt das andere; das im PATH gilt (Vorschlag, offen)', async ($, on) => {
+  mock.env(on, { HOME: '/home/leon' })
+  engine(on, { objects: [json()], oldInPath: true })
+  await $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true })
+  await $.command.run(typed)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: lenoOldWithOther('/home/leon/go/bin') })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /nicht installiert/ })).toBeUndefined()
   await ui.unmount()
 })

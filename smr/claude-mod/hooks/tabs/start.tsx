@@ -4,6 +4,7 @@
 // übrigen Gruppen der Übersicht, bis die Reiter Arbeit (I-0006) und weitere sie übernehmen.
 
 import type { ConceptCard, Row } from '../../types'
+import { withFilesKpi } from '../files'
 import { NO_CONCEPT, kpiLabel } from '../model'
 import type { Tab, TabContext } from './tab'
 
@@ -72,7 +73,7 @@ export const start: Tab = {
     return (
       <Box flexDirection="column">
         <Box flexDirection="row" gap={2} flexWrap="wrap" marginBottom={1}>
-          {v.kpis.map(k => (
+          {withFilesKpi(v.kpis, c.files).map(k => (
             <Text key={`kpi-${k.key}`}>
               <Text bold>{String(k.value)}</Text> {kpiLabel(k)}
             </Text>
