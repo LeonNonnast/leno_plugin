@@ -2,7 +2,7 @@
 id: I-0019
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Design-Phasen als Prompts'
-status: in_progress        # planned | in_progress | review | done | cancelled
+status: done       # planned | in_progress | review | done | cancelled
 feature: F-0017
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
