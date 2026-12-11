@@ -41,12 +41,13 @@ Vorgeschlagen sind **A, C, E, G und I** (Vorschlag, offen; noch nicht von Leon a
 Regeln für `leno phase` (Reihenfolge, erste passende gilt), je Feature:
 
 1. Feature ohne Akzeptanzkriterien → **define**.
-2. Kein Intent zum Feature und kein ADR, das das Feature nennt → **ideate**.
-3. Ein Intent zum Feature ist offen (planned, in_progress) → **prototype**.
-4. Ein Intent ist in review, oder ein Kriterium ist von keinem Task abgedeckt → **test**.
-5. Sonst → **done**.
+2. Kein Intent zum Feature und kein ADR, das das Feature nennt (Link oder Kennung im Text des ADR) → **ideate**.
+3. Ein ADR nennt das Feature, aber es gibt noch keinen Intent → **prototype**.
+4. Ein Intent zum Feature ist offen (planned, in_progress; unbekannter Status gilt als offen) → **prototype**.
+5. Ein Intent ist in review, oder ein Kriterium ist von keinem Task abgedeckt (abgebrochene Tasks und Intents zählen nicht) → **test**.
+6. Sonst → **done**.
 
-Je Erkundung: Kein Konzept und kein Feature nennt sie → **discover**, sonst die Phase der Features, die sie nennen. Die Ausgabe nennt immer den Grund.
+Je Erkundung: Kein Konzept und kein Feature nennt sie → **discover**; nennt sie nur ein Konzept → **define**; sonst die Phase der Features, die sie nennen. Ohne Kennung listet `leno phase` nur Vorhaben, die nicht **done** sind. Die Ausgabe nennt immer den Grund.
 
 ## Folgen und Neubewertung
 - Neue Adapter `discovery` und `architecture` unter `cli/internal/objects/`, Vorlagen eingebettet nach [ADR-0005](ADR-0005-templates-in-cli.md); Pfad `discovery_dir` in `leno.yaml` (Standard `docs/discovery`).

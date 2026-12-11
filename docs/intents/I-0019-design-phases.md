@@ -44,6 +44,10 @@ tasks:
     duties: [test, "docs:leno-guide/workflows/README.md"]
     covers: [AC-09]
     status: open
+  - id: T9
+    title: Skill add-method für die Arbeit an diesem Repo – neue Methodiken einordnen, nach den sieben Prinzipien rahmen und in der passenden Form ablegen; ADR-0008 an die Regeln von leno phase angleichen
+    duties: ["file:.agents/skills/add-method/SKILL.md", "adr:ADR-0008"]
+    status: done
 ---
 
 ## Bezug und Änderung
