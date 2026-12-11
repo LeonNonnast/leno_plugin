@@ -1,118 +1,168 @@
-# my-plugins
+# Leno
 
-Plugins für Claude Code und Codex, mit denen Mensch und KI-Agent ein Projekt gleich verstehen: Der **Leno Guide** leitet Agenten an, so vorzugehen wie du (Konzept → Feature → Intent → Task), die **Projektübersicht** zeigt neben dem Chat, was im Repo ansteht. Beides stützt sich auf das Kommandozeilen-Werkzeug `leno`. Worum es geht und warum: [CONCEPT.md](CONCEPT.md).
+Leno hilft dir, mit KI-Assistenten wie **Claude Code** oder **Codex** gut zusammenzuarbeiten – so, wie du es mit einem neuen Helfer tun würdest.
 
-## Was du brauchst
+## Was passiert hier?
 
-- **Go 1.23 oder neuer** (`go version`), um `leno` zu bauen
-- **git**
-- **Claude Code** (`claude`) und/oder **Codex** (`codex`); es reicht einer von beiden. Die Projektübersicht gibt es nur für Claude Code.
+Stell dir vor, du bekommst einen neuen, sehr fleißigen Helfer für dein Projekt. Er ist schnell und kann viel, aber er kennt dein Projekt nicht und legt gern sofort los, ohne zu fragen, wozu eigentlich. Leno sorgt dafür, dass dieser Helfer
+
+- **erst versteht, dann handelt:** Er fragt zuerst, für wen etwas gut sein soll und was das Wichtigste daran ist, bevor er etwas baut.
+- **Schritt für Schritt vorgeht:** von der Idee über den Plan bis zum fertigen, geprüften Ergebnis. Jeder Schritt hat einen festen Platz, und man kann jederzeit einen Schritt zurückgehen.
+- **ordentlich Buch führt:** Jede Information steht genau einmal an ihrem Platz. Du siehst jederzeit, was gerade läuft und warum.
+- **verständlich nachfragt:** Muss er dich etwas fragen, kannst du die Antwort anklicken. Viele Fragen zeigt er als Fragebogen im Browser, eine nach der anderen. Auf Wunsch erklärt er, warum er fragt und was die Begriffe bedeuten.
+
+Dafür gibt es hier drei Teile:
+
+| Teil | Was er tut |
+| --- | --- |
+| **Leno Guide** | Die „Hausordnung“ für den Helfer: wie er vorgeht und welche Fragen er wann stellt. Wird in Claude Code und Codex installiert. |
+| **Projektübersicht** | Eine Übersicht neben dem Chat in Claude Code: was es im Projekt gibt, was gerade läuft, was entschieden ist. |
+| **`leno`** | Ein kleines Programm für das Terminal. Es prüft, ob alles am richtigen Platz steht, und liefert dem Helfer und der Übersicht verlässliche Angaben. |
+
+Warum es Leno gibt und wohin es gehen soll, steht im [Konzept](CONCEPT.md).
 
 ## Einrichten
 
-1. Repo klonen und hineinwechseln:
+Du brauchst einmalig ein Terminal – das Fenster, in das man Befehle tippt. Jeden grauen Kasten unten kopierst du hinein und drückst Enter.
+
+### Was vorher da sein muss
+
+- **git** – damit holst du dir dieses Projekt auf den Rechner. Prüfen: `git --version`
+- **Go** ab Version 1.23 – damit wird das Programm `leno` gebaut. Prüfen: `go version`. Fehlt es: [go.dev/dl](https://go.dev/dl/)
+- **Claude Code** und/oder **Codex** – einer von beiden reicht. Die Projektübersicht gibt es nur in Claude Code.
+
+### Schritt für Schritt
+
+1. **Das Projekt holen** und in seinen Ordner wechseln:
 
    ```bash
-   git clone <adresse-des-repos> my-plugins   # Adresse vom Besitzer des Repos; es ist privat
-   cd my-plugins
+   git clone https://github.com/LeonNonnast/leno_plugin.git
+   cd leno_plugin
    ```
 
-2. `leno` bauen und installieren:
+   Lass den Ordner `leno_plugin` danach an seinem Platz: Claude Code liest den Leno Guide von dort.
+
+2. **Das Programm `leno` bauen:**
 
    ```bash
    (cd cli && go install ./cmd/leno)
    ```
 
-   Das legt `leno` nach `~/go/bin` (genauer: nach `GOBIN` bzw. `$(go env GOPATH)/bin`).
-   Meldet Go „error obtaining VCS status“ (etwa in einem Worktree oder einem entpackten Archiv), `-buildvcs=false` ergänzen: `(cd cli && go install -buildvcs=false ./cmd/leno)`.
-
-3. Den Ordner aus Schritt 2 in den `PATH` aufnehmen, falls `leno version` „command not found“ meldet. Für Bash in `~/.bashrc`, für Zsh in `~/.zshrc`:
+3. **Prüfen, ob dein Rechner `leno` findet:**
 
    ```bash
-   echo 'export PATH="$(go env GOPATH)/bin:$PATH"' >> ~/.bashrc   # Zsh: ~/.zshrc
+   leno version
    ```
 
-   Ist `GOBIN` gesetzt, stattdessen diesen Ordner eintragen. Danach ein neues Terminal öffnen.
+   Steht dort eine Versionsnummer, weiter mit Schritt 4. Steht dort „command not found“, nimm den Ordner, in dem `leno` liegt, einmalig in die Liste der Ordner auf, in denen dein Rechner nach Programmen sucht (sie heißt `PATH`):
 
-4. Im Repo-Ordner ansehen, was `leno` einrichten würde – das ändert noch nichts:
+   ```bash
+   echo 'export PATH="$(go env GOPATH)/bin:$PATH"' >> ~/.bashrc   # bei Zsh: ~/.zshrc
+   ```
+
+   Danach ein neues Terminal öffnen und wieder in den Ordner gehen: `cd leno_plugin`
+
+4. **Ansehen, was eingerichtet würde** – das ändert noch nichts:
 
    ```bash
    leno install
    ```
 
-5. Einrichten:
+5. **Einrichten:**
 
    ```bash
    leno install --yes
    ```
 
-   `leno` trägt den Marketplace `my-plugins` (dieser Ordner) in jedem gefundenen Client ein und installiert die Plugins. Fehlt ein Client, sagt es das und richtet den anderen trotzdem ein.
+   `leno` richtet den Leno Guide in Claude Code und Codex ein, die Projektübersicht nur in Claude Code. Hast du nur eins von beiden, sagt `leno` das und richtet das andere ein.
 
-6. Claude Code bzw. Codex **neu starten**; erst eine neue Sitzung lädt die Plugins. In Codex einmal unter `/hooks` die Hooks des Leno Guide bestätigen.
+6. **Claude Code bzw. Codex neu starten.** Erst ein neu gestarteter Assistent kennt die Neuerungen. In Codex einmal `/hooks` eintippen und die Hooks des Leno Guide erlauben – das sind kleine Prüfungen, die Leno von selbst anstößt.
 
-7. Prüfen:
+7. **Prüfen, ob alles da ist:**
 
    ```bash
    leno doctor
    ```
 
-   zeigt je Client, woher der Marketplace kommt und welche Plugins in welcher Version installiert sind.
+### Und jetzt?
 
-**Wichtig:** Der Marketplace zeigt auf diesen Ordner, und die beiden Clients nutzen ihn verschieden:
-
-- **Claude Code** liest die Plugins direkt aus diesem Ordner (`claude plugin list` zeigt „Read from: …/leno-guide“). Jede neue Sitzung nutzt den Stand, der hier gerade ausgecheckt ist, auch ohne `leno install`.
-- **Codex** kopiert ein Plugin beim Einrichten nach `~/.codex/plugins/cache/my-plugins/<plugin>/<version>` und nutzt diese Kopie, bis `leno install --yes` eine neue Version einträgt.
-
-Darum hier auf `main` bleiben und für Arbeit am Repo einen eigenen Worktree nehmen (`git worktree add …`). Wer hier den Branch wechselt, ändert damit sofort, was Claude Code lädt.
-
-## In einem eigenen Projekt mit Leno arbeiten
-
-Im Ordner deines Projekts (ein Git-Repo):
+In deinem eigenen Projekt – einem Ordner, den git verwaltet (ein sogenanntes Repo) – richtest du Leno einmal ein:
 
 ```bash
-leno setup                          # legt leno.yaml und docs/intents/ an und richtet die Commit-Prüfung ein
-leno intent new "Was ich ändern will"   # Intent und Branch in einem Schritt
+leno setup
 ```
 
-Ab dann prüft `leno` jeden Commit: Er braucht eine Zeile `Task: I-0001/T1` zu einem Intent. Wie das Vorgehen gemeint ist, steht im Skill [leno-intent](leno-guide/skills/leno-intent/SKILL.md), alle Befehle in [leno-cli](leno-guide/skills/leno-cli/SKILL.md) (kurz: `leno help`). Du musst sie nicht auswendig kennen: Der Agent kennt sie über den Leno Guide.
+Ab dann achtet `leno` darauf, dass jeder gespeicherte Arbeitsschritt (in git „Commit“ genannt) zu einem angemeldeten Vorhaben gehört. Das erledigt dein Assistent für dich. Wer selbst committet, schreibt eine Zeile wie `Task: I-0001/T1` in die Nachricht; ein neues Vorhaben legt `leno intent new "Was ich ändern will"` an. Mehr dazu im Skill [leno-intent](leno-guide/skills/leno-intent/SKILL.md).
 
-Die Projektübersicht öffnest du in Claude Code mit `/project-overview`. Was die Reiter zeigen: [smr/README.md](smr/README.md).
+Danach sprichst du einfach mit deinem Assistenten. Ein paar Beispiele:
+
+| Du sagst … | Was passiert |
+| --- | --- |
+| „Ich habe eine Idee, lass sie uns erkunden.“ | Der Helfer sammelt erst Fragen, Beobachtungen und Quellen, bevor es um Lösungen geht. |
+| „Lass uns das als Feature (eine neue Fähigkeit) beschreiben.“ | Er schreibt auf, was es können soll und woran man erkennt, dass es fertig ist. |
+| „Welche Möglichkeiten gibt es?“ | Er zeigt mehrere Wege mit Vor- und Nachteilen und lässt dich entscheiden. |
+| „Bau den kleinsten ersten Stand.“ | Er setzt um – jede Änderung sauber einem Vorhaben zugeordnet. |
+| „Ist das fertig?“ | Er prüft das Ergebnis gegen das, was vorher vereinbart war, und bessert nichts heimlich nach. |
+
+Die Projektübersicht öffnest du in Claude Code mit `/project-overview`. Die Schritte kannst du auch direkt aufrufen: in Claude Code etwa `/leno-guide:leno-discover`, in Codex `$leno-discover`, und genauso `leno-define`, `leno-ideate`, `leno-prototype` und `leno-test`.
 
 ## Aktualisieren
 
+Ab und zu gibt es Neues. Im Ordner `leno_plugin`:
+
 ```bash
-cd my-plugins
 git pull
 (cd cli && go install ./cmd/leno)
 leno install --yes
 ```
 
-Danach eine neue Sitzung starten. Claude Code sieht den neuen Stand schon nach `git pull`; `leno install --yes` trägt dort nur neue Plugins und die neue Versionsnummer ein. Codex holt sich eine neue Kopie nur, wenn sich die Version geändert hat (`version` in `.codex-plugin/plugin.json`); bei gleicher Version meldet `leno` „aktuell“, auch wenn sich der Inhalt geändert hat. Wer am Repo selbst arbeitet: [Regel zur Version](leno-guide/README.md#version).
+Danach Claude Code bzw. Codex neu starten.
+
+Gut zu wissen: Claude Code liest den Leno Guide direkt aus diesem Ordner. Lass ihn darum so, wie `git pull` ihn liefert. Codex legt sich dagegen eine eigene Kopie an und holt eine neue erst, wenn sich die Versionsnummer geändert hat; sonst meldet `leno` „aktuell“.
+
+Wer selbst daran mitbaut: Dieser Ordner bleibt auf dem Stand `main`, gearbeitet wird in einem eigenen Arbeitsordner (`git worktree add …`), sonst lädt Claude Code sofort den halbfertigen Stand. Wann die Versionsnummer steigt: [Regel zur Version](leno-guide/README.md#version).
+
+## Aufbau des Repos
+
+Ein Repo ist ein Projektordner, den git verwaltet. Dieses hier ist so aufgeteilt:
+
+| Ordner | Was drin ist |
+| --- | --- |
+| [`leno-guide/`](leno-guide/README.md) | Der Leno Guide: die „Hausordnung“ für den Assistenten als Skills (Anleitungen) und Abläufe (vorbereitete Aufträge) |
+| [`smr/`](smr/README.md) | Die Projektübersicht für Claude Code und eine Ansicht für VS Code |
+| [`cli/`](cli/README.md) | Das Programm `leno` |
+| [`docs/`](docs/) | Die Pläne zu diesem Projekt selbst: Ideen, Features, Vorhaben und Entscheidungen |
+| [`CONCEPT.md`](CONCEPT.md) | Worum es geht und warum |
+| [`AGENTS.md`](AGENTS.md) | Hinweise für alle, die hier mitbauen – Menschen wie Assistenten |
+| [`LICENSE`](LICENSE) | MIT-Lizenz; sie gibt keine Rechte am Namen „Leno“ |
 
 ## Entfernen
 
+Im Ordner `leno_plugin`:
+
 ```bash
-cd my-plugins
 leno uninstall          # zeigt, was entfernt würde
-leno uninstall --yes    # entfernt Plugins und Marketplace aus Claude Code und Codex
-rm "$(command -v leno)" # leno selbst
+leno uninstall --yes    # entfernt Leno Guide, Projektübersicht und Marketplace aus Claude Code und Codex
+rm "$(command -v leno)" # entfernt das Programm leno
 ```
 
-In einem Projekt, in dem du `leno setup` aufgerufen hast, bleibt die Commit-Prüfung in `.git/hooks/commit-msg` stehen; dort die Zeilen mit `leno` löschen.
+In Projekten, in denen du `leno setup` aufgerufen hast, bleibt die Commit-Prüfung in `.git/hooks/commit-msg`; dort die Zeilen mit `leno` löschen.
 
 ## Wenn etwas nicht geht
 
-**`leno: command not found`** – `~/go/bin` liegt nicht im `PATH`. Schritt 3 oben, dann ein neues Terminal. Wo `leno` liegt: `ls "$(go env GOPATH)/bin"`.
+**„leno: command not found“** – Dein Rechner findet `leno` nicht. Schritt 3 beim Einrichten, dann ein neues Terminal öffnen. Wo `leno` liegt (meist `~/go/bin`): `ls "$(go env GOPATH)/bin"`. Ist `GOBIN` gesetzt, diesen Ordner statt `$(go env GOPATH)/bin` eintragen.
 
-**Ein Commit wird abgelehnt mit „LENO: leno nicht im PATH“** – derselbe Grund; die Commit-Prüfung ruft `leno` aus dem `PATH` auf.
+**Ein Commit wird abgelehnt mit „LENO: leno nicht im PATH“** – derselbe Grund: Die Commit-Prüfung braucht `leno` im `PATH`.
 
-**Die Projektübersicht sagt „leno ist nicht installiert“, „leno liegt nicht im PATH“ oder „leno ist zu alt“** – `leno` bauen bzw. neu bauen (Schritt 2, beim Aktualisieren nach `git pull`), bei „nicht im PATH“ zusätzlich Schritt 3; dann in der Übersicht mit `r` neu laden oder eine neue Sitzung starten.
+**Die Projektübersicht sagt „leno ist nicht installiert“, „leno liegt nicht im PATH“ oder „leno ist zu alt“** – im Ordner `leno_plugin` `leno` neu bauen (Schritt 2), bei „nicht im PATH“ auch Schritt 3; dann in der Übersicht mit `r` neu laden oder eine neue Sitzung starten.
 
-**`leno doctor` oder `leno install` meldet „Codex antwortet nicht auf `codex plugin list`“** – bei manchen Codex-Versionen (beobachtet mit codex-cli 0.168.0) hängt `codex plugin list`. `leno` bricht nach 20 Sekunden ab, kann den Stand von Codex dann nicht lesen und nennt die Befehle, mit denen du Codex [von Hand einrichtest](#von-hand-einrichten). Claude Code richtet `leno` trotzdem ein. Antwortet Codex nur langsam, wartet `LENO_CLIENT_TIMEOUT=60 leno doctor` länger.
+**Go meldet „error obtaining VCS status“** (etwa in einem Worktree oder einem entpackten Archiv) – so bauen: `(cd cli && go install -buildvcs=false ./cmd/leno)`.
+
+**`leno` meldet „Codex antwortet nicht auf `codex plugin list`“** – Manche Codex-Versionen hängen bei diesem Befehl. `leno` gibt nach 20 Sekunden auf, richtet Claude Code trotzdem ein und nennt die Befehle für Codex. Richte Codex dann [von Hand ein](#von-hand-einrichten). Antwortet Codex nur langsam, wartet `LENO_CLIENT_TIMEOUT=60 leno install --yes` länger.
 
 ### Von Hand einrichten
 
-Ohne `leno install`, im Repo-Ordner. Den Marketplace nur eintragen, wenn er noch nicht eingetragen ist.
+Ohne `leno install`, im Ordner `leno_plugin`. Den Marketplace (die Bezugsquelle für die Plugins, hier dieser Ordner) nur eintragen, wenn er noch fehlt.
 
 Claude Code:
 
@@ -131,8 +181,4 @@ codex plugin add leno-guide@my-plugins
 
 ### Sonst
 
-**Eine andere Meldung** – `leno` nennt unter „→ Weiter“ immer den nächsten Schritt. Was `install`, `doctor` und `uninstall` genau tun: [leno-cli](leno-guide/skills/leno-cli/SKILL.md).
-
-## Aufbau des Repos
-
-Ordner, Konventionen und wie hier gearbeitet wird: [AGENTS.md](AGENTS.md). Plugins: [leno-guide/](leno-guide/README.md) und [smr/](smr/README.md); die CLI: [cli/](cli/README.md).
+`leno` nennt nach jeder Meldung unter „→ Weiter“ den nächsten Schritt. Alle Befehle: `leno help`, ausführlich im Skill [leno-cli](leno-guide/skills/leno-cli/SKILL.md).
