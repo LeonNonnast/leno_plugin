@@ -85,6 +85,11 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 		return "", errors.New("--slug darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten.")
 	}
 
+	for _, k := range []string{spec.DirKey, spec.FileKey} {
+		if prob := ctx.Config.PathProblems[k]; k != "" && prob != "" {
+			return "", errors.New("leno.yaml: " + prob)
+		}
+	}
 	dir := ""
 	if spec.DirKey != "" {
 		dir = ConfigPath(ctx.Config, spec.DirKey)
@@ -94,7 +99,7 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 	if o.Dir != "" && spec.DirKey != "" {
 		// Ein Objekt mit eigenem Ablageordner wird dort erkannt und gezählt;
 		// außerhalb fände leno es nicht, und Kennungen könnten doppelt vergeben werden.
-		return "", fmt.Errorf("--dir gilt nur für concept; „%s“ liegt immer in %s (leno.yaml: %s).", typ, dir, spec.DirKey)
+		return "", fmt.Errorf("--dir gilt nur für concept und architecture; „%s“ liegt immer in %s (leno.yaml: %s).", typ, dir, spec.DirKey)
 	}
 	if o.Dir != "" {
 		d, ok := cleanRel(filepath.ToSlash(o.Dir))
@@ -108,6 +113,11 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 		}
 		if !InsideRoot(ctx.Root, d) {
 			return "", errors.New("--dir zeigt über einen Link aus dem Repo hinaus.")
+		}
+		if spec.CheckDir != nil {
+			if err := spec.CheckDir(ctx.Root, d); err != nil {
+				return "", err
+			}
 		}
 		dir = d
 	}

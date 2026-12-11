@@ -65,7 +65,7 @@ func TestObjectsByTypeAsList(t *testing.T) {
   ]`) {
 		t.Fatalf("code=%d\n%s", code, out)
 	}
-	if code, _, errOut := call("--root", dir, "objects", "--type", "gibtsnicht"); code != 2 || !strings.Contains(errOut, "möglich: adr, changelog, component, concept, feature, intent") {
+	if code, _, errOut := call("--root", dir, "objects", "--type", "gibtsnicht"); code != 2 || !strings.Contains(errOut, "möglich: adr, architecture, changelog, component, concept, discovery, feature, intent") {
 		t.Errorf("unbekannter Typ: code=%d %s", code, errOut)
 	}
 	if code, _, errOut := call("--root", dir, "objects", "--yaml"); code != 2 || !strings.Contains(errOut, "leno help") {
@@ -199,7 +199,7 @@ func TestNewRefuses(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, "docs", "trd")); err == nil {
 		t.Error("Datei für einen Typ ohne Vorlage angelegt")
 	}
-	if code, _, errOut := call("--root", dir, "new"); code != 2 || !strings.Contains(errOut, "adr, concept, feature, intent") {
+	if code, _, errOut := call("--root", dir, "new"); code != 2 || !strings.Contains(errOut, "adr, architecture, concept, discovery, feature, intent") {
 		t.Errorf("code=%d %s", code, errOut)
 	}
 	if code, _, _ := call("--root", dir, "new", "feature", "--title", "X", "--color", "rot"); code != 2 {

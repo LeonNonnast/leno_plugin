@@ -40,6 +40,14 @@ func StatusWord(status string) string {
 // DefaultInboxDir ist der Eingang, wenn leno.yaml kein inbox_dir nennt.
 const DefaultInboxDir = "docs/inbox"
 
+// DefaultDiscoveryDir ist der Ordner der Erkundungen, wenn leno.yaml kein
+// discovery_dir nennt (Feature design-phases, ADR-0008).
+const DefaultDiscoveryDir = "docs/discovery"
+
+// DefaultArchitecture ist die Architektur im Stamm, wenn leno.yaml kein
+// architecture nennt (Feature design-phases, ADR-0008).
+const DefaultArchitecture = "ARCHITECTURE.md"
+
 // Config ist die ausgewertete leno.yaml mit Standardwerten.
 type Config struct {
 	Mode, BaseBranch                        string
@@ -49,7 +57,14 @@ type Config struct {
 	// docs/inbox; Feature inbox). Ist der Pfad ungültig, ist InboxDir leer
 	// und InboxProblem nennt den Grund; die übrige leno.yaml bleibt gültig,
 	// damit `leno validate` die Stelle mit Zeile melden kann.
-	InboxDir, InboxProblem           string
+	InboxDir, InboxProblem string
+	// DiscoveryDir (discovery_dir) und Architecture (architecture) stehen
+	// nicht in Defaults(), weil diese der Python-Prüfung gleicht; ihre
+	// Standardwerte setzt ParseConfig. Ist ein Pfad ungültig, ist er leer
+	// und PathProblems nennt je Schlüssel den Grund; wie bei inbox_dir
+	// bleibt die übrige leno.yaml gültig.
+	DiscoveryDir, Architecture       string
+	PathProblems                     map[string]string
 	ExemptBranches, TestPatterns     []string
 	DocsPatterns, DependencyPatterns []string
 }
@@ -177,6 +192,29 @@ func ParseConfig(raw string) (*Config, error) {
 		Concept: rel("concept"), Changelog: rel("changelog"),
 		ExemptBranches: asList(cfg.Get("exempt_branches")), TestPatterns: asList(cfg.Get("test_patterns")),
 		DocsPatterns: asList(cfg.Get("docs_patterns")), DependencyPatterns: asList(cfg.Get("dependency_patterns")),
+	}
+	c.DiscoveryDir, c.Architecture = DefaultDiscoveryDir, DefaultArchitecture
+	// Ungültige Pfade der Design-Phasen machen nicht die ganze leno.yaml
+	// ungültig: der Pfad bleibt leer, PathProblems nennt den Grund.
+	soft := func(k, example string) (string, bool) {
+		v := cfg.Get(k)
+		if v == nil {
+			return "", false
+		}
+		if p, ok := cleanRel(yamlsubset.Str(v)); ok {
+			return p, true
+		}
+		if c.PathProblems == nil {
+			c.PathProblems = map[string]string{}
+		}
+		c.PathProblems[k] = fmt.Sprintf("%s „%s“ ist ungültig – erlaubt ist nur ein relativer Pfad innerhalb des Repos (kein absoluter Pfad, kein ..), z. B. %s.", k, yamlsubset.Str(v), example)
+		return "", true
+	}
+	if p, set := soft("discovery_dir", DefaultDiscoveryDir); set {
+		c.DiscoveryDir = p
+	}
+	if p, set := soft("architecture", DefaultArchitecture); set {
+		c.Architecture = p
 	}
 	c.InboxDir = DefaultInboxDir
 	if v := cfg.Get("inbox_dir"); v != nil {

@@ -58,7 +58,7 @@ func copyTree(t *testing.T, src string) string {
 }
 
 func TestGolden(t *testing.T) {
-	for _, name := range []string{"repo", "conflict", "empty", "arch", "components", "ids"} {
+	for _, name := range []string{"repo", "conflict", "empty", "arch", "components", "ids", "design"} {
 		t.Run(name, func(t *testing.T) {
 			root := copyTree(t, filepath.Join("testdata", name))
 			got := scanJSON(t, root)

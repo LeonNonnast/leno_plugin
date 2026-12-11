@@ -1,13 +1,23 @@
 ---
 name: leno-guide
-description: Leno Guide – Einstieg in Haltung und Vorgehen: die Leno-Fragen (Nutzen, Kern, kleinster Stand), der Ablauf Konzept → Feature → Intent → Task, welcher Blickwinkel-Skill wann gilt, und dass der Agent selbst festhält, wenn ihn ein Leno-Skill, leno oder der Mod behindert (Eingang für Ideen und Feedback). Verwenden zu Beginn der Arbeit in einem Repo mit Leno, wenn ein Vorhaben oder Artefakt neu entsteht oder wesentlich erweitert wird, wenn unklar ist, welcher Leno-Skill passt, wenn eine Anweisung eines Leno-Skills unklar oder widersprüchlich ist, ein leno-Befehl fehlt, eine Meldung von leno falsch oder unverständlich ist, oder wenn eine Idee oder ein Feedback festgehalten werden soll.
+description: "Leno Guide – Einstieg in Haltung und Vorgehen: die sieben Prinzipien, die Leno-Fragen (Nutzen, Kern, kleinster Stand), der Ablauf Konzept → Feature → Intent → Task mit den Phasen nach Design Thinking im Double Diamond, welcher Blickwinkel- oder Phasen-Skill wann gilt, und dass der Agent selbst festhält, wenn ihn ein Leno-Skill, leno oder der Mod behindert (Eingang für Ideen und Feedback). Verwenden zu Beginn der Arbeit in einem Repo mit Leno, wenn ein Vorhaben oder Artefakt neu entsteht oder wesentlich erweitert wird, wenn unklar ist, welcher Leno-Skill passt, wenn eine Anweisung eines Leno-Skills unklar oder widersprüchlich ist, ein leno-Befehl fehlt, eine Meldung von leno falsch oder unverständlich ist, oder wenn eine Idee oder ein Feedback festgehalten werden soll."
 ---
 
 # Leno Guide
 
 ## Haltung
 
-**Erst verstehen, dann umsetzen.** Vor dem Wie stehen Nutzen, Kern und kleinster erster Stand. Die Blickwinkel unten stellen die Fragen dazu zur richtigen Zeit; Vision und Richtung des Leno Guide stehen im Konzept (im Repo my-plugins: `CONCEPT.md`).
+Sieben Prinzipien leiten jede Arbeit mit Leno. Sie stehen nur hier; andere Skills verweisen darauf und sagen, wie sie sie umsetzen.
+
+1. **Purpose before Intelligence:** Erst klären, wozu etwas entsteht und für wen, dann Können und Werkzeuge einsetzen.
+2. **Outcome before Action:** Vor dem ersten Schritt das erwartete Ergebnis und seine Prüfung benennen.
+3. **Boundaries before Autonomy:** Erst Umfang, erlaubte Änderungen und das, was nicht dazugehört, festlegen, dann selbständig arbeiten.
+4. **Understanding before Execution:** Erst verstehen, dann umsetzen: Vor dem Wie stehen Nutzen, Kern und kleinster erster Stand (Leno-Fragen unten); Vision und Richtung des Leno Guide stehen im Konzept (im Repo my-plugins: `CONCEPT.md`).
+5. **Evidence before Trust:** Aussagen mit Quelle, Test oder Prüfung von `leno` belegen und Annahmen als solche kennzeichnen.
+6. **Responsibility before Scale:** Klären, wer entscheidet; Entscheidungen und Übergaben legt der Agent dem Menschen vor, statt sie selbst zu treffen oder zu vervielfachen.
+7. **Human Value before Automation:** Nur automatisieren, was Menschen nützt; wo geurteilt wird, bleibt der Mensch im Ablauf.
+
+Leitbilder: *Intention that causes action* – die Absicht steht fest, bevor gehandelt wird (der Intent); *Good Design* nach Dieter Rams – „Weniger, aber besser“; *Focus & Simplicity* – wenige Dinge, die gut zusammenpassen.
 
 **Eine Information, ein Ort.** Jede Angabe steht genau einmal, dort, wo sie gilt; alles andere verlinkt sie. Welche Frage in welches Dokument gehört, steht in [session-start.md](references/session-start.md); Befehle beschreibt nur [leno-cli](../leno-cli/SKILL.md).
 
@@ -27,6 +37,8 @@ Nur so viel klären, wie die Aufgabe braucht: Bekanntes nutzen, Fragen dosieren,
 
 Konzept → Feature → Intent → Task. Jeder Schritt hat seinen Ort und seinen Blickwinkel; vorhandene Ablagen des Projekts gehen vor.
 
+Größere Vorhaben durchlaufen dabei die Phasen nach Design Thinking im Double Diamond: Im ersten Diamanten (Problem) öffnet Discover den Raum, Define schließt ihn mit Konzept und Feature; im zweiten (Lösung) öffnet Ideate ihn bis zur Entscheidung, Prototype und Test schließen ihn mit Intent, Tasks und dem Abgleich gegen die Kriterien. Die Phasen sind iterativ: Jede endet mit der Übergabe **weiter / zurück / stop**, die der Mensch entscheidet. In welcher Phase ein Vorhaben steht, liefert `leno phase` ([leno-cli](../leno-cli/SKILL.md)). Kleine Änderungen brauchen die Phasen nicht.
+
 1. **Einordnen.** Projektanweisungen, vorhandene Dokumente und den Auftrag lesen; den Stand des Projekts liefert `leno` ([leno-cli](../leno-cli/SKILL.md)), nicht die eigene Auslegung.
 2. **Konzept:** Problem, Ziel und Nutzen eines Vorhabens, nur wenn sie fehlen oder sich ändern (`leno-problem-value`).
 3. **Feature:** beobachtbares Verhalten mit Akzeptanzkriterien und Grenzfällen (`leno-core-function`).
@@ -44,6 +56,11 @@ Je Schritt die ein bis zwei Blickwinkel aus der Tabelle heranziehen, die jetzt a
 | `leno-intent` | eine Änderung beginnen, committen, abschließen |
 | `leno-setup` | Leno-Prüfung in einem Repo einrichten |
 | `leno-cli` | welcher leno-Befehl wofür |
+| `leno-discover` | Phase Discover: Problemraum öffnen, Erkundung festhalten |
+| `leno-define` | Phase Define: Problemraum schließen mit Konzept und Feature |
+| `leno-ideate` | Phase Ideate: Lösungen entwerfen und entscheiden (ADR, Architektur) |
+| `leno-prototype` | Phase Prototype: kleinsten Stand im Intent umsetzen |
+| `leno-test` | Phase Test: Ergebnis gegen die Akzeptanzkriterien prüfen |
 
 ## Wenn Leno selbst dich behindert
 

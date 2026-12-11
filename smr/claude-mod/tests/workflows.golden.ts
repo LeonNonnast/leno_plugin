@@ -85,6 +85,10 @@ export const WORKFLOWS = {
             {
               "value": "F-0016",
               "label": "F-0016 Arbeit als Baum je Feature"
+            },
+            {
+              "value": "F-0017",
+              "label": "F-0017 Design-Phasen als Prompts"
             }
           ],
           "hint": ""
@@ -124,6 +128,10 @@ export const WORKFLOWS = {
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
+            },
+            {
+              "value": "I-0019",
+              "label": "I-0019 Design-Phasen als Prompts · in Arbeit"
             }
           ],
           "hint": ""
@@ -258,6 +266,7 @@ export const WORKFLOWS = {
         "leno-problem-value",
         "leno-core-function",
         "leno-intent",
+        "leno-discover",
         "leno-cli"
       ],
       "objects": [
@@ -379,6 +388,10 @@ export const WORKFLOWS = {
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
+            },
+            {
+              "value": "I-0019",
+              "label": "I-0019 Design-Phasen als Prompts · in Arbeit"
             }
           ],
           "hint": ""
@@ -438,6 +451,10 @@ export const WORKFLOWS = {
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
+            },
+            {
+              "value": "I-0019",
+              "label": "I-0019 Design-Phasen als Prompts · in Arbeit"
             }
           ],
           "hint": ""
@@ -488,6 +505,10 @@ export const WORKFLOWS = {
             {
               "value": "I-0003",
               "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
+            },
+            {
+              "value": "I-0019",
+              "label": "I-0019 Design-Phasen als Prompts · in Arbeit"
             }
           ],
           "hint": ""
@@ -550,6 +571,536 @@ export const WORKFLOWS = {
         "AGENTS.md"
       ],
       "replaces": false
+    },
+    {
+      "name": "discover",
+      "title": "Phase Discover – Problemraum erkunden",
+      "description": "Den Problemraum eines Vorhabens öffnen, bevor eine Lösung feststeht; Ergebnis ist eine Erkundung unter docs/discovery/.",
+      "origin": "leno-guide",
+      "path": "leno-guide/workflows/discover.md",
+      "implements": false,
+      "release": false,
+      "fields": [
+        {
+          "name": "idea",
+          "label": "Idee oder Frage",
+          "kind": "text",
+          "step": "select",
+          "required": true,
+          "multiple": false,
+          "default": "",
+          "options": [],
+          "hint": ""
+        },
+        {
+          "name": "discovery",
+          "label": "Erkundung fortsetzen (Kennung, optional)",
+          "kind": "line",
+          "step": "select",
+          "required": false,
+          "multiple": false,
+          "default": "",
+          "options": [],
+          "hint": ""
+        }
+      ],
+      "skills": [
+        "leno-discover",
+        "leno-problem-value",
+        "leno-cli"
+      ],
+      "objects": [
+        "CONCEPT.md"
+      ],
+      "replaces": false
+    },
+    {
+      "name": "define",
+      "title": "Phase Define – Problem festlegen",
+      "description": "Den Problemraum schließen; aus Erkundung und Gespräch entstehen Konzept und ein Feature mit Akzeptanzkriterien.",
+      "origin": "leno-guide",
+      "path": "leno-guide/workflows/define.md",
+      "implements": false,
+      "release": false,
+      "fields": [
+        {
+          "name": "feature",
+          "label": "Feature schärfen (optional)",
+          "kind": "feature",
+          "step": "select",
+          "required": false,
+          "multiple": false,
+          "default": "",
+          "options": [
+            {
+              "value": "F-0001",
+              "label": "F-0001 Architektur in zwei Ebenen"
+            },
+            {
+              "value": "F-0002",
+              "label": "F-0002 Eine Ablage für Dokumente"
+            },
+            {
+              "value": "F-0003",
+              "label": "F-0003 Geänderte Dateien live"
+            },
+            {
+              "value": "F-0004",
+              "label": "F-0004 Installation"
+            },
+            {
+              "value": "F-0005",
+              "label": "F-0005 Arbeiten mit Intents über leno"
+            },
+            {
+              "value": "F-0006",
+              "label": "F-0006 Mehrere Repos in einem Arbeitsordner"
+            },
+            {
+              "value": "F-0007",
+              "label": "F-0007 Objektmodell und Befehle der CLI"
+            },
+            {
+              "value": "F-0008",
+              "label": "F-0008 Startseite der Projektübersicht"
+            },
+            {
+              "value": "F-0009",
+              "label": "F-0009 Arbeit und Fortschritt"
+            },
+            {
+              "value": "F-0010",
+              "label": "F-0010 Worktrees im Blick"
+            },
+            {
+              "value": "F-0011",
+              "label": "F-0011 Changelog im Mod"
+            },
+            {
+              "value": "F-0012",
+              "label": "F-0012 Feature-IDs"
+            },
+            {
+              "value": "F-0013",
+              "label": "F-0013 Eingang für Ideen und Feedback"
+            },
+            {
+              "value": "F-0014",
+              "label": "F-0014 Verschachtelte Übersicht"
+            },
+            {
+              "value": "F-0015",
+              "label": "F-0015 Workflow-Builder"
+            },
+            {
+              "value": "F-0016",
+              "label": "F-0016 Arbeit als Baum je Feature"
+            },
+            {
+              "value": "F-0017",
+              "label": "F-0017 Design-Phasen als Prompts"
+            }
+          ],
+          "hint": ""
+        },
+        {
+          "name": "input",
+          "label": "Erkundung oder Vorhaben (optional)",
+          "kind": "text",
+          "step": "select",
+          "required": false,
+          "multiple": false,
+          "default": "",
+          "options": [],
+          "hint": ""
+        }
+      ],
+      "skills": [
+        "leno-define",
+        "leno-core-function",
+        "leno-cli"
+      ],
+      "objects": [
+        "CONCEPT.md"
+      ],
+      "replaces": false
+    },
+    {
+      "name": "ideate",
+      "title": "Phase Ideate – Lösungen entwerfen",
+      "description": "Zu einem Feature mehrere Optionen entwerfen, gegen die Akzeptanzkriterien bewerten und die Entscheidung als ADR vorlegen.",
+      "origin": "leno-guide",
+      "path": "leno-guide/workflows/ideate.md",
+      "implements": false,
+      "release": false,
+      "fields": [
+        {
+          "name": "feature",
+          "label": "Feature",
+          "kind": "feature",
+          "step": "select",
+          "required": true,
+          "multiple": false,
+          "default": "",
+          "options": [
+            {
+              "value": "F-0001",
+              "label": "F-0001 Architektur in zwei Ebenen"
+            },
+            {
+              "value": "F-0002",
+              "label": "F-0002 Eine Ablage für Dokumente"
+            },
+            {
+              "value": "F-0003",
+              "label": "F-0003 Geänderte Dateien live"
+            },
+            {
+              "value": "F-0004",
+              "label": "F-0004 Installation"
+            },
+            {
+              "value": "F-0005",
+              "label": "F-0005 Arbeiten mit Intents über leno"
+            },
+            {
+              "value": "F-0006",
+              "label": "F-0006 Mehrere Repos in einem Arbeitsordner"
+            },
+            {
+              "value": "F-0007",
+              "label": "F-0007 Objektmodell und Befehle der CLI"
+            },
+            {
+              "value": "F-0008",
+              "label": "F-0008 Startseite der Projektübersicht"
+            },
+            {
+              "value": "F-0009",
+              "label": "F-0009 Arbeit und Fortschritt"
+            },
+            {
+              "value": "F-0010",
+              "label": "F-0010 Worktrees im Blick"
+            },
+            {
+              "value": "F-0011",
+              "label": "F-0011 Changelog im Mod"
+            },
+            {
+              "value": "F-0012",
+              "label": "F-0012 Feature-IDs"
+            },
+            {
+              "value": "F-0013",
+              "label": "F-0013 Eingang für Ideen und Feedback"
+            },
+            {
+              "value": "F-0014",
+              "label": "F-0014 Verschachtelte Übersicht"
+            },
+            {
+              "value": "F-0015",
+              "label": "F-0015 Workflow-Builder"
+            },
+            {
+              "value": "F-0016",
+              "label": "F-0016 Arbeit als Baum je Feature"
+            },
+            {
+              "value": "F-0017",
+              "label": "F-0017 Design-Phasen als Prompts"
+            }
+          ],
+          "hint": ""
+        },
+        {
+          "name": "notes",
+          "label": "Hinweise, Rahmen oder Ideen (optional)",
+          "kind": "text",
+          "step": "select",
+          "required": false,
+          "multiple": false,
+          "default": "",
+          "options": [],
+          "hint": ""
+        }
+      ],
+      "skills": [
+        "leno-ideate",
+        "leno-cli"
+      ],
+      "objects": [
+        "CONCEPT.md"
+      ],
+      "replaces": false
+    },
+    {
+      "name": "prototype",
+      "title": "Phase Prototype – kleinsten Stand bauen",
+      "description": "Den kleinsten Stand eines Features in einem Intent mit Tasks umsetzen, an dem man den Nutzen sieht und lernt.",
+      "origin": "leno-guide",
+      "path": "leno-guide/workflows/prototype.md",
+      "implements": true,
+      "release": false,
+      "fields": [
+        {
+          "name": "feature",
+          "label": "Feature (neuer Intent dazu)",
+          "kind": "feature",
+          "step": "select",
+          "required": false,
+          "multiple": false,
+          "default": "",
+          "options": [
+            {
+              "value": "F-0001",
+              "label": "F-0001 Architektur in zwei Ebenen"
+            },
+            {
+              "value": "F-0002",
+              "label": "F-0002 Eine Ablage für Dokumente"
+            },
+            {
+              "value": "F-0003",
+              "label": "F-0003 Geänderte Dateien live"
+            },
+            {
+              "value": "F-0004",
+              "label": "F-0004 Installation"
+            },
+            {
+              "value": "F-0005",
+              "label": "F-0005 Arbeiten mit Intents über leno"
+            },
+            {
+              "value": "F-0006",
+              "label": "F-0006 Mehrere Repos in einem Arbeitsordner"
+            },
+            {
+              "value": "F-0007",
+              "label": "F-0007 Objektmodell und Befehle der CLI"
+            },
+            {
+              "value": "F-0008",
+              "label": "F-0008 Startseite der Projektübersicht"
+            },
+            {
+              "value": "F-0009",
+              "label": "F-0009 Arbeit und Fortschritt"
+            },
+            {
+              "value": "F-0010",
+              "label": "F-0010 Worktrees im Blick"
+            },
+            {
+              "value": "F-0011",
+              "label": "F-0011 Changelog im Mod"
+            },
+            {
+              "value": "F-0012",
+              "label": "F-0012 Feature-IDs"
+            },
+            {
+              "value": "F-0013",
+              "label": "F-0013 Eingang für Ideen und Feedback"
+            },
+            {
+              "value": "F-0014",
+              "label": "F-0014 Verschachtelte Übersicht"
+            },
+            {
+              "value": "F-0015",
+              "label": "F-0015 Workflow-Builder"
+            },
+            {
+              "value": "F-0016",
+              "label": "F-0016 Arbeit als Baum je Feature"
+            },
+            {
+              "value": "F-0017",
+              "label": "F-0017 Design-Phasen als Prompts"
+            }
+          ],
+          "hint": ""
+        },
+        {
+          "name": "intent",
+          "label": "Offener Intent fortsetzen",
+          "kind": "intent",
+          "step": "select",
+          "required": false,
+          "multiple": false,
+          "default": "",
+          "options": [
+            {
+              "value": "I-0001",
+              "label": "I-0001 Arbeiten mit Intents über leno · in Prüfung"
+            },
+            {
+              "value": "I-0003",
+              "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
+            },
+            {
+              "value": "I-0019",
+              "label": "I-0019 Design-Phasen als Prompts · in Arbeit"
+            }
+          ],
+          "hint": ""
+        },
+        {
+          "name": "execution",
+          "label": "Ausführung",
+          "kind": "execution",
+          "step": "execution",
+          "required": false,
+          "multiple": false,
+          "default": "subagents",
+          "options": [
+            {
+              "value": "self",
+              "label": "selbst"
+            },
+            {
+              "value": "subagents",
+              "label": "über Subagenten (Umsetzung, Test, Review, Doku getrennt)"
+            }
+          ],
+          "hint": ""
+        }
+      ],
+      "skills": [
+        "leno-prototype",
+        "leno-intent",
+        "leno-cli"
+      ],
+      "objects": [
+        "AGENTS.md"
+      ],
+      "replaces": false
+    },
+    {
+      "name": "test",
+      "title": "Phase Test – gegen die Kriterien prüfen",
+      "description": "Den gebauten Stand gegen die Akzeptanzkriterien und mit Menschen prüfen, ohne nachzubessern.",
+      "origin": "leno-guide",
+      "path": "leno-guide/workflows/test.md",
+      "implements": false,
+      "release": false,
+      "fields": [
+        {
+          "name": "intent",
+          "label": "Intent",
+          "kind": "intent",
+          "step": "select",
+          "required": false,
+          "multiple": false,
+          "default": "",
+          "options": [
+            {
+              "value": "I-0001",
+              "label": "I-0001 Arbeiten mit Intents über leno · in Prüfung"
+            },
+            {
+              "value": "I-0003",
+              "label": "I-0003 Eine Ablage für Dokumente · in Arbeit"
+            },
+            {
+              "value": "I-0019",
+              "label": "I-0019 Design-Phasen als Prompts · in Arbeit"
+            }
+          ],
+          "hint": ""
+        },
+        {
+          "name": "feature",
+          "label": "Feature",
+          "kind": "feature",
+          "step": "select",
+          "required": false,
+          "multiple": false,
+          "default": "",
+          "options": [
+            {
+              "value": "F-0001",
+              "label": "F-0001 Architektur in zwei Ebenen"
+            },
+            {
+              "value": "F-0002",
+              "label": "F-0002 Eine Ablage für Dokumente"
+            },
+            {
+              "value": "F-0003",
+              "label": "F-0003 Geänderte Dateien live"
+            },
+            {
+              "value": "F-0004",
+              "label": "F-0004 Installation"
+            },
+            {
+              "value": "F-0005",
+              "label": "F-0005 Arbeiten mit Intents über leno"
+            },
+            {
+              "value": "F-0006",
+              "label": "F-0006 Mehrere Repos in einem Arbeitsordner"
+            },
+            {
+              "value": "F-0007",
+              "label": "F-0007 Objektmodell und Befehle der CLI"
+            },
+            {
+              "value": "F-0008",
+              "label": "F-0008 Startseite der Projektübersicht"
+            },
+            {
+              "value": "F-0009",
+              "label": "F-0009 Arbeit und Fortschritt"
+            },
+            {
+              "value": "F-0010",
+              "label": "F-0010 Worktrees im Blick"
+            },
+            {
+              "value": "F-0011",
+              "label": "F-0011 Changelog im Mod"
+            },
+            {
+              "value": "F-0012",
+              "label": "F-0012 Feature-IDs"
+            },
+            {
+              "value": "F-0013",
+              "label": "F-0013 Eingang für Ideen und Feedback"
+            },
+            {
+              "value": "F-0014",
+              "label": "F-0014 Verschachtelte Übersicht"
+            },
+            {
+              "value": "F-0015",
+              "label": "F-0015 Workflow-Builder"
+            },
+            {
+              "value": "F-0016",
+              "label": "F-0016 Arbeit als Baum je Feature"
+            },
+            {
+              "value": "F-0017",
+              "label": "F-0017 Design-Phasen als Prompts"
+            }
+          ],
+          "hint": ""
+        }
+      ],
+      "skills": [
+        "leno-test",
+        "leno-cli"
+      ],
+      "objects": [
+        "AGENTS.md"
+      ],
+      "replaces": false
     }
   ],
   "findings": [],
@@ -560,6 +1111,13 @@ export const SKILLS = {
   "format": "leno.skills/1",
   "skills": [
     {
+      "name": "add-method",
+      "description": "Eine neue Methodik (z. B. Design Sprint, Jobs to be Done, Pre-Mortem, Impact Mapping) oder einen neuen Phasen-Prompt in den Leno Guide aufnehmen – einordnen, nach den sieben Prinzipien rahmen und in der passenden Form ablegen (Eintrag in references/, eigene Referenz, eigener Skill, Prüfung in leno, Ablauf im Mod). Verwenden, wenn der Mensch eine Methode, ein Framework, einen Denkansatz oder ein Leitprinzip „mit reinnehmen“ will, bei „neue Methode“, „neue Phase“, „neuer Prompt“, „neues Prinzip“ oder wenn unklar ist, wohin eine Methode im Leno Guide gehört.",
+      "origin": "repo",
+      "plugin": "",
+      "path": ".agents/skills/add-method/SKILL.md"
+    },
+    {
       "name": "add-object-type",
       "description": "Einen neuen Objekttyp für smr anlegen oder einen bestehenden ändern, also festlegen, wie eine Art von Objekt im Repo erkannt, ausgelesen, geprüft, erzeugt und dargestellt wird. Verwenden, wenn etwas Neues sichtbar werden soll, z. B. „Todos sichtbar machen“, „ADRs in der Übersicht zeigen“, „neuer Objekttyp“, „Objekttyp ändern“.",
       "origin": "repo",
@@ -568,7 +1126,7 @@ export const SKILLS = {
     },
     {
       "name": "leno-cli",
-      "description": "Leno Guide – Befehle der CLI leno, mit Anlass und Grund. Einziger Ort der Befehlsreferenz; andere Leno-Skills verweisen hierher. Verwenden, wenn eine Leno-Datei (Konzept, Feature, Intent, ADR) angelegt, die Details einer Entscheidung, eines Intents oder eines Features gelesen, eine Entscheidung angenommen, die Objekte eines Repos samt Beziehungen, seine Worktrees oder sein Changelog gelesen, Angaben geprüft, ein Intent samt Branch angelegt, der Stand des Branches abgefragt, die nächste Intent-ID gebraucht, die Leno-Prüfung eingerichtet oder ausgeführt, der Marketplace in Claude Code oder Codex installiert, angezeigt oder entfernt, ein Auftrag an einen Agenten aus einem Ablauf zusammengesetzt, nach verfügbaren Skills gefragt oder eine Idee bzw. ein Feedback im Eingang festgehalten wird.",
+      "description": "Leno Guide – Befehle der CLI leno, mit Anlass und Grund. Einziger Ort der Befehlsreferenz; andere Leno-Skills verweisen hierher. Verwenden, wenn eine Leno-Datei (Konzept, Erkundung, Architektur, Feature, Intent, ADR) angelegt, die Details einer Entscheidung, eines Intents oder eines Features gelesen, die Phase eines Vorhabens abgefragt, eine Entscheidung angenommen, die Objekte eines Repos samt Beziehungen, seine Worktrees oder sein Changelog gelesen, Angaben geprüft, ein Intent samt Branch angelegt, der Stand des Branches abgefragt, die nächste Intent-ID gebraucht, die Leno-Prüfung eingerichtet oder ausgeführt, der Marketplace in Claude Code oder Codex installiert, angezeigt oder entfernt, ein Auftrag an einen Agenten aus einem Ablauf zusammengesetzt, nach verfügbaren Skills gefragt oder eine Idee bzw. ein Feedback im Eingang festgehalten wird.",
       "origin": "plugin",
       "plugin": "leno-guide",
       "path": "leno-guide/skills/leno-cli/SKILL.md"
@@ -581,11 +1139,32 @@ export const SKILLS = {
       "path": "leno-guide/skills/leno-core-function/SKILL.md"
     },
     {
+      "name": "leno-define",
+      "description": "Leno Guide – Phase Define. Schließt den Problemraum eines Vorhabens: aus Erkundung und Gespräch entstehen Konzept (CONCEPT.md) und ein Feature mit Story, nummerierten Akzeptanzkriterien und Grenzfällen. Aufruf auch mit Kennung, z. B. „leno-define F-0017“ oder „leno-define D-0001“, um ein Feature zu schärfen bzw. aus einer Erkundung abzuleiten. Verwenden bei „Define“, „Problem festlegen“, „Konzept schreiben“, „Feature schneiden“, „Akzeptanzkriterien“, „Working Backwards“, „Pressemitteilung“, „FAQ“, „Fokus“, „Umfang begrenzen“, oder wenn eine Erkundung reif für ein Konzept ist.",
+      "origin": "plugin",
+      "plugin": "leno-guide",
+      "path": "leno-guide/skills/leno-define/SKILL.md"
+    },
+    {
+      "name": "leno-discover",
+      "description": "Leno Guide – Phase Discover. Öffnet den Problemraum eines Vorhabens, bevor eine Lösung feststeht – Wozu, Beobachtungen, Referenzen mit Quelle, Annahmen, offene Fragen – und hält das Ergebnis als Erkundung unter docs/discovery/ fest, Rohideen im Eingang. Aufruf auch mit Kennung, z. B. „leno-discover D-0001“, um eine Erkundung fortzusetzen. Verwenden bei „Discover“, „erkunden“, „Problemraum“, „recherchieren, bevor wir planen“, „Brainstorming“, „Start with Why“, „How might we“, „5 Whys“, „Stakeholder“, „Prior Art“, „was gibt es schon“, oder wenn eine Idee noch zu unscharf für ein Konzept ist.",
+      "origin": "plugin",
+      "plugin": "leno-guide",
+      "path": "leno-guide/skills/leno-discover/SKILL.md"
+    },
+    {
       "name": "leno-guide",
-      "description": "Leno Guide – Einstieg in Haltung und Vorgehen: die Leno-Fragen (Nutzen, Kern, kleinster Stand), der Ablauf Konzept → Feature → Intent → Task, welcher Blickwinkel-Skill wann gilt, und dass der Agent selbst festhält, wenn ihn ein Leno-Skill, leno oder der Mod behindert (Eingang für Ideen und Feedback). Verwenden zu Beginn der Arbeit in einem Repo mit Leno, wenn ein Vorhaben oder Artefakt neu entsteht oder wesentlich erweitert wird, wenn unklar ist, welcher Leno-Skill passt, wenn eine Anweisung eines Leno-Skills unklar oder widersprüchlich ist, ein leno-Befehl fehlt, eine Meldung von leno falsch oder unverständlich ist, oder wenn eine Idee oder ein Feedback festgehalten werden soll.",
+      "description": "Leno Guide – Einstieg in Haltung und Vorgehen: die sieben Prinzipien, die Leno-Fragen (Nutzen, Kern, kleinster Stand), der Ablauf Konzept → Feature → Intent → Task mit den Phasen nach Design Thinking im Double Diamond, welcher Blickwinkel- oder Phasen-Skill wann gilt, und dass der Agent selbst festhält, wenn ihn ein Leno-Skill, leno oder der Mod behindert (Eingang für Ideen und Feedback). Verwenden zu Beginn der Arbeit in einem Repo mit Leno, wenn ein Vorhaben oder Artefakt neu entsteht oder wesentlich erweitert wird, wenn unklar ist, welcher Leno-Skill passt, wenn eine Anweisung eines Leno-Skills unklar oder widersprüchlich ist, ein leno-Befehl fehlt, eine Meldung von leno falsch oder unverständlich ist, oder wenn eine Idee oder ein Feedback festgehalten werden soll.",
       "origin": "plugin",
       "plugin": "leno-guide",
       "path": "leno-guide/skills/leno-guide/SKILL.md"
+    },
+    {
+      "name": "leno-ideate",
+      "description": "Leno Guide – Phase Ideate. Öffnet den Lösungsraum zu einem Feature mit Akzeptanzkriterien: mehrere Optionen entwerfen, gegen die Kriterien und gutes Design bewerten und die Entscheidung als ADR vorlegen; Leitideen und Qualitätsziele in ARCHITECTURE.md. Aufruf auch mit Kennung, z. B. „leno-ideate F-0017“ oder „leno-ideate ADR-0008“, um Optionen zu einem Feature zu entwerfen bzw. eine Entscheidung fortzusetzen. Verwenden bei „Ideate“, „Lösungsideen“, „Optionen“, „Varianten“, „Alternativen abwägen“, „Architektur“, „ADR“, „Entscheidung vorbereiten“, „Crazy 8s“, „morphologischer Kasten“, „Entscheidungsmatrix“, „Dieter Rams“, „gutes Design“.",
+      "origin": "plugin",
+      "plugin": "leno-guide",
+      "path": "leno-guide/skills/leno-ideate/SKILL.md"
     },
     {
       "name": "leno-intent",
@@ -602,11 +1181,25 @@ export const SKILLS = {
       "path": "leno-guide/skills/leno-problem-value/SKILL.md"
     },
     {
+      "name": "leno-prototype",
+      "description": "Leno Guide – Phase Prototype. Setzt den kleinsten Stand eines Features um, an dem man den Nutzen sieht und lernt – in einem Intent mit Tasks auf einem Branch, jeder Commit mit Task-Trailer. Aufruf auch mit Kennung, z. B. „leno-prototype F-0017“ oder „leno-prototype I-0019“, um einen Intent zum Feature anzulegen bzw. einen offenen fortzusetzen. Verwenden bei „Prototype“, „Prototyp“, „umsetzen“, „kleinster Stand“, „MVP“, „Walking Skeleton“, „Durchstich“, „Wizard of Oz“, „Fake Door“, „Attrappe“, oder wenn eine Entscheidung angenommen ist und gebaut werden soll.",
+      "origin": "plugin",
+      "plugin": "leno-guide",
+      "path": "leno-guide/skills/leno-prototype/SKILL.md"
+    },
+    {
       "name": "leno-setup",
       "description": "Richtet die Leno-Prüfung (Intent → Task → Commit) in einem Git-Repository über die CLI leno ein oder aktualisiert sie – leno.yaml, Intent-Ordner, commit-msg-Hook, CI-Schritt und die Agenten-Hooks des Plugins. Verwenden bei „Leno einrichten“, „Leno-Prüfung aktivieren“, wenn der Sitzungshinweis eine fehlende Leno-Prüfung meldet, die CI die Prüfung übernehmen soll oder ein Repo noch die alte Python-Prüfung in .leno/ nutzt.",
       "origin": "plugin",
       "plugin": "leno-guide",
       "path": "leno-guide/skills/leno-setup/SKILL.md"
+    },
+    {
+      "name": "leno-test",
+      "description": "Leno Guide – Phase Test. Prüft den gebauten Stand gegen die Akzeptanzkriterien des Features und mit Menschen, hält das Ergebnis je Kriterium im Intent fest und Erkenntnisse im Eingang – ohne nachzubessern. Aufruf auch mit Kennung, z. B. „leno-test I-0019“ oder „leno-test F-0017“, um einen Intent bzw. ein Feature zu prüfen. Verwenden bei „Test“, „prüfen“, „abnehmen“, „Abnahme“, „Akzeptanzkriterien prüfen“, „ist das fertig“, „Nutzertest“, „Feedback einholen“, „Feedback Capture Grid“, oder wenn ein Intent in Review geht.",
+      "origin": "plugin",
+      "plugin": "leno-guide",
+      "path": "leno-guide/skills/leno-test/SKILL.md"
     }
   ]
 }

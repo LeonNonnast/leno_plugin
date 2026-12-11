@@ -1,6 +1,6 @@
 {
   "name": "leno-guide",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "Leno Guide: Haltung und Vorgehen für Agenten (Konzept → Feature → Intent → Task), Befehle von leno und Hooks, die vor Änderungen ohne aktiven Intent warnen oder sperren.",
   "author": {
     "name": "Leon Nonnast"
@@ -18,7 +18,8 @@
     "defaultPrompt": [
       "Welcher Leno-Skill passt zu meiner Aufgabe?",
       "Leg einen Intent für diese Änderung an.",
-      "Schneide dieses Feature mit Akzeptanzkriterien."
+      "Schneide dieses Feature mit Akzeptanzkriterien.",
+      "In welcher Phase steht dieses Vorhaben, und wie geht es weiter?"
     ]
   }
 }

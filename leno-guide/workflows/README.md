@@ -4,6 +4,8 @@ Ein Ablauf ist eine Vorlage für einen Auftrag an einen Agenten: Felder, vorausg
 
 Die Standard-Abläufe stehen hier, eine Datei je Ablauf; der Dateiname ohne `.md` ist der Name. Ein Repo legt eigene unter `docs/workflows/` ab (anderer Ort: `workflows_dir` in `leno.yaml`); ein eigener Ablauf mit gleichem Namen ersetzt den Standard. `README.md` und `guardrails.md` sind keine Abläufe.
 
+Je Phase nach Design Thinking gibt es einen Standard-Ablauf (`discover`, `define`, `ideate`, `prototype`, `test`). Sein Text nennt nur den Phasen-Skill und setzt das Vorhaben ein; den Rahmen gibt der Skill ([leno-guide](../skills/leno-guide/SKILL.md)).
+
 ## Aufbau
 
 ```markdown

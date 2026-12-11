@@ -14,6 +14,7 @@ Mit `--json` antwortet `leno` in einem festen Format; das Feld `format` der Ausg
 | `leno.workflow-render/1` | `leno workflow render <name> --json` | `smr/contract/workflows.md` |
 | `leno.skills/1` | `leno skills --json` | `smr/contract/workflows.md` |
 | `leno.show/1` | `leno show <kennung> --json` | `smr/contract/README.md`, „Vertrag leno.show/1“ |
+| `leno.phase/1` | `leno phase [kennung] --json` | `smr/contract/README.md`, „Vertrag leno.phase/1“ |
 | `leno.adr-accept/1` | `leno adr accept <id> --json` | `smr/contract/README.md`, „Vertrag leno.adr-accept/1“ |
 | `leno.note-next/1` | `leno note next --json` | `smr/contract/README.md`, „Vertrag leno.note-next/1“ |
 

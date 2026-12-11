@@ -55,7 +55,7 @@ func TestWorkflowsCommand(t *testing.T) {
 	if code != 0 || errOut != "" || json.Unmarshal([]byte(out), &d) != nil {
 		t.Fatalf("code=%d err=%q\n%s", code, errOut, out)
 	}
-	if d.Format != "leno.workflows/1" || len(d.Workflows) != 10 || d.Workflows[0].Name != "status" || d.Workflows[0].Origin != "repo" || d.Workflows[1].Origin != "leno-guide" {
+	if d.Format != "leno.workflows/1" || len(d.Workflows) != 15 || d.Workflows[0].Name != "status" || d.Workflows[0].Origin != "repo" || d.Workflows[1].Origin != "leno-guide" {
 		t.Fatalf("%+v", d.Workflows)
 	}
 	if len(d.Findings) != 1 || d.Findings[0].Path != "docs/workflows/kaputt.md" || d.Findings[0].Line != 1 {

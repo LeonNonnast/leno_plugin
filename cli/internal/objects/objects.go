@@ -92,6 +92,9 @@ type NewSpec struct {
 	Finish func(text, id string) string
 	// Check prüft den erzeugten Text; ein Fehler bricht ohne Datei ab.
 	Check func(text string) error
+	// CheckDir (optional) prüft den Ordner aus --dir (relativ zum Repo);
+	// ein Fehler bricht ohne Datei ab.
+	CheckDir func(root, dir string) error
 }
 
 // Adapter ist ein Objekttyp. Nicht gesetzte Funktionen kann der Typ nicht:

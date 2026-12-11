@@ -42,6 +42,9 @@ func TestStdCopy(t *testing.T) {
 // Start-Abläufe aus „Umfang und Grenzen“ (AC-11).
 var startNames = []string{"status", "open-work", "idea", "inbox", "run", "review", "ship", "handover", "setup", "release"}
 
+// Je Phase ein Ablauf (F-0017 AC-09), nach den Start-Abläufen.
+var phaseNames = []string{"discover", "define", "ideate", "prototype", "test"}
+
 func TestStdWorkflows(t *testing.T) {
 	list, g, findings := Std()
 	if len(findings) > 0 || g == nil {
@@ -52,10 +55,11 @@ func TestStdWorkflows(t *testing.T) {
 		names = append(names, w.Name)
 	}
 	l := Load(&objects.Context{Root: t.TempDir()})
-	if !reflect.DeepEqual(l.Names(), startNames) {
-		t.Fatalf("Reihenfolge %v, erwartet %v", l.Names(), startNames)
+	want := append(append([]string{}, startNames...), phaseNames...)
+	if !reflect.DeepEqual(l.Names(), want) {
+		t.Fatalf("Reihenfolge %v, erwartet %v", l.Names(), want)
 	}
-	implements := map[string]bool{"open-work": true, "inbox": true, "ship": true, "setup": true, "release": true}
+	implements := map[string]bool{"open-work": true, "inbox": true, "ship": true, "setup": true, "release": true, "prototype": true}
 	for _, w := range l.Workflows {
 		if w.Implements != implements[w.Name] || w.Origin != OriginGuide || !strings.HasPrefix(w.Path, StdDir+"/") {
 			t.Errorf("%s: implements=%v origin=%s path=%s", w.Name, w.Implements, w.Origin, w.Path)

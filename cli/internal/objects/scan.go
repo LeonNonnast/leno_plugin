@@ -490,11 +490,15 @@ func configTargets(ctx *Context, readable []*Adapter) []Finding {
 				continue
 			}
 			seen[k] = true
+			if prob := ctx.Config.PathProblems[k]; prob != "" {
+				out = append(out, Finding{Path: "leno.yaml", Line: line, Kind: Error, Message: prob})
+				continue
+			}
 			p := ConfigPath(ctx.Config, k)
 			if _, err := os.Stat(filepath.Join(ctx.Root, filepath.FromSlash(p))); err != nil {
 				kind := Error
-				if strings.HasSuffix(k, "_dir") || k == "concept" || k == "changelog" {
-					kind = Hint // noch nicht angelegt; Konzept mit leno new concept, Changelog mit dem ersten Eintrag
+				if strings.HasSuffix(k, "_dir") || k == "concept" || k == "changelog" || k == "architecture" {
+					kind = Hint // noch nicht angelegt; Konzept und Architektur mit leno new, Changelog mit dem ersten Eintrag
 				}
 				out = append(out, Finding{Path: "leno.yaml", Line: line, Kind: kind,
 					Message: fmt.Sprintf("%s verweist auf „%s“, das es im Repo nicht gibt.", k, p)})
@@ -519,6 +523,10 @@ func ConfigPath(c *intent.Config, key string) string {
 		return c.Concept
 	case "changelog":
 		return c.Changelog
+	case "discovery_dir":
+		return c.DiscoveryDir
+	case "architecture":
+		return c.Architecture
 	}
 	return ""
 }

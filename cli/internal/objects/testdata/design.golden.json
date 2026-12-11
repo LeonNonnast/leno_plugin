@@ -1,0 +1,859 @@
+{
+  "format": "leno.objects/2",
+  "types": [
+    "adr",
+    "architecture",
+    "changelog",
+    "component",
+    "concept",
+    "discovery",
+    "feature",
+    "intent",
+    "note"
+  ],
+  "counts": {
+    "adr": 2,
+    "architecture": 3,
+    "changelog": 0,
+    "component": 1,
+    "concept": 2,
+    "discovery": 4,
+    "feature": 8,
+    "intent": 5,
+    "note": 0,
+    "findings": 22
+  },
+  "objects": [
+    {
+      "type": "adr",
+      "id": "ADR-0001",
+      "title": "Text statt Datenbank",
+      "path": "docs/adr/ADR-0001-text.md",
+      "line": 1,
+      "status": "angenommen",
+      "open": []
+    },
+    {
+      "type": "adr",
+      "id": "ADR-0002",
+      "title": "Export als CSV",
+      "path": "docs/adr/ADR-0002-export.md",
+      "line": 1,
+      "status": "vorgeschlagen",
+      "open": []
+    },
+    {
+      "type": "architecture",
+      "id": ".",
+      "title": "Lernplattform",
+      "path": "ARCHITECTURE.md",
+      "line": 1,
+      "folder": ".",
+      "sections": [
+        {
+          "name": "Leitideen",
+          "line": 3,
+          "text": "- Alles Wissen liegt als Text im Repo."
+        },
+        {
+          "name": "Qualitätsziele",
+          "line": 6,
+          "text": "- Verständlichkeit vor Geschwindigkeit."
+        },
+        {
+          "name": "Komponenten",
+          "line": 9,
+          "text": "- app: die Oberfläche"
+        },
+        {
+          "name": "Betrieb",
+          "line": 12,
+          "text": "Läuft auf einem Server."
+        },
+        {
+          "name": "Entscheidungen",
+          "line": 15,
+          "text": "- ADR-0001 – Text statt Datenbank\n- Wir nehmen Go."
+        }
+      ],
+      "decisions": [
+        "ADR-0001"
+      ]
+    },
+    {
+      "type": "architecture",
+      "id": "app",
+      "title": "App",
+      "path": "app/ARCHITECTURE.md",
+      "line": 1,
+      "folder": "app",
+      "sections": [
+        {
+          "name": "Leitideen",
+          "line": 3,
+          "text": "- Eine Seite je Schritt."
+        },
+        {
+          "name": "Qualitätsziele",
+          "line": 6,
+          "text": "- Lädt in unter einer Sekunde."
+        }
+      ],
+      "decisions": []
+    },
+    {
+      "type": "architecture",
+      "id": "stray",
+      "title": "stray",
+      "path": "stray/ARCHITECTURE.md",
+      "line": 1,
+      "folder": "stray",
+      "sections": [
+        {
+          "name": "Leitideen",
+          "line": 3,
+          "text": "- Irgendwo abgelegt."
+        }
+      ],
+      "decisions": []
+    },
+    {
+      "type": "component",
+      "id": "app",
+      "title": "App",
+      "path": "app/CONCEPT.md",
+      "line": 1,
+      "kind": "other",
+      "kindFrom": "none",
+      "dir": "app",
+      "concept": "app/CONCEPT.md",
+      "manifest": null,
+      "parent": null,
+      "children": []
+    },
+    {
+      "type": "concept",
+      "id": ".",
+      "title": "Lernplattform",
+      "path": "CONCEPT.md",
+      "line": 1,
+      "folder": ".",
+      "depth": 0,
+      "kind": null,
+      "uses": [],
+      "idea": {
+        "text": "Neue Mitglieder finden sich schwer zurecht; Grundlage ist die Erkundung D-0001. → Neue Mitglieder sind in einer Woche arbeitsfähig.",
+        "problem": "Neue Mitglieder finden sich schwer zurecht; Grundlage ist die Erkundung D-0001.",
+        "goal": "Neue Mitglieder sind in einer Woche arbeitsfähig.",
+        "line": 6
+      },
+      "sections": [
+        {
+          "name": "Problem",
+          "line": 3,
+          "text": "Neue Mitglieder finden sich schwer zurecht; Grundlage ist die Erkundung D-0001."
+        },
+        {
+          "name": "Ziel",
+          "line": 6,
+          "text": "Neue Mitglieder sind in einer Woche arbeitsfähig."
+        }
+      ],
+      "message": ""
+    },
+    {
+      "type": "concept",
+      "id": "app",
+      "title": "App",
+      "path": "app/CONCEPT.md",
+      "line": 1,
+      "folder": "app",
+      "depth": 1,
+      "kind": null,
+      "uses": [],
+      "idea": {
+        "text": "Neue Mitglieder sehen ihre Schritte nicht. → Schritte sichtbar machen; offen ist noch die Erkundung D-0005.",
+        "problem": "Neue Mitglieder sehen ihre Schritte nicht.",
+        "goal": "Schritte sichtbar machen; offen ist noch die Erkundung D-0005.",
+        "line": 6
+      },
+      "sections": [
+        {
+          "name": "Problem",
+          "line": 3,
+          "text": "Neue Mitglieder sehen ihre Schritte nicht."
+        },
+        {
+          "name": "Ziel",
+          "line": 6,
+          "text": "Schritte sichtbar machen; offen ist noch die Erkundung D-0005."
+        }
+      ],
+      "message": ""
+    },
+    {
+      "type": "discovery",
+      "id": "D-0001",
+      "title": "Einstieg neuer Mitglieder",
+      "path": "docs/discovery/D-0001-onboarding.md",
+      "line": 4,
+      "slug": "onboarding",
+      "question": "Warum brauchen neue Mitglieder so lange, bis sie arbeitsfähig sind? Wozu: Einstieg verkürzen.",
+      "sections": [
+        {
+          "name": "Frage und Wozu",
+          "line": 6
+        },
+        {
+          "name": "Beobachtungen",
+          "line": 9
+        },
+        {
+          "name": "Referenzen",
+          "line": 12
+        },
+        {
+          "name": "Annahmen",
+          "line": 17
+        },
+        {
+          "name": "Offene Fragen",
+          "line": 20
+        }
+      ],
+      "open": []
+    },
+    {
+      "type": "discovery",
+      "id": "D-0002",
+      "title": "Preise",
+      "path": "docs/discovery/D-0002-pricing.md",
+      "line": 4,
+      "slug": "pricing",
+      "question": "Was würden Teams für die Plattform zahlen?",
+      "sections": [
+        {
+          "name": "Frage und Wozu",
+          "line": 6
+        },
+        {
+          "name": "Notizen",
+          "line": 9
+        },
+        {
+          "name": "Annahmen",
+          "line": 12
+        }
+      ],
+      "open": []
+    },
+    {
+      "type": "discovery",
+      "id": "D-0004",
+      "title": "Falsche Kennung",
+      "path": "docs/discovery/D-0003-mismatch.md",
+      "line": 4,
+      "slug": "mismatch",
+      "question": "",
+      "sections": [
+        {
+          "name": "Beobachtungen",
+          "line": 6
+        }
+      ],
+      "open": []
+    },
+    {
+      "type": "discovery",
+      "id": "D-0005",
+      "title": "Schritte",
+      "path": "docs/discovery/D-0005-steps.md",
+      "line": 4,
+      "slug": "steps",
+      "question": "Welche Schritte braucht die erste Woche?",
+      "sections": [
+        {
+          "name": "Frage und Wozu",
+          "line": 6
+        }
+      ],
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0001",
+      "title": "Checkliste für den Einstieg",
+      "path": "docs/features/F-0001-onboarding.md",
+      "line": 4,
+      "slug": "onboarding",
+      "story": "Als neues Mitglied sehe ich eine Checkliste für die erste Woche. Beruht auf [der Erkundung](../discovery/D-0001-onboarding.md).",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        },
+        {
+          "name": "Verweise und offene Fachfragen",
+          "line": 13
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Die Checkliste zeigt fünf Schritte.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-02",
+          "line": 11,
+          "text": "Erledigte Schritte bleiben abgehakt.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": null,
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0002",
+      "title": "Profil",
+      "path": "docs/features/F-0002-profile.md",
+      "line": 4,
+      "slug": "profile",
+      "story": "Als Mitglied nutze ich Profil.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [],
+      "cases": [],
+      "progress": null,
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0003",
+      "title": "Suche",
+      "path": "docs/features/F-0003-search.md",
+      "line": 4,
+      "slug": "search",
+      "story": "Als Mitglied nutze ich Suche.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Treffer erscheinen.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": null,
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0004",
+      "title": "Export",
+      "path": "docs/features/F-0004-export.md",
+      "line": 4,
+      "slug": "export",
+      "story": "Als Mitglied nutze ich Export.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Export als Datei.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": null,
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0005",
+      "title": "Chat",
+      "path": "docs/features/F-0005-chat.md",
+      "line": 4,
+      "slug": "chat",
+      "story": "Als Mitglied nutze ich Chat.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Nachrichten erscheinen.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": {
+        "covered": [],
+        "total": 1
+      },
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0006",
+      "title": "Abzeichen",
+      "path": "docs/features/F-0006-badges.md",
+      "line": 4,
+      "slug": "badges",
+      "story": "Als Mitglied nutze ich Abzeichen.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Abzeichen erscheinen.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": {
+        "covered": [
+          "AC-01"
+        ],
+        "total": 1
+      },
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0007",
+      "title": "Erinnerungen",
+      "path": "docs/features/F-0007-reminders.md",
+      "line": 4,
+      "slug": "reminders",
+      "story": "Als Mitglied nutze ich Erinnerungen.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Erinnerung per Mail.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-02",
+          "line": 11,
+          "text": "Erinnerung abbestellbar.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": {
+        "covered": [
+          "AC-01"
+        ],
+        "total": 2
+      },
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0008",
+      "title": "Anmeldung",
+      "path": "docs/features/F-0008-login.md",
+      "line": 4,
+      "slug": "login",
+      "story": "Als Mitglied nutze ich Anmeldung.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Anmeldung mit Mail.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": {
+        "covered": [
+          "AC-01"
+        ],
+        "total": 1
+      },
+      "open": []
+    },
+    {
+      "type": "intent",
+      "id": "I-0001",
+      "title": "chat",
+      "path": "docs/intents/I-0001-chat.md",
+      "line": 1,
+      "status": "in_progress",
+      "kind": "feature",
+      "feature": "F-0005",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Chat",
+          "status": "open",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "type": "intent",
+      "id": "I-0002",
+      "title": "badges",
+      "path": "docs/intents/I-0002-badges.md",
+      "line": 1,
+      "status": "review",
+      "kind": "feature",
+      "feature": "F-0006",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Abzeichen",
+          "status": "done",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "type": "intent",
+      "id": "I-0003",
+      "title": "reminders",
+      "path": "docs/intents/I-0003-reminders.md",
+      "line": 1,
+      "status": "done",
+      "kind": "feature",
+      "feature": "F-0007",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Erinnerung",
+          "status": "done",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "type": "intent",
+      "id": "I-0004",
+      "title": "login",
+      "path": "docs/intents/I-0004-login.md",
+      "line": 1,
+      "status": "done",
+      "kind": "feature",
+      "feature": "F-0008",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Anmeldung",
+          "status": "done",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "type": "intent",
+      "id": "I-0005",
+      "title": "login-again",
+      "path": "docs/intents/I-0005-login-again.md",
+      "line": 1,
+      "status": "cancelled",
+      "kind": "feature",
+      "feature": "F-0008",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Verworfen",
+          "status": "cancelled",
+          "line": 8
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "kind": "references",
+      "from": "architecture:.",
+      "to": "adr:ADR-0001"
+    },
+    {
+      "kind": "references",
+      "from": "concept:.",
+      "to": "discovery:D-0001"
+    },
+    {
+      "kind": "references",
+      "from": "concept:app",
+      "to": "discovery:D-0005"
+    },
+    {
+      "kind": "references",
+      "from": "discovery:D-0001",
+      "to": "concept:."
+    },
+    {
+      "kind": "references",
+      "from": "feature:F-0001",
+      "to": "discovery:D-0001"
+    },
+    {
+      "kind": "references",
+      "from": "feature:F-0001",
+      "to": "discovery:D-0002"
+    },
+    {
+      "kind": "implements",
+      "from": "intent:I-0001",
+      "to": "feature:F-0005"
+    },
+    {
+      "kind": "covers",
+      "from": "intent:I-0001#T1",
+      "to": "feature:F-0005#AC-01"
+    },
+    {
+      "kind": "implements",
+      "from": "intent:I-0002",
+      "to": "feature:F-0006"
+    },
+    {
+      "kind": "covers",
+      "from": "intent:I-0002#T1",
+      "to": "feature:F-0006#AC-01"
+    },
+    {
+      "kind": "implements",
+      "from": "intent:I-0003",
+      "to": "feature:F-0007"
+    },
+    {
+      "kind": "covers",
+      "from": "intent:I-0003#T1",
+      "to": "feature:F-0007#AC-01"
+    },
+    {
+      "kind": "implements",
+      "from": "intent:I-0004",
+      "to": "feature:F-0008"
+    },
+    {
+      "kind": "covers",
+      "from": "intent:I-0004#T1",
+      "to": "feature:F-0008#AC-01"
+    },
+    {
+      "kind": "implements",
+      "from": "intent:I-0005",
+      "to": "feature:F-0008"
+    }
+  ],
+  "findings": [
+    {
+      "path": "ARCHITECTURE.md",
+      "line": 9,
+      "kind": "hint",
+      "message": "Abschnitt „Komponenten“ zählt Komponenten auf; die leitet leno ab (leno objects --type component). Abschnitt entfernen, Leitideen und Qualitätsziele bleiben."
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "line": 12,
+      "kind": "hint",
+      "message": "Abschnitt „Betrieb“ gehört nicht zum Schema der Vorlage (Leitideen, Qualitätsziele, Entscheidungen)."
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "line": 17,
+      "kind": "hint",
+      "message": "„Entscheidungen“ nennt nur Verweise auf ADRs; diese Zeile nennt keines (Entscheidung als ADR festhalten: leno new adr)."
+    },
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Lösungsansatz“ fehlt."
+    },
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Mission“ fehlt."
+    },
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Nutzen und Mehrwert“ fehlt."
+    },
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Strategie“ fehlt."
+    },
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Vision“ fehlt."
+    },
+    {
+      "path": "app/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Lösungsansatz“ fehlt."
+    },
+    {
+      "path": "app/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Mission“ fehlt."
+    },
+    {
+      "path": "app/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Nutzen und Mehrwert“ fehlt."
+    },
+    {
+      "path": "app/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Strategie“ fehlt."
+    },
+    {
+      "path": "app/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Vision“ fehlt."
+    },
+    {
+      "path": "docs/discovery/D-0001-onboarding.md",
+      "line": 15,
+      "kind": "hint",
+      "message": "Referenz ohne Quelle; einen Link, eine URL oder „Quelle: …“ ergänzen."
+    },
+    {
+      "path": "docs/discovery/D-0002-pricing.md",
+      "line": 9,
+      "kind": "hint",
+      "message": "Abschnitt „Notizen“ gehört nicht zum Schema der Vorlage."
+    },
+    {
+      "path": "docs/discovery/D-0002-pricing.md",
+      "line": 12,
+      "kind": "hint",
+      "message": "Abschnitt „Annahmen“ ist leer."
+    },
+    {
+      "path": "docs/discovery/D-0003-mismatch.md",
+      "line": null,
+      "kind": "error",
+      "message": "Abschnitt „Frage und Wozu“ fehlt."
+    },
+    {
+      "path": "docs/discovery/D-0003-mismatch.md",
+      "line": 2,
+      "kind": "error",
+      "message": "Der Dateiname nennt D-0003, der Kopf D-0004; beides muss übereinstimmen."
+    },
+    {
+      "path": "docs/features/F-0001-onboarding.md",
+      "line": 14,
+      "kind": "hint",
+      "message": "Erkundung D-0099 gibt es nicht."
+    },
+    {
+      "path": "docs/features/F-0002-profile.md",
+      "line": 9,
+      "kind": "hint",
+      "message": "Abschnitt „Akzeptanzkriterien“ ist leer."
+    },
+    {
+      "path": "stray/ARCHITECTURE.md",
+      "line": null,
+      "kind": "hint",
+      "message": "ARCHITECTURE.md liegt weder im Stamm noch neben einem CONCEPT.md oder Manifest einer Komponente."
+    },
+    {
+      "path": "stray/ARCHITECTURE.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Qualitätsziele“ fehlt."
+    }
+  ]
+}

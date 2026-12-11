@@ -65,7 +65,7 @@ func TestNewRejectsUnsafeInput(t *testing.T) {
 	}
 }
 
-// --dir gilt nur für concept: Feature, Intent und ADR liegen immer in ihrem
+// --dir gilt nur für concept und architecture: Feature, Intent und ADR liegen immer in ihrem
 // Ablageordner, damit leno objects, validate und der Hook sie finden und
 // keine Kennung doppelt vergeben wird.
 func TestNewDirOnlyForConcept(t *testing.T) {

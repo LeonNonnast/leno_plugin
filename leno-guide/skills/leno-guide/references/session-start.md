@@ -8,9 +8,11 @@ Kläre jede Frage an genau einer maßgeblichen Stelle. Prüfe zuerst vorhandene 
 
 | Ort | Welche Frage gehört hierher? |
 |---|---|
-| CONCEPT | Welches übergreifende Problem, welche Richtung, Grenzen und Qualitätsziele gelten? Nur Überblick; Details verlinken. |
+| Erkundung (`docs/discovery/`) | Was haben wir beim Erkunden gefunden, das noch kein Konzept ist: Frage, Beobachtungen, Referenzen mit Quelle, Annahmen, offene Fragen? |
+| CONCEPT | Welches übergreifende Problem, welche Richtung und Grenzen gelten? Nur Überblick; Details verlinken. |
 | Feature oder vorhandene Spezifikation | Welches beobachtbare Verhalten wird erwartet, einschließlich fachlicher Akzeptanzkriterien und Grenzfälle? |
 | Intent | Welche Änderung bearbeiten wir, in welchen Tasks mit welchen Pflichten und welchem Status? Die Spezifikation verlinken. |
+| ARCHITECTURE | Welche Leitideen und Qualitätsziele prägen die Lösung? Keine Komponenten (die leitet `leno` ab), Entscheidungen nur als Verweis auf ADRs. |
 | ADR | Welche wesentliche Entscheidung wurde warum getroffen, welche Alternativen und Folgen wurden abgewogen? Nach Annahme unveränderlich. |
 | TRD (technische Beschreibung eines Bausteins) | Wie funktioniert die aktuelle technische Lösung, welche Verträge und technischen Randbedingungen gelten? Bei Änderungen pflegen. |
 | README bzw. bestehende Nutzungsdokumentation | Wie steigt man ein und nutzt, entwickelt oder prüft das Projekt? Pro Ablauf genau eine Anleitung. |
