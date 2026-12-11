@@ -84,8 +84,8 @@ const steps = async (ui: any) => (await ui.findAll({ type: 'Text', text: /^\d \S
 
 // ── Modell ────────────────────────────────────────────────────────────────────
 
-test('Modell: echte Liste von leno mit den zehn Start-Abläufen, Feldern und Vorauswahl (AC-02, AC-11)', () => {
-  expect(list.map(w => w.name)).toEqual(['status', 'open-work', 'idea', 'inbox', 'run', 'review', 'ship', 'handover', 'setup', 'release'])
+test('Modell: echte Liste von leno mit den zehn Start-Abläufen und den fünf Phasen, Feldern und Vorauswahl (AC-02, AC-11)', () => {
+  expect(list.map(w => w.name)).toEqual(['status', 'open-work', 'idea', 'inbox', 'run', 'review', 'ship', 'handover', 'setup', 'release', 'discover', 'define', 'ideate', 'prototype', 'test'])
   const r = byName('review')
   expect(r.title).toBe('Review')
   expect(r.isImplementing).toBe(false)
@@ -140,7 +140,7 @@ test('Modell: kaputte oder fremde Daten führen zu einer verständlichen Meldung
   expect(judgeWorkflows({ kind: 'timeout' }, done(0)).problem).toMatch(/keine Antwort/)
   // Ohne Skills geht es weiter.
   const s = judgeWorkflows(done(0, JSON.stringify(WORKFLOWS)), done(2))
-  expect(s.list?.length).toBe(10)
+  expect(s.list?.length).toBe(15)
   expect(s.skills).toBeUndefined()
   // Werte mit Steuerzeichen und unbekannte Arten entfallen, Namen bleiben geprüft.
   const odd = parseWorkflows(JSON.stringify({ format: 'leno.workflows/1', workflows: [{ name: 'Böse Name' }, { name: 'ok', title: 'A‮B', fields: [{ name: 'x', kind: 'zauber' }] }] }))

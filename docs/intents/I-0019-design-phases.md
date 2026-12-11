@@ -43,7 +43,7 @@ tasks:
     title: Je Phase ein Standard-Ablauf; Ablauf „Idee“ anpassen oder entfernen; eingebettete Kopie neu erzeugen
     duties: [test, "docs:leno-guide/workflows/README.md"]
     covers: [AC-09]
-    status: open
+    status: done
   - id: T9
     title: Skill add-method für die Arbeit an diesem Repo – neue Methodiken einordnen, nach den sieben Prinzipien rahmen und in der passenden Form ablegen; ADR-0008 an die Regeln von leno phase angleichen
     duties: ["file:.agents/skills/add-method/SKILL.md", "adr:ADR-0008"]
