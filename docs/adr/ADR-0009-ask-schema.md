@@ -1,6 +1,6 @@
 # ADR-0009 – Schema und Wizard für interaktive Fragen
 
-Entscheidungsstatus: vorgeschlagen · Datum: 2026-12-11
+Entscheidungsstatus: angenommen · Datum: 2026-12-11
 
 <!-- Ein ADR hält eine wesentliche Entscheidung fest: Frage, Alternativen, Entscheidung, Folgen.
 Die ##-Überschriften sind das Schema; nicht umbenennen. Status: vorgeschlagen, angenommen,
@@ -27,7 +27,7 @@ Seite:
 - **G – Seite in Go aus Vorlagen erzeugen.** Nachteil: jede Interaktion (Bedingungen, Zurück, Übersicht) bräuchte trotzdem Skript.
 
 ## Entscheidung und Gründe
-Vorgeschlagen sind **A, D und F** (Vorschlag, offen). A gibt dem Agenten die Antworten ohne Umweg; D und F halten leno bei der Standardbibliothek und die Seite offline.
+Entschieden sind **A, D und F** (Leon, 2026-12-11, nach Ansicht des Entwurfs; Zeitgrenze 30 Minuten, Rückfall auf die Auswahl im Chat, wenn kein Port geöffnet werden darf). A gibt dem Agenten die Antworten ohne Umweg; D und F halten leno bei der Standardbibliothek und die Seite offline.
 
 ### Schema `leno.ask/1`
 
@@ -85,6 +85,8 @@ Vorgeschlagen sind **A, D und F** (Vorschlag, offen). A gibt dem Agenten die Ant
 - **Pflicht:** `id` je Schritt und Frage eindeutig; `context.why` an jeder Frage; `options` bei `single` und `multi` (mindestens zwei).
 - **Bedingung:** `show_if` mit `question` und `equals` (Wert oder Liste); nur auf frühere Fragen.
 - **Begriffe:** `context.terms` nennt Einträge aus `glossary`.
+- **Hilfetext:** optional `help` an einer Frage, ein kurzer Satz unter der Frage; der Kontext bleibt hinter „?“.
+- **Skala:** `labels` als Objekt (`{"1": "…"}`) oder als Liste ab `min`.
 
 ### Antwort `leno.ask.answers/1`
 
@@ -99,7 +101,7 @@ Vorgeschlagen sind **A, D und F** (Vorschlag, offen). A gibt dem Agenten die Ant
 }
 ```
 
-`value` ist bei `multi` eine Liste, bei `allow_other` steht freier Text in `other`. Nicht gezeigte bedingte Fragen fehlen. `status` ist `submitted`, `cancelled` oder `timeout`; nur bei `submitted` gibt es Antworten.
+Je Art: `single` → `value` und `label`; „Andere Antwort“ → `value: null`, `label: "Andere Antwort"`, Text in `other`. `multi` → `value` und `label` als Listen, freier Text in `other`. `confirm` → `value` true oder false. `scale` → `value` als Zahl, `label` aus `labels` oder die Zahl. `line`, `text` → `value` als Text. Eine optionale Frage ohne Antwort steht mit `value: null` da; `note` gibt es nur bei `allow_note`. In `show_if` steht `"other"` für „Andere Antwort“. Nicht gezeigte bedingte Fragen fehlen. `status` ist `submitted`, `cancelled` oder `timeout`; nur bei `submitted` gibt es Antworten.
 
 ## Folgen und Neubewertung
 - Neuer Befehl `leno ask` (`cli/cmd/leno/cmd_ask.go`, Logik und Seite unter `cli/internal/ask/`), Verträge in `smr/contract/`, beschrieben in leno-cli.

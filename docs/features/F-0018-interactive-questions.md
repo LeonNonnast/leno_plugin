@@ -47,7 +47,7 @@ Nicht dazu gehören: Fragebögen speichern oder auswerten, mehrere Personen, Fra
 | Zweites Absenden | Abgelehnt; die ersten Antworten gelten |
 | Pflichtfrage leer | Weiter ist gesperrt, mit Hinweis |
 | Bedingte Frage, deren Bedingung nach Zurückgehen nicht mehr gilt | Antwort entfällt und erscheint nicht in der Ausgabe |
-| Agent darf keinen Port öffnen (Sandbox) | Meldung mit Grund; der Agent fragt per Auswahl im Chat (Vorschlag, offen) |
+| Agent darf keinen Port öffnen (Sandbox) | Meldung mit Grund; der Agent fragt per Auswahl im Chat, aufgeteilt in Runden zu höchstens vier Fragen |
 
 ## Verweise und offene Fachfragen
 - Intent: [I-0020](../intents/I-0020-interactive-questions.md); Entscheidung: [ADR-0009](../adr/ADR-0009-ask-schema.md).

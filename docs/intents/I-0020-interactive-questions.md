@@ -9,12 +9,12 @@ tasks:
   - id: T1
     title: Planung – Feature F-0018, ADR-0009 mit Schema, Intent; Rückmeldungen zu I-0019 (ADR-0008 angenommen, N-0007 eingeordnet)
     duties: ["file:docs/features/F-0018-interactive-questions.md", "adr:ADR-0009"]
-    status: in_progress
+    status: done
   - id: T2
     title: Wizard als eine HTML-Datei (CSS und JS eingebettet), die einen Fragebogen leno.ask/1 darstellt, mit Kontext hinter „?“, Übersicht vor dem Absenden; Beispiel-Fragebogen
     duties: ["file:cli/internal/ask/page.html"]
     covers: [AC-04, AC-05]
-    status: open
+    status: done
   - id: T3
     title: leno ask und leno ask --check – Prüfung des Schemas, lokaler Server mit Schlüssel, Browser öffnen, Antworten als JSON, Zeitgrenze und Abbruch
     duties: [test, "docs:leno-guide/skills/leno-cli/SKILL.md"]
