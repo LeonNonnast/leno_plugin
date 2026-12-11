@@ -13,6 +13,8 @@ Erster Diamant, schließende Hälfte: aus dem, was Discover geöffnet hat, ein k
 2. **Mit Kennung eines Features** (z. B. `F-0017`): dieses Feature lesen und schärfen, kein zweites anlegen. **Mit Kennung einer Erkundung** (z. B. `D-0001`): auf ihr aufbauen; gibt es schon ein Konzept oder Feature, das sie nennt, dieses ergänzen.
 3. **Ohne Kennung:** mit `leno` Erkundungen ohne Konzept bzw. Feature und Features ohne Akzeptanzkriterien zeigen und fragen: fortsetzen oder neu anlegen?
 
+Rückfragen stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-guide/SKILL.md#fragen-stellen).
+
 ## Rahmen nach den sieben Prinzipien
 
 | Prinzip | In Define |
@@ -53,7 +55,7 @@ Define ändert nur Planungsdateien (Konzept, Feature, Erkundung); keine Entschei
 
 ## Übergabe
 
-Endet immer mit einem Vorschlag, den der Mensch entscheidet, samt Begründung:
+Endet immer mit einem Vorschlag, den der Mensch entscheidet, samt Begründung. Den Vorschlag stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-guide/SKILL.md#fragen-stellen). Zur Wahl stehen:
 
 - **weiter zu Ideate** (`leno-ideate`), wenn das Feature beobachtbare Kriterien hat und der Umfang steht; bei kleinem, klarem Feature auch direkt **weiter zu Prototype** (`leno-prototype`);
 - **zurück zu Discover** (`leno-discover`), wenn Problem oder Betroffene unklar sind oder zu viele Annahmen tragen;

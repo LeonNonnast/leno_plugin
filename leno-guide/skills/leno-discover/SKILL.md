@@ -13,6 +13,8 @@ Erster Diamant, öffnende Hälfte: verstehen, wozu und für wen etwas entstehen 
 2. **Mit Kennung** (z. B. `D-0001`): diese Erkundung lesen und ergänzen, keine zweite anlegen.
 3. **Ohne Kennung:** mit `leno` die vorhandenen Erkundungen, Konzepte und Einträge im Eingang zeigen, die zum Thema passen, und fragen: fortsetzen oder neu anlegen?
 
+Rückfragen stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-guide/SKILL.md#fragen-stellen).
+
 ## Rahmen nach den sieben Prinzipien
 
 | Prinzip | In Discover |
@@ -50,7 +52,7 @@ Discover ändert nur Planungsdateien (Erkundung, Einträge im Eingang); kein Kon
 
 ## Übergabe
 
-Endet immer mit einem Vorschlag, den der Mensch entscheidet, samt Begründung:
+Endet immer mit einem Vorschlag, den der Mensch entscheidet, samt Begründung. Den Vorschlag stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-guide/SKILL.md#fragen-stellen). Zur Wahl stehen:
 
 - **weiter zu Define** (`leno-define`), wenn Wozu, Betroffene und Problem klar genug sind, um Konzept und Feature zu schreiben;
 - **zurück zu Discover** (erneut aufrufen), wenn wichtige Fragen offen oder Annahmen ungeprüft sind;

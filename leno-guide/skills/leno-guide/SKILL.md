@@ -1,6 +1,6 @@
 ---
 name: leno-guide
-description: "Leno Guide – Einstieg in Haltung und Vorgehen: die sieben Prinzipien, die Leno-Fragen (Nutzen, Kern, kleinster Stand), der Ablauf Konzept → Feature → Intent → Task mit den Phasen nach Design Thinking im Double Diamond, welcher Blickwinkel- oder Phasen-Skill wann gilt, und dass der Agent selbst festhält, wenn ihn ein Leno-Skill, leno oder der Mod behindert (Eingang für Ideen und Feedback). Verwenden zu Beginn der Arbeit in einem Repo mit Leno, wenn ein Vorhaben oder Artefakt neu entsteht oder wesentlich erweitert wird, wenn unklar ist, welcher Leno-Skill passt, wenn eine Anweisung eines Leno-Skills unklar oder widersprüchlich ist, ein leno-Befehl fehlt, eine Meldung von leno falsch oder unverständlich ist, oder wenn eine Idee oder ein Feedback festgehalten werden soll."
+description: "Leno Guide – Einstieg in Haltung und Vorgehen: die sieben Prinzipien, die Leno-Fragen (Nutzen, Kern, kleinster Stand), der Ablauf Konzept → Feature → Intent → Task mit den Phasen nach Design Thinking im Double Diamond, welcher Blickwinkel- oder Phasen-Skill wann gilt, wie der Agent Fragen stellt (Auswahl, Wizard) und dass der Agent selbst festhält, wenn ihn ein Leno-Skill, leno oder der Mod behindert (Eingang für Ideen und Feedback). Verwenden zu Beginn der Arbeit in einem Repo mit Leno, wenn ein Vorhaben oder Artefakt neu entsteht oder wesentlich erweitert wird, wenn unklar ist, welcher Leno-Skill passt, wenn eine Anweisung eines Leno-Skills unklar oder widersprüchlich ist, ein leno-Befehl fehlt, eine Meldung von leno falsch oder unverständlich ist, oder wenn eine Idee oder ein Feedback festgehalten werden soll."
 ---
 
 # Leno Guide
@@ -61,6 +61,22 @@ Je Schritt die ein bis zwei Blickwinkel aus der Tabelle heranziehen, die jetzt a
 | `leno-ideate` | Phase Ideate: Lösungen entwerfen und entscheiden (ADR, Architektur) |
 | `leno-prototype` | Phase Prototype: kleinsten Stand im Intent umsetzen |
 | `leno-test` | Phase Test: Ergebnis gegen die Akzeptanzkriterien prüfen |
+
+## Fragen stellen
+
+Fragen und Übergaben legen dem Menschen eine Entscheidung vor ([Responsibility before Scale](#haltung)). Diese Regel gilt für jeden Leno-Skill und steht nur hier.
+
+**Form wählen**, die einfachste, die passt:
+
+- **Text:** eine einzelne, offene Rückfrage ohne Auswahl.
+- **Auswahl im Chat:** bis zu vier Fragen mit je zwei bis vier Antworten über das Frage-Werkzeug des Assistenten (Claude Code: `AskUserQuestion`; Codex: `request_user_input`, wo verfügbar – Annahme, noch zu prüfen).
+- **Wizard im Browser:** mehr als vier Fragen, Freitext neben Auswahl, Fragen, die von früheren Antworten abhängen, oder Kontext über einen Satz hinaus (z. B. die Zusammenfassung eines ADR, über das entschieden wird). Der Agent schreibt einen Fragebogen nach dem Schema `leno.ask/1` (im Repo my-plugins: `docs/adr/ADR-0009-ask-schema.md`) und zeigt ihn mit `leno ask` an; Aufruf und Rückgabe in [leno-cli](../leno-cli/SKILL.md).
+
+**Kontext bei jeder Form:** warum wir fragen, woher wir kommen und was verwendete Begriffe bedeuten. Geht es um ein Objekt (ADR, Feature, Intent), dessen Kern in zwei, drei Sätzen mitgeben, damit der Mensch ohne Nachlesen entscheiden kann. Die Empfehlung kennzeichnen und je Antwort die Folgen nennen.
+
+**Rückfall:** Kann kein Browser geöffnet werden oder darf der Agent keinen Port öffnen (Sandbox), fragt er per Auswahl im Chat in Runden zu höchstens vier Fragen; ohne Frage-Werkzeug nummeriert im Text, mit Empfehlung.
+
+**Antworten** wörtlich übernehmen, nicht umdeuten; Entscheidungen am zuständigen Ort festhalten (Konzept, Feature, ADR, Intent).
 
 ## Wenn Leno selbst dich behindert
 

@@ -13,6 +13,8 @@ Zweiter Diamant, öffnende Hälfte: zu einem klar definierten Feature mehrere L�
 2. **Mit Kennung eines Features:** die ADRs lesen, die es nennen, und eines davon ergänzen, statt ein neues zur selben Frage anzulegen. **Mit Kennung eines ADR:** dieses ergänzen.
 3. **Ohne Kennung:** mit `leno` Features ohne ADR und ohne Intent sowie vorgeschlagene ADRs zeigen und fragen: fortsetzen oder neu?
 
+Rückfragen stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-guide/SKILL.md#fragen-stellen).
+
 ## Rahmen nach den sieben Prinzipien
 
 | Prinzip | In Ideate |
@@ -50,7 +52,7 @@ Ideate ändert nur Planungsdateien (ADR, `ARCHITECTURE.md`, Feature bei offenen 
 
 ## Übergabe
 
-Endet immer mit einem Vorschlag, den der Mensch entscheidet, samt Begründung:
+Endet immer mit einem Vorschlag, den der Mensch entscheidet, samt Begründung. Den Vorschlag stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-guide/SKILL.md#fragen-stellen). Zur Wahl stehen:
 
 - **weiter zu Prototype** (`leno-prototype`), wenn der Mensch die Entscheidung angenommen hat;
 - **zurück zu Define** (`leno-define`), wenn keine Option die Kriterien erfüllt oder die Kriterien sich als falsch erweisen – mit Begründung, welche Kriterien woran scheitern;

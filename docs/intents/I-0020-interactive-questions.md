@@ -24,7 +24,7 @@ tasks:
     title: Regel „wann welche Form“ und Kontextpflicht im Skill leno-guide; Verweis in den Phasen-Skills
     duties: ["docs:leno-guide/skills/leno-guide/SKILL.md", changelog]
     covers: [AC-01]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
