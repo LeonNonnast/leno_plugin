@@ -23,7 +23,7 @@ tasks:
     title: Objekttyp Erkundung (docs/discovery/) mit Vorlage, Prüfung und leno new discovery
     duties: [test, "docs:leno-guide/skills/leno-cli/SKILL.md"]
     covers: [AC-05]
-    status: open
+    status: done
   - id: T5
     title: Objekttyp Architektur (ARCHITECTURE.md mit Leitideen und Qualitätszielen) mit Vorlage, Prüfung gegen Komponentenlisten und leno new architecture
     duties: [test, "docs:leno-guide/skills/leno-cli/SKILL.md"]

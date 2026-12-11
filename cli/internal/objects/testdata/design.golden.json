@@ -1,0 +1,259 @@
+{
+  "format": "leno.objects/2",
+  "types": [
+    "adr",
+    "changelog",
+    "component",
+    "concept",
+    "discovery",
+    "feature",
+    "intent",
+    "note"
+  ],
+  "counts": {
+    "adr": 0,
+    "changelog": 0,
+    "component": 0,
+    "concept": 1,
+    "discovery": 3,
+    "feature": 1,
+    "intent": 0,
+    "note": 0,
+    "findings": 11
+  },
+  "objects": [
+    {
+      "type": "concept",
+      "id": ".",
+      "title": "Lernplattform",
+      "path": "CONCEPT.md",
+      "line": 1,
+      "folder": ".",
+      "depth": 0,
+      "kind": null,
+      "uses": [],
+      "idea": {
+        "text": "Neue Mitglieder finden sich schwer zurecht; Grundlage ist die Erkundung D-0001. → Neue Mitglieder sind in einer Woche arbeitsfähig.",
+        "problem": "Neue Mitglieder finden sich schwer zurecht; Grundlage ist die Erkundung D-0001.",
+        "goal": "Neue Mitglieder sind in einer Woche arbeitsfähig.",
+        "line": 6
+      },
+      "sections": [
+        {
+          "name": "Problem",
+          "line": 3,
+          "text": "Neue Mitglieder finden sich schwer zurecht; Grundlage ist die Erkundung D-0001."
+        },
+        {
+          "name": "Ziel",
+          "line": 6,
+          "text": "Neue Mitglieder sind in einer Woche arbeitsfähig."
+        }
+      ],
+      "message": ""
+    },
+    {
+      "type": "discovery",
+      "id": "D-0001",
+      "title": "Einstieg neuer Mitglieder",
+      "path": "docs/discovery/D-0001-onboarding.md",
+      "line": 4,
+      "slug": "onboarding",
+      "question": "Warum brauchen neue Mitglieder so lange, bis sie arbeitsfähig sind? Wozu: Einstieg verkürzen.",
+      "sections": [
+        {
+          "name": "Frage und Wozu",
+          "line": 6
+        },
+        {
+          "name": "Beobachtungen",
+          "line": 9
+        },
+        {
+          "name": "Referenzen",
+          "line": 12
+        },
+        {
+          "name": "Annahmen",
+          "line": 17
+        },
+        {
+          "name": "Offene Fragen",
+          "line": 20
+        }
+      ],
+      "open": []
+    },
+    {
+      "type": "discovery",
+      "id": "D-0002",
+      "title": "Preise",
+      "path": "docs/discovery/D-0002-pricing.md",
+      "line": 4,
+      "slug": "pricing",
+      "question": "Was würden Teams für die Plattform zahlen?",
+      "sections": [
+        {
+          "name": "Frage und Wozu",
+          "line": 6
+        },
+        {
+          "name": "Notizen",
+          "line": 9
+        },
+        {
+          "name": "Annahmen",
+          "line": 12
+        }
+      ],
+      "open": []
+    },
+    {
+      "type": "discovery",
+      "id": "D-0004",
+      "title": "Falsche Kennung",
+      "path": "docs/discovery/D-0003-mismatch.md",
+      "line": 4,
+      "slug": "mismatch",
+      "question": "",
+      "sections": [
+        {
+          "name": "Beobachtungen",
+          "line": 6
+        }
+      ],
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0001",
+      "title": "Checkliste für den Einstieg",
+      "path": "docs/features/F-0001-onboarding.md",
+      "line": 4,
+      "slug": "onboarding",
+      "story": "Als neues Mitglied sehe ich eine Checkliste für die erste Woche. Beruht auf [der Erkundung](../discovery/D-0001-onboarding.md).",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        },
+        {
+          "name": "Verweise und offene Fachfragen",
+          "line": 13
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Die Checkliste zeigt fünf Schritte.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-02",
+          "line": 11,
+          "text": "Erledigte Schritte bleiben abgehakt.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": null,
+      "open": []
+    }
+  ],
+  "relations": [
+    {
+      "kind": "references",
+      "from": "concept:.",
+      "to": "discovery:D-0001"
+    },
+    {
+      "kind": "references",
+      "from": "discovery:D-0001",
+      "to": "concept:."
+    },
+    {
+      "kind": "references",
+      "from": "feature:F-0001",
+      "to": "discovery:D-0001"
+    },
+    {
+      "kind": "references",
+      "from": "feature:F-0001",
+      "to": "discovery:D-0002"
+    }
+  ],
+  "findings": [
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Lösungsansatz“ fehlt."
+    },
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Mission“ fehlt."
+    },
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Nutzen und Mehrwert“ fehlt."
+    },
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Strategie“ fehlt."
+    },
+    {
+      "path": "CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Vision“ fehlt."
+    },
+    {
+      "path": "docs/discovery/D-0001-onboarding.md",
+      "line": 15,
+      "kind": "hint",
+      "message": "Referenz ohne Quelle; einen Link, eine URL oder „Quelle: …“ ergänzen."
+    },
+    {
+      "path": "docs/discovery/D-0002-pricing.md",
+      "line": 9,
+      "kind": "hint",
+      "message": "Abschnitt „Notizen“ gehört nicht zum Schema der Vorlage."
+    },
+    {
+      "path": "docs/discovery/D-0002-pricing.md",
+      "line": 12,
+      "kind": "hint",
+      "message": "Abschnitt „Annahmen“ ist leer."
+    },
+    {
+      "path": "docs/discovery/D-0003-mismatch.md",
+      "line": null,
+      "kind": "error",
+      "message": "Abschnitt „Frage und Wozu“ fehlt."
+    },
+    {
+      "path": "docs/discovery/D-0003-mismatch.md",
+      "line": 2,
+      "kind": "error",
+      "message": "Der Dateiname nennt D-0003, der Kopf D-0004; beides muss übereinstimmen."
+    },
+    {
+      "path": "docs/features/F-0001-onboarding.md",
+      "line": 14,
+      "kind": "hint",
+      "message": "Erkundung D-0099 gibt es nicht."
+    }
+  ]
+}

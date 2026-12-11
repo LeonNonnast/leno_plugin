@@ -6,6 +6,7 @@ export const COMPONENTS_GOLDEN = {
     "changelog",
     "component",
     "concept",
+    "discovery",
     "feature",
     "intent",
     "note"
@@ -15,6 +16,7 @@ export const COMPONENTS_GOLDEN = {
     "changelog": 0,
     "component": 10,
     "concept": 6,
+    "discovery": 0,
     "feature": 0,
     "intent": 0,
     "note": 0,

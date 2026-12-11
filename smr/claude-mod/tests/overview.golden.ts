@@ -208,6 +208,7 @@ export const OVERVIEW = {
       "changelog",
       "component",
       "concept",
+      "discovery",
       "feature",
       "intent",
       "note"
@@ -217,6 +218,7 @@ export const OVERVIEW = {
       "changelog": 4,
       "component": 2,
       "concept": 4,
+      "discovery": 0,
       "feature": 4,
       "intent": 3,
       "note": 5,

@@ -40,6 +40,14 @@ func StatusWord(status string) string {
 // DefaultInboxDir ist der Eingang, wenn leno.yaml kein inbox_dir nennt.
 const DefaultInboxDir = "docs/inbox"
 
+// DefaultDiscoveryDir ist der Ordner der Erkundungen, wenn leno.yaml kein
+// discovery_dir nennt (Feature design-phases, ADR-0008).
+const DefaultDiscoveryDir = "docs/discovery"
+
+// DefaultArchitecture ist die Architektur im Stamm, wenn leno.yaml kein
+// architecture nennt (Feature design-phases, ADR-0008).
+const DefaultArchitecture = "ARCHITECTURE.md"
+
 // Config ist die ausgewertete leno.yaml mit Standardwerten.
 type Config struct {
 	Mode, BaseBranch                        string
@@ -49,7 +57,11 @@ type Config struct {
 	// docs/inbox; Feature inbox). Ist der Pfad ungültig, ist InboxDir leer
 	// und InboxProblem nennt den Grund; die übrige leno.yaml bleibt gültig,
 	// damit `leno validate` die Stelle mit Zeile melden kann.
-	InboxDir, InboxProblem           string
+	InboxDir, InboxProblem string
+	// DiscoveryDir (discovery_dir) und Architecture (architecture) stehen
+	// nicht in Defaults(), weil diese der Python-Prüfung gleicht; ihre
+	// Standardwerte setzt ParseConfig.
+	DiscoveryDir, Architecture       string
 	ExemptBranches, TestPatterns     []string
 	DocsPatterns, DependencyPatterns []string
 }
@@ -177,6 +189,13 @@ func ParseConfig(raw string) (*Config, error) {
 		Concept: rel("concept"), Changelog: rel("changelog"),
 		ExemptBranches: asList(cfg.Get("exempt_branches")), TestPatterns: asList(cfg.Get("test_patterns")),
 		DocsPatterns: asList(cfg.Get("docs_patterns")), DependencyPatterns: asList(cfg.Get("dependency_patterns")),
+	}
+	c.DiscoveryDir, c.Architecture = DefaultDiscoveryDir, DefaultArchitecture
+	if v := cfg.Get("discovery_dir"); v != nil {
+		c.DiscoveryDir = rel("discovery_dir")
+	}
+	if v := cfg.Get("architecture"); v != nil {
+		c.Architecture = rel("architecture")
 	}
 	c.InboxDir = DefaultInboxDir
 	if v := cfg.Get("inbox_dir"); v != nil {

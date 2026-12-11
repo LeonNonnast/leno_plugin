@@ -5,6 +5,7 @@
     "changelog",
     "component",
     "concept",
+    "discovery",
     "feature",
     "intent",
     "note"
@@ -14,6 +15,7 @@
     "changelog": 0,
     "component": 0,
     "concept": 0,
+    "discovery": 0,
     "feature": 6,
     "intent": 3,
     "note": 0,
