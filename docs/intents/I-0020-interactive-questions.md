@@ -25,6 +25,11 @@ tasks:
     duties: ["docs:leno-guide/skills/leno-guide/SKILL.md", changelog]
     covers: [AC-01]
     status: done
+  - id: T5
+    title: Befunde aus dem Review – Antworten serverseitig vollständig gegen den Vertrag prüfen und neu ausgeben, leere Mehrfachauswahl, Abbruch durch Werkzeug-Zeitgrenze, Hinweise in leno-cli
+    duties: [test, "docs:leno-guide/skills/leno-cli/SKILL.md"]
+    covers: [AC-03, AC-06, AC-07]
+    status: open
 ---
 
 ## Bezug und Änderung
