@@ -446,33 +446,42 @@ test('Prüfmeldung ohne Datei: Klick legt ihren Text ins Eingabefeld', async ($,
 })
 
 test('Reiter Arbeit zeigt den Baum aus der echten Ausgabe für dieses Repo (AC-14)', async ($, on) => {
+  // Ganz aufgeklappt wird über den gespeicherten Stand der Schalter, nicht Knoten für Knoten: Jeder
+  // Druck zeichnet den ganzen Baum neu (rund 500 Zeilen, je Druck ~40 ms), über 80 Drücke rissen in
+  // der CI die Zeitgrenze von 5000 ms und wurden mit jedem Intent langsamer. Das Drücken prüft der
+  // erste Teil an einem Feature, einer Gruppe und einem Intent; der Stand gilt erst danach.
+  let allOpen: Record<string, boolean> | undefined
+  on('state.get', { plugin: 'project-overview', key: 'expanded' }, (_, e, next) => (allOpen ? { value: { value: allOpen, version: 1 } } : next(e)))
   engine(on, { objects: [JSON.stringify(SELF.objects)] })
   const ui = await openWork($)
   await ui.press({ key: 'filter' }) // „Alle“: auch Erledigtes
   const tree = treeOf(parseOverview(JSON.stringify(SELF)).objects!)
-  // Auf- oder zugeklappt wie im Modell, je nach Stand des Repos.
+  // Auf- oder zugeklappt wie im Modell, je nach Stand des Repos; ein Druck klappt um.
   const sign = (key: string) => (find(tree, key)!.isOpenAtStart ? '▾' : '▸')
-  expect((await ui.find({ key: 'toggle-tree:feature:F-0016' }))?.text).toBe(sign('tree:feature:F-0016'))
-  if (!find(tree, 'tree:feature:F-0016')!.isOpenAtStart) await ui.press({ key: 'toggle-tree:feature:F-0016' })
-  expect((await ui.find({ key: 'toggle-tree:feature:F-0016/tasks' }))?.text).toBe(sign('tree:feature:F-0016/tasks'))
-  if (!find(tree, 'tree:feature:F-0016/tasks')!.isOpenAtStart) await ui.press({ key: 'toggle-tree:feature:F-0016/tasks' })
-  expect(await ui.find({ key: 'row-tree:feature:F-0016/tasks/intent:I-0015' })).toBeDefined()
-  // Alles aufklappen: keine zwei Zeilen mit demselben Schlüssel (geteilte Entscheidungen und Intents).
-  const openAll = async (ns: TreeNode[]) => {
-    for (const n of ns) {
-      if (!n.children.length) continue
-      if ((await ui.find({ key: `toggle-${n.key}` }))?.text === '▸') await ui.press({ key: `toggle-${n.key}` })
-      expect((await ui.find({ key: `toggle-${n.key}` }))?.text).toBe('▾')
-      await openAll(n.children)
-    }
+  for (const key of ['tree:feature:F-0016', 'tree:feature:F-0016/tasks', 'tree:feature:F-0016/tasks/intent:I-0015']) {
+    expect((await ui.find({ key: `toggle-${key}` }))?.text).toBe(sign(key))
+    // Unabhängig vom Stand des Repos: erst zu, dann per Druck auf.
+    if (find(tree, key)!.isOpenAtStart) await ui.press({ key: `toggle-${key}` })
+    expect((await ui.find({ key: `toggle-${key}` }))?.text).toBe('▸')
+    await ui.press({ key: `toggle-${key}` })
+    expect((await ui.find({ key: `toggle-${key}` }))?.text).toBe('▾')
   }
-  await openAll(tree)
-  const rows: string[] = (await ui.findAll({ type: 'Box' })).map((r: { key?: string }) => r.key ?? '').filter((k: string) => k.startsWith('tree-'))
+  expect(await ui.find({ key: 'row-tree:feature:F-0016/tasks/intent:I-0015' })).toBeDefined()
+  await ui.unmount()
+  // Alles aufklappen: keine zwei Zeilen mit demselben Schlüssel (geteilte Entscheidungen und Intents).
+  const parents = allKeys(tree).filter(k => find(tree, k)!.children.length)
+  allOpen = Object.fromEntries(parents.map(k => [k, true]))
+  const all = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  // Jeder Knoten mit Kindern hat genau einen Schalter, und alle stehen auf aufgeklappt.
+  const toggles = (await all.findAll({ type: 'Button' })).filter((b: { key?: string }) => b.key?.startsWith('toggle-'))
+  expect(toggles.map((b: { key?: string }) => b.key).sort()).toEqual(parents.map(k => `toggle-${k}`).sort())
+  expect(toggles.filter((b: { text: string }) => b.text !== '▾')).toEqual([])
+  const rows: string[] = (await all.findAll({ type: 'Box' })).map((r: { key?: string }) => r.key ?? '').filter((k: string) => k.startsWith('tree-'))
   expect(rows.length).toBe(allKeys(tree).length)
   expect(rows.filter((k, n) => rows.indexOf(k) !== n)).toEqual([])
-  expect(await ui.find({ key: 'row-tree:feature:F-0014/tasks/intent:I-0011' })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: new RegExp(`I-0011 .*${COVERS_ONLY}`) })).toBeDefined()
-  await ui.unmount()
+  expect(await all.find({ key: 'row-tree:feature:F-0014/tasks/intent:I-0011' })).toBeDefined()
+  expect(await all.find({ type: 'Text', text: new RegExp(`I-0011 .*${COVERS_ONLY}`) })).toBeDefined()
+  await all.unmount()
 })
 
 // ── Filter (AC-07) ────────────────────────────────────────────────────────────
