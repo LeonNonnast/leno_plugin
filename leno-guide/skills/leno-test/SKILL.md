@@ -13,6 +13,8 @@ Zweiter Diamant, schließende Hälfte (zweiter Teil): belegen, ob der gebaute St
 2. **Mit Kennung eines Intents oder Features:** ein vorhandenes Ergebnis je Kriterium im Intent ergänzen bzw. nur die noch nicht geprüften Kriterien prüfen, kein zweites Ergebnis anlegen.
 3. **Ohne Kennung:** mit `leno` Intents in Review und Features mit nicht abgedeckten Kriterien zeigen und fragen, was geprüft werden soll.
 
+Rückfragen stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-guide/SKILL.md#fragen-stellen).
+
 ## Rahmen nach den sieben Prinzipien
 
 | Prinzip | In Test |
@@ -51,7 +53,7 @@ Test ändert keinen Code, keine Tests und keine Spezifikation; es hält nur Erge
 
 ## Übergabe
 
-Endet immer mit einem Vorschlag, den der Mensch entscheidet, samt Begründung je nicht erfülltem Kriterium:
+Endet immer mit einem Vorschlag, den der Mensch entscheidet, samt Begründung je nicht erfülltem Kriterium. Den Vorschlag stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-guide/SKILL.md#fragen-stellen). Zur Wahl stehen:
 
 - **weiter / abschließen**, wenn alle Kriterien belegt erfüllt sind: der Mensch nimmt an, der Intent geht auf `done` ([leno-intent](../leno-intent/SKILL.md));
 - **zurück zu Prototype** (`leno-prototype`), wenn die Umsetzung ein richtiges Kriterium verfehlt;

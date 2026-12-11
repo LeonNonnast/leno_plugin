@@ -1,6 +1,6 @@
 # ADR-0008 – Objekttypen Erkundung und Architektur, Befehl leno phase
 
-Entscheidungsstatus: vorgeschlagen · Datum: 2026-12-11
+Entscheidungsstatus: angenommen · Datum: 2026-12-11
 
 <!-- Ein ADR hält eine wesentliche Entscheidung fest: Frage, Alternativen, Entscheidung, Folgen.
 Die ##-Überschriften sind das Schema; nicht umbenennen. Status: vorgeschlagen, angenommen,

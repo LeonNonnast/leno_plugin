@@ -13,6 +13,8 @@ Zweiter Diamant, schließende Hälfte (erster Teil): die angenommene Lösung als
 2. **Mit Kennung eines Intents:** diesen fortsetzen – Branch prüfen, nächsten offenen Task nehmen. **Mit Kennung eines Features:** gibt es schon einen offenen Intent dazu, diesen fortsetzen; sonst einen neuen mit dem Feature anlegen.
 3. **Ohne Kennung:** mit `leno` offene Intents und Features ohne Intent zeigen und fragen: fortsetzen oder neu? Eine kleine Änderung ohne Feature geht wie bisher als Intent ohne Feature ([leno-intent](../leno-intent/SKILL.md)); die Phasen sind ein Angebot, kein Zwang.
 
+Rückfragen stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-guide/SKILL.md#fragen-stellen).
+
 ## Rahmen nach den sieben Prinzipien
 
 | Prinzip | In Prototype |
@@ -53,7 +55,7 @@ Prototype setzt einen aktiven Intent voraus (Branch nennt ihn, Status `in_progre
 
 ## Übergabe
 
-Endet immer mit einem Vorschlag, den der Mensch entscheidet, samt Begründung:
+Endet immer mit einem Vorschlag, den der Mensch entscheidet, samt Begründung. Den Vorschlag stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-guide/SKILL.md#fragen-stellen). Zur Wahl stehen:
 
 - **weiter zu Test** (`leno-test`), wenn die Tasks erledigt sind und der Stand sich gegen die Kriterien prüfen lässt;
 - **zurück zu Ideate** (`leno-ideate`), wenn die gewählte Lösung beim Bauen nicht trägt; **zurück zu Define** (`leno-define`), wenn ein Kriterium sich als falsch erweist;

@@ -4,6 +4,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 ## 2026-12-11
 
+- Interaktive Fragen: Regel im Skill `leno-guide`, wann der Agent im Text, per Auswahl im Chat oder per Wizard im Browser fragt, mit Kontext je Frage; `leno ask` zeigt Fragebögen als Wizard und gibt die Antworten zurück (I-0020).
 - Design-Phasen als Prompts: die Skills `leno-discover`, `leno-define`, `leno-ideate`, `leno-prototype` und `leno-test` rahmen jede Phase nach sieben Prinzipien (im Skill `leno-guide`) und enden mit der Übergabe weiter / zurück / stop; dazu Erkundungen unter `docs/discovery/`, `ARCHITECTURE.md` mit Leitideen und Qualitätszielen, `leno phase` und je Phase ein Ablauf (I-0019).
 
 ## 2026-12-10

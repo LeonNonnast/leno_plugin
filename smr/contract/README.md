@@ -230,3 +230,48 @@ Dieselbe Regel und derselbe Code wie nach dem Annehmen: Auf der Basis oder ohne 
 Jedes Element von `items` hat `type` (`discovery`, `feature` oder `intent` für einen Intent ohne Feature), `id`, `title`, `path`, `line` wie in `leno.objects/2`, dazu `phase` (`discover`, `define`, `ideate`, `prototype`, `test` oder `done`) und `reason` (Grund in Alltagssprache, nie leer).
 
 Regeln je Feature, die erste passende gilt: keine Akzeptanzkriterien (ein Kriterium, dessen Text nur ein Platzhalter der Vorlage in eckigen Klammern ist, zählt nicht) → `define`; weder ein ADR (Link auf das Feature oder Kennung im Text; abgelehnte und ersetzte ADRs zählen nicht) noch ein Intent (`feature:`) nennt es → `ideate`; ein Intent ist offen (`planned`, `in_progress`) oder ein ADR nennt es, aber noch kein Intent → `prototype`; ein Intent ist in `review` oder ein Kriterium deckt kein Task ab → `test`; sonst `done`. Abgebrochene Intents und Tasks zählen nicht. Je Erkundung: Nennt sie kein Konzept und kein Feature (`references` in `leno.objects/2`) → `discover`; nennt sie nur ein Konzept → `define`; sonst die früheste Phase der Features, die auf ihr beruhen. Je Intent ohne Feature nach seinem Status: offen → `prototype`, `review` → `test`, `done` oder `cancelled` → `done`.
+
+## Vertrag leno.ask/1
+
+Ein Fragebogen für `leno ask <datei>` ([interactive-questions](../../docs/features/F-0018-interactive-questions.md) AC-02, AC-07; Entscheidung [ADR-0009](../../docs/adr/ADR-0009-ask-schema.md)). Anders als die übrigen Verträge ist er eine Eingabe: Ein Agent schreibt ihn als JSON-Datei (oder auf stdin mit `-`), `leno ask --check` prüft ihn, die eingebettete Seite ([page.html](../../cli/internal/ask/page.html)) stellt ihn als Wizard dar. Beispiel: [example.json](../../cli/internal/ask/testdata/example.json). Unbekannte Felder werden übergangen.
+
+| Feld | Inhalt |
+| --- | --- |
+| `schema` | `leno.ask/1`, Pflicht |
+| `title` | Titel des Fragebogens, Pflicht, nicht leer |
+| `intro` | optional: `summary` (worum es geht) und `origin` (woher wir kommen), je Text |
+| `glossary[]` | optional: `term` und `definition`, beide Pflicht; ein Begriff nur einmal (ohne Unterschied von Groß- und Kleinschreibung) |
+| `steps[]` | mindestens ein Schritt mit `id` (eindeutig unter den Schritten), optional `title`, und `questions[]` mit mindestens einer Frage |
+
+Eine Frage hat:
+
+| Feld | Inhalt |
+| --- | --- |
+| `id` | Pflicht, eindeutig unter allen Fragen; Schlüssel in den Antworten |
+| `kind` | `single`, `multi`, `line`, `text`, `confirm` oder `scale` |
+| `label` | die Frage, Pflicht |
+| `help` | optional, ein kurzer Satz unter der Frage |
+| `required` | optional, `true`: ohne Antwort geht es nicht weiter |
+| `context` | Pflicht: `why` (Warum fragen wir? Pflicht, nicht leer), optional `origin`, `summaries[]` mit `text` (Pflicht) und `ref` oder `path`, `terms[]` mit Begriffen aus `glossary` |
+| `options[]` | nur und Pflicht bei `single` und `multi`: mindestens zwei, je `value` (Text, eindeutig, nicht `__other__`; bei `allow_other` nicht `other`), `label` (Pflicht), optional `description`, `consequence`, `recommended` |
+| `allow_other` | nur bei `single` und `multi`: Antwort „Andere Antwort“ mit freiem Text |
+| `allow_note` | eine Notiz zur Frage |
+| `min`, `max`, `labels` | nur und (`min`, `max`) Pflicht bei `scale`: ganze Zahlen mit `min` < `max`; `labels` optional, als Objekt mit Zahlen von `min` bis `max` als Schlüssel (`{"1": "gar nicht"}`) oder als Liste ab `min` mit höchstens `max` − `min` + 1 Einträgen |
+| `show_if` | optional: `question` (Kennung einer früheren Frage) und `equals` (ein Wert oder eine nicht leere Liste); die Werte passen zur Art der Frage: ein `value` aus ihren `options` oder `"other"` bei `allow_other`, `true`/`false` bei `confirm`, eine ganze Zahl der Skala bei `scale`, Text bei `line` und `text`. Die Frage erscheint, wenn eine der Antworten passt |
+
+`leno ask --check` meldet jeden Verstoß mit Fundstelle, z. B. `steps[0].questions[1].context.why fehlt` oder `steps[1].questions[0].show_if.question verweist auf die unbekannte Frage "x"`.
+
+## Vertrag leno.ask.answers/1
+
+Die Ausgabe von `leno ask <datei>` auf stdout, nachdem der Mensch abgesendet oder abgebrochen hat oder die Zeitgrenze erreicht ist. Die Seite schickt die Antworten in derselben Form an `leno`. `leno` prüft sie vollständig gegen den Fragebogen und gibt sie neu aus, eingerückt und in der Reihenfolge des Fragebogens; Titel und `label` nimmt es aus dem Fragebogen. Abgelehnt werden fremde Felder (oben nur `schema`, `title`, `status`, `answers`; je Antwort nur `value`, `label`, `other`, `note`), unbekannte Fragen, Werte, die nicht zur Art passen, doppelte Werte bei `multi`, `note` ohne `allow_note`, `other` ohne `allow_other`, eine gezeigte Frage ohne Eintrag, eine gezeigte Pflichtfrage ohne Antwort und ein Eintrag für eine bedingte Frage, die nach den übrigen Antworten nicht gezeigt wird (`show_if` wertet `leno` selbst aus).
+
+| Feld | Inhalt |
+| --- | --- |
+| `schema` | `leno.ask.answers/1` |
+| `title` | Titel des Fragebogens |
+| `status` | `submitted` (Exit 0), `cancelled` (Abbruch im Browser oder Strg+C, Exit 3), `timeout` (Zeitgrenze, Standard 30 Minuten, Exit 4) oder `interrupted` (von außen beendet mit SIGTERM oder SIGHUP, etwa durch die Zeitgrenze des Werkzeugs, das den Befehl für einen Agenten ausführt; Exit 5) |
+| `answers` | nur bei `submitted`: je gezeigter Frage ihre `id` mit einem Objekt; nicht gezeigte bedingte Fragen fehlen |
+
+Je Art: `single` → `value` und `label` der Antwort, bei „Andere Antwort“ `value` `null`, `label` `Andere Antwort` und der Text in `other`; `multi` → `value` und `label` als Listen, freier Text in `other` (nur „Andere Antwort“: `value` und `label` leere Listen); übersprungen `value` `null`, nie eine leere Liste ohne `other`; `line`, `text` → `value` als Text; `confirm` → `value` `true` oder `false`, `label` `Ja`/`Nein`; `scale` → `value` als Zahl, `label` aus `labels` oder die Zahl. Eine optionale Frage ohne Antwort steht mit `value` `null` da; `note` gibt es nur bei `allow_note`.
+
+Der Server dazu hört nur auf `127.0.0.1` mit zufälligem Port; die Seite liegt unter `/<schlüssel>/`, Antworten gehen per POST an `./answer`, ein Abbruch an `./cancel`, beide mit Header `X-Leno-Key`. Falscher Schlüssel im Header oder fremder `Host`: 403, unbekannter Pfad: 404, ungültige Antworten: 400 (es läuft weiter), schon abgesendet oder abgebrochen: 409; das erste Absenden gilt. Danach endet der Server.

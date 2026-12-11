@@ -17,5 +17,7 @@ Mit `--json` antwortet `leno` in einem festen Format; das Feld `format` der Ausg
 | `leno.phase/1` | `leno phase [kennung] --json` | `smr/contract/README.md`, „Vertrag leno.phase/1“ |
 | `leno.adr-accept/1` | `leno adr accept <id> --json` | `smr/contract/README.md`, „Vertrag leno.adr-accept/1“ |
 | `leno.note-next/1` | `leno note next --json` | `smr/contract/README.md`, „Vertrag leno.note-next/1“ |
+| `leno.ask/1` | Eingabe von `leno ask <datei>` (Fragebogen) | `smr/contract/README.md`, „Vertrag leno.ask/1“ |
+| `leno.ask.answers/1` | `leno ask <datei>` (Antworten auf stdout) | `smr/contract/README.md`, „Vertrag leno.ask.answers/1“ |
 
 Die Formate von `leno validate`, `leno check`, `leno intent …` und `leno install`, `leno doctor`, `leno uninstall` (`leno.install/1`) beschreibt der Skill [leno-cli](../SKILL.md) direkt beim Befehl.
