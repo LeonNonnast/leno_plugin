@@ -157,7 +157,7 @@ func TestOtherFilesIgnored(t *testing.T) {
 	os.WriteFile(filepath.Join(root, "docs", "discovery", "README.md"), []byte("# Erkundungen\n\nHier liegen Erkundungen.\n"), 0o644)
 	// Kennung nur im Kopf bzw. nur klein im Namen: erkannt und gemeldet.
 	os.WriteFile(filepath.Join(root, "docs", "discovery", "onboarding.md"), []byte("---\nid: D-0002\n---\n# Erkundung: Onboarding\n"), 0o644)
-	os.WriteFile(filepath.Join(root, "docs", "discovery", "d-0003-klein.md"), []byte("# Erkundung: Klein\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "docs", "discovery", "d-0003-klein.md"), []byte("---\nid: D-0003\n---\n# Erkundung: Klein\n"), 0o644)
 	ix := objects.Scan(root)
 	var paths []string
 	for _, o := range ix.OfType("discovery") {
@@ -166,6 +166,9 @@ func TestOtherFilesIgnored(t *testing.T) {
 	if strings.Join(paths, ",") != "docs/discovery/d-0003-klein.md,docs/discovery/onboarding.md" &&
 		strings.Join(paths, ",") != "docs/discovery/onboarding.md,docs/discovery/d-0003-klein.md" {
 		t.Errorf("Erkundungen: %v", paths)
+	}
+	if ix.Get("discovery", "D-0003") == nil {
+		t.Error("D-0003 aus d-0003-klein.md nicht erkannt")
 	}
 	if ix.Get("discovery", "D-0002") == nil {
 		t.Error("D-0002 aus dem Kopf nicht erkannt")
@@ -180,7 +183,8 @@ func TestOtherFilesIgnored(t *testing.T) {
 		}
 	}
 	all := strings.Join(msgs, "\n")
-	if !strings.Contains(all, "onboarding.md: Der Dateiname nennt die Kennung nicht") || !strings.Contains(all, "d-0003-klein.md: Kennung fehlt") {
+	if !strings.Contains(all, "onboarding.md: Der Dateiname nennt die Kennung nicht") || !strings.Contains(all, "d-0003-klein.md: Der Dateiname schreibt die Kennung klein; erwartet D-0003-klein.md.") ||
+		strings.Contains(all, "D-0003-d-0003") {
 		t.Errorf("Meldungen:\n%s", all)
 	}
 }

@@ -39,7 +39,7 @@ const (
 var (
 	// IDRE ist die Form der Kennung: D- und mindestens vier Ziffern.
 	IDRE   = regexp.MustCompile(`^D-[0-9]{4,}$`)
-	fileRE = regexp.MustCompile(`^(D-[0-9]{4,})-(.+)$`)
+	fileRE = regexp.MustCompile(`^([Dd]-[0-9]{4,})-(.+)$`)
 	// nameRE: Dateiname, der eine Kennung nennen will (auch klein: d-0003-…).
 	// Eine Datei ohne sie und ohne id: im Kopf (z. B. README.md) ist keine
 	// Erkundung und ergibt keine Meldung.
@@ -93,11 +93,12 @@ type Fields struct {
 func (f Fields) IDLine() int { return f.idLine }
 
 // SplitName trennt einen Dateinamen in Kennung und Namen:
-// „D-0001-onboarding.md“ → D-0001, onboarding; „x.md“ → "", x.
+// „D-0001-onboarding.md“ → D-0001, onboarding; „x.md“ → "", x. Eine klein
+// geschriebene Kennung (d-0001-…) gilt, kommt großgeschrieben zurück.
 func SplitName(p string) (id, slug string) {
 	name := strings.TrimSuffix(path.Base(p), ".md")
 	if m := fileRE.FindStringSubmatch(name); m != nil {
-		return m[1], m[2]
+		return strings.ToUpper(m[1]), m[2]
 	}
 	return "", name
 }
@@ -155,6 +156,9 @@ func read(ctx *objects.Context, f objects.File) (*objects.Object, []objects.Find
 		add(headLine, objects.Error, fmt.Sprintf("Der Dateiname nennt die Kennung nicht; erwartet %s-%s.md.", headID, slug))
 	case fileID != headID:
 		add(headLine, objects.Error, fmt.Sprintf("Der Dateiname nennt %s, der Kopf %s; beides muss übereinstimmen.", fileID, headID))
+	}
+	if fileID != "" && !strings.HasPrefix(path.Base(f.Path), fileID) {
+		add(1, objects.Error, fmt.Sprintf("Der Dateiname schreibt die Kennung klein; erwartet %s-%s.md.", fileID, slug))
 	}
 
 	title := prefixRE.ReplaceAllString(d.Title, "")

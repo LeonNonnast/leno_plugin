@@ -195,10 +195,14 @@ func featureOf(ix *objects.Index, o *objects.Object) string {
 		return ""
 	}
 	fm, err := yamlsubset.Frontmatter(strings.Join(d.Lines, "\n"))
-	if err != nil || !fm.Has("feature") {
+	if err != nil {
 		return ""
 	}
-	return strings.TrimSpace(yamlsubset.Str(fm.Get("feature")))
+	v, ok := fm.Get("feature").(string) // nil: feature: ohne Wert wie in der Vorlage
+	if !ok {
+		return ""
+	}
+	return strings.TrimSpace(v)
 }
 
 // ofADR: die Phasen der Features, die das ADR nennt (wie Regel 2 und 3,

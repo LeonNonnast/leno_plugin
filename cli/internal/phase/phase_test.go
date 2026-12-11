@@ -125,7 +125,7 @@ func TestIntentAndADR(t *testing.T) {
 	}
 
 	dir := filepath.Join(root, "docs", "intents")
-	for id, status := range map[string]string{"I-0010": "planned", "I-0011": "review", "I-0012": "done", "I-0013": "cancelled", "I-0014": "in_progress\nfeature: F-0099"} {
+	for id, status := range map[string]string{"I-0010": "planned", "I-0011": "review", "I-0012": "done", "I-0013": "cancelled", "I-0014": "in_progress\nfeature: F-0099", "I-0015": "planned\nfeature:          # optional"} {
 		text := "---\nid: " + id + "\ntype: patch\ntitle: 'x'\nstatus: " + status + "\ntasks:\n  - id: T1\n    title: X\n    status: open\n---\n\n## Bezug und Änderung\nTest.\n"
 		if err := os.WriteFile(filepath.Join(dir, id+"-x.md"), []byte(text), 0o644); err != nil {
 			t.Fatal(err)
@@ -136,6 +136,7 @@ func TestIntentAndADR(t *testing.T) {
 		"I-0011": "test Intent ohne Feature, in Prüfung.",
 		"I-0012": "done Intent ohne Feature, erledigt.",
 		"I-0013": "done Intent ohne Feature, abgebrochen.",
+		"I-0015": "prototype Intent ohne Feature, geplant.",
 		"I-0014": "prototype Feature F-0099 aus feature: gibt es nicht; Phase aus dem Status (in Arbeit).",
 	} {
 		r := phase.Read(root, id)
