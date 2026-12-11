@@ -40,9 +40,10 @@ var (
 	// IDRE ist die Form der Kennung: D- und mindestens vier Ziffern.
 	IDRE   = regexp.MustCompile(`^D-[0-9]{4,}$`)
 	fileRE = regexp.MustCompile(`^(D-[0-9]{4,})-(.+)$`)
-	// nameRE: Dateiname einer Erkundung; andere Dateien im Ordner (z. B.
-	// README.md) sind keine und ergeben keine Meldung, wie bei den Notizen.
-	nameRE = regexp.MustCompile(`^D-[0-9]{4,}-`)
+	// nameRE: Dateiname, der eine Kennung nennen will (auch klein: d-0003-…).
+	// Eine Datei ohne sie und ohne id: im Kopf (z. B. README.md) ist keine
+	// Erkundung und ergibt keine Meldung.
+	nameRE = regexp.MustCompile(`(?i)^d-[0-9]`)
 	// mentionRE findet eine Kennung im Fließtext (nicht in AD-0001 o. Ä.).
 	mentionRE = regexp.MustCompile(`\bD-[0-9]{4,}\b`)
 	codeRE    = regexp.MustCompile("`[^`]*`")
@@ -59,9 +60,9 @@ func init() {
 		Type:  Type,
 		Label: "Erkundungen",
 		Configured: func(c *intent.Config, p string) bool {
-			return c.DiscoveryDir != "" && objects.InDir(p, c.DiscoveryDir, nameRE)
+			return c.DiscoveryDir != "" && objects.InDir(p, c.DiscoveryDir, nil)
 		},
-		Convention: func(p string) bool { return objects.InDir(p, intent.DefaultDiscoveryDir, nameRE) },
+		Convention: func(p string) bool { return objects.InDir(p, intent.DefaultDiscoveryDir, nil) },
 		ConfigKeys: []string{"discovery_dir"},
 		Read:       read,
 		Link:       link,
@@ -131,6 +132,9 @@ func read(ctx *objects.Context, f objects.File) (*objects.Object, []objects.Find
 	}
 	fileID, slug := SplitName(f.Path)
 	headID, headLine := head(f.Text)
+	if headID == "" && !nameRE.MatchString(path.Base(f.Path)) {
+		return nil, nil // z. B. README.md: keine Erkundung
+	}
 	id := ""
 	switch {
 	case IDRE.MatchString(headID):

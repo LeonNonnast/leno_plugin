@@ -19,6 +19,7 @@ import (
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects/discovery"
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects/feature"
 	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
+	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
 )
 
 // Format ist die Kennung des Vertrags.
@@ -166,18 +167,38 @@ func ofIntent(ix *objects.Index, o *objects.Object, r Result) Result {
 		return r
 	}
 	it := Item{Type: o.Type, ID: o.ID, Title: o.Title, Path: o.Path, Line: o.Line}
+	var state string
 	switch o.Status {
 	case "done":
-		it.Phase, it.Reason = Done, "Intent ohne Feature, erledigt."
+		it.Phase, state = Done, "erledigt"
 	case "cancelled":
-		it.Phase, it.Reason = Done, "Intent ohne Feature, abgebrochen."
+		it.Phase, state = Done, "abgebrochen"
 	case "review":
-		it.Phase, it.Reason = Test, "Intent ohne Feature, in Prüfung."
+		it.Phase, state = Test, "in Prüfung"
 	default:
-		it.Phase, it.Reason = Prototype, fmt.Sprintf("Intent ohne Feature, %s.", lenointent.StatusWord(o.Status))
+		it.Phase, state = Prototype, lenointent.StatusWord(o.Status)
+	}
+	if want := featureOf(ix, o); want != "" {
+		// feature: nennt ein Feature, das es nicht gibt.
+		it.Reason = fmt.Sprintf("Feature %s aus feature: gibt es nicht; Phase aus dem Status (%s).", want, state)
+	} else {
+		it.Reason = fmt.Sprintf("Intent ohne Feature, %s.", state)
 	}
 	r.Items = append(r.Items, it)
 	return r
+}
+
+// featureOf liefert den Wert von feature: im Kopf eines Intents ("" ohne).
+func featureOf(ix *objects.Index, o *objects.Object) string {
+	d := ix.Doc(o.Path)
+	if d == nil {
+		return ""
+	}
+	fm, err := yamlsubset.Frontmatter(strings.Join(d.Lines, "\n"))
+	if err != nil || !fm.Has("feature") {
+		return ""
+	}
+	return strings.TrimSpace(yamlsubset.Str(fm.Get("feature")))
 }
 
 // ofADR: die Phasen der Features, die das ADR nennt (wie Regel 2 und 3,
@@ -274,6 +295,9 @@ func ofFeature(ix *objects.Index, o *objects.Object) (string, string) {
 	adrs := decisions(ix, o)
 	// 2. Weder Lösung entschieden noch Umsetzung begonnen.
 	if len(intents) == 0 && len(adrs) == 0 {
+		if gone := mentions(ix, o); len(gone) > 0 {
+			return Ideate, fmt.Sprintf("Weder ein ADR noch ein Intent nennt das Feature (%s abgelehnt oder ersetzt).", strings.Join(gone, ", "))
+		}
 		return Ideate, "Weder ein ADR noch ein Intent nennt das Feature."
 	}
 	var open, review []string

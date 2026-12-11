@@ -149,20 +149,39 @@ func TestInvalidPathsStayLocal(t *testing.T) {
 	}
 }
 
-// Eine Datei ohne D-0001- vorn (z. B. README.md) ist keine Erkundung und
-// ergibt keine Meldung.
+// Eine Datei ohne D-Kennung im Namen und ohne id: im Kopf (README.md) ist
+// keine Erkundung und ergibt keine Meldung; die übrigen werden gemeldet.
 func TestOtherFilesIgnored(t *testing.T) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "docs", "discovery"), 0o755)
 	os.WriteFile(filepath.Join(root, "docs", "discovery", "README.md"), []byte("# Erkundungen\n\nHier liegen Erkundungen.\n"), 0o644)
+	// Kennung nur im Kopf bzw. nur klein im Namen: erkannt und gemeldet.
+	os.WriteFile(filepath.Join(root, "docs", "discovery", "onboarding.md"), []byte("---\nid: D-0002\n---\n# Erkundung: Onboarding\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "docs", "discovery", "d-0003-klein.md"), []byte("# Erkundung: Klein\n"), 0o644)
 	ix := objects.Scan(root)
-	if len(ix.OfType("discovery")) != 0 {
-		t.Errorf("README.md als Erkundung erkannt: %+v", ix.Objects)
+	var paths []string
+	for _, o := range ix.OfType("discovery") {
+		paths = append(paths, o.Path)
 	}
+	if strings.Join(paths, ",") != "docs/discovery/d-0003-klein.md,docs/discovery/onboarding.md" &&
+		strings.Join(paths, ",") != "docs/discovery/onboarding.md,docs/discovery/d-0003-klein.md" {
+		t.Errorf("Erkundungen: %v", paths)
+	}
+	if ix.Get("discovery", "D-0002") == nil {
+		t.Error("D-0002 aus dem Kopf nicht erkannt")
+	}
+	var msgs []string
 	for _, f := range ix.Findings {
 		if strings.Contains(f.Path, "README.md") {
 			t.Errorf("Meldung: %v", f)
 		}
+		if f.Kind == objects.Error {
+			msgs = append(msgs, f.Path+": "+f.Message)
+		}
+	}
+	all := strings.Join(msgs, "\n")
+	if !strings.Contains(all, "onboarding.md: Der Dateiname nennt die Kennung nicht") || !strings.Contains(all, "d-0003-klein.md: Kennung fehlt") {
+		t.Errorf("Meldungen:\n%s", all)
 	}
 }
 

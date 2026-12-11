@@ -49,7 +49,7 @@ Neuer Objekttyp nach [object-model](F-0007-object-model.md) für das, was Discov
 - **Erzeugen:** `leno new architecture`.
 
 ### Phase eines Vorhabens ableiten
-`leno phase [kennung]` (Name Vorschlag, offen) leitet ab, in welcher Phase ein Vorhaben steht, ohne sie zu speichern: Erkundung ohne Konzept bzw. Feature → Define; Feature ohne Akzeptanzkriterien → Define; Feature ohne ADR und ohne Intent → Ideate; offener Intent → Prototype; Kriterien ohne abdeckenden Task oder ohne Ergebnis → Test. Jeder Phasen-Skill beginnt damit.
+`leno phase [kennung]` (Name Vorschlag, offen) leitet ab, in welcher Phase ein Vorhaben steht, ohne sie zu speichern: Erkundung ohne Konzept bzw. Feature → Define; Feature ohne Akzeptanzkriterien → Define; Feature ohne ADR und ohne Intent → Ideate; offener Intent → Prototype; Intent in Prüfung oder Kriterien ohne abdeckenden Task → Test. Ein Ergebnis je Kriterium wertet `leno phase` nicht aus; Regeln und Folgen in [ADR-0008](../adr/ADR-0008-design-phase-objects.md). Jeder Phasen-Skill beginnt damit.
 
 ### Abläufe im Mod
 Je Phase ein Standard-Ablauf in `leno-guide/workflows/` nach [workflow-builder](F-0015-workflow-builder.md), dessen Text nur den Skill der Phase nennt und das Vorhaben (Kennung) einsetzt. Der bestehende Ablauf „Idee → Konzept, Feature oder Intent“ geht darin auf oder verweist auf `leno-discover` (Vorschlag, offen).

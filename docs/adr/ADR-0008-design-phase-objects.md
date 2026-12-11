@@ -51,7 +51,7 @@ Je Erkundung: Kein Konzept und kein Feature nennt sie → **discover**; nennt si
 
 Weitere Kennungen, damit die Phasen-Skills `leno phase` mit der Kennung aufrufen können, mit der sie aufgerufen werden:
 
-- **Intent** (`I-0019`): die Phase des Features aus `feature:`. Ohne Feature aus dem Status des Intents allein: offen (planned, in_progress, unbekannt) → **prototype**, review → **test**, done oder abgebrochen → **done**.
+- **Intent** (`I-0019`): die Phase des Features aus `feature:`. Ohne Feature aus dem Status des Intents allein: offen (planned, in_progress, unbekannt) → **prototype**, review → **test**, done oder abgebrochen → **done**. Dasselbe gilt, wenn `feature:` ein Feature nennt, das es nicht gibt; der Grund sagt das.
 - **ADR** (`ADR-0008`): die Phasen der Features, die das ADR nennt (wie in Regel 2). Nennt es keins, gibt es keine Zeile, nur eine Meldung mit Grund; das ist kein Fehler (Exit 0), denn die Kennung gibt es, nur hat ein ADR allein keine Phase.
 
 ## Folgen und Neubewertung
