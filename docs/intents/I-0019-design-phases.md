@@ -28,7 +28,7 @@ tasks:
     title: Objekttyp Architektur (ARCHITECTURE.md mit Leitideen und Qualitätszielen) mit Vorlage, Prüfung gegen Komponentenlisten und leno new architecture
     duties: [test, "docs:leno-guide/skills/leno-cli/SKILL.md"]
     covers: [AC-06]
-    status: open
+    status: done
   - id: T6
     title: leno phase leitet die Phase eines Vorhabens mit Grund aus den Objekten ab
     duties: [test, "docs:leno-guide/skills/leno-cli/SKILL.md"]

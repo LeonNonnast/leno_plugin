@@ -94,7 +94,7 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 	if o.Dir != "" && spec.DirKey != "" {
 		// Ein Objekt mit eigenem Ablageordner wird dort erkannt und gezählt;
 		// außerhalb fände leno es nicht, und Kennungen könnten doppelt vergeben werden.
-		return "", fmt.Errorf("--dir gilt nur für concept; „%s“ liegt immer in %s (leno.yaml: %s).", typ, dir, spec.DirKey)
+		return "", fmt.Errorf("--dir gilt nur für concept und architecture; „%s“ liegt immer in %s (leno.yaml: %s).", typ, dir, spec.DirKey)
 	}
 	if o.Dir != "" {
 		d, ok := cleanRel(filepath.ToSlash(o.Dir))

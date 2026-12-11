@@ -2,6 +2,7 @@
   "format": "leno.objects/2",
   "types": [
     "adr",
+    "architecture",
     "changelog",
     "component",
     "concept",
@@ -11,17 +12,116 @@
     "note"
   ],
   "counts": {
-    "adr": 0,
+    "adr": 1,
+    "architecture": 3,
     "changelog": 0,
-    "component": 0,
-    "concept": 1,
+    "component": 1,
+    "concept": 2,
     "discovery": 3,
     "feature": 1,
     "intent": 0,
     "note": 0,
-    "findings": 11
+    "findings": 22
   },
   "objects": [
+    {
+      "type": "adr",
+      "id": "ADR-0001",
+      "title": "Text statt Datenbank",
+      "path": "docs/adr/ADR-0001-text.md",
+      "line": 1,
+      "status": "angenommen",
+      "open": []
+    },
+    {
+      "type": "architecture",
+      "id": ".",
+      "title": "Lernplattform",
+      "path": "ARCHITECTURE.md",
+      "line": 1,
+      "folder": ".",
+      "sections": [
+        {
+          "name": "Leitideen",
+          "line": 3,
+          "text": "- Alles Wissen liegt als Text im Repo."
+        },
+        {
+          "name": "Qualitätsziele",
+          "line": 6,
+          "text": "- Verständlichkeit vor Geschwindigkeit."
+        },
+        {
+          "name": "Komponenten",
+          "line": 9,
+          "text": "- app: die Oberfläche"
+        },
+        {
+          "name": "Betrieb",
+          "line": 12,
+          "text": "Läuft auf einem Server."
+        },
+        {
+          "name": "Entscheidungen",
+          "line": 15,
+          "text": "- ADR-0001 – Text statt Datenbank\n- Wir nehmen Go."
+        }
+      ],
+      "decisions": [
+        "ADR-0001"
+      ]
+    },
+    {
+      "type": "architecture",
+      "id": "app",
+      "title": "App",
+      "path": "app/ARCHITECTURE.md",
+      "line": 1,
+      "folder": "app",
+      "sections": [
+        {
+          "name": "Leitideen",
+          "line": 3,
+          "text": "- Eine Seite je Schritt."
+        },
+        {
+          "name": "Qualitätsziele",
+          "line": 6,
+          "text": "- Lädt in unter einer Sekunde."
+        }
+      ],
+      "decisions": []
+    },
+    {
+      "type": "architecture",
+      "id": "stray",
+      "title": "stray",
+      "path": "stray/ARCHITECTURE.md",
+      "line": 1,
+      "folder": "stray",
+      "sections": [
+        {
+          "name": "Leitideen",
+          "line": 3,
+          "text": "- Irgendwo abgelegt."
+        }
+      ],
+      "decisions": []
+    },
+    {
+      "type": "component",
+      "id": "app",
+      "title": "App",
+      "path": "app/CONCEPT.md",
+      "line": 1,
+      "kind": "other",
+      "kindFrom": "none",
+      "dir": "app",
+      "concept": "app/CONCEPT.md",
+      "manifest": null,
+      "parent": null,
+      "children": []
+    },
     {
       "type": "concept",
       "id": ".",
@@ -48,6 +148,31 @@
           "name": "Ziel",
           "line": 6,
           "text": "Neue Mitglieder sind in einer Woche arbeitsfähig."
+        }
+      ],
+      "message": ""
+    },
+    {
+      "type": "concept",
+      "id": "app",
+      "title": "App",
+      "path": "app/CONCEPT.md",
+      "line": 1,
+      "folder": "app",
+      "depth": 1,
+      "kind": null,
+      "uses": [],
+      "idea": {
+        "text": "Neue Mitglieder sehen ihre Schritte nicht.",
+        "problem": "Neue Mitglieder sehen ihre Schritte nicht.",
+        "goal": "",
+        "line": 3
+      },
+      "sections": [
+        {
+          "name": "Problem",
+          "line": 3,
+          "text": "Neue Mitglieder sehen ihre Schritte nicht."
         }
       ],
       "message": ""
@@ -169,6 +294,11 @@
   "relations": [
     {
       "kind": "references",
+      "from": "architecture:.",
+      "to": "adr:ADR-0001"
+    },
+    {
+      "kind": "references",
       "from": "concept:.",
       "to": "discovery:D-0001"
     },
@@ -189,6 +319,24 @@
     }
   ],
   "findings": [
+    {
+      "path": "ARCHITECTURE.md",
+      "line": 9,
+      "kind": "hint",
+      "message": "Abschnitt „Komponenten“ zählt Komponenten auf; die leitet leno ab (leno objects --type component). Abschnitt entfernen, Leitideen und Qualitätsziele bleiben."
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "line": 12,
+      "kind": "hint",
+      "message": "Abschnitt „Betrieb“ gehört nicht zum Schema der Vorlage (Leitideen, Qualitätsziele, Entscheidungen)."
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "line": 17,
+      "kind": "hint",
+      "message": "„Entscheidungen“ nennt nur Verweise auf ADRs; diese Zeile nennt keines (Entscheidung als ADR festhalten: leno new adr)."
+    },
     {
       "path": "CONCEPT.md",
       "line": null,
@@ -218,6 +366,42 @@
       "line": null,
       "kind": "hint",
       "message": "Abschnitt „Vision“ fehlt."
+    },
+    {
+      "path": "app/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Lösungsansatz“ fehlt."
+    },
+    {
+      "path": "app/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Mission“ fehlt."
+    },
+    {
+      "path": "app/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Nutzen und Mehrwert“ fehlt."
+    },
+    {
+      "path": "app/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Strategie“ fehlt."
+    },
+    {
+      "path": "app/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Vision“ fehlt."
+    },
+    {
+      "path": "app/CONCEPT.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Ziel“ fehlt."
     },
     {
       "path": "docs/discovery/D-0001-onboarding.md",
@@ -254,6 +438,18 @@
       "line": 14,
       "kind": "hint",
       "message": "Erkundung D-0099 gibt es nicht."
+    },
+    {
+      "path": "stray/ARCHITECTURE.md",
+      "line": null,
+      "kind": "hint",
+      "message": "ARCHITECTURE.md liegt weder im Stamm noch neben einem CONCEPT.md oder Manifest einer Komponente."
+    },
+    {
+      "path": "stray/ARCHITECTURE.md",
+      "line": null,
+      "kind": "hint",
+      "message": "Abschnitt „Qualitätsziele“ fehlt."
     }
   ]
 }

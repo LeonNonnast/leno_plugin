@@ -2,6 +2,7 @@
   "format": "leno.objects/2",
   "types": [
     "adr",
+    "architecture",
     "changelog",
     "component",
     "concept",
@@ -12,6 +13,7 @@
   ],
   "counts": {
     "adr": 0,
+    "architecture": 0,
     "changelog": 0,
     "component": 10,
     "concept": 6,

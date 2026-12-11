@@ -53,6 +53,18 @@ const Concept = "CONCEPT.md"
 // Manifeste in fester Reihenfolge: Das erste vorhandene bestimmt die Art.
 var manifests = []string{".claude-plugin/plugin.json", "plugin.json", "package.json", "go.mod"}
 
+// IsComponentDir meldet, ob der Ordner dir (relativ zum Repo) eine
+// Komponente ist: Er hat ein CONCEPT.md oder ein Manifest. So erkennt die
+// Architektur, ob eine ARCHITECTURE.md neben einer Komponente liegt.
+func IsComponentDir(root, dir string) bool {
+	for _, f := range append([]string{Concept}, manifests...) {
+		if isFile(filepath.Join(root, filepath.FromSlash(dir), filepath.FromSlash(f))) {
+			return true
+		}
+	}
+	return false
+}
+
 // buildDirs werden nicht durchsucht (Vorschlag, offen: welche Namen zählen).
 var buildDirs = map[string]bool{"dist": true, "build": true, "out": true, "target": true}
 

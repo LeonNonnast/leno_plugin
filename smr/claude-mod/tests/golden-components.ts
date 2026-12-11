@@ -3,6 +3,7 @@ export const COMPONENTS_GOLDEN = {
   "format": "leno.objects/2",
   "types": [
     "adr",
+    "architecture",
     "changelog",
     "component",
     "concept",
@@ -13,6 +14,7 @@ export const COMPONENTS_GOLDEN = {
   ],
   "counts": {
     "adr": 0,
+    "architecture": 0,
     "changelog": 0,
     "component": 10,
     "concept": 6,
