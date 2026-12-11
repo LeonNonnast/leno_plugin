@@ -2,7 +2,7 @@
 id: I-0020
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Interaktive Fragen mit Kontext'
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: done           # planned | in_progress | review | done | cancelled
 feature: F-0018
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
