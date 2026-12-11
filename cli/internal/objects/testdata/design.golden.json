@@ -12,14 +12,14 @@
     "note"
   ],
   "counts": {
-    "adr": 1,
+    "adr": 2,
     "architecture": 3,
     "changelog": 0,
     "component": 1,
     "concept": 2,
-    "discovery": 3,
-    "feature": 1,
-    "intent": 0,
+    "discovery": 4,
+    "feature": 8,
+    "intent": 5,
     "note": 0,
     "findings": 22
   },
@@ -31,6 +31,15 @@
       "path": "docs/adr/ADR-0001-text.md",
       "line": 1,
       "status": "angenommen",
+      "open": []
+    },
+    {
+      "type": "adr",
+      "id": "ADR-0002",
+      "title": "Export als CSV",
+      "path": "docs/adr/ADR-0002-export.md",
+      "line": 1,
+      "status": "vorgeschlagen",
       "open": []
     },
     {
@@ -163,16 +172,21 @@
       "kind": null,
       "uses": [],
       "idea": {
-        "text": "Neue Mitglieder sehen ihre Schritte nicht.",
+        "text": "Neue Mitglieder sehen ihre Schritte nicht. → Schritte sichtbar machen; offen ist noch die Erkundung D-0005.",
         "problem": "Neue Mitglieder sehen ihre Schritte nicht.",
-        "goal": "",
-        "line": 3
+        "goal": "Schritte sichtbar machen; offen ist noch die Erkundung D-0005.",
+        "line": 6
       },
       "sections": [
         {
           "name": "Problem",
           "line": 3,
           "text": "Neue Mitglieder sehen ihre Schritte nicht."
+        },
+        {
+          "name": "Ziel",
+          "line": 6,
+          "text": "Schritte sichtbar machen; offen ist noch die Erkundung D-0005."
         }
       ],
       "message": ""
@@ -250,6 +264,22 @@
       "open": []
     },
     {
+      "type": "discovery",
+      "id": "D-0005",
+      "title": "Schritte",
+      "path": "docs/discovery/D-0005-steps.md",
+      "line": 4,
+      "slug": "steps",
+      "question": "Welche Schritte braucht die erste Woche?",
+      "sections": [
+        {
+          "name": "Frage und Wozu",
+          "line": 6
+        }
+      ],
+      "open": []
+    },
+    {
       "type": "feature",
       "id": "F-0001",
       "title": "Checkliste für den Einstieg",
@@ -289,6 +319,330 @@
       "cases": [],
       "progress": null,
       "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0002",
+      "title": "Profil",
+      "path": "docs/features/F-0002-profile.md",
+      "line": 4,
+      "slug": "profile",
+      "story": "Als Mitglied nutze ich Profil.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [],
+      "cases": [],
+      "progress": null,
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0003",
+      "title": "Suche",
+      "path": "docs/features/F-0003-search.md",
+      "line": 4,
+      "slug": "search",
+      "story": "Als Mitglied nutze ich Suche.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Treffer erscheinen.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": null,
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0004",
+      "title": "Export",
+      "path": "docs/features/F-0004-export.md",
+      "line": 4,
+      "slug": "export",
+      "story": "Als Mitglied nutze ich Export.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Export als Datei.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": null,
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0005",
+      "title": "Chat",
+      "path": "docs/features/F-0005-chat.md",
+      "line": 4,
+      "slug": "chat",
+      "story": "Als Mitglied nutze ich Chat.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Nachrichten erscheinen.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": {
+        "covered": [],
+        "total": 1
+      },
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0006",
+      "title": "Abzeichen",
+      "path": "docs/features/F-0006-badges.md",
+      "line": 4,
+      "slug": "badges",
+      "story": "Als Mitglied nutze ich Abzeichen.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Abzeichen erscheinen.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": {
+        "covered": [
+          "AC-01"
+        ],
+        "total": 1
+      },
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0007",
+      "title": "Erinnerungen",
+      "path": "docs/features/F-0007-reminders.md",
+      "line": 4,
+      "slug": "reminders",
+      "story": "Als Mitglied nutze ich Erinnerungen.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Erinnerung per Mail.",
+          "isProposal": false
+        },
+        {
+          "id": "AC-02",
+          "line": 11,
+          "text": "Erinnerung abbestellbar.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": {
+        "covered": [
+          "AC-01"
+        ],
+        "total": 2
+      },
+      "open": []
+    },
+    {
+      "type": "feature",
+      "id": "F-0008",
+      "title": "Anmeldung",
+      "path": "docs/features/F-0008-login.md",
+      "line": 4,
+      "slug": "login",
+      "story": "Als Mitglied nutze ich Anmeldung.",
+      "concept": null,
+      "sections": [
+        {
+          "name": "Verhalten und Nutzen",
+          "line": 6
+        },
+        {
+          "name": "Akzeptanzkriterien",
+          "line": 9
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AC-01",
+          "line": 10,
+          "text": "Anmeldung mit Mail.",
+          "isProposal": false
+        }
+      ],
+      "cases": [],
+      "progress": {
+        "covered": [
+          "AC-01"
+        ],
+        "total": 1
+      },
+      "open": []
+    },
+    {
+      "type": "intent",
+      "id": "I-0001",
+      "title": "chat",
+      "path": "docs/intents/I-0001-chat.md",
+      "line": 1,
+      "status": "in_progress",
+      "kind": "feature",
+      "feature": "F-0005",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Chat",
+          "status": "open",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "type": "intent",
+      "id": "I-0002",
+      "title": "badges",
+      "path": "docs/intents/I-0002-badges.md",
+      "line": 1,
+      "status": "review",
+      "kind": "feature",
+      "feature": "F-0006",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Abzeichen",
+          "status": "done",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "type": "intent",
+      "id": "I-0003",
+      "title": "reminders",
+      "path": "docs/intents/I-0003-reminders.md",
+      "line": 1,
+      "status": "done",
+      "kind": "feature",
+      "feature": "F-0007",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Erinnerung",
+          "status": "done",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "type": "intent",
+      "id": "I-0004",
+      "title": "login",
+      "path": "docs/intents/I-0004-login.md",
+      "line": 1,
+      "status": "done",
+      "kind": "feature",
+      "feature": "F-0008",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Anmeldung",
+          "status": "done",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "type": "intent",
+      "id": "I-0005",
+      "title": "login-again",
+      "path": "docs/intents/I-0005-login-again.md",
+      "line": 1,
+      "status": "cancelled",
+      "kind": "feature",
+      "feature": "F-0008",
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "Verworfen",
+          "status": "cancelled",
+          "line": 8
+        }
+      ]
     }
   ],
   "relations": [
@@ -304,6 +658,11 @@
     },
     {
       "kind": "references",
+      "from": "concept:app",
+      "to": "discovery:D-0005"
+    },
+    {
+      "kind": "references",
       "from": "discovery:D-0001",
       "to": "concept:."
     },
@@ -316,6 +675,51 @@
       "kind": "references",
       "from": "feature:F-0001",
       "to": "discovery:D-0002"
+    },
+    {
+      "kind": "implements",
+      "from": "intent:I-0001",
+      "to": "feature:F-0005"
+    },
+    {
+      "kind": "covers",
+      "from": "intent:I-0001#T1",
+      "to": "feature:F-0005#AC-01"
+    },
+    {
+      "kind": "implements",
+      "from": "intent:I-0002",
+      "to": "feature:F-0006"
+    },
+    {
+      "kind": "covers",
+      "from": "intent:I-0002#T1",
+      "to": "feature:F-0006#AC-01"
+    },
+    {
+      "kind": "implements",
+      "from": "intent:I-0003",
+      "to": "feature:F-0007"
+    },
+    {
+      "kind": "covers",
+      "from": "intent:I-0003#T1",
+      "to": "feature:F-0007#AC-01"
+    },
+    {
+      "kind": "implements",
+      "from": "intent:I-0004",
+      "to": "feature:F-0008"
+    },
+    {
+      "kind": "covers",
+      "from": "intent:I-0004#T1",
+      "to": "feature:F-0008#AC-01"
+    },
+    {
+      "kind": "implements",
+      "from": "intent:I-0005",
+      "to": "feature:F-0008"
     }
   ],
   "findings": [
@@ -398,12 +802,6 @@
       "message": "Abschnitt „Vision“ fehlt."
     },
     {
-      "path": "app/CONCEPT.md",
-      "line": null,
-      "kind": "hint",
-      "message": "Abschnitt „Ziel“ fehlt."
-    },
-    {
       "path": "docs/discovery/D-0001-onboarding.md",
       "line": 15,
       "kind": "hint",
@@ -438,6 +836,12 @@
       "line": 14,
       "kind": "hint",
       "message": "Erkundung D-0099 gibt es nicht."
+    },
+    {
+      "path": "docs/features/F-0002-profile.md",
+      "line": 9,
+      "kind": "hint",
+      "message": "Abschnitt „Akzeptanzkriterien“ ist leer."
     },
     {
       "path": "stray/ARCHITECTURE.md",

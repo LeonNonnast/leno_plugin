@@ -1,0 +1,107 @@
+{
+  "format": "leno.phase/1",
+  "query": null,
+  "found": true,
+  "message": "",
+  "items": [
+    {
+      "type": "discovery",
+      "id": "D-0001",
+      "title": "Einstieg neuer Mitglieder",
+      "path": "docs/discovery/D-0001-onboarding.md",
+      "line": 4,
+      "phase": "ideate",
+      "reason": "Darauf beruht F-0001; F-0001: Weder ein ADR noch ein Intent nennt das Feature."
+    },
+    {
+      "type": "discovery",
+      "id": "D-0002",
+      "title": "Preise",
+      "path": "docs/discovery/D-0002-pricing.md",
+      "line": 4,
+      "phase": "ideate",
+      "reason": "Darauf beruht F-0001; F-0001: Weder ein ADR noch ein Intent nennt das Feature."
+    },
+    {
+      "type": "discovery",
+      "id": "D-0004",
+      "title": "Falsche Kennung",
+      "path": "docs/discovery/D-0003-mismatch.md",
+      "line": 4,
+      "phase": "discover",
+      "reason": "Kein Konzept und kein Feature nennt die Erkundung."
+    },
+    {
+      "type": "discovery",
+      "id": "D-0005",
+      "title": "Schritte",
+      "path": "docs/discovery/D-0005-steps.md",
+      "line": 4,
+      "phase": "define",
+      "reason": "Konzept app/CONCEPT.md nennt die Erkundung, aber noch kein Feature."
+    },
+    {
+      "type": "feature",
+      "id": "F-0001",
+      "title": "Checkliste für den Einstieg",
+      "path": "docs/features/F-0001-onboarding.md",
+      "line": 4,
+      "phase": "ideate",
+      "reason": "Weder ein ADR noch ein Intent nennt das Feature."
+    },
+    {
+      "type": "feature",
+      "id": "F-0002",
+      "title": "Profil",
+      "path": "docs/features/F-0002-profile.md",
+      "line": 4,
+      "phase": "define",
+      "reason": "Das Feature hat keine Akzeptanzkriterien."
+    },
+    {
+      "type": "feature",
+      "id": "F-0003",
+      "title": "Suche",
+      "path": "docs/features/F-0003-search.md",
+      "line": 4,
+      "phase": "ideate",
+      "reason": "Weder ein ADR noch ein Intent nennt das Feature."
+    },
+    {
+      "type": "feature",
+      "id": "F-0004",
+      "title": "Export",
+      "path": "docs/features/F-0004-export.md",
+      "line": 4,
+      "phase": "prototype",
+      "reason": "ADR-0002 nennt das Feature, aber noch kein Intent setzt es um."
+    },
+    {
+      "type": "feature",
+      "id": "F-0005",
+      "title": "Chat",
+      "path": "docs/features/F-0005-chat.md",
+      "line": 4,
+      "phase": "prototype",
+      "reason": "Offener Intent: I-0001 (in Arbeit)."
+    },
+    {
+      "type": "feature",
+      "id": "F-0006",
+      "title": "Abzeichen",
+      "path": "docs/features/F-0006-badges.md",
+      "line": 4,
+      "phase": "test",
+      "reason": "Intent in Prüfung: I-0002."
+    },
+    {
+      "type": "feature",
+      "id": "F-0007",
+      "title": "Erinnerungen",
+      "path": "docs/features/F-0007-reminders.md",
+      "line": 4,
+      "phase": "test",
+      "reason": "Kein Task deckt AC-02 ab."
+    }
+  ]
+}

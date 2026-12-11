@@ -1,6 +1,6 @@
 # Vertrag leno.objects/2
 
-Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur die Ausgabe von `leno objects --json` oder, für die Startseite, von `leno overview --json` ([unten](#vertrag-lenooverview1)). Was erkannt, ausgelesen und geprüft wird, beschreibt das Feature [Objektmodell und Befehle der CLI](../../docs/features/F-0007-object-model.md); hier steht nur die Form der Ausgabe. Golden-Tests halten sie für feste Beispiel-Repos fest: [testdata](../../cli/internal/objects/testdata/) in der CLI. Die geänderten Dateien für den Reiter „Dateien“ liefert `leno files --json` nach dem eigenen Vertrag [leno.files/1](files.md), den Reiter „Changelog“ `leno changelog --json` nach [leno.changelog/1](#vertrag-lenochangelog1); die Abläufe des Reiters „Abläufe“ `leno workflows --json`, `leno workflow render --json` und `leno skills --json` nach [leno.workflows/1, leno.workflow-render/1 und leno.skills/1](workflows.md). Die Details einer Entscheidung, eines Intents oder eines Features liefert `leno show <kennung> --json` ([unten](#vertrag-lenoshow1)).
+Mod und VS-Code-Ansicht zeigen dieselben Objekte. Sie lesen keine Markdown-Dateien selbst, sondern nur die Ausgabe von `leno objects --json` oder, für die Startseite, von `leno overview --json` ([unten](#vertrag-lenooverview1)). Was erkannt, ausgelesen und geprüft wird, beschreibt das Feature [Objektmodell und Befehle der CLI](../../docs/features/F-0007-object-model.md); hier steht nur die Form der Ausgabe. Golden-Tests halten sie für feste Beispiel-Repos fest: [testdata](../../cli/internal/objects/testdata/) in der CLI. Die geänderten Dateien für den Reiter „Dateien“ liefert `leno files --json` nach dem eigenen Vertrag [leno.files/1](files.md), den Reiter „Changelog“ `leno changelog --json` nach [leno.changelog/1](#vertrag-lenochangelog1); die Abläufe des Reiters „Abläufe“ `leno workflows --json`, `leno workflow render --json` und `leno skills --json` nach [leno.workflows/1, leno.workflow-render/1 und leno.skills/1](workflows.md). Die Details einer Entscheidung, eines Intents oder eines Features liefert `leno show <kennung> --json` ([unten](#vertrag-lenoshow1)). Die Phase eines Vorhabens nach Design Thinking liefert `leno phase [kennung] --json` ([unten](#vertrag-lenophase1)).
 
 Gleiche Dateien ergeben Zeichen für Zeichen dieselbe Ausgabe, auf jedem Rechner: Pfade relativ zum Repo mit `/`, keine Zeitstempel, feste Reihenfolge (Objekte nach Typ und Pfad, Beziehungen nach `from`, `kind`, `to`, Meldungen nach Datei, Zeile und Text).
 
@@ -214,3 +214,19 @@ Der Reiter „Eingang“ ruft `leno note next --json`, solange er offen ist ([in
 | `next` | nächster Schritt oder `null`, wenn nichts ansteht; Felder wie `next` in [leno.adr-accept/1](#vertrag-lenoadr-accept1), bei `branch` heißt der Branch `docs/<kennung>-inbox`, bei mehreren Einträgen `docs/<erste>-<letzte>-inbox` |
 
 Dieselbe Regel und derselbe Code wie nach dem Annehmen: Auf der Basis oder ohne aktiven Intent nennt `instruction` nur die Eingangsdateien und die Zeile `Leno-Exempt: all – Eingangseintrag <kennung> erfasst, nur die Eingangsdatei, gehört zu keinem Intent` (bei mehreren: `Eingangseinträge <kennungen> erfasst, nur die Eingangsdateien, gehören zu keinem Intent`). `leno note add` nennt denselben Schritt als `→ Weiter:` nach dem Pfad, wenn der Eintrag im aktuellen Repo liegt.
+
+## Vertrag leno.phase/1
+
+`leno phase [kennung] --json` leitet ab, in welcher Phase ein Vorhaben steht ([design-phases](../../docs/features/F-0017-design-phases.md) AC-07), ohne sie zu speichern; die Regeln stehen in [ADR-0008](../../docs/adr/ADR-0008-design-phase-objects.md). Golden-Test: [testdata](../../cli/internal/phase/testdata/) in der CLI, gerechnet auf dem Beispiel-Repo `design` der Objekte. Gleiche Dateien ergeben Zeichen für Zeichen dieselbe Ausgabe; Pfade relativ zum Repo mit `/`. Gibt es die Kennung nicht, ist `found` `false` und der Exit-Code 1; ein falscher Aufruf endet mit 2.
+
+| Feld | Inhalt |
+| --- | --- |
+| `format` | `leno.phase/1`; Regeln wie bei `leno.objects/2` |
+| `query` | die erfragte Kennung, großgeschrieben (`F-0017`, `D-0001`; in einem Repo ohne Feature-Kennungen der Name des Features); `null` ohne Kennung |
+| `found` | `false`, wenn es die Kennung nicht gibt oder sie weder ein Feature noch eine Erkundung nennt; dann ist `items` leer und `message` sagt warum |
+| `message` | Grund bei `found` `false`; ohne Kennung und ohne offene Vorhaben der Hinweis darauf; sonst leer |
+| `items[]` | mit Kennung genau das Vorhaben; ohne Kennung je Erkundung und je Feature, deren Phase nicht `done` ist, eine Zeile, Erkundungen vor Features, je nach Pfad |
+
+Jedes Element von `items` hat `type` (`discovery` oder `feature`), `id`, `title`, `path`, `line` wie in `leno.objects/2`, dazu `phase` (`discover`, `define`, `ideate`, `prototype`, `test` oder `done`) und `reason` (Grund in Alltagssprache, nie leer).
+
+Regeln je Feature, die erste passende gilt: keine Akzeptanzkriterien → `define`; weder ein ADR (Link auf das Feature oder Kennung im Text) noch ein Intent (`feature:`) nennt es → `ideate`; ein Intent ist offen (`planned`, `in_progress`) oder ein ADR nennt es, aber noch kein Intent → `prototype`; ein Intent ist in `review` oder ein Kriterium deckt kein Task ab → `test`; sonst `done`. Abgebrochene Intents und Tasks zählen nicht. Je Erkundung: Nennt sie kein Konzept und kein Feature (`references` in `leno.objects/2`) → `discover`; nennt sie nur ein Konzept → `define`; sonst die früheste Phase der Features, die auf ihr beruhen.

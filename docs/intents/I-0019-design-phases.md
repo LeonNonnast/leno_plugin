@@ -33,7 +33,7 @@ tasks:
     title: leno phase leitet die Phase eines Vorhabens mit Grund aus den Objekten ab
     duties: [test, "docs:leno-guide/skills/leno-cli/SKILL.md"]
     covers: [AC-07]
-    status: open
+    status: done
   - id: T7
     title: Fünf Phasen-Skills leno-discover bis leno-test mit Methoden-Referenzen, Determinismen, Ergebnis, Wiedereinstieg und Übergabe
     duties: ["docs:AGENTS.md", changelog]

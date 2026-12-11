@@ -46,7 +46,7 @@ func design(t *testing.T) *objects.Index {
 func TestReadAndCheck(t *testing.T) {
 	ix := design(t)
 	got := ix.OfType("discovery")
-	if len(got) != 3 || got[0].ID != "D-0001" || got[0].Title != "Einstieg neuer Mitglieder" {
+	if len(got) != 4 || got[0].ID != "D-0001" || got[0].Title != "Einstieg neuer Mitglieder" {
 		t.Fatalf("Erkundungen: %+v", got)
 	}
 	f := got[0].Fields.(discovery.Fields)
