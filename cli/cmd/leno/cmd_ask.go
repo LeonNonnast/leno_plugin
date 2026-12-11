@@ -25,6 +25,9 @@ func init() {
 const (
 	exitAskCancelled = 3 // Abbruch im Browser oder Strg+C
 	exitAskTimeout   = 4 // Zeitgrenze erreicht
+	// exitAskInterrupted: von außen beendet (SIGTERM, SIGHUP), etwa durch
+	// die Zeitgrenze des Werkzeugs, das den Befehl für einen Agenten ausführt.
+	exitAskInterrupted = 5
 )
 
 const askUsage = "ask <datei|-> [--timeout 30m] [--no-open] [--json] | ask --check <datei|-> [--json]"
@@ -33,12 +36,37 @@ const askUsage = "ask <datei|-> [--timeout 30m] [--no-open] [--json] | ask --che
 var (
 	askStdin       io.Reader = os.Stdin
 	askOpenBrowser           = ask.OpenBrowser
-	askNotify                = func(ctx context.Context) (context.Context, context.CancelFunc) {
-		return signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
-	}
+	askNotify                = notifyAsk
 	// askStarted meldet Tests die laufende Sitzung.
 	askStarted = func(*ask.Session) {}
 )
+
+// notifyAsk beendet ctx bei Strg+C (Grund context.Canceled: cancelled) und
+// bei SIGTERM oder SIGHUP (Grund ask.ErrTerminated: interrupted).
+func notifyAsk(parent context.Context) (context.Context, context.CancelFunc) {
+	ctx, cancel := context.WithCancelCause(parent)
+	ch := make(chan os.Signal, 1)
+	for _, sig := range []os.Signal{os.Interrupt, syscall.SIGTERM, syscall.SIGHUP} {
+		if !signal.Ignored(sig) { // z. B. SIGHUP unter nohup bleibt ignoriert
+			signal.Notify(ch, sig)
+		}
+	}
+	go func() {
+		select {
+		case sig := <-ch:
+			if sig == os.Interrupt {
+				cancel(context.Canceled)
+			} else {
+				cancel(ask.ErrTerminated)
+			}
+		case <-ctx.Done():
+		}
+	}()
+	return ctx, func() {
+		signal.Stop(ch)
+		cancel(context.Canceled)
+	}
+}
 
 type askCheckOut struct {
 	Format    string        `json:"format"`
@@ -129,6 +157,10 @@ func runAsk(_ string, args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 
+	// Signale vor dem Server abfangen, damit kein Strg+C oder SIGTERM
+	// zwischen Start und Warten verloren geht.
+	ctx, stop := askNotify(context.Background())
+	defer stop()
 	s, err := ask.Start(form)
 	if err != nil {
 		fmt.Fprintf(stderr, "leno ask: %v – der Fragebogen lässt sich hier nicht im Browser zeigen; frag im Chat per Auswahl, höchstens vier Fragen je Runde.\n", err)
@@ -142,8 +174,6 @@ func runAsk(_ string, args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stderr, "Browser ließ sich nicht öffnen (%v); bitte die Adresse oben selbst öffnen.\n", err)
 		}
 	}
-	ctx, stop := askNotify(context.Background())
-	defer stop()
 	r := s.Wait(ctx, timeout)
 	_, _ = stdout.Write(r.Output)
 	switch r.Status {
@@ -152,6 +182,9 @@ func runAsk(_ string, args []string, stdout, stderr io.Writer) int {
 	case ask.StatusTimeout:
 		fmt.Fprintf(stderr, "Zeitgrenze von %s erreicht; keine Antworten.\n", timeout)
 		return exitAskTimeout
+	case ask.StatusInterrupted:
+		fmt.Fprintln(stderr, "Beendet durch Signal – Antworten nicht erhalten; leno ask im Hintergrund oder mit einer Zeitgrenze unter der des Werkzeugs (--timeout) starten.")
+		return exitAskInterrupted
 	default:
 		fmt.Fprintln(stderr, "Abgebrochen; keine Antworten.")
 		return exitAskCancelled

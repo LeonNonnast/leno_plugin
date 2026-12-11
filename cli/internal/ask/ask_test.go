@@ -216,6 +216,7 @@ func TestNewKey(t *testing.T) {
 
 func TestOpeners(t *testing.T) {
 	have := func(string) bool { return true }
+	no := func(string) bool { return false }
 	url := "http://127.0.0.1:1/k/"
 	names := func(os []opener) (n []string) {
 		for _, o := range os {
@@ -223,25 +224,30 @@ func TestOpeners(t *testing.T) {
 		}
 		return
 	}
-	if got := strings.Join(names(openers(url, "linux", "", true, have)), " "); got != "wslview cmd.exe explorer.exe" {
+	if got := strings.Join(names(openers(url, "linux", "", true, have, no)), " "); got != "wslview cmd.exe explorer.exe" {
 		t.Errorf("wsl: %s", got)
 	}
-	if got := strings.Join(names(openers(url, "linux", "", true, func(string) bool { return false })), " "); got != "cmd.exe explorer.exe" {
+	if got := strings.Join(names(openers(url, "linux", "", true, no, no)), " "); got != "cmd.exe explorer.exe" {
 		t.Errorf("wsl ohne wslview: %s", got)
 	}
-	if got := strings.Join(names(openers(url, "linux", "", false, have)), " "); got != "xdg-open" {
+	if got := strings.Join(names(openers(url, "linux", "", false, have, no)), " "); got != "xdg-open" {
 		t.Errorf("linux: %s", got)
 	}
-	if got := strings.Join(names(openers(url, "darwin", "", false, have)), " "); got != "open" {
+	if got := strings.Join(names(openers(url, "darwin", "", false, have, no)), " "); got != "open" {
 		t.Errorf("darwin: %s", got)
 	}
-	o := openers(url, "windows", "", false, have)
+	o := openers(url, "windows", "", false, have, no)
 	if o[0].name != "rundll32" || o[0].args[1] != url {
 		t.Errorf("windows: %+v", o)
 	}
-	o = openers(url, "linux", "firefox --new-tab %s"+string(os.PathListSeparator)+"lynx", false, have)
+	o = openers(url, "linux", "firefox --new-tab %s"+string(os.PathListSeparator)+"lynx", false, have, no)
 	if o[0].name != "firefox" || strings.Join(o[0].args, " ") != "--new-tab "+url || o[1].name != "lynx" || o[1].args[0] != url || o[2].name != "xdg-open" {
 		t.Errorf("BROWSER: %+v", o)
+	}
+	spaced := "/opt/My Browser/browser"
+	o = openers(url, "linux", spaced, false, have, func(p string) bool { return p == spaced })
+	if o[0].name != spaced || len(o[0].args) != 1 || o[0].args[0] != url {
+		t.Errorf("BROWSER mit Leerzeichen: %+v", o)
 	}
 }
 
@@ -406,5 +412,112 @@ func TestServerHost(t *testing.T) {
 	resp.Body.Close()
 	if resp.StatusCode != 403 {
 		t.Errorf("fremder Host: %d", resp.StatusCode)
+	}
+}
+
+func TestAnswersStrict(t *testing.T) {
+	f, findings := Parse(example(t))
+	if findings != nil {
+		t.Fatal(findings)
+	}
+	// full baut gültige Antworten auf example.json; change ersetzt oder entfernt (nil) Einträge.
+	full := func(change map[string]any) string {
+		a := map[string]any{
+			"adr_0009":       map[string]any{"value": "accept", "label": "falsch", "note": ""},
+			"codex_fallback": map[string]any{"value": true, "label": "Ja"},
+			"timeout":        map[string]any{"value": "30m", "label": "30 Minuten", "note": ""},
+			"kinds_first":    map[string]any{"value": nil},
+			"wizard_rating":  map[string]any{"value": nil, "note": ""},
+			"remarks":        map[string]any{"value": nil},
+		}
+		for k, v := range change {
+			if v == nil {
+				delete(a, k)
+			} else {
+				a[k] = v
+			}
+		}
+		b, _ := json.Marshal(map[string]any{"schema": AnswersSchema, "title": "x", "status": "submitted", "answers": a})
+		return string(b)
+	}
+	ok := []struct {
+		name   string
+		body   string
+		wants  []string
+		absent []string
+	}{
+		{"gültig, Beschriftung aus dem Fragebogen", full(nil), []string{`"label": "Annehmen"`, `"kinds_first": {
+      "value": null
+    }`}, []string{"falsch", "adr_0009_change"}},
+		{"bedingte Frage gezeigt", full(map[string]any{
+			"adr_0009":        map[string]any{"value": "revise", "note": ""},
+			"adr_0009_change": map[string]any{"value": "mehr Beispiele"},
+		}), []string{`"adr_0009_change": {
+      "value": "mehr Beispiele"
+    }`}, nil},
+		{"confirm false zeigt Folgefrage", full(map[string]any{
+			"codex_fallback":         map[string]any{"value": false},
+			"codex_fallback_instead": map[string]any{"value": "fragen"},
+		}), []string{`"label": "Nein"`, `"codex_fallback_instead"`}, nil},
+		{"multi nur andere", full(map[string]any{"kinds_first": map[string]any{"value": []any{}, "label": []any{}, "other": " Tabellen "}}),
+			[]string{`"value": [],`, `"other": "Tabellen"`}, nil},
+		{"Skala mit und ohne Beschriftung", full(map[string]any{"wizard_rating": map[string]any{"value": 3, "note": "gut"}}),
+			[]string{`"label": "geht so"`, `"note": "gut"`}, nil},
+		{"Skala ohne Beschriftung", full(map[string]any{"wizard_rating": map[string]any{"value": 2, "note": ""}}),
+			[]string{`"label": "2"`}, nil},
+		{"andere Antwort", full(map[string]any{"adr_0009": map[string]any{"value": nil, "label": "Andere Antwort", "other": "so", "note": ""}}),
+			[]string{`"label": "Andere Antwort"`, `"other": "so"`}, nil},
+	}
+	for _, c := range ok {
+		out, err := f.Answers([]byte(c.body))
+		if err != nil {
+			t.Errorf("%s: %v", c.name, err)
+			continue
+		}
+		for _, w := range c.wants {
+			if !strings.Contains(string(out), w) {
+				t.Errorf("%s: %q fehlt in\n%s", c.name, w, out)
+			}
+		}
+		for _, w := range c.absent {
+			if strings.Contains(string(out), w) {
+				t.Errorf("%s: %q unerwartet in\n%s", c.name, w, out)
+			}
+		}
+	}
+	bad := []struct {
+		name, body, want string
+	}{
+		{"Pflichtfrage leer", full(map[string]any{"adr_0009": map[string]any{"value": nil, "note": ""}}), "adr_0009: Pflichtfrage ohne Antwort"},
+		{"gezeigte Frage fehlt", full(map[string]any{"remarks": nil}), "answers.remarks fehlt"},
+		{"bedingte Pflichtfrage fehlt", full(map[string]any{"adr_0009": map[string]any{"value": "revise", "note": ""}}), "answers.adr_0009_change fehlt"},
+		{"unsichtbare bedingte Frage", full(map[string]any{"adr_0009_change": map[string]any{"value": "x"}}), "adr_0009_change: Frage wird nach den übrigen Antworten nicht gezeigt"},
+		{"fremdes Feld oben", strings.Replace(full(nil), `"schema"`, `"extra":1,"schema"`, 1), `unbekanntes Feld "extra"`},
+		{"fremdes Feld in Antwort", full(map[string]any{"remarks": map[string]any{"value": nil, "x": 1}}), `remarks: unbekanntes Feld "x"`},
+		{"note ohne allow_note", full(map[string]any{"remarks": map[string]any{"value": nil, "note": ""}}), "note gibt es nur bei allow_note"},
+		{"other ohne allow_other", full(map[string]any{"timeout": map[string]any{"value": nil, "other": "x", "note": ""}}), "other gibt es nur bei allow_other"},
+		{"value und other", full(map[string]any{"adr_0009": map[string]any{"value": "accept", "other": "x", "note": ""}}), "value und other zugleich"},
+		{"multi doppelt", full(map[string]any{"kinds_first": map[string]any{"value": []any{"single", "single"}}}), `"single" doppelt`},
+		{"multi leer", full(map[string]any{"kinds_first": map[string]any{"value": []any{}, "label": []any{}}}), "value ist leer"},
+		{"multi unbekannt", full(map[string]any{"kinds_first": map[string]any{"value": []any{"zz"}}}), "unbekannte Antwort"},
+		{"text leer", full(map[string]any{"remarks": map[string]any{"value": "  "}}), "value ist leer"},
+		{"Skala außerhalb", full(map[string]any{"wizard_rating": map[string]any{"value": 6, "note": ""}}), "von 1 bis 5"},
+		{"value fehlt", full(map[string]any{"remarks": map[string]any{}}), "value fehlt"},
+		{"status", strings.Replace(full(nil), `"submitted"`, `"cancelled"`, 1), "status muss"},
+	}
+	for _, c := range bad {
+		_, err := f.Answers([]byte(c.body))
+		if err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: err=%v, want %q", c.name, err, c.want)
+		}
+	}
+}
+
+func TestServerInterrupted(t *testing.T) {
+	s, _ := start(t)
+	ctx, cancel := context.WithCancelCause(context.Background())
+	cancel(ErrTerminated)
+	if r := s.Wait(ctx, time.Minute); r.Status != StatusInterrupted || !bytes.Contains(r.Output, []byte(`"status": "interrupted"`)) {
+		t.Errorf("SIGTERM: %q %s", r.Status, r.Output)
 	}
 }

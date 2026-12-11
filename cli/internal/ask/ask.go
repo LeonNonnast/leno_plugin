@@ -30,6 +30,9 @@ const (
 	StatusSubmitted = "submitted"
 	StatusCancelled = "cancelled"
 	StatusTimeout   = "timeout"
+	// StatusInterrupted: leno wurde von außen beendet (SIGTERM, SIGHUP),
+	// etwa durch die Zeitgrenze des Werkzeugs, das den Agenten-Befehl ausführt.
+	StatusInterrupted = "interrupted"
 )
 
 // Kinds sind die Arten von Fragen in ihrer Reihenfolge im Schema.
@@ -59,11 +62,23 @@ func (f Finding) String() string {
 // Question ist das, was der Server von einer Frage braucht, um Antworten
 // zu prüfen.
 type Question struct {
-	ID         string
-	Kind       string
-	Options    []string // Werte bei single und multi
-	AllowOther bool
-	Min, Max   int // nur bei scale
+	ID           string
+	Kind         string
+	Options      []string // Werte bei single und multi
+	OptionLabels []string // Beschriftungen in derselben Reihenfolge
+	AllowOther   bool
+	AllowNote    bool
+	Required     bool
+	Min, Max     int            // nur bei scale
+	ScaleLabels  map[int]string // nur bei scale
+	ShowIf       *Condition
+}
+
+// Condition ist eine Bedingung show_if: Die Frage erscheint, wenn die
+// Antwort auf Question einem der Werte in Equals entspricht.
+type Condition struct {
+	Question string
+	Equals   []any // string, bool oder json.Number
 }
 
 // Form ist ein geprüfter Fragebogen.
@@ -351,8 +366,8 @@ func (c *checker) question(v any, qp string, terms map[string]bool, all map[stri
 	}
 	c.str(qm, qp, "label", true)
 	c.str(qm, qp, "help", false)
-	c.boolean(qm, qp, "required")
-	c.boolean(qm, qp, "allow_note")
+	q.Required = c.boolean(qm, qp, "required")
+	q.AllowNote = c.boolean(qm, qp, "allow_note")
 	q.AllowOther = c.boolean(qm, qp, "allow_other")
 	c.context(qm, qp, terms)
 
@@ -373,13 +388,13 @@ func (c *checker) question(v any, qp string, terms map[string]bool, all map[stri
 		}
 	}
 	if choice {
-		q.Options = c.options(qm, qp, q.AllowOther)
+		q.Options, q.OptionLabels = c.options(qm, qp, q.AllowOther)
 	}
 	if q.Kind == "scale" {
 		c.scale(qm, qp, q)
 	}
 	if sv, ok := qm["show_if"]; ok && sv != nil {
-		c.showIf(sv, join(qp, "show_if"), q.ID, all, earlier)
+		q.ShowIf = c.showIf(sv, join(qp, "show_if"), q.ID, all, earlier)
 	}
 	return q
 }
@@ -427,19 +442,18 @@ func (c *checker) context(qm map[string]any, qp string, terms map[string]bool) {
 	}
 }
 
-func (c *checker) options(qm map[string]any, qp string, allowOther bool) []string {
+func (c *checker) options(qm map[string]any, qp string, allowOther bool) (values, labels []string) {
 	op := join(qp, "options")
 	l, ok := c.list(qm, qp, "options")
 	if !ok {
 		if qm["options"] == nil {
 			c.add(op, "fehlt; single und multi brauchen mindestens zwei Antworten")
 		}
-		return nil
+		return nil, nil
 	}
 	if len(l) < 2 {
 		c.add(op, "braucht mindestens zwei Antworten, hat %d", len(l))
 	}
-	var values []string
 	seen := map[string]bool{}
 	for i, ov := range l {
 		p := index(op, i)
@@ -447,6 +461,7 @@ func (c *checker) options(qm map[string]any, qp string, allowOther bool) []strin
 		if !ok {
 			continue
 		}
+		label, _ := c.str(om, p, "label", true)
 		if v, ok := c.str(om, p, "value", true); ok {
 			switch {
 			case seen[v]:
@@ -457,15 +472,15 @@ func (c *checker) options(qm map[string]any, qp string, allowOther bool) []strin
 				c.add(join(p, "value"), "%q steht bei allow_other für „Andere Antwort“; anderen Wert wählen", v)
 			default:
 				values = append(values, v)
+				labels = append(labels, label)
 			}
 			seen[v] = true
 		}
-		c.str(om, p, "label", true)
 		c.str(om, p, "description", false)
 		c.str(om, p, "consequence", false)
 		c.boolean(om, p, "recommended")
 	}
-	return values
+	return values, labels
 }
 
 func (c *checker) scale(qm map[string]any, qp string, q *Question) {
@@ -501,6 +516,7 @@ func (c *checker) scale(qm map[string]any, qp string, q *Question) {
 		return
 	}
 	lp := join(qp, "labels")
+	q.ScaleLabels = map[int]string{}
 	switch l := lv.(type) {
 	case map[string]any:
 		for k, v := range l {
@@ -508,8 +524,11 @@ func (c *checker) scale(qm map[string]any, qp string, q *Question) {
 			if err != nil || n < q.Min || n > q.Max {
 				c.add(lp, "Schlüssel %q muss eine ganze Zahl von %d bis %d sein", k, q.Min, q.Max)
 			}
-			if _, ok := v.(string); !ok {
+			t, ok := v.(string)
+			if !ok {
 				c.add(join(lp, k), "muss Text sein")
+			} else if err == nil {
+				q.ScaleLabels[n] = t
 			}
 		}
 	case []any:
@@ -517,8 +536,11 @@ func (c *checker) scale(qm map[string]any, qp string, q *Question) {
 			c.add(lp, "hat %d Einträge, die Skala von %d bis %d nur %d", len(l), q.Min, q.Max, n)
 		}
 		for i, v := range l {
-			if _, ok := v.(string); !ok {
+			t, ok := v.(string)
+			if !ok {
 				c.add(index(lp, i), "muss Text sein")
+			} else {
+				q.ScaleLabels[q.Min+i] = t
 			}
 		}
 	default:
@@ -526,47 +548,48 @@ func (c *checker) scale(qm map[string]any, qp string, q *Question) {
 	}
 }
 
-func (c *checker) showIf(v any, sp, self string, all map[string]string, earlier map[string]*Question) {
+func (c *checker) showIf(v any, sp, self string, all map[string]string, earlier map[string]*Question) *Condition {
 	sm, ok := c.object(v, sp)
 	if !ok {
-		return
+		return nil
 	}
 	ref, ok := c.str(sm, sp, "question", true)
 	if !ok {
-		return
+		return nil
 	}
 	qp := join(sp, "question")
 	target, isEarlier := earlier[ref]
 	switch {
 	case ref == self:
 		c.add(qp, "verweist auf die Frage selbst")
-		return
+		return nil
 	case !isEarlier:
 		if where, later := all[ref]; later {
 			c.add(qp, "verweist auf %q (%s); nur frühere Fragen sind erlaubt", ref, where)
 		} else {
 			c.add(qp, "verweist auf die unbekannte Frage %q", ref)
 		}
-		return
+		return nil
 	}
 	ev, ok := sm["equals"]
 	ep := join(sp, "equals")
 	if !ok || ev == nil {
 		c.add(ep, "fehlt")
-		return
+		return nil
 	}
 	l, isList := ev.([]any)
 	if !isList {
 		c.condValue(ev, ep, target)
-		return
+		return &Condition{Question: ref, Equals: []any{ev}}
 	}
 	if len(l) == 0 {
 		c.add(ep, "ist leer")
-		return
+		return nil
 	}
 	for i, w := range l {
 		c.condValue(w, index(ep, i), target)
 	}
+	return &Condition{Question: ref, Equals: l}
 }
 
 // condValue prüft einen Wert aus show_if.equals gegen die Frage, auf die er sich bezieht.

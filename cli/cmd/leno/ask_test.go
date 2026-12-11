@@ -7,13 +7,25 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
+	"syscall"
 	"testing"
+	"time"
 
 	"github.com/LeonNonnast/my-plugins/cli/internal/ask"
 )
 
 const askExample = "../../internal/ask/testdata/example.json"
+
+// askFull beantwortet alle Fragen, die example.json danach zeigt.
+const askFull = `{"schema":"leno.ask.answers/1","title":"x","status":"submitted","answers":{
+ "adr_0009":{"value":"accept","label":"Annehmen","note":""},
+ "codex_fallback":{"value":true,"label":"Ja"},
+ "timeout":{"value":"30m","label":"30 Minuten","note":""},
+ "kinds_first":{"value":null},
+ "wizard_rating":{"value":null,"note":""},
+ "remarks":{"value":null}}}`
 
 func TestAskCheck(t *testing.T) {
 	code, out, errOut := call("ask", "--check", askExample)
@@ -85,7 +97,7 @@ func runAskSession(t *testing.T, args []string, act func(s *ask.Session)) (int, 
 	}
 	done := make(chan res, 1)
 	go func() {
-		c, o, e := call(append([]string{"ask", "--no-open"}, args...)...)
+		c, o, e := call(append([]string{"ask", "--no-open", "--timeout", "20s"}, args...)...)
 		done <- res{c, o, e}
 	}()
 	select {
@@ -117,7 +129,7 @@ func TestAskSubmit(t *testing.T) {
 			t.Fatalf("GET: %v", err)
 		}
 		resp.Body.Close()
-		if c := postAsk(t, s, "answer", `{"schema":"leno.ask.answers/1","status":"submitted","answers":{"adr_0009":{"value":"accept","label":"Annehmen","note":""}}}`); c != 204 {
+		if c := postAsk(t, s, "answer", askFull); c != 204 {
 			t.Errorf("answer: %d", c)
 		}
 	})
@@ -157,5 +169,53 @@ func TestAskCancelTimeoutInterrupt(t *testing.T) {
 	code, out, _ = runAskSession(t, []string{askExample}, func(*ask.Session) { close(interrupt) })
 	if code != exitAskCancelled || !strings.Contains(out, `"status": "cancelled"`) {
 		t.Errorf("Strg+C: code=%d out=%s", code, out)
+	}
+}
+
+func TestAskInterruptedAndSignalOrder(t *testing.T) {
+	oldNotify := askNotify
+	defer func() { askNotify = oldNotify }()
+	var order []string
+	term := make(chan struct{})
+	askNotify = func(ctx context.Context) (context.Context, context.CancelFunc) {
+		order = append(order, "notify")
+		ctx, cancel := context.WithCancelCause(ctx)
+		go func() { <-term; cancel(ask.ErrTerminated) }()
+		return ctx, func() { cancel(context.Canceled) }
+	}
+	code, out, errOut := runAskSession(t, []string{askExample}, func(*ask.Session) {
+		order = append(order, "started")
+		close(term)
+	})
+	if code != exitAskInterrupted || !strings.Contains(out, `"status": "interrupted"`) || !strings.Contains(errOut, "Beendet durch Signal") {
+		t.Errorf("SIGTERM: code=%d out=%s err=%s", code, out, errOut)
+	}
+	if strings.Join(order, ",") != "notify,started" {
+		t.Errorf("Reihenfolge: %v; Signale müssen vor dem Server abgefangen werden", order)
+	}
+}
+
+func TestNotifyAskSignals(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Signale an sich selbst nur unter Unix")
+	}
+	for _, c := range []struct {
+		sig  syscall.Signal
+		want error
+	}{{syscall.SIGTERM, ask.ErrTerminated}, {syscall.SIGINT, context.Canceled}} {
+		ctx, stop := notifyAsk(context.Background())
+		p, _ := os.FindProcess(os.Getpid())
+		if err := p.Signal(c.sig); err != nil {
+			t.Fatal(err)
+		}
+		select {
+		case <-ctx.Done():
+			if got := context.Cause(ctx); got != c.want {
+				t.Errorf("%v: Grund %v, want %v", c.sig, got, c.want)
+			}
+		case <-time.After(5 * time.Second):
+			t.Errorf("%v: nicht abgefangen", c.sig)
+		}
+		stop()
 	}
 }

@@ -570,9 +570,12 @@ dl.terms dd { margin: 2px 0 0; color: var(--muted); }
         else out.value = null;
         break;
       case 'multi':
-        out.value = (a.choices || []).slice();
-        out.label = out.value.map(function (v) { return optLabel(q, v); });
-        if (a.otherOn && str(a.other).trim()) out.other = str(a.other).trim();
+        var choices = (a.choices || []).slice();
+        var otherText = a.otherOn ? str(a.other).trim() : '';
+        if (!choices.length && !otherText) { out.value = null; break; } // übersprungen: wie jede Frage ohne Antwort
+        out.value = choices;
+        out.label = choices.map(function (v) { return optLabel(q, v); });
+        if (otherText) out.other = otherText;
         break;
       case 'line': case 'text':
         out.value = str(a.text).trim() ? str(a.text) : null;
@@ -601,7 +604,7 @@ dl.terms dd { margin: 2px 0 0; color: var(--muted); }
     // Text für die Übersicht
     var e = exportAnswer(q);
     var parts = [];
-    if (q.kind === 'multi') { parts = e.label.slice(); if (e.other) parts.push('Andere: ' + e.other); return parts.join(', '); }
+    if (q.kind === 'multi') { parts = (e.label || []).slice(); if (e.other) parts.push('Andere: ' + e.other); return parts.join(', '); }
     if (q.kind === 'single' && e.other !== undefined) return 'Andere: ' + e.other;
     if (q.kind === 'scale' && e.value !== null) { var l = scaleLabel(q, e.value); return l ? e.value + ' – ' + l : String(e.value); }
     if (e.value === null || e.value === undefined) return '';
@@ -1097,7 +1100,7 @@ dl.terms dd { margin: 2px 0 0; color: var(--muted); }
       else finish('failed', payload, 'Der Server antwortete mit ' + r.status + '.');
     }, function () {
       sending = false;
-      finish('failed', payload, 'leno ask ist nicht mehr erreichbar – vielleicht ist die Zeit abgelaufen oder der Befehl wurde beendet.');
+      finish('failed', payload, 'leno ask ist nicht mehr erreichbar. Vielleicht wurde schon abgesendet – dann gelten die ersten Antworten. Sonst ist die Zeit abgelaufen oder der Befehl wurde beendet.');
     });
   }
   function cancel() {

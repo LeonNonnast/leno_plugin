@@ -263,15 +263,15 @@ Eine Frage hat:
 
 ## Vertrag leno.ask.answers/1
 
-Die Ausgabe von `leno ask <datei>` auf stdout, nachdem der Mensch abgesendet oder abgebrochen hat oder die Zeitgrenze erreicht ist. Die Seite schickt die Antworten in derselben Form an `leno`; `leno` prüft sie gegen den Fragebogen (bekannte Fragen, Wert passend zur Art) und gibt sie eingerückt und in der Reihenfolge des Fragebogens aus, den Titel aus dem Fragebogen.
+Die Ausgabe von `leno ask <datei>` auf stdout, nachdem der Mensch abgesendet oder abgebrochen hat oder die Zeitgrenze erreicht ist. Die Seite schickt die Antworten in derselben Form an `leno`. `leno` prüft sie vollständig gegen den Fragebogen und gibt sie neu aus, eingerückt und in der Reihenfolge des Fragebogens; Titel und `label` nimmt es aus dem Fragebogen. Abgelehnt werden fremde Felder (oben nur `schema`, `title`, `status`, `answers`; je Antwort nur `value`, `label`, `other`, `note`), unbekannte Fragen, Werte, die nicht zur Art passen, doppelte Werte bei `multi`, `note` ohne `allow_note`, `other` ohne `allow_other`, eine gezeigte Frage ohne Eintrag, eine gezeigte Pflichtfrage ohne Antwort und ein Eintrag für eine bedingte Frage, die nach den übrigen Antworten nicht gezeigt wird (`show_if` wertet `leno` selbst aus).
 
 | Feld | Inhalt |
 | --- | --- |
 | `schema` | `leno.ask.answers/1` |
 | `title` | Titel des Fragebogens |
-| `status` | `submitted` (Exit 0), `cancelled` (Abbruch im Browser oder Strg+C, Exit 3) oder `timeout` (Zeitgrenze, Standard 30 Minuten, Exit 4) |
+| `status` | `submitted` (Exit 0), `cancelled` (Abbruch im Browser oder Strg+C, Exit 3), `timeout` (Zeitgrenze, Standard 30 Minuten, Exit 4) oder `interrupted` (von außen beendet mit SIGTERM oder SIGHUP, etwa durch die Zeitgrenze des Werkzeugs, das den Befehl für einen Agenten ausführt; Exit 5) |
 | `answers` | nur bei `submitted`: je gezeigter Frage ihre `id` mit einem Objekt; nicht gezeigte bedingte Fragen fehlen |
 
-Je Art: `single` → `value` und `label` der Antwort, bei „Andere Antwort“ `value` `null`, `label` `Andere Antwort` und der Text in `other`; `multi` → `value` und `label` als Listen, freier Text in `other`; `line`, `text` → `value` als Text; `confirm` → `value` `true` oder `false`, `label` `Ja`/`Nein`; `scale` → `value` als Zahl, `label` aus `labels` oder die Zahl. Eine optionale Frage ohne Antwort steht mit `value` `null` da; `note` gibt es nur bei `allow_note`.
+Je Art: `single` → `value` und `label` der Antwort, bei „Andere Antwort“ `value` `null`, `label` `Andere Antwort` und der Text in `other`; `multi` → `value` und `label` als Listen, freier Text in `other` (nur „Andere Antwort“: `value` und `label` leere Listen); übersprungen `value` `null`, nie eine leere Liste ohne `other`; `line`, `text` → `value` als Text; `confirm` → `value` `true` oder `false`, `label` `Ja`/`Nein`; `scale` → `value` als Zahl, `label` aus `labels` oder die Zahl. Eine optionale Frage ohne Antwort steht mit `value` `null` da; `note` gibt es nur bei `allow_note`.
 
-Der Server dazu hört nur auf `127.0.0.1` mit zufälligem Port; die Seite liegt unter `/<schlüssel>/`, Antworten gehen per POST an `./answer`, ein Abbruch an `./cancel`, beide mit Header `X-Leno-Key`. Falscher Schlüssel im Header: 403, unbekannter Pfad: 404, ungültige Antworten: 400 (es läuft weiter), schon abgesendet oder abgebrochen: 409; das erste Absenden gilt. Danach endet der Server.
+Der Server dazu hört nur auf `127.0.0.1` mit zufälligem Port; die Seite liegt unter `/<schlüssel>/`, Antworten gehen per POST an `./answer`, ein Abbruch an `./cancel`, beide mit Header `X-Leno-Key`. Falscher Schlüssel im Header oder fremder `Host`: 403, unbekannter Pfad: 404, ungültige Antworten: 400 (es läuft weiter), schon abgesendet oder abgebrochen: 409; das erste Absenden gilt. Danach endet der Server.

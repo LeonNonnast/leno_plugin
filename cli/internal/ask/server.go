@@ -79,8 +79,12 @@ func (s *Session) URL() string { return "http://127.0.0.1:" + s.port + "/" + s.k
 // Key ist der einmalige Schlüssel.
 func (s *Session) Key() string { return s.key }
 
+// ErrTerminated ist der Grund (context.Cause), wenn leno von außen beendet
+// wird (SIGTERM, SIGHUP) statt per Strg+C; Wait meldet dann interrupted.
+var ErrTerminated = errors.New("beendet durch Signal")
+
 // Wait wartet auf Absenden oder Abbruch im Browser, auf ctx (Strg+C:
-// cancelled) oder auf die Zeitgrenze (timeout) und fährt den Server danach
+// cancelled, mit Grund ErrTerminated: interrupted) oder auf die Zeitgrenze (timeout) und fährt den Server danach
 // herunter. Eine laufende Antwort an den Browser wird noch zu Ende geschickt.
 func (s *Session) Wait(ctx context.Context, timeout time.Duration) Result {
 	timer := time.NewTimer(timeout)
@@ -88,7 +92,11 @@ func (s *Session) Wait(ctx context.Context, timeout time.Duration) Result {
 	select {
 	case <-s.done:
 	case <-ctx.Done():
-		s.finish(StatusCancelled, nil)
+		status := StatusCancelled
+		if errors.Is(context.Cause(ctx), ErrTerminated) {
+			status = StatusInterrupted
+		}
+		s.finish(status, nil)
 	case <-timer.C:
 		s.finish(StatusTimeout, nil)
 	}

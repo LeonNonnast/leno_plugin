@@ -29,7 +29,7 @@ tasks:
     title: Befunde aus dem Review – Antworten serverseitig vollständig gegen den Vertrag prüfen und neu ausgeben, leere Mehrfachauswahl, Abbruch durch Werkzeug-Zeitgrenze, Hinweise in leno-cli
     duties: [test, "docs:leno-guide/skills/leno-cli/SKILL.md"]
     covers: [AC-03, AC-06, AC-07]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung

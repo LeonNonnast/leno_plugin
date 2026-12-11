@@ -22,7 +22,12 @@ type opener struct {
 // openers liefert die Wege in der Reihenfolge, in der sie versucht werden:
 // BROWSER, unter WSL wslview, cmd.exe, explorer.exe, sonst je System
 // xdg-open, open oder rundll32.
-func openers(url, goos, browserEnv string, wsl bool, have func(string) bool) []opener {
+//
+// BROWSER ist wie üblich eine Liste (Trenner wie in PATH); ein Eintrag ist
+// ein Befehl mit Argumenten, %s steht für die Adresse, sonst kommt sie ans
+// Ende. Ist ein Eintrag als Ganzes eine Datei, ist er das Programm, auch
+// mit Leerzeichen im Pfad.
+func openers(url, goos, browserEnv string, wsl bool, have, isFile func(string) bool) []opener {
 	var out []opener
 	for _, entry := range strings.Split(browserEnv, string(os.PathListSeparator)) {
 		entry = strings.TrimSpace(entry)
@@ -30,6 +35,10 @@ func openers(url, goos, browserEnv string, wsl bool, have func(string) bool) []o
 			continue
 		}
 		var fields []string
+		if isFile(entry) {
+			out = append(out, opener{name: entry, args: []string{url}})
+			continue
+		}
 		if strings.Contains(entry, "%s") {
 			fields = strings.Fields(strings.ReplaceAll(entry, "%s", url))
 		} else {
@@ -74,7 +83,8 @@ func IsWSL() bool {
 func OpenBrowser(url string) error {
 	have := func(name string) bool { _, err := exec.LookPath(name); return err == nil }
 	var errs []string
-	for _, o := range openers(url, runtime.GOOS, os.Getenv("BROWSER"), IsWSL(), have) {
+	isFile := func(p string) bool { fi, err := os.Stat(p); return err == nil && !fi.IsDir() }
+	for _, o := range openers(url, runtime.GOOS, os.Getenv("BROWSER"), IsWSL(), have, isFile) {
 		err := o.run()
 		if err == nil {
 			return nil

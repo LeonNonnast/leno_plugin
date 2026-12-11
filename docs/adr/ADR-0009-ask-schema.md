@@ -101,7 +101,7 @@ Entschieden sind **A, D und F** (Leon, 2026-12-11, nach Ansicht des Entwurfs; Ze
 }
 ```
 
-Je Art: `single` → `value` und `label`; „Andere Antwort“ → `value: null`, `label: "Andere Antwort"`, Text in `other`. `multi` → `value` und `label` als Listen, freier Text in `other`. `confirm` → `value` true oder false. `scale` → `value` als Zahl, `label` aus `labels` oder die Zahl. `line`, `text` → `value` als Text. Eine optionale Frage ohne Antwort steht mit `value: null` da; `note` gibt es nur bei `allow_note`. In `show_if` steht `"other"` für „Andere Antwort“. Nicht gezeigte bedingte Fragen fehlen. `status` ist `submitted`, `cancelled` oder `timeout`; nur bei `submitted` gibt es Antworten.
+Je Art: `single` → `value` und `label`; „Andere Antwort“ → `value: null`, `label: "Andere Antwort"`, Text in `other`. `multi` → `value` und `label` als Listen, freier Text in `other`. `confirm` → `value` true oder false. `scale` → `value` als Zahl, `label` aus `labels` oder die Zahl. `line`, `text` → `value` als Text. Eine optionale Frage ohne Antwort steht mit `value: null` da; `note` gibt es nur bei `allow_note`. In `show_if` steht `"other"` für „Andere Antwort“. Nicht gezeigte bedingte Fragen fehlen. `status` ist `submitted`, `cancelled`, `timeout` oder `interrupted` (von außen beendet, z. B. durch die Zeitgrenze des Werkzeugs, das den Befehl für den Agenten ausführt; ergänzt nach dem Review in I-0020/T5); nur bei `submitted` gibt es Antworten.
 
 ## Folgen und Neubewertung
 - Neuer Befehl `leno ask` (`cli/cmd/leno/cmd_ask.go`, Logik und Seite unter `cli/internal/ask/`), Verträge in `smr/contract/`, beschrieben in leno-cli.
