@@ -2,6 +2,10 @@
 
 Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt den Intent, aus dem die Änderung stammt; was noch fehlt, zeigt der Reiter „Changelog“ in der Projektübersicht.
 
+## 2026-12-11
+
+- Design-Phasen als Prompts: die Skills `leno-discover`, `leno-define`, `leno-ideate`, `leno-prototype` und `leno-test` rahmen jede Phase nach sieben Prinzipien (im Skill `leno-guide`) und enden mit der Übergabe weiter / zurück / stop; dazu Erkundungen unter `docs/discovery/`, `ARCHITECTURE.md` mit Leitideen und Qualitätszielen, `leno phase` und je Phase ein Ablauf (I-0019).
+
 ## 2026-12-10
 
 - Arbeiten mit Intents: `leno` prüft jeden Commit auf dem Weg Intent → Task → Commit (I-0001).

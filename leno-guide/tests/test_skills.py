@@ -8,7 +8,10 @@ SKILLS = sorted((ROOT / 'skills').glob('*/SKILL.md'))
 COMMON = ROOT / 'skills' / 'leno-guide' / 'scripts' / 'leno_common.py'
 
 # Skills, die bereits in dieses Plugin übernommen sind. Bei jeder Übernahme ergänzen.
-MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli', 'leno-guide'}
+MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli', 'leno-guide',
+            'leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test'}
+# Phasen-Skills nach Design Thinking (Feature design-phases).
+PHASES = ('leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test')
 # Verweise auf Dateien, die erst mit einem noch fehlenden Skill kommen. Nur hier eintragen,
 # was wirklich folgt; jeder andere fehlende Verweis lässt den Test scheitern.
 PENDING_REFS = set()
@@ -115,6 +118,32 @@ class Skills(unittest.TestCase):
         for name in re.findall(r'^\| `(leno-[a-z-]+)` \|', text, re.M):
             with self.subTest(skill=name):
                 self.assertTrue((ROOT / 'skills' / name / 'SKILL.md').is_file())
+
+    def test_phase_skills_follow_frame(self):
+        # Feature design-phases, AC-02 und AC-03: jeder Phasen-Skill nennt je Prinzip die Umsetzung,
+        # ohne den Text der Prinzipien aus leno-guide zu kopieren, dazu Methoden, Determinismen,
+        # Ergebnis und Wiedereinstieg, und endet mit der Übergabe weiter / zurück / stop.
+        guide = (ROOT / 'skills' / 'leno-guide' / 'SKILL.md').read_text(encoding='utf-8')
+        stance = guide.split('\n## Haltung\n', 1)[1].split('\n## ', 1)[0]
+        principles = re.findall(r'^\d+\. \*\*([^*]+):\*\* (.+)$', stance, re.M)
+        self.assertEqual(len(principles), 7)
+        for phase in PHASES:
+            path = ROOT / 'skills' / phase / 'SKILL.md'
+            text = path.read_text(encoding='utf-8')
+            with self.subTest(skill=phase):
+                self.assertIn('../leno-guide/SKILL.md', text)
+                for name, explanation in principles:
+                    self.assertRegex(text, r'(?m)^\| ' + re.escape(name) + r' \| \S')
+                    self.assertNotIn(explanation, text)
+                headings = re.findall(r'^## (.+)$', text, re.M)
+                for heading in ('Einordnen und Wiedereinstieg', 'Rahmen nach den sieben Prinzipien', 'Methoden',
+                                'Determinismen', 'Ergebnis', 'Grenzen', 'Übergabe'):
+                    self.assertIn(heading, headings)
+                self.assertEqual(headings[-1], 'Übergabe')
+                handover = text.split('\n## Übergabe\n', 1)[1]
+                for word in ('weiter', 'zurück', 'stop'):
+                    self.assertIn(f'**{word}', handover.replace('**weiter / abschließen', '**weiter'))
+                self.assertTrue((path.parent / 'references' / 'methods.md').is_file())
 
     def test_guide_tells_agent_to_report_hindrances(self):
         # Feature inbox, AC-05: der Agent hält Behinderungen durch Leno selbst fest

@@ -38,7 +38,7 @@ tasks:
     title: Fünf Phasen-Skills leno-discover bis leno-test mit Methoden-Referenzen, Determinismen, Ergebnis, Wiedereinstieg und Übergabe
     duties: ["docs:AGENTS.md", changelog]
     covers: [AC-01, AC-02, AC-03, AC-04, AC-08]
-    status: open
+    status: done
   - id: T8
     title: Je Phase ein Standard-Ablauf; Ablauf „Idee“ anpassen oder entfernen; eingebettete Kopie neu erzeugen
     duties: [test, "docs:leno-guide/workflows/README.md"]
