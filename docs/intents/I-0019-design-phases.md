@@ -2,18 +2,18 @@
 id: I-0019
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Design-Phasen als Prompts'
-status: planned         # planned | in_progress | review | done | cancelled
+status: in_progress        # planned | in_progress | review | done | cancelled
 feature: F-0017
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
   - id: T1
     title: Planung – Feature F-0017 und Intent I-0019
     duties: ["file:docs/features/F-0017-design-phases.md"]
-    status: in_progress
+    status: done
   - id: T2
     title: Entscheidungen zu den Objekttypen Erkundung und Architektur und zum Befehl leno phase als ADR (Kennungen, Abschnitte, Name des Befehls)
     duties: ["adr:ADR-0008"]
-    status: open
+    status: done
   - id: T3
     title: Die sieben Prinzipien als Haltung im Skill leno-guide, Double Diamond im Vorgehen, Phasen in der Blickwinkel-Tabelle
     duties: ["docs:leno-guide/skills/leno-guide/SKILL.md"]
