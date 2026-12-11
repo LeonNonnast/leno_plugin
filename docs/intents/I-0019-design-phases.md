@@ -18,7 +18,7 @@ tasks:
     title: Die sieben Prinzipien als Haltung im Skill leno-guide, Double Diamond im Vorgehen, Phasen in der Blickwinkel-Tabelle
     duties: ["docs:leno-guide/skills/leno-guide/SKILL.md"]
     covers: [AC-02]
-    status: open
+    status: done
   - id: T4
     title: Objekttyp Erkundung (docs/discovery/) mit Vorlage, Prüfung und leno new discovery
     duties: [test, "docs:leno-guide/skills/leno-cli/SKILL.md"]
