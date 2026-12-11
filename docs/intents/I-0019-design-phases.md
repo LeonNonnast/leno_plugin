@@ -48,6 +48,11 @@ tasks:
     title: Skill add-method für die Arbeit an diesem Repo – neue Methodiken einordnen, nach den sieben Prinzipien rahmen und in der passenden Form ablegen; ADR-0008 an die Regeln von leno phase angleichen
     duties: ["file:.agents/skills/add-method/SKILL.md", "adr:ADR-0008"]
     status: done
+  - id: T10
+    title: Befunde aus dem Review – Vorlagen-Platzhalter zählt nicht als Kriterium, leno phase mit Intent- und ADR-Kennung, abgelehnte ADRs zählen nicht, Hilfetexte, Skill-Angaben und Frontmatter
+    duties: [test, "docs:leno-guide/skills/leno-cli/SKILL.md"]
+    covers: [AC-04, AC-07]
+    status: open
 ---
 
 ## Bezug und Änderung
