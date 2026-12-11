@@ -40,6 +40,9 @@ var (
 	// IDRE ist die Form der Kennung: D- und mindestens vier Ziffern.
 	IDRE   = regexp.MustCompile(`^D-[0-9]{4,}$`)
 	fileRE = regexp.MustCompile(`^(D-[0-9]{4,})-(.+)$`)
+	// nameRE: Dateiname einer Erkundung; andere Dateien im Ordner (z. B.
+	// README.md) sind keine und ergeben keine Meldung, wie bei den Notizen.
+	nameRE = regexp.MustCompile(`^D-[0-9]{4,}-`)
 	// mentionRE findet eine Kennung im Fließtext (nicht in AD-0001 o. Ä.).
 	mentionRE = regexp.MustCompile(`\bD-[0-9]{4,}\b`)
 	codeRE    = regexp.MustCompile("`[^`]*`")
@@ -56,9 +59,9 @@ func init() {
 		Type:  Type,
 		Label: "Erkundungen",
 		Configured: func(c *intent.Config, p string) bool {
-			return c.DiscoveryDir != "" && objects.InDir(p, c.DiscoveryDir, nil)
+			return c.DiscoveryDir != "" && objects.InDir(p, c.DiscoveryDir, nameRE)
 		},
-		Convention: func(p string) bool { return objects.InDir(p, intent.DefaultDiscoveryDir, nil) },
+		Convention: func(p string) bool { return objects.InDir(p, intent.DefaultDiscoveryDir, nameRE) },
 		ConfigKeys: []string{"discovery_dir"},
 		Read:       read,
 		Link:       link,

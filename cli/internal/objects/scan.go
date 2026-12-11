@@ -490,6 +490,10 @@ func configTargets(ctx *Context, readable []*Adapter) []Finding {
 				continue
 			}
 			seen[k] = true
+			if prob := ctx.Config.PathProblems[k]; prob != "" {
+				out = append(out, Finding{Path: "leno.yaml", Line: line, Kind: Error, Message: prob})
+				continue
+			}
 			p := ConfigPath(ctx.Config, k)
 			if _, err := os.Stat(filepath.Join(ctx.Root, filepath.FromSlash(p))); err != nil {
 				kind := Error

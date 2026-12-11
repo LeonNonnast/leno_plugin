@@ -52,7 +52,7 @@ tasks:
     title: Befunde aus dem Review – Vorlagen-Platzhalter zählt nicht als Kriterium, leno phase mit Intent- und ADR-Kennung, abgelehnte ADRs zählen nicht, Hilfetexte, Skill-Angaben und Frontmatter
     duties: [test, "docs:leno-guide/skills/leno-cli/SKILL.md"]
     covers: [AC-04, AC-07]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung

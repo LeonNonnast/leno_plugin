@@ -85,6 +85,11 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 		return "", errors.New("--slug darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten.")
 	}
 
+	for _, k := range []string{spec.DirKey, spec.FileKey} {
+		if prob := ctx.Config.PathProblems[k]; k != "" && prob != "" {
+			return "", errors.New("leno.yaml: " + prob)
+		}
+	}
 	dir := ""
 	if spec.DirKey != "" {
 		dir = ConfigPath(ctx.Config, spec.DirKey)
@@ -108,6 +113,11 @@ func New(ctx *Context, typ string, o NewOptions) (string, error) {
 		}
 		if !InsideRoot(ctx.Root, d) {
 			return "", errors.New("--dir zeigt über einen Link aus dem Repo hinaus.")
+		}
+		if spec.CheckDir != nil {
+			if err := spec.CheckDir(ctx.Root, d); err != nil {
+				return "", err
+			}
 		}
 		dir = d
 	}

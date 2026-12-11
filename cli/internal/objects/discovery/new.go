@@ -16,7 +16,8 @@ import (
 // NextFree liefert die nächste freie Kennung (D-0002): höchste je vergebene
 // Nummer + 1, wie beim Feature (feature-ids, AC-11): Dateien und id: im Kopf
 // im Ordner und alle Dateinamen, die es je in discovery_dir gab, auf allen
-// Branches. Ohne Git ein Fehler; dann zählt nur der Ordner.
+// Branches. Ohne Git oder wenn git log scheitert, liefert es einen Fehler;
+// objects.New zählt dann nur die Dateien im Ordner.
 func NextFree(root string, cfg *intent.Config) (string, error) {
 	max := highest(root, cfg.DiscoveryDir)
 	g := gitx.Repo{Dir: root}

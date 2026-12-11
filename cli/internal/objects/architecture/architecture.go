@@ -60,8 +60,18 @@ func init() {
 		Convention: func(p string) bool { return path.Base(p) == FileName },
 		ConfigKeys: []string{"architecture"},
 		Read:       read,
-		New:        &objects.NewSpec{Template: template, FileKey: "architecture"},
+		New:        &objects.NewSpec{Template: template, FileKey: "architecture", CheckDir: checkDir},
 	})
+}
+
+// checkDir: Eine ARCHITECTURE.md außerhalb des Stamms gehört neben das
+// CONCEPT.md oder Manifest einer Komponente; sonst fände leno sie zwar,
+// meldete sie aber.
+func checkDir(root, dir string) error {
+	if dir == "." || component.IsComponentDir(root, dir) {
+		return nil
+	}
+	return fmt.Errorf("--dir %s ist keine Komponente: Der Ordner hat weder ein CONCEPT.md noch ein Manifest. Erst das Konzept anlegen (leno new concept --dir %s), dann die Architektur.", dir, dir)
 }
 
 // Section ist ein Abschnitt mit Fundstelle und Text (wie beim Konzept: ohne

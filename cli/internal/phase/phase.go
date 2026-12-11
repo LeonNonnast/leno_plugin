@@ -17,6 +17,7 @@ import (
 	lenointent "github.com/LeonNonnast/my-plugins/cli/internal/intent"
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
 	"github.com/LeonNonnast/my-plugins/cli/internal/objects/discovery"
+	"github.com/LeonNonnast/my-plugins/cli/internal/objects/feature"
 	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
 )
 
@@ -45,9 +46,10 @@ func rank(p string) int {
 	return len(Order)
 }
 
-// Item ist die Phase eines Vorhabens: eines Features oder einer Erkundung.
+// Item ist die Phase eines Vorhabens: eines Features, einer Erkundung oder
+// eines Intents ohne Feature.
 type Item struct {
-	Type   string `json:"type"` // feature oder discovery
+	Type   string `json:"type"` // feature, discovery oder intent
 	ID     string `json:"id"`
 	Title  string `json:"title"`
 	Path   string `json:"path"`
@@ -70,7 +72,12 @@ type Result struct {
 var (
 	featureRE   = regexp.MustCompile(`^[Ff]-[0-9]{4,}$`)
 	discoveryRE = regexp.MustCompile(`^[Dd]-[0-9]{4,}$`)
-	codeRE      = regexp.MustCompile("`[^`]*`")
+	intentRE    = regexp.MustCompile(`^[Ii]-[0-9]{4,}$`)
+	adrRE       = regexp.MustCompile(`^[Aa][Dd][Rr]-[0-9]+$`)
+	// placeholderRE: Text eines Kriteriums, der nur ein Platzhalter der
+	// Vorlage ist (AC-01: [Beobachtbares Ergebnis …]).
+	placeholderRE = regexp.MustCompile(`^\[[^\]]*\]$`)
+	codeRE        = regexp.MustCompile("`[^`]*`")
 )
 
 // Read scannt das Repo unter root. Ohne Kennung (id leer) liefert es je
@@ -106,12 +113,26 @@ func Of(ix *objects.Index, id string) Result {
 	case discoveryRE.MatchString(q):
 		q = strings.ToUpper(q)
 		o = ix.Get(discovery.Type, q)
+	case intentRE.MatchString(q):
+		q = strings.ToUpper(q)
+		r.Query = &q
+		if o = ix.Get("intent", q); o == nil {
+			break
+		}
+		return ofIntent(ix, o, r)
+	case adrRE.MatchString(q):
+		q = strings.ToUpper(q)
+		r.Query = &q
+		if o = ix.Get("adr", q); o == nil {
+			break
+		}
+		return ofADR(ix, o, r)
 	default:
 		// Repo ohne Feature-Kennungen: Name des Features.
 		o = ix.Get("feature", q)
 		if o == nil {
 			r.Query, r.Found = &q, false
-			r.Message = fmt.Sprintf("„%s“ ist keine Kennung eines Features (F-0001) oder einer Erkundung (D-0001).", q)
+			r.Message = fmt.Sprintf("„%s“ ist keine Kennung eines Features (F-0001), einer Erkundung (D-0001), eines Intents (I-0001) oder eines ADRs (ADR-0001).", q)
 			return r
 		}
 	}
@@ -122,6 +143,62 @@ func Of(ix *objects.Index, id string) Result {
 		return r
 	}
 	r.Items = append(r.Items, of(ix, o))
+	return r
+}
+
+// ofIntent: Setzt der Intent ein Feature um (feature: im Kopf), gilt die
+// Phase dieses Features; ohne Feature folgt sie aus dem Status des Intents
+// allein: offen → prototype, review → test, done oder abgebrochen → done.
+func ofIntent(ix *objects.Index, o *objects.Object, r Result) Result {
+	var feats []string
+	for _, rel := range ix.Relations {
+		if rel.Kind != objects.Implements || rel.From != o.Key() {
+			continue
+		}
+		typ, id, _ := strings.Cut(rel.To, ":")
+		if f := ix.Get(typ, id); f != nil && f.Type == "feature" {
+			r.Items = append(r.Items, of(ix, f))
+			feats = append(feats, f.ID)
+		}
+	}
+	if len(feats) > 0 {
+		r.Message = fmt.Sprintf("%s setzt %s um; es gilt die Phase des Features.", o.ID, strings.Join(feats, ", "))
+		return r
+	}
+	it := Item{Type: o.Type, ID: o.ID, Title: o.Title, Path: o.Path, Line: o.Line}
+	switch o.Status {
+	case "done":
+		it.Phase, it.Reason = Done, "Intent ohne Feature, erledigt."
+	case "cancelled":
+		it.Phase, it.Reason = Done, "Intent ohne Feature, abgebrochen."
+	case "review":
+		it.Phase, it.Reason = Test, "Intent ohne Feature, in Prüfung."
+	default:
+		it.Phase, it.Reason = Prototype, fmt.Sprintf("Intent ohne Feature, %s.", lenointent.StatusWord(o.Status))
+	}
+	r.Items = append(r.Items, it)
+	return r
+}
+
+// ofADR: die Phasen der Features, die das ADR nennt (wie Regel 2 und 3,
+// auch wenn das ADR abgelehnt oder ersetzt ist). Nennt es keins, gibt es
+// keine Zeile, nur die Meldung; die Kennung gibt es aber (Found).
+func ofADR(ix *objects.Index, o *objects.Object, r Result) Result {
+	var feats []string
+	for _, f := range ix.OfType("feature") {
+		for _, a := range mentions(ix, f) {
+			if a == o.ID {
+				r.Items = append(r.Items, of(ix, f))
+				feats = append(feats, f.ID)
+				break
+			}
+		}
+	}
+	if len(feats) == 0 {
+		r.Message = fmt.Sprintf("%s nennt kein Feature; die Phase ergibt sich nur aus Features.", o.ID)
+		return r
+	}
+	r.Message = fmt.Sprintf("%s nennt %s; es gilt die Phase der Features.", o.ID, strings.Join(feats, ", "))
 	return r
 }
 
@@ -178,11 +255,9 @@ func conceptNames(cs []*objects.Object) string {
 // ofFeature wendet die Regeln aus ADR-0008 der Reihe nach an; die erste
 // passende gilt.
 func ofFeature(ix *objects.Index, o *objects.Object) (string, string) {
-	criteria := []string{}
-	if c, ok := o.Fields.(objects.CriteriaHolder); ok {
-		criteria = c.CriterionIDs()
-	}
-	// 1. Ohne Akzeptanzkriterien ist das Problem nicht festgelegt.
+	criteria := realCriteria(o)
+	// 1. Ohne Akzeptanzkriterien ist das Problem nicht festgelegt; ein
+	// Platzhalter der Vorlage ist noch kein Kriterium.
 	if len(criteria) == 0 {
 		return Define, "Das Feature hat keine Akzeptanzkriterien."
 	}
@@ -229,10 +304,53 @@ func ofFeature(ix *objects.Index, o *objects.Object) (string, string) {
 	return Done, "Alle Intents sind erledigt, jedes Kriterium deckt ein Task ab."
 }
 
-// decisions liefert die ADRs, die das Feature nennen: per Link (references)
+// realCriteria liefert die Kennungen der Akzeptanzkriterien ohne die, deren
+// Text nur ein Platzhalter der Vorlage ist. Nur für die Phase: Prüfungen und
+// Fortschritt zählen weiter jedes Kriterium.
+func realCriteria(o *objects.Object) []string {
+	if f, ok := o.Fields.(feature.Fields); ok {
+		out := []string{}
+		for _, c := range f.Criteria {
+			if !placeholderRE.MatchString(strings.TrimSpace(c.Text)) {
+				out = append(out, c.ID)
+			}
+		}
+		return out
+	}
+	if c, ok := o.Fields.(objects.CriteriaHolder); ok {
+		return c.CriterionIDs()
+	}
+	return []string{}
+}
+
+// decisions liefert die ADRs, die das Feature nennen und weder abgelehnt
+// noch ersetzt sind (Regel 2 und 3).
+func decisions(ix *objects.Index, o *objects.Object) []string {
+	var out []string
+	for _, id := range mentions(ix, o) {
+		if a := ix.Get("adr", id); a != nil && dropped(a.Status) {
+			continue
+		}
+		out = append(out, id)
+	}
+	return out
+}
+
+// dropped meldet, ob ein ADR abgelehnt oder ersetzt ist.
+func dropped(status string) bool {
+	s := strings.ToLower(strings.TrimSpace(status))
+	for _, p := range []string{"abgelehnt", "ersetzt", "rejected", "superseded"} {
+		if strings.HasPrefix(s, p) {
+			return true
+		}
+	}
+	return false
+}
+
+// mentions liefert die ADRs, die das Feature nennen: per Link (references)
 // oder mit der Kennung im Text (nicht in Backticks, Code-Blöcken oder
 // Kommentaren).
-func decisions(ix *objects.Index, o *objects.Object) []string {
+func mentions(ix *objects.Index, o *objects.Object) []string {
 	seen := map[string]bool{}
 	for _, r := range ix.Relations {
 		if r.Kind == objects.References && r.To == o.Key() && strings.HasPrefix(r.From, "adr:") {

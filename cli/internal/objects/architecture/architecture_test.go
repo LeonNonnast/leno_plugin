@@ -138,6 +138,14 @@ func TestNew(t *testing.T) {
 	if _, err := objects.New(ctx, "architecture", objects.NewOptions{}); err == nil || !strings.Contains(err.Error(), "gibt es schon") {
 		t.Errorf("überschrieben? %v", err)
 	}
+	// Ein Ordner ohne CONCEPT.md oder Manifest ist keine Komponente.
+	os.MkdirAll(filepath.Join(root, "loose"), 0o755)
+	if _, err := objects.New(ctx, "architecture", objects.NewOptions{Dir: "loose", Title: "Lose"}); err == nil || !strings.Contains(err.Error(), "keine Komponente") {
+		t.Errorf("Ordner ohne Komponente angenommen: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "loose", "ARCHITECTURE.md")); err == nil {
+		t.Error("Datei trotz Fehler angelegt")
+	}
 	// Neben dem Konzept einer Komponente.
 	os.MkdirAll(filepath.Join(root, "app"), 0o755)
 	os.WriteFile(filepath.Join(root, "app", "go.mod"), []byte("module app\n"), 0o644)

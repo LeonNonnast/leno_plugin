@@ -5,6 +5,7 @@ package discovery_test
 // testdata/design.golden.json fest.
 
 import (
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -116,6 +117,52 @@ func TestConfiguredDir(t *testing.T) {
 	}
 	if len(ix.Findings) != 0 {
 		t.Errorf("Meldungen: %v", ix.Findings)
+	}
+}
+
+// Ein ungültiges discovery_dir bzw. architecture macht nicht die ganze
+// leno.yaml ungültig: Meldung mit Zeile, die übrigen Pfade gelten weiter,
+// leno new lehnt nur diese Typen ab.
+func TestInvalidPathsStayLocal(t *testing.T) {
+	root := t.TempDir()
+	os.WriteFile(filepath.Join(root, "leno.yaml"), []byte("intents_dir: work\ndiscovery_dir: /abs\narchitecture: ../ARCH.md\n"), 0o644)
+	ctx, findings := objects.Open(root)
+	if len(findings) != 0 || ctx.Config.IntentsDir != "work" {
+		t.Fatalf("Konfiguration ungültig: %v %+v", findings, ctx.Config)
+	}
+	var got []string
+	for _, f := range objects.Scan(root).Findings {
+		if f.Path == "leno.yaml" && f.Kind == objects.Error {
+			got = append(got, fmt.Sprintf("%d %s", f.Line, f.Message))
+		}
+	}
+	if len(got) != 2 || !strings.HasPrefix(got[0], "2 discovery_dir „/abs“ ist ungültig") || !strings.HasPrefix(got[1], "3 architecture „../ARCH.md“ ist ungültig") {
+		t.Errorf("Meldungen: %v", got)
+	}
+	for _, typ := range []string{"discovery", "architecture"} {
+		if _, err := objects.New(ctx, typ, objects.NewOptions{Title: "X"}); err == nil || !strings.Contains(err.Error(), "ist ungültig") {
+			t.Errorf("%s: %v", typ, err)
+		}
+	}
+	if _, err := objects.New(ctx, "feature", objects.NewOptions{Title: "X"}); err != nil {
+		t.Errorf("feature: %v", err)
+	}
+}
+
+// Eine Datei ohne D-0001- vorn (z. B. README.md) ist keine Erkundung und
+// ergibt keine Meldung.
+func TestOtherFilesIgnored(t *testing.T) {
+	root := t.TempDir()
+	os.MkdirAll(filepath.Join(root, "docs", "discovery"), 0o755)
+	os.WriteFile(filepath.Join(root, "docs", "discovery", "README.md"), []byte("# Erkundungen\n\nHier liegen Erkundungen.\n"), 0o644)
+	ix := objects.Scan(root)
+	if len(ix.OfType("discovery")) != 0 {
+		t.Errorf("README.md als Erkundung erkannt: %+v", ix.Objects)
+	}
+	for _, f := range ix.Findings {
+		if strings.Contains(f.Path, "README.md") {
+			t.Errorf("Meldung: %v", f)
+		}
 	}
 }
 

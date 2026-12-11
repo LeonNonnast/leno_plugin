@@ -40,8 +40,8 @@ Vorgeschlagen sind **A, C, E, G und I** (Vorschlag, offen; noch nicht von Leon a
 
 Regeln für `leno phase` (Reihenfolge, erste passende gilt), je Feature:
 
-1. Feature ohne Akzeptanzkriterien → **define**.
-2. Kein Intent zum Feature und kein ADR, das das Feature nennt (Link oder Kennung im Text des ADR) → **ideate**.
+1. Feature ohne Akzeptanzkriterien → **define**. Ein Kriterium, dessen Text nur ein Platzhalter der Vorlage ist (`[…]`), zählt nicht; ein frisches Feature aus `leno new feature` steht also in define.
+2. Kein Intent zum Feature und kein ADR, das das Feature nennt (Link oder Kennung im Text des ADR) → **ideate**. Abgelehnte und ersetzte ADRs zählen hier und in Regel 3 nicht.
 3. Ein ADR nennt das Feature, aber es gibt noch keinen Intent → **prototype**.
 4. Ein Intent zum Feature ist offen (planned, in_progress; unbekannter Status gilt als offen) → **prototype**.
 5. Ein Intent ist in review, oder ein Kriterium ist von keinem Task abgedeckt (abgebrochene Tasks und Intents zählen nicht) → **test**.
@@ -49,8 +49,14 @@ Regeln für `leno phase` (Reihenfolge, erste passende gilt), je Feature:
 
 Je Erkundung: Kein Konzept und kein Feature nennt sie → **discover**; nennt sie nur ein Konzept → **define**; sonst die Phase der Features, die sie nennen. Ohne Kennung listet `leno phase` nur Vorhaben, die nicht **done** sind. Die Ausgabe nennt immer den Grund.
 
+Weitere Kennungen, damit die Phasen-Skills `leno phase` mit der Kennung aufrufen können, mit der sie aufgerufen werden:
+
+- **Intent** (`I-0019`): die Phase des Features aus `feature:`. Ohne Feature aus dem Status des Intents allein: offen (planned, in_progress, unbekannt) → **prototype**, review → **test**, done oder abgebrochen → **done**.
+- **ADR** (`ADR-0008`): die Phasen der Features, die das ADR nennt (wie in Regel 2). Nennt es keins, gibt es keine Zeile, nur eine Meldung mit Grund; das ist kein Fehler (Exit 0), denn die Kennung gibt es, nur hat ein ADR allein keine Phase.
+
 ## Folgen und Neubewertung
 - Neue Adapter `discovery` und `architecture` unter `cli/internal/objects/`, Vorlagen eingebettet nach [ADR-0005](ADR-0005-templates-in-cli.md); Pfad `discovery_dir` in `leno.yaml` (Standard `docs/discovery`).
 - `leno phase` in `cli/cmd/leno/cmd_phase.go`; Vertrag der Ausgabe in `smr/contract/`.
 - Darstellung im Mod folgt später; `leno objects` liefert die Typen bereits.
+- „Ergebnis je Kriterium“ (Phase Test) wertet `leno phase` nicht aus: Ein Intent, der alle Kriterien abdeckt und done ist, gilt als **done**; die Test-Phase entfällt dann in der Ableitung, der Abgleich bleibt Aufgabe des Skills `leno-test`.
 - Neu bewerten, wenn die Regeln für `leno phase` in der Nutzung falsch liegen oder Vorhaben ohne Feature (nur Intent) eine Phase brauchen.

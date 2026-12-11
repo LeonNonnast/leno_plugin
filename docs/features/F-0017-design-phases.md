@@ -9,15 +9,7 @@ Als jemand, der mit Agenten ein Vorhaben von der Idee bis zum geprüften Stand b
 ## Umfang und Grenzen
 
 ### Leitfaden: sieben Prinzipien
-Jeder Phasen-Prompt ist nach diesen Prinzipien gebaut. Sie stehen einmal im Abschnitt „Haltung“ des Skills [leno-guide](../../leno-guide/skills/leno-guide/SKILL.md); die Phasen-Skills verweisen darauf und sagen nur, wie sie jedes Prinzip umsetzen.
-
-1. **Purpose before Intelligence:** Erst das Wozu, dann das Können.
-2. **Outcome before Action:** Erst das Ergebnis beschreiben, dann handeln.
-3. **Boundaries before Autonomy:** Erst die Grenzen, dann die Freiheit.
-4. **Understanding before Execution:** Erst verstehen, dann umsetzen (bisherige Haltung).
-5. **Evidence before Trust:** Erst Belege, dann Vertrauen.
-6. **Responsibility before Scale:** Erst klären, wer entscheidet, dann vervielfachen.
-7. **Human Value before Automation:** Erst der Nutzen für Menschen, dann die Automatisierung.
+Jeder Phasen-Prompt ist nach sieben Prinzipien gebaut: Purpose before Intelligence, Outcome before Action, Boundaries before Autonomy, Understanding before Execution, Evidence before Trust, Responsibility before Scale, Human Value before Automation. Was sie bedeuten, steht einmal im Abschnitt „Haltung“ des Skills [leno-guide](../../leno-guide/skills/leno-guide/SKILL.md); die Phasen-Skills verweisen darauf und sagen nur, wie sie jedes Prinzip umsetzen.
 
 Leitbilder: Intention that causes action – die Absicht des Menschen bzw. des Agenten steht vor der Handlung (Intent); Good Design nach Dieter Rams („Weniger, aber besser“) sowie Focus & Simplicity.
 

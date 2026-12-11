@@ -9,7 +9,7 @@ import (
 
 func init() {
 	register(command{name: "phase", order: 42, run: runPhase, help: []string{
-		"leno phase [kennung] [--json]\tPhase eines Vorhabens (F-…, D-…) mit Grund; ohne Kennung alle offenen",
+		"leno phase [kennung] [--json]\tPhase eines Vorhabens (F-…, D-…, I-…, ADR-…) mit Grund; ohne Kennung alle offenen",
 	}})
 }
 
@@ -24,7 +24,7 @@ func runPhase(dir string, args []string, stdout, stderr io.Writer) int {
 		case len(a) > 1 && a[0] == '-':
 			return usageError(stderr, fmt.Sprintf("unbekannte Option %q", a))
 		case id != "":
-			return usageError(stderr, "phase erwartet höchstens eine Kennung, z. B. F-0001 oder D-0001")
+			return usageError(stderr, "phase erwartet höchstens eine Kennung, z. B. F-0001, D-0001, I-0001 oder ADR-0001")
 		default:
 			id = a
 		}

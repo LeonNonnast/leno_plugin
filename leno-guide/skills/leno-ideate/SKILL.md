@@ -1,6 +1,6 @@
 ---
 name: leno-ideate
-description: Leno Guide – Phase Ideate. Öffnet den Lösungsraum zu einem Feature mit Akzeptanzkriterien: mehrere Optionen entwerfen, gegen die Kriterien und gutes Design bewerten und die Entscheidung als ADR vorlegen; Leitideen und Qualitätsziele in ARCHITECTURE.md. Aufruf auch mit Kennung, z. B. „leno-ideate F-0017“ oder „leno-ideate ADR-0008“, um Optionen zu einem Feature zu entwerfen bzw. eine Entscheidung fortzusetzen. Verwenden bei „Ideate“, „Lösungsideen“, „Optionen“, „Varianten“, „Alternativen abwägen“, „Architektur“, „ADR“, „Entscheidung vorbereiten“, „Crazy 8s“, „morphologischer Kasten“, „Entscheidungsmatrix“, „Dieter Rams“, „gutes Design“.
+description: "Leno Guide – Phase Ideate. Öffnet den Lösungsraum zu einem Feature mit Akzeptanzkriterien: mehrere Optionen entwerfen, gegen die Kriterien und gutes Design bewerten und die Entscheidung als ADR vorlegen; Leitideen und Qualitätsziele in ARCHITECTURE.md. Aufruf auch mit Kennung, z. B. „leno-ideate F-0017“ oder „leno-ideate ADR-0008“, um Optionen zu einem Feature zu entwerfen bzw. eine Entscheidung fortzusetzen. Verwenden bei „Ideate“, „Lösungsideen“, „Optionen“, „Varianten“, „Alternativen abwägen“, „Architektur“, „ADR“, „Entscheidung vorbereiten“, „Crazy 8s“, „morphologischer Kasten“, „Entscheidungsmatrix“, „Dieter Rams“, „gutes Design“."
 ---
 
 # Phase Ideate
@@ -46,7 +46,7 @@ Befehle und Aufrufe nur in [leno-cli](../leno-cli/SKILL.md):
 
 ## Grenzen
 
-Ideate ändert nur Planungsdateien (ADR, `ARCHITECTURE.md`, Feature bei offenen Fragen); kein Code. Komponenten und ihre Beziehungen stehen nicht in `ARCHITECTURE.md`.
+Ideate ändert nur Planungsdateien (ADR, `ARCHITECTURE.md`, Feature bei offenen Fragen); kein Code. Komponenten und ihre Beziehungen stehen nicht in `ARCHITECTURE.md`. Ohne aktiven Intent ist nur die `ARCHITECTURE.md` im Stamm (bzw. am Ort aus `architecture:` in `leno.yaml`) frei; die einer Komponente braucht einen Intent, wie das Konzept einer Komponente.
 
 ## Übergabe
 

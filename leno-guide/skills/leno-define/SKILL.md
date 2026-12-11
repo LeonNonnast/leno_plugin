@@ -1,6 +1,6 @@
 ---
 name: leno-define
-description: Leno Guide – Phase Define. Schließt den Problemraum eines Vorhabens: aus Erkundung und Gespräch entstehen Konzept (CONCEPT.md) und ein Feature mit Story, nummerierten Akzeptanzkriterien und Grenzfällen. Aufruf auch mit Kennung, z. B. „leno-define F-0017“ oder „leno-define D-0001“, um ein Feature zu schärfen bzw. aus einer Erkundung abzuleiten. Verwenden bei „Define“, „Problem festlegen“, „Konzept schreiben“, „Feature schneiden“, „Akzeptanzkriterien“, „Working Backwards“, „Pressemitteilung“, „FAQ“, „Fokus“, „Umfang begrenzen“, oder wenn eine Erkundung reif für ein Konzept ist.
+description: "Leno Guide – Phase Define. Schließt den Problemraum eines Vorhabens: aus Erkundung und Gespräch entstehen Konzept (CONCEPT.md) und ein Feature mit Story, nummerierten Akzeptanzkriterien und Grenzfällen. Aufruf auch mit Kennung, z. B. „leno-define F-0017“ oder „leno-define D-0001“, um ein Feature zu schärfen bzw. aus einer Erkundung abzuleiten. Verwenden bei „Define“, „Problem festlegen“, „Konzept schreiben“, „Feature schneiden“, „Akzeptanzkriterien“, „Working Backwards“, „Pressemitteilung“, „FAQ“, „Fokus“, „Umfang begrenzen“, oder wenn eine Erkundung reif für ein Konzept ist."
 ---
 
 # Phase Define

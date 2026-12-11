@@ -36,7 +36,7 @@ Befehle und Aufrufe nur in [leno-cli](../leno-cli/SKILL.md):
 - `leno phase`: in welcher Phase das Vorhaben steht.
 - Objekte lesen: vorhandene Erkundungen, Konzepte und Features finden, statt doppelt anzulegen.
 - Erkundung anlegen: aus der Vorlage, `leno` vergibt die Kennung und legt den Ordner an, falls er fehlt.
-- Angaben prüfen: Schema der Erkundung, Referenzen ohne Quelle, Aussagen ohne Quelle, die keine Annahme sind.
+- Angaben prüfen: Schema der Erkundung, Referenzen ohne Quelle. Beobachtungen prüft `leno` nicht: Der Agent nennt selbst zu jeder die Quelle oder kennzeichnet sie als Annahme.
 - Eingang: Rohideen und Lösungseinfälle festhalten, ohne sie jetzt auszuarbeiten.
 
 ## Ergebnis

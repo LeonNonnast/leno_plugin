@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
 	_ "github.com/LeonNonnast/my-plugins/cli/internal/objects/all"
 	"github.com/LeonNonnast/my-plugins/cli/internal/phase"
 )
@@ -81,8 +82,80 @@ func TestUnknown(t *testing.T) {
 	if r := phase.Read(root, "F-0099"); r.Found || r.Message != "F-0099 gibt es nicht." || len(r.Items) != 0 {
 		t.Errorf("%+v", r)
 	}
-	if r := phase.Read(root, "I-0001"); r.Found || !strings.Contains(r.Message, "keine Kennung eines Features") {
+	if r := phase.Read(root, "X-1"); r.Found || !strings.Contains(r.Message, "keine Kennung eines Features") {
 		t.Errorf("%+v", r)
+	}
+	for _, id := range []string{"I-0099", "ADR-0099"} {
+		if r := phase.Read(root, id); r.Found || r.Message != id+" gibt es nicht." {
+			t.Errorf("%s: %+v", id, r)
+		}
+	}
+}
+
+// Ein frisches Feature aus der Vorlage hat nur den Platzhalter AC-01:
+// [Beobachtbares Ergebnis …]; das ist noch kein Kriterium → define.
+func TestFreshFeatureFromTemplate(t *testing.T) {
+	root := t.TempDir()
+	ctx, _ := objects.Open(root)
+	if _, err := objects.New(ctx, "feature", objects.NewOptions{Title: "Neu"}); err != nil {
+		t.Fatal(err)
+	}
+	r := phase.Read(root, "")
+	if len(r.Items) != 1 || r.Items[0].Phase != phase.Define {
+		t.Errorf("%+v", r)
+	}
+}
+
+// Intent- und ADR-Kennung: Phase der Features, die sie nennen; Intent ohne
+// Feature nach seinem Status; abgelehnte und ersetzte ADRs zählen nicht.
+func TestIntentAndADR(t *testing.T) {
+	root := design(t)
+	r := phase.Read(root, "i-0001")
+	if !r.Found || *r.Query != "I-0001" || len(r.Items) != 1 || r.Items[0].ID != "F-0005" || r.Items[0].Phase != phase.Prototype ||
+		r.Message != "I-0001 setzt F-0005 um; es gilt die Phase des Features." {
+		t.Errorf("I-0001: %+v", r)
+	}
+	r = phase.Read(root, "ADR-0002")
+	if !r.Found || len(r.Items) != 1 || r.Items[0].ID != "F-0004" || r.Items[0].Phase != phase.Prototype {
+		t.Errorf("ADR-0002: %+v", r)
+	}
+	r = phase.Read(root, "adr-0001")
+	if !r.Found || *r.Query != "ADR-0001" || len(r.Items) != 0 || !strings.Contains(r.Message, "nennt kein Feature") {
+		t.Errorf("ADR-0001: %+v", r)
+	}
+
+	dir := filepath.Join(root, "docs", "intents")
+	for id, status := range map[string]string{"I-0010": "planned", "I-0011": "review", "I-0012": "done", "I-0013": "cancelled"} {
+		text := "---\nid: " + id + "\ntype: patch\ntitle: 'x'\nstatus: " + status + "\ntasks:\n  - id: T1\n    title: X\n    status: open\n---\n\n## Bezug und Änderung\nTest.\n"
+		if err := os.WriteFile(filepath.Join(dir, id+"-x.md"), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for id, want := range map[string]string{
+		"I-0010": "prototype Intent ohne Feature, geplant.",
+		"I-0011": "test Intent ohne Feature, in Prüfung.",
+		"I-0012": "done Intent ohne Feature, erledigt.",
+		"I-0013": "done Intent ohne Feature, abgebrochen.",
+	} {
+		r := phase.Read(root, id)
+		if !r.Found || len(r.Items) != 1 || r.Items[0].Type != "intent" {
+			t.Errorf("%s: %+v", id, r)
+			continue
+		}
+		if got := r.Items[0].Phase + " " + r.Items[0].Reason; got != want {
+			t.Errorf("%s: %q, erwartet %q", id, got, want)
+		}
+	}
+
+	// ADR-0002 abgelehnt bzw. ersetzt: F-0004 hat dann weder ADR noch Intent → ideate.
+	adr := filepath.Join(root, "docs", "adr", "ADR-0002-export.md")
+	raw, _ := os.ReadFile(adr)
+	for _, status := range []string{"abgelehnt", "ersetzt durch ADR-0003"} {
+		text := strings.Replace(string(raw), "Entscheidungsstatus: vorgeschlagen", "Entscheidungsstatus: "+status, 1)
+		os.WriteFile(adr, []byte(text), 0o644)
+		if r := phase.Read(root, "F-0004"); r.Items[0].Phase != phase.Ideate {
+			t.Errorf("%s: %+v", status, r.Items[0])
+		}
 	}
 }
 

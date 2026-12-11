@@ -11,7 +11,7 @@ import (
 func init() {
 	register(command{name: "new", order: 42, run: runNew, help: []string{
 		"leno new <typ> --title \"…\"\tObjekt aus der Vorlage anlegen, Pfad ausgeben",
-		"(--slug <name>, --id <ID>, --type <art> für Intents, --dir <ordner> für concept, --set name=wert)",
+		"(--slug <name>, --id <ID>, --type <art> für Intents, --dir <ordner> für concept und architecture, --set name=wert)",
 	}})
 }
 
