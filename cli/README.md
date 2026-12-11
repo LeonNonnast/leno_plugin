@@ -42,6 +42,8 @@ Abläufe für Prompts ([workflow-builder](../docs/features/F-0015-workflow-build
 
 Installation ([installation](../docs/features/F-0004-installation.md)): `leno install`, `leno doctor` und `leno uninstall` liegen in `internal/install/`. Sie rufen nur die Befehle der Clients auf (`claude plugin …`, `codex plugin …`) und lesen deren `--json`-Ausgabe; ein Mod wird mit `component.IsMod` erkannt. Jeder Aufruf hat eine Zeitgrenze (`DefaultTimeout`, `LENO_CLIENT_TIMEOUT`) und eine leere Eingabe; hängt ein Client, liefert er `TimeoutError`, und die Meldung nennt die Befehle von Hand (`manual`). Unter Unix läuft der Client in einer eigenen Prozessgruppe; Zeitgrenze und Strg+C beenden die ganze Gruppe (`procgroup_unix.go`). Die Schreibrechte prüft `leno` vorab nur unter Unix; sonst meldet der Client selbst den Fehler. Tests rufen nie einen echten Client auf: `internal/install` spielt beide in Go nach, `cmd/leno/install_test.go` legt Skripte `claude` und (hängend) `codex` in einen temporären `PATH` und setzt `HOME` auf einen temporären Ordner.
 
+Interaktive Fragen ([interactive-questions](../docs/features/F-0018-interactive-questions.md), [ADR-0009](../docs/adr/ADR-0009-ask-schema.md)): `leno ask` liegt in `internal/ask/`: `ask.go` prüft den Fragebogen (`leno.ask/1`), `render.go` setzt ihn mit dem Schlüssel in die eingebettete Seite `page.html`, `server.go` dient sie auf `127.0.0.1` und nimmt die erste Antwort an (`answers.go`, `leno.ask.answers/1`), `browser.go` öffnet den Browser. Tests öffnen nie einen Browser (`--no-open`, `askOpenBrowser` in `cmd/leno/cmd_ask.go`); Strg+C spielen sie über `askNotify` nach.
+
 ## Prüfen
 
 ```bash

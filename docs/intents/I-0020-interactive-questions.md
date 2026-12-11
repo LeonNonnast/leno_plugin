@@ -19,7 +19,7 @@ tasks:
     title: leno ask und leno ask --check – Prüfung des Schemas, lokaler Server mit Schlüssel, Browser öffnen, Antworten als JSON, Zeitgrenze und Abbruch
     duties: [test, "docs:leno-guide/skills/leno-cli/SKILL.md"]
     covers: [AC-02, AC-03, AC-06, AC-07]
-    status: open
+    status: done
   - id: T4
     title: Regel „wann welche Form“ und Kontextpflicht im Skill leno-guide; Verweis in den Phasen-Skills
     duties: ["docs:leno-guide/skills/leno-guide/SKILL.md", changelog]
