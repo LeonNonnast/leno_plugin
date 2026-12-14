@@ -2,6 +2,10 @@
 
 Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt den Intent, aus dem die Änderung stammt; was noch fehlt, zeigt der Reiter „Changelog“ in der Projektübersicht.
 
+## 2026-12-14
+
+- Neues Plugin `stripe-hub-integration`: Skill, der eigene Apps an den Abrechnungsdienst `stripe-hub` anbindet – Plan und Coupons in Stripe, Checkout, signierter Callback, Zugangsregel, Kundenportal, Registrierung im Hub (I-0024).
+
 ## 2026-12-11
 
 - Interaktive Fragen: Regel im Skill `leno-guide`, wann der Agent im Text, per Auswahl im Chat oder per Wizard im Browser fragt, mit Kontext je Frage; `leno ask` zeigt Fragebögen als Wizard und gibt die Antworten zurück (I-0020).

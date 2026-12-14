@@ -1,0 +1,24 @@
+{
+  "name": "stripe-hub-integration",
+  "version": "0.1.0",
+  "description": "Eigene Apps an den Abrechnungsdienst stripe-hub anbinden: Abo-Plan in Stripe, Checkout mit Coupons, Callback und Freischaltung in der App, Registrierung und Go-Live im Hub.",
+  "author": {
+    "name": "Leon Nonnast"
+  },
+  "license": "MIT",
+  "keywords": ["stripe", "abo", "checkout", "coupon", "billing", "stripe-hub"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Stripe-Hub-Anbindung",
+    "shortDescription": "Neue App an stripe-hub anbinden",
+    "longDescription": "Führt eine neue App durch die Anbindung an stripe-hub: Plan und Coupons in Stripe, Checkout im App-Backend, signierter Callback und lokale Freischaltung, Registrierung im Hub und Go-Live.",
+    "developerName": "Leon Nonnast",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": [
+      "Bind diese App an stripe-hub an.",
+      "Richte einen Abo-Plan mit Coupons über stripe-hub ein.",
+      "Prüf, ob unsere Stripe-Hub-Anbindung dem Contract entspricht."
+    ]
+  }
+}

@@ -4,7 +4,7 @@
     "name": "Leon Nonnast"
   },
   "metadata": {
-    "description": "Plugins von Leon Nonnast: Leno Guide (Haltung und Vorgehen für Agenten) und Projektübersicht (smr), die zeigt, was in einem Repo ansteht."
+    "description": "Plugins von Leon Nonnast: Leno Guide (Haltung und Vorgehen für Agenten), Projektübersicht (smr), die zeigt, was in einem Repo ansteht, und die Anbindung eigener Apps an stripe-hub."
   },
   "plugins": [
     {
@@ -16,6 +16,11 @@
       "name": "project-overview",
       "source": "./smr/claude-mod",
       "description": "Projektübersicht neben dem Chat: Vorhaben, Features, Entscheidungen und laufende Arbeit, mit Klick direkt in den Chat."
+    },
+    {
+      "name": "stripe-hub-integration",
+      "source": "./stripe-hub-integration",
+      "description": "Eigene Apps an den Abrechnungsdienst stripe-hub anbinden: Plan und Coupons in Stripe, Checkout, Callback und Freischaltung, Registrierung im Hub."
     }
   ]
 }
