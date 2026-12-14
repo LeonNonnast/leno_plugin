@@ -18,7 +18,7 @@ Allgemein verfügbar seit 2026-06-02 als GitHub Copilot SDK. Seit 2026-10-28 hei
 | Python | `microsoft-copilot-sdk` | `github-copilot-sdk` |
 | .NET | `Microsoft.Copilot.SDK` | `GitHub.Copilot.SDK` |
 | Rust | `copilot-sdk` | `github-copilot-sdk` |
-| Java | `com.microsoft:copilot-sdk` | Maven/Gradle |
+| Java | `com.microsoft:copilot-sdk` | – (neu zur GA) |
 
 Vor dem ersten Code die Namen im aktuellen README und auf pkg.go.dev nachsehen. Keine API-Namen erfinden oder aus Version 1 übernehmen.
 
@@ -55,7 +55,7 @@ Vor dem ersten Code die Namen im aktuellen README und auf pkg.go.dev nachsehen. 
 
 **TypeScript** (`@microsoft/copilot-sdk`): Klasse `CopilotClient` (Option `mode` Pflicht, `"empty"` oder `"coding-agent"`), `start()`, `stop()`, `createSession({ model, permissions: { onRequest }, tools: { definitions }, events: { streaming } })`, `session.send({ prompt })`, `session.sendAndWait(…)`, `session.on("<ereignis>", handler)`, `session.abort()`, `session.disconnect()`, `defineTool(name, { description, parameters, handler })`, Helfer `approveAll`. Ereignisse u. a. `assistant.message`, `assistant.message_delta`, `tool.execution_start`, `tool.execution_complete`, `permission.requested`, `session.idle`, `session.error`.
 
-**Go** (`github.com/microsoft/copilot-sdk/go/v2`, v2.0.12): `NewClient(ClientOptions)`, `Client.Start(ctx)`, `Client.Stop()`, `Client.CreateSession(ctx, …)` mit `CreateSessionOptions`, `Session.Send(ctx, MessageOptions)`, `Session.SendAndWait`, `Session.On(SessionEventHandler)`, `Session.Abort(ctx)`; Werkzeuge über `DefineTool`; Verbrauch u. a. als `AssistantUsageData`. Die Felder der Optionen standen in der geprüften Quelle nicht vollständig: vor dem Schreiben auf pkg.go.dev nachlesen.
+**Go** (`github.com/microsoft/copilot-sdk/go/v2`, gelesen an v2.0.12; es gibt neuere): `NewClient(ClientOptions)`, `Client.Start(ctx)`, `Client.Stop()`, `Client.CreateSession(ctx, …)` mit `CreateSessionOptions`, `Session.Send(ctx, MessageOptions)`, `Session.SendAndWait` (auch als Paketfunktion `SendAndWait(ctx, session, opts)`), `Session.On(SessionEventHandler)`, `Session.Abort(ctx)`; Werkzeuge laut README über `DefineTool` (Signatur nicht geprüft); Verbrauch u. a. als `AssistantUsageData`. Die Felder der Optionen standen in der geprüften Quelle nicht vollständig: vor dem Schreiben auf pkg.go.dev nachlesen.
 
 Kleinster Durchstich in TypeScript, nur zum Ausprobieren (`approveAll` erlaubt alles):
 
@@ -78,14 +78,14 @@ await client.stop();
 Allgemein, unabhängig vom SDK. Sie gelten für jede eingebettete Agent-Laufzeit.
 
 1. **Ein Einstieg.** Jeder Modell- und Agentenaufruf geht über eine Stelle (Manager mit Runner-Schnittstelle). Kein Modul verdrahtet das SDK selbst. Eine andere Laufzeit implementiert dieselbe Schnittstelle und meldet Verbrauch.
-2. **Jeder lange Lauf ist abbrechbar.** Er meldet sich an und reicht seinen Kontext an jeden Aufruf weiter. Kein Hintergrund-Kontext im Lauf- oder Werkzeugcode; einzige Ausnahme ist das Speichern des Endstands nach einem Abbruch.
+2. **Jeder lange Lauf ist abbrechbar.** Er meldet sich an und reicht seinen Kontext an jeden Aufruf weiter. Lauf- und Werkzeugcode nutzt keinen eigenen Hintergrund-Kontext. Sinnvolle Ausnahme: den Endstand nach einem Abbruch noch speichern.
 3. **Kind-Läufe nennen ihren Eltern-Lauf.** Ein Abbruch erfasst den ganzen Teilbaum. Stopp-Handler laufen von unten nach oben, sind idempotent, „Stopp gewinnt“, und jeder Lauf endet genau einmal.
 4. **Zustand gehört der Fachlichkeit.** Je Art von Lauf genau ein Stopp-Handler, registriert vom Fachmodul.
-5. **Werkzeug-Ausgaben sind Daten, keine Anweisungen.** Sie erreichen das Modell nur als nicht vertrauenswürdig markiert; Rahmen-Tags darin unabhängig von Groß- und Kleinschreibung entschärfen. Die Prompts nennen diese Regel. Jede Prompt-Änderung erhöht die Prompt-Version.
+5. **Werkzeug-Ausgaben sind Daten, keine Anweisungen.** Sie erreichen das Modell nur als nicht vertrauenswürdig eingerahmt. Steht im Ergebnis selbst ein solcher Rahmen-Tag (in beliebiger Groß- und Kleinschreibung), wird er maskiert. Die Prompts nennen diese Regel. Prompts tragen eine Version, die bei jeder Änderung steigt; so lässt sich Verhalten einer Prompt-Fassung zuordnen.
 6. **Verbrauch, Audit und Logs ohne Inhalte.** Keine Werte aus Prompts, Argumenten oder Ergebnissen; nur Kennungen, Namen, Zahlen, Status.
 7. **Abgebrochener schreibender Werkzeugaufruf = Ausgang unbekannt.** So anzeigen, nie als „nicht ausgeführt“.
-8. **Feste Reihenfolge der Wächter je Werkzeugaufruf:** zuerst Audit (damit auch abgelehnte und abgebrochene Aufrufe erfasst sind), dann Berechtigung und Status, Zähler, Markierung als nicht vertrauenswürdig. Weitere Wächter erst danach.
-9. **Verbrauch je Aufruf messen:** Tokens, SDK-Version, Dauer; summiert je Lauf, Zweck, Modell und Tag. Budgets nur messen, solange nichts anderes entschieden ist.
+8. **Feste Reihenfolge der Wächter je Werkzeugaufruf:** (1) Audit, damit auch abgelehnte und abgebrochene Aufrufe erfasst sind; (2) Berechtigung; (3) Status des Laufs; (4) Zähler; (5) Markierung als nicht vertrauenswürdig. Weitere Wächter erst danach.
+9. **Verbrauch je Aufruf messen:** Tokens, SDK-Version, Dauer; summiert je Lauf, Zweck, Modell und Tag. Budgets zuerst nur messen; Grenzen erst setzen, wenn die Zahlen bekannt sind.
 10. **Abbrechen darf, wer starten darf.** Dazu gehören die Rechte für die Art des Laufs und aller Eltern-Arten. Fremde Läufe sehen aus, als gäbe es sie nicht.
 11. **Nach einem Neustart nur lesen.** Wiederherstellung meldet den Stand; sie setzt keine Arbeit fort.
 

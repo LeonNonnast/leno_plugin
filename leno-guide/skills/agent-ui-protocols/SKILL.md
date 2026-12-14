@@ -18,20 +18,20 @@ description: Technischer Skill – AG-UI und A2UI in einer Anwendung mit Agenten
 
 Ereignisbasiertes Protokoll zwischen Agent-Backend und Oberfläche, Spezifikation 1.0. Jedes Ereignis hat `type` (Großbuchstaben mit Unterstrich, z. B. `"RUN_STARTED"`), optional `timestamp`, `rawEvent`.
 
-- **Lauf:** `RUN_STARTED` (`threadId`, `runId`, `parentRunId?`), `RUN_FINISHED` (`result?`, `outcome?`), `RUN_ERROR` (`message`, `code?`), `STEP_STARTED`/`STEP_FINISHED` (`stepName`).
+- **Lauf:** `RUN_STARTED` (`threadId`, `runId`, `parentRunId?`), `RUN_FINISHED` (`threadId`, `runId`, `result?`, `outcome?`, `usage?`), `RUN_ERROR` (`message`, `code?`, `usage?`), `STEP_STARTED`/`STEP_FINISHED` (`stepName`).
 - **Text:** `TEXT_MESSAGE_START` (`messageId`, `role`), `TEXT_MESSAGE_CONTENT` (`messageId`, `delta`), `TEXT_MESSAGE_END`; Kurzform `TEXT_MESSAGE_CHUNK`.
-- **Werkzeuge:** `TOOL_CALL_START` (`toolCallId`, `toolCallName`), `TOOL_CALL_ARGS` (`delta`), `TOOL_CALL_END`, `TOOL_CALL_RESULT` (`messageId`, `toolCallId`, `content`).
+- **Werkzeuge:** `TOOL_CALL_START` (`toolCallId`, `toolCallName`), `TOOL_CALL_ARGS` (`delta`), `TOOL_CALL_END`, `TOOL_CALL_RESULT` (`messageId`, `toolCallId`, `content`); Kurzform `TOOL_CALL_CHUNK`.
 - **Zustand:** `STATE_SNAPSHOT` (`snapshot`, ersetzt den Zustand ganz), `STATE_DELTA` (`delta` = JSON-Patch-Operationen nach RFC 6902, der Reihe nach anwenden; passt etwas nicht, neuen Snapshot holen), `MESSAGES_SNAPSHOT`.
-- **Fortschritt:** `ACTIVITY_SNAPSHOT`/`ACTIVITY_DELTA` (`messageId`, `activityType`, z. B. Plan oder Suche).
+- **Fortschritt:** `ACTIVITY_SNAPSHOT` (`messageId`, `activityType`, `content`, `replace?`) und `ACTIVITY_DELTA` (`messageId`, `activityType`, `patch` als JSON Patch); `activityType` z. B. Plan oder Suche.
 - **Weiteres:** `REASONING_*` (ersetzt die alten `THINKING_*`), `SUBAGENT_STARTED`/`_FINISHED`/`_ERROR`, `RAW`, `CUSTOM` (`name`, `value`).
 - **Lauf starten:** Die Oberfläche sendet `RunAgentInput` (`threadId`, `runId`, `messages`; optional `state`, `tools`, `context`, `forwardedProps`, `resume`).
 - **Unterbrechung (Human in the Loop):** Der Lauf endet mit `RUN_FINISHED`, `outcome: {"type": "interrupt", "interrupts": [...]}`; jede Unterbrechung hat `id` und `reason`, optional `message`, `toolCallId`, `responseSchema`, `expiresAt`. Die Antwort ist ein neuer Lauf im selben `threadId` mit `resume: [{"interruptId", "status": "resolved" | "cancelled", "payload"?}]`. Weitere Ausgänge: `success`, `cancelled`.
-- **Transport:** Standard HTTP + SSE, dazu HTTP + Protobuf; andere Bindungen erlaubt, wenn sie den Vertrag erfüllen.
+- **Transport:** HTTP + SSE und HTTP + Protobuf; andere Bindungen (z. B. WebSocket) sind erlaubt, wenn sie den Vertrag erfüllen.
 - **SDKs:** offiziell TypeScript, Python, .NET. **Kein offizielles Go-SDK.** In Go die kleine Menge benötigter Ereignisse selbst als Typen schreiben und gegen die TypeScript-Typen bzw. das JSON-Schema der Spezifikation testen (gleiche Feldnamen, gleiche `type`-Werte, Pflichtfelder).
 
 ## A2UI
 
-Oberfläche als Daten, nicht als Code. Spezifikation v1.0 (Stand 2026-06-08). Der Renderer hält einen **Katalog** (JSON Schema der erlaubten Bausteine und Funktionen); der Agent darf nur diese verwenden. Jeder Client zeichnet mit seinen eigenen Bausteinen (Web, Flutter, Lit, Angular, React, SwiftUI, Compose; weitere aus der Community).
+Oberfläche als Daten, nicht als Code. Spezifikation v1.0 (Stand 2026-06-08). Der Renderer hält einen **Katalog** (JSON Schema der erlaubten Bausteine und Funktionen); der Agent darf nur diese verwenden. Jeder Client zeichnet mit seinen eigenen Bausteinen (laut a2ui.org u. a. React, Lit, Angular, Flutter, SwiftUI, Jetpack Compose; weitere aus der Community).
 
 - **Umschlag:** `{"version": "1.0", <genau ein Schlüssel>}`.
 - **Agent → Renderer:** `createSurface`, `updateComponents` (flache Liste mit `id` und Baustein), `updateDataModel` (`path` als JSON Pointer, `value`), `deleteSurface`, `callRendererFunction`, `agentFunctionResponse`.
