@@ -62,6 +62,13 @@ Je Schritt die ein bis zwei Blickwinkel aus der Tabelle heranziehen, die jetzt a
 | `leno-prototype` | Phase Prototype: kleinsten Stand im Intent umsetzen |
 | `leno-test` | Phase Test: Ergebnis gegen die Akzeptanzkriterien prüfen |
 
+Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
+
+| Skill | Wann |
+| --- | --- |
+| `agent-runtime-copilot-sdk` | eine Anwendung soll Agenten selbst starten und steuern (Copilot SDK, Regeln für Läufe) |
+| `agent-ui-protocols` | Agenten-Ereignisse oder -Oberflächen in einer Anwendung zeigen (AG-UI, A2UI) |
+
 ## Fragen stellen
 
 Fragen und Übergaben legen dem Menschen eine Entscheidung vor ([Responsibility before Scale](#haltung)). Diese Regel gilt für jeden Leno-Skill und steht nur hier.
