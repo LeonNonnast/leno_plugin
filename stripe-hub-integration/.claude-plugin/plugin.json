@@ -1,0 +1,10 @@
+{
+  "name": "stripe-hub-integration",
+  "version": "0.1.0",
+  "description": "Eigene Apps an den Abrechnungsdienst stripe-hub anbinden: Abo-Plan in Stripe, Checkout mit Coupons, Callback und Freischaltung in der App, Registrierung und Go-Live im Hub.",
+  "author": {
+    "name": "Leon Nonnast"
+  },
+  "license": "MIT",
+  "keywords": ["stripe", "abo", "checkout", "coupon", "billing", "stripe-hub"]
+}
