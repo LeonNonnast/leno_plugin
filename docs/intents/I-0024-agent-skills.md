@@ -10,12 +10,12 @@ tasks:
     title: Skill agent-runtime-copilot-sdk – wann und wie eine Agent-Laufzeit mit dem Copilot SDK einbetten, Regeln für die Steuerung von Läufen; Test kennt den Skill
     duties: [test]
     covers: []
-    status: open
+    status: done
   - id: T2
     title: Skill agent-ui-protocols – AG-UI und A2UI, Entscheidungstabelle, Zusammenspiel, Sicherheitsgrenzen, schrittweise Einführung
     duties: [test]
     covers: []
-    status: open
+    status: done
   - id: T3
     title: Skills eintragen (Skill leno-guide, README des Plugins, AGENTS.md), Version 0.9.0 in beiden Manifesten, Changelog
     duties: [changelog]

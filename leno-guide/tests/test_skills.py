@@ -10,6 +10,8 @@ COMMON = ROOT / 'skills' / 'leno-guide' / 'scripts' / 'leno_common.py'
 # Skills, die bereits in dieses Plugin übernommen sind. Bei jeder Übernahme ergänzen.
 MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli', 'leno-guide',
             'leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test'}
+# Technische Skills (I-0024): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
+TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols'}
 # Phasen-Skills nach Design Thinking (Feature design-phases).
 PHASES = ('leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test')
 # Verweise auf Dateien, die erst mit einem noch fehlenden Skill kommen. Nur hier eintragen,
@@ -25,7 +27,15 @@ EXTERNAL_LINKS = {
 
 class Skills(unittest.TestCase):
     def test_expected_skills_present(self):
-        self.assertEqual({p.parent.name for p in SKILLS}, MIGRATED)
+        self.assertEqual({p.parent.name for p in SKILLS}, MIGRATED | TECHNICAL)
+
+    def test_technical_skills_name_sources(self):
+        # Technische Skills nennen ihre Quellen mit Prüfdatum, damit exakte Namen nachprüfbar bleiben.
+        for name in sorted(TECHNICAL):
+            with self.subTest(skill=name):
+                text = (ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8')
+                self.assertIn('\n## Quellen\n', text)
+                self.assertRegex(text.split('\n## Quellen\n', 1)[1], r'Geprüft am \d{4}-\d{2}-\d{2}')
 
     def test_frontmatter(self):
         for path in SKILLS:
