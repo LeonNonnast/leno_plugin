@@ -2,6 +2,10 @@
 
 Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt den Intent, aus dem die Änderung stammt; was noch fehlt, zeigt der Reiter „Changelog“ in der Projektübersicht.
 
+## 2026-12-16
+
+- Technischer Skill `claude-connector-listing` im Leno Guide: einen eigenen Remote-MCP-Server als Connector im Claude-Verzeichnis einreichen – Vorlage für das Einreichungsdokument (OAuth, One-Liner, Beschreibung, Kategorien, Links, Icon, drei Beispiel-Prompts, Datenumgang, Compliance), Checkliste der Review-Kriterien und Prüfskript `check_listing.py` (I-0025).
+
 ## 2026-12-14
 
 - Technische Skills im Leno Guide: `agent-runtime-copilot-sdk` (Agent-Laufzeit mit dem Copilot SDK einbetten, Regeln für Läufe) und `agent-ui-protocols` (AG-UI und A2UI: wann was, Sicherheitsgrenzen, schrittweise Einführung) (I-0024).

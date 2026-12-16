@@ -2,7 +2,7 @@
 id: I-0025
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Technischer Skill: Connector im Claude-Verzeichnis einreichen'
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: review          # planned | in_progress | review | done | cancelled
 feature:           # optional: Kennung des Features, das der Intent umsetzt (z. B. F-0003)
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -20,7 +20,7 @@ tasks:
     title: Skill eintragen (Skill leno-guide, README des Plugins, AGENTS.md), Version 0.10.0 in beiden Manifesten, Changelog
     duties: [changelog]
     covers: []
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung

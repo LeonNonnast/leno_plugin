@@ -68,6 +68,7 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | --- | --- |
 | `agent-runtime-copilot-sdk` | eine Anwendung soll Agenten selbst starten und steuern (Copilot SDK, Regeln für Läufe) |
 | `agent-ui-protocols` | Agenten-Ereignisse oder -Oberflächen in einer Anwendung zeigen (AG-UI, A2UI) |
+| `claude-connector-listing` | einen eigenen Remote-MCP-Server als Connector im Claude-Verzeichnis einreichen (Einreichungsdokument, Review-Kriterien, Prüfskript) |
 
 ## Fragen stellen
 
