@@ -49,7 +49,7 @@ Aufbau: `alexa-ai <befehl> [<unterbefehl>] [optionen]`. Bei Unsicherheit zuerst 
 
 - Zugangsdaten (Login with Amazon, OAuth Client Secret) nie im Chat erfragen, ausgeben, in Dateien wie `.env` schreiben oder committen. Die Anmeldung macht die Person im Browser; ein Client Secret setzt sie selbst im eigenen Terminal als Umgebungsvariable, der Agent prüft nur, ob sie gesetzt ist.
 - Name, Texte, Deploy und Submit jeweils vom Menschen bestätigen lassen.
-- Datenschutz- und Nutzungsbedingungen-URL nicht erfinden; fehlen sie, nachfragen.
+- Datenschutz- und Nutzungsbedingungen-URL nicht erfinden; fehlen sie, nachfragen. Die Seiten selbst (beide müssen Aufbewahrung, Löschung und Nutzung der Daten offenlegen) schreibt der Skill [mcp-public-docs](../mcp-public-docs/SKILL.md).
 - Die Alexa+-Doku ist jung und ändert sich. Widerspricht sie diesem Skill, gilt die Doku; den Widerspruch als Erkenntnis festhalten (unten).
 
 ## Erkenntnisse festhalten
