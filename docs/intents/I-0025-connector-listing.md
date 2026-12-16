@@ -15,7 +15,7 @@ tasks:
     title: Skript check_listing.py prüft ein ausgefülltes Einreichungsdokument (Längen, Pflichtfelder, Kategorien, drei Beispiel-Prompts, https, Geheimnisse); Tests mit Vorlage und Beispiel
     duties: [test]
     covers: []
-    status: open
+    status: done
   - id: T3
     title: Skill eintragen (Skill leno-guide, README des Plugins, AGENTS.md), Version 0.10.0 in beiden Manifesten, Changelog
     duties: [changelog]
