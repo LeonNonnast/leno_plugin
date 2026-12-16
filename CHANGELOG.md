@@ -4,6 +4,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 ## 2026-12-16
 
+- Technischer Skill `alexa-plus-mcp` im Leno Guide: einen eigenen Remote-MCP-Server als Add-on an Alexa+ anbinden – Anforderungen an den Server (Streamable HTTP, OAuth mit PKCE S256 ohne DCR, 401 ohne WWW-Authenticate, Latenz), Felder von `addon.json` mit Vorlage, Ablauf mit der Alexa AI CLI und die Prüfskripte `validate_addon.py` und `check_mcp_server.py`; Querverweis mit `claude-connector-listing` (I-0026).
 - Technischer Skill `claude-connector-listing` im Leno Guide: einen eigenen Remote-MCP-Server als Connector im Claude-Verzeichnis einreichen – Vorlage für das Einreichungsdokument (OAuth, One-Liner, Beschreibung, Kategorien, Links, Icon, drei Beispiel-Prompts, Datenumgang, Compliance), Checkliste der Review-Kriterien und Prüfskript `check_listing.py` (I-0025).
 
 ## 2026-12-14
