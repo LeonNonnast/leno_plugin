@@ -2,7 +2,7 @@
 id: I-0028
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Technischer Skill: öffentliche Seiten für MCP-Server (Doku, Datenschutz, Nutzungsbedingungen, Support)'
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: review          # planned | in_progress | review | done | cancelled
 feature:           # optional: Kennung des Features, das der Intent umsetzt (z. B. F-0003)
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -20,7 +20,7 @@ tasks:
     title: Querverweise aus claude-connector-listing und alexa-plus-mcp; Skill eintragen (Skill leno-guide, README des Plugins, AGENTS.md), Version 0.13.0 in beiden Manifesten, Changelog
     duties: [changelog]
     covers: []
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
