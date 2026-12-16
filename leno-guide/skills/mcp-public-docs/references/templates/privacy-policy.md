@@ -5,6 +5,8 @@ Datenarten, Zwecke (Nutzung und Speicherung), Empfänger und Dritte, Aufbewahrun
 KEINE RECHTSBERATUNG: Entwurf aus den Fakten am Server; rechtliche Prüfung (DSGVO, CCPA usw.) durch einen Menschen.
 Alles, was Werkzeuge an personenbezogenen Daten zurückgeben (auch verschachtelte Felder, IDs, Zeitstempel), muss unter "Data we collect" stehen –
 oder besser aus der Antwort entfernt werden (ChatGPT lehnt sonst ab).
+Vorformulierte Sätze (kein Verkauf, keine Werbung, kein KI-Training, keine Gesprächsverläufe, Verträge mit Dienstleistern,
+Löschung bei Trennung) sind Zusagen: nur stehen lassen, was am Server belegt oder vom Menschen bestätigt ist.
 Seitentext englisch, Kommentare deutsch. Platzhalter <…> füllen; Unbekanntes erfragen, nie erfinden.
 Die ##-Überschriften nicht umbenennen – check_public_docs.py sucht sie.
 -->

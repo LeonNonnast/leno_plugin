@@ -98,6 +98,28 @@ class CheckPublicDocs(unittest.TestCase):
         errors = self.errors()
         self.assertEqual(errors, ['Platzhalter nicht ausgefüllt: <Response time>'])
 
+    def test_heading_variants_bom_and_umlauts(self):
+        self.edit('privacy-policy.md', '## Your choices and rights', '## **Your Choices and Rights:** ##')
+        self.edit('privacy-policy.md', '## Contact\n', '## Contact\n\nFragen? Schreiben Sie uns – Größe, Grüße.\n')
+        path = self.folder / 'privacy-policy.md'
+        path.write_text('﻿' + path.read_text(encoding='utf-8'), encoding='utf-8')
+        self.assertEqual(self.errors(), [])
+
+    def test_code_blocks(self):
+        # Überschriften und Zeilen mit # in Codeblöcken zählen nicht; Platzhalter dort nur als Warnung.
+        self.edit('docs-page.md', '## Usage\n', '## Benutzung\n')
+        self.edit('docs-page.md', '## Setup\n', '## Setup\n\n```bash\n# Server prüfen\n## Usage\n'
+                  'curl -H "Authorization: Bearer <token>" https://tidynotes.invalid/mcp\n```\n')
+        self.assertIn('Pflichtabschnitt fehlt: „## Usage“', self.errors('claude'))
+        self.edit('docs-page.md', '## Benutzung\n', '## Usage\n')
+        self.assertEqual(self.errors(), [])
+        paths = {page: self.folder / name for page, (name, _) in check_public_docs.PAGES.items()}
+        warnings = [text for _, _, text in check_public_docs.check(paths, check_public_docs.PLATFORMS).warnings]
+        self.assertIn('Platzhalter im Codeblock: <token> – prüfen, ob Beispiel', warnings)
+        # Kleingeschriebene Wörter außerhalb von Code sind Platzhalter, keine HTML-Tags.
+        self.edit('support-page.md', 'two business days', '<days>')
+        self.assertEqual(self.errors(), ['Platzhalter nicht ausgefüllt: <days>'])
+
     def test_warnings_for_example_domain_and_date(self):
         self.edit('docs-page.md', 'Last updated: 2026-12-16', 'Last updated: soon')
         self.edit('support-page.md', 'support@tidynotes.invalid', 'support@example.com')

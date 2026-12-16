@@ -3,6 +3,7 @@ Vorlage Nutzungsbedingungen für einen Remote-MCP-Server (Skill mcp-public-docs)
 Pflicht für ChatGPT (termsOfServiceURL, Inhalt nicht vorgegeben) und Alexa+ (termsOfUseUrl);
 Alexa+ verlangt, dass auch die Nutzungsbedingungen Aufbewahrung, Löschung und Nutzung der Daten offenlegen – Abschnitt unten.
 KEINE RECHTSBERATUNG: Haftung, Gewährleistung, anwendbares Recht und Verbraucherrecht prüft ein Mensch, bei Bedarf ein Jurist.
+Vorformulierte Sätze sind Zusagen: nur stehen lassen, was am Server belegt oder vom Menschen bestätigt ist.
 Seitentext englisch, Kommentare deutsch. Platzhalter <…> füllen; Unbekanntes erfragen, nie erfinden.
 Die ##-Überschriften nicht umbenennen – check_public_docs.py sucht sie.
 -->

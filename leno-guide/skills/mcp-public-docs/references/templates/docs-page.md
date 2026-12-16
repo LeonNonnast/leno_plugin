@@ -56,7 +56,7 @@ Ask your assistant in plain language, for example:
 
 <!--
 Alle Datenarten, die der Server bei der Nutzung erhebt, verarbeitet oder zurückgibt – dieselben wie in der Datenschutzerklärung.
-Alexa+ verlangt das auch in der Beschreibung im Store. Ausdrücklich sagen, was nicht erhoben wird.
+Ausdrücklich sagen, was nicht erhoben wird – den vorformulierten Satz unten nur stehen lassen, wenn er für den Server stimmt.
 -->
 To provide the service, <Service name> processes:
 

@@ -21,6 +21,11 @@ tasks:
     duties: [changelog]
     covers: []
     status: done
+  - id: T4
+    title: Review – Fakten gegen die Seiten von OpenAI, Anthropic und Amazon (Claude-Inhalte der Datenschutzerklärung als abgeleitet markiert, unbelegte Alexa-Aussage zur Store-Beschreibung korrigiert), Vorgabesätze der Vorlagen als Zusagen gekennzeichnet, Skript robuster (Codeblöcke, Überschriften-Varianten, BOM, kleingeschriebene Platzhalter)
+    duties: [test]
+    covers: []
+    status: done
 ---
 
 ## Bezug und Änderung

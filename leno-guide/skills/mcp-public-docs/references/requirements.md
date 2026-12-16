@@ -4,7 +4,7 @@ Was Claude, ChatGPT und Alexa+ an Doku, Datenschutzerklärung, Nutzungsbedingung
 
 ## Matrix
 
-**P** = Pflicht, **E** = empfohlen (erfüllt die Schnittmenge oder hilft im Review), **–** = nicht verlangt. Die Überschriften sind die `##`-Abschnitte der Vorlagen; `scripts/check_public_docs.py` meldet fehlende Pflichtabschnitte (P) als Fehler, fehlende übrige Abschnitte der Vorlage als Warnung.
+**P** = Pflicht, **P¹** = für Claude abgeleitet (Inhalte nennt Anthropic nur für lokale Connectors, siehe [Claude](#claude); das Skript behandelt sie als Pflicht), **E** = empfohlen (erfüllt die Schnittmenge oder hilft im Review), **–** = nicht verlangt. Die Überschriften sind die `##`-Abschnitte der Vorlagen; `scripts/check_public_docs.py` meldet fehlende Pflichtabschnitte (P, P¹) als Fehler, fehlende übrige Abschnitte der Vorlage als Warnung.
 
 ### Doku-Seite (`docs-page.md`)
 
@@ -26,14 +26,14 @@ Was Claude, ChatGPT und Alexa+ an Doku, Datenschutzerklärung, Nutzungsbedingung
 | --- | --- | --- | --- |
 | Seite insgesamt | P | P | P |
 | `Who we are` | E | E | E |
-| `Data we collect` (Kategorien personenbezogener Daten) | P | P | P |
-| `How we use data` (Zwecke, Nutzung, Speicherung) | P | P | P |
-| `Sharing and recipients` (Dritte, Kategorien von Empfängern) | P | P | E |
-| `Retention and deletion` (Fristen, Löschung) | P | P | P |
+| `Data we collect` (Kategorien personenbezogener Daten) | P¹ | P | P |
+| `How we use data` (Zwecke, Nutzung, Speicherung) | P¹ | P | P |
+| `Sharing and recipients` (Dritte, Kategorien von Empfängern) | P¹ | P | E |
+| `Retention and deletion` (Fristen, Löschung) | P¹ | P | P |
 | `Your choices and rights` (Nutzerkontrollen) | E | P | E |
 | `Children` | E | E | E |
 | `Changes to this policy` | E | E | E |
-| `Contact` | P | E | E |
+| `Contact` | P¹ | E | E |
 
 ### Nutzungsbedingungen (`terms-of-use.md`)
 
@@ -130,7 +130,7 @@ Vollständig in [certification.md](../../alexa-plus-mcp/references/certification
 - `privacyPolicyUrl` und `termsOfUseUrl` in `addon.json` sind Pflicht, gültig, erreichbar, mit passendem Inhalt; jede URL in den Metadaten (auch eine Website) führt auf eine echte Seite.
 - **Beide Seiten** legen Aufbewahrung, Löschung und Nutzung der Daten offen („disclose data retention, deletion, and usage practices“) – deshalb hat auch die Vorlage der Nutzungsbedingungen einen eigenen Abschnitt dazu.
 - Die Datenschutzerklärung nennt Zwecke und Aufbewahrungsfristen; Daten nur so lange wie nötig.
-- Kunden wissen vor der ersten Nutzung, welche Daten erhoben und wie sie genutzt werden; die Beschreibung im Store nennt alle bei der Nutzung erhobenen Datenarten; dazu eine einmalige Abfrage der Berechtigung vor der ersten Nutzung.
+- Kunden wissen vor der ersten Nutzung, welche Daten erhoben und wie sie genutzt werden; dazu eine einmalige Abfrage der Berechtigung vor der ersten Nutzung, die offenlegt, welche Daten an den Dienst gehen. Ob die Beschreibung im Store alle erhobenen Datenarten nennen muss, sagen Policy und Functional Requirements nicht (offen); sie zu nennen schadet nicht, solange die Beschreibung nicht zur Angabe persönlicher Daten auffordert.
 - Keine Daten über die Alexa-Umgebung (etwa Gerätenutzung oder Geräteeinstellungen); keine privaten persönlichen Daten per Sprache erheben oder vorlesen; sensible Daten nur mit ausdrücklicher Einwilligung und klarem Zweck; die Beschreibung fordert nicht zur Angabe persönlicher Daten auf.
 - Nicht an Kinder gerichtet, keine Daten von Kindern.
 - Inhalte in der Sprache des Locale; keine Platzhalter in den Metadaten.

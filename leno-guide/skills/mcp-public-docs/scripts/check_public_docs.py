@@ -12,7 +12,10 @@ per Option. Geprüft wird nach references/requirements.md:
   (`## Überschrift`) fehlt oder ist leer; Platzhalter `<…>` nicht ausgefüllt.
 - Warnung: übriger Abschnitt der Vorlage fehlt; `Last updated:` fehlt; example.com;
   `TODO`. Vorhandene, aber nicht verlangte Seiten werden ebenso geprüft.
-HTML-Kommentare (`<!-- … -->`) zählen nicht als Inhalt.
+HTML-Kommentare (`<!-- … -->`) zählen nicht als Inhalt. In Codeblöcken (``` oder ~~~)
+gelten Zeilen nicht als Überschrift, Platzhalter dort nur als Warnung (etwa `<token>` in
+einem Beispiel). Überschriften werden ohne Groß/Klein, Hervorhebung (`**…**`) und
+abschließenden Doppelpunkt verglichen.
 
 Exit-Code 0: keine Fehler (Warnungen möglich); 1: Fehler; 2: Aufruf falsch oder Ordner fehlt.
 Nur Python-Standardbibliothek, ab Python 3.9.
@@ -62,9 +65,18 @@ REQUIRED = {
 }
 
 COMMENT_RE = re.compile(r'<!--.*?-->', re.S)
-HEADING_RE = re.compile(r'^##\s+(.+?)\s*#*\s*$')
+HEADING_RE = re.compile(r'^ {0,3}##\s+(.+?)(?:\s+#+)?\s*$')
+H1_RE = re.compile(r'^ {0,3}#(\s|$)')
+FENCE_RE = re.compile(r'^ {0,3}(`{3,}|~{3,})')
 PLACEHOLDER_RE = re.compile(r'<([^<>\n]+)>')
-TAG_RE = re.compile(r'^/?[a-z][a-z0-9]*(\s[^<>]*)?/?$')
+TAG_RE = re.compile(r'^/?([a-zA-Z][a-zA-Z0-9]*)(\s[^<>]*)?/?$')
+# HTML-Elemente, die in Markdown-Seiten vorkommen; andere Wörter in <…> gelten als Platzhalter (etwa <token>).
+HTML_TAGS = {
+    'a', 'abbr', 'b', 'blockquote', 'br', 'code', 'dd', 'del', 'details', 'div', 'dl', 'dt', 'em', 'h1', 'h2',
+    'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'img', 'ins', 'kbd', 'li', 'mark', 'ol', 'p', 'picture', 'pre', 'q', 's',
+    'small', 'source', 'span', 'strong', 'sub', 'summary', 'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tr',
+    'u', 'ul', 'video',
+}
 URL_RE = re.compile(r'^[a-zA-Z][a-zA-Z0-9+.-]*:')
 EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
 UPDATED_RE = re.compile(r'(?im)^\s*last updated:\s*\d{4}-\d{2}-\d{2}\b')
@@ -93,37 +105,65 @@ def is_placeholder(inner):
         return False
     if URL_RE.match(inner) or EMAIL_RE.match(inner):
         return False  # Autolink wie <https://…> oder <name@example.org>
-    if TAG_RE.match(inner):
+    tag = TAG_RE.match(inner)
+    if tag and tag.group(1).lower() in HTML_TAGS:
         return False  # HTML-Tag wie <br> oder </details>
     return True
 
 
-def sections(lines):
-    """Überschrift (klein) -> (Zeile, Originaltext, hat Inhalt)."""
+def normalize(title):
+    """Überschrift zum Vergleich: ohne Hervorhebung, Doppelpunkt am Ende, Groß/Klein, doppelte Leerzeichen."""
+    title = re.sub(r'[*_`]', '', title)
+    title = title.strip().rstrip(':').strip()
+    return ' '.join(title.split()).lower()
+
+
+def code_lines(lines):
+    """Zeilennummern (ab 1), die in einem Codeblock liegen, Zaunzeilen eingeschlossen."""
+    inside = set()
+    fence = None
+    for number, line in enumerate(lines, 1):
+        match = FENCE_RE.match(line)
+        if fence is None:
+            if match:
+                fence = match.group(1)
+                inside.add(number)
+            continue
+        inside.add(number)
+        if match and match.group(1)[0] == fence[0] and len(match.group(1)) >= len(fence) \
+                and not line.strip()[len(match.group(1)):].strip():
+            fence = None
+    return inside
+
+
+def sections(lines, code=frozenset()):
+    """Überschrift (normalisiert) -> (Zeile, Originaltext, hat Inhalt)."""
     found = {}
     current = None
     for number, line in enumerate(lines, 1):
-        match = HEADING_RE.match(line)
-        if match:
-            title = match.group(1)
-            current = title.lower()
-            found.setdefault(current, [number, title, False])
-            continue
-        if line.startswith('# '):
-            current = None
-            continue
+        if number not in code:
+            match = HEADING_RE.match(line)
+            if match:
+                title = match.group(1)
+                current = normalize(title)
+                found.setdefault(current, [number, title, False])
+                continue
+            if H1_RE.match(line):
+                current = None
+                continue
         if current is not None and line.strip():
             found[current][2] = True
     return found
 
 
 def check_page(path, page, required, report):
-    raw = path.read_text(encoding='utf-8')
+    raw = path.read_text(encoding='utf-8-sig')
     text = strip_comments(raw)
     lines = text.splitlines()
-    found = sections(lines)
+    code = code_lines(lines)
+    found = sections(lines, code)
     for title in required:
-        entry = found.get(title.lower())
+        entry = found.get(normalize(title))
         if entry is None:
             report.error(path, 0, f'Pflichtabschnitt fehlt: „## {title}“')
         elif not entry[2]:
@@ -131,14 +171,18 @@ def check_page(path, page, required, report):
     for title in PAGES[page][1]:
         if title in required:
             continue
-        entry = found.get(title.lower())
+        entry = found.get(normalize(title))
         if entry is None:
             report.warn(path, 0, f'Abschnitt der Vorlage fehlt: „## {title}“')
         elif not entry[2]:
             report.warn(path, entry[0], f'Abschnitt leer: „## {title}“')
     for number, line in enumerate(lines, 1):
         for match in PLACEHOLDER_RE.finditer(line):
-            if is_placeholder(match.group(1)):
+            if not is_placeholder(match.group(1)):
+                continue
+            if number in code:
+                report.warn(path, number, f'Platzhalter im Codeblock: <{match.group(1)}> – prüfen, ob Beispiel')
+            else:
                 report.error(path, number, f'Platzhalter nicht ausgefüllt: <{match.group(1)}>')
         if re.search(r'(?i)\bexample\.(com|org|net)\b', line):
             report.warn(path, number, 'Beispiel-Domain example.* – echte URL eintragen')

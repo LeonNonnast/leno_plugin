@@ -38,7 +38,7 @@ Vier Seiten als Markdown im Repo des Servers, z. B. unter `docs/public/` (eine b
    - Dritte: Hosting, Identity Provider, Analyse, E-Mail, KI-Dienste, an die der Server Daten weitergibt.
    - Was nicht erhoben wird, ausdrücklich festhalten (etwa keine Daten über die Alexa-Umgebung, keine Gesprächsverläufe).
 2. **Angaben erfragen, die der Code nicht zeigt:** Herausgeber (Firma oder Person), ladungsfähige Anschrift, Kontaktadresse, Support-Kanal und Antwortzeit, Fristen, Rechtsgrundlagen, anwendbares Recht, Gerichtsstand, Altersgrenze. Nie raten; was fehlt, bleibt als Platzhalter `<…>` stehen und kommt auf die Liste offener Punkte.
-3. **Seiten aus den Vorlagen schreiben.** Je Seite die Vorlage kopieren, Platzhalter füllen, die deutschen Kommentare (`<!-- … -->`) als Hinweise lesen und danach entfernen oder stehen lassen (sie sind auf der Seite unsichtbar). Die `##`-Überschriften der Pflichtabschnitte nicht umbenennen – das Skript sucht sie. Abschnitte, die für den Server nicht zutreffen, nicht löschen, sondern mit einem Satz beantworten („We do not share personal data with third parties for their own purposes.“).
+3. **Seiten aus den Vorlagen schreiben.** Je Seite die Vorlage kopieren, Platzhalter füllen, die deutschen Kommentare (`<!-- … -->`) als Hinweise lesen und danach entfernen oder stehen lassen (sie sind auf der Seite unsichtbar). Die `##`-Überschriften der Pflichtabschnitte nicht umbenennen – das Skript sucht sie. Abschnitte, die für den Server nicht zutreffen, nicht löschen, sondern mit einem Satz beantworten („We do not share personal data with third parties for their own purposes.“). Die vorformulierten Sätze der Vorlagen (etwa „We do not sell personal data“, „We do not collect your conversation history“) sind Aussagen über den Server: nur stehen lassen, was belegt ist.
 4. **Gegen die Anforderungen prüfen.** Die Matrix in `references/requirements.md` je Zielplattform durchgehen; dazu das Skript `scripts/check_public_docs.py` aus dem Ordner dieses Skills:
 
    ```bash
@@ -46,7 +46,7 @@ Vier Seiten als Markdown im Repo des Servers, z. B. unter `docs/public/` (eine b
    ```
 
    Es erwartet im Ordner die Dateinamen der Vorlagen (abweichende Namen per `--docs`, `--privacy`, `--terms`, `--support`), meldet fehlende Seiten und Pflichtabschnitte je Plattform (`claude`, `chatgpt`, `alexa`, `all`), leere Abschnitte und offene Platzhalter. Exit-Code 1 bei Fehlern; Warnungen (`example.com`, fehlendes Datum) ansehen.
-5. **Mit den Texten der Einreichung abgleichen.** Beschreibung im Verzeichnis, Doku-Seite und Datenschutzerklärung müssen dasselbe sagen: gleiche Werkzeuge, gleiche Datenarten, gleicher Herausgeber. Alexa+ verlangt zusätzlich, dass die Beschreibung im Store alle erhobenen Datenarten nennt (`fullDescription`, siehe [addon-json.md](../alexa-plus-mcp/references/addon-json.md)).
+5. **Mit den Texten der Einreichung abgleichen.** Beschreibung im Verzeichnis, Doku-Seite und Datenschutzerklärung müssen dasselbe sagen: gleiche Werkzeuge, gleiche Datenarten, gleicher Herausgeber. Bei Alexa+ erfahren Kunden vor der ersten Nutzung, welche Daten an den Dienst gehen; die Beschreibung im Store (`fullDescription`, siehe [addon-json.md](../alexa-plus-mcp/references/addon-json.md)) darf die Datenarten nennen, aber nicht zur Angabe persönlicher Daten auffordern.
 6. **Offene Punkte übergeben:** Liste für den Menschen mit allem, was erfragt oder rechtlich geprüft werden muss.
 
 ## Regeln
