@@ -70,6 +70,7 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | `agent-ui-protocols` | Agenten-Ereignisse oder -Oberflächen in einer Anwendung zeigen (AG-UI, A2UI) |
 | `claude-connector-listing` | einen eigenen Remote-MCP-Server als Connector im Claude-Verzeichnis einreichen (Einreichungsdokument, Review-Kriterien, Prüfskript) |
 | `alexa-plus-mcp` | einen eigenen Remote-MCP-Server als Add-on an Alexa+ anbinden (Server-Anforderungen, addon.json, `alexa-ai`, Prüfskripte) |
+| `claude-widgets` | einen eigenen Remote-MCP-Server für Claude-Widgets auf dem Home-Bildschirm vorbereiten (Konsumentenebene, Tools statt UI, kompakte Lese-Tools, Annotationen) |
 
 ## Fragen stellen
 

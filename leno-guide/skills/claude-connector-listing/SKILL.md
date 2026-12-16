@@ -50,6 +50,7 @@ Nicht auf den öffentlichen Seiten (Stand 2026-12-16), daher im Portal ablesen u
 - Bewertet wird nur, was sich am Server, im Code oder auf öffentlichen Seiten belegen lässt; Aussagen über Datenhaltung kommen vom Menschen.
 - Was Anthropic im Review entscheidet (Community oder Verified), sagt der Skill nicht voraus.
 - Verwandt: Denselben Server als Add-on an Alexa+ anbinden beschreibt der Skill [alexa-plus-mcp](../alexa-plus-mcp/SKILL.md). Alexa+ verlangt bei 401 das Gegenteil (keinen Header `WWW-Authenticate`) und kennt keine Dynamic Client Registration, sondern nur einen vorab angelegten OAuth-Client; dient ein Server beiden, hilft ein eigener Endpunkt für Alexa.
+- Verwandt: Denselben Server für Claude-Widgets auf dem Home-Bildschirm vorbereiten (kompakte Lese-Tools, Annotationen, Anmeldung) beschreibt der Skill [claude-widgets](../claude-widgets/SKILL.md).
 
 ## Quellen
 
