@@ -15,7 +15,7 @@ tasks:
     title: Skripte nur mit Standardbibliothek – validate_addon.py ohne Pillow, check_mcp_server.py statt Shell-Skript; Tests mit Vorlage, gültigem Beispiel, kaputtem Beispiel und einem lokalen Testserver
     duties: [test]
     covers: []
-    status: open
+    status: done
   - id: T3
     title: Querverweise zwischen alexa-plus-mcp und claude-connector-listing; Skill eintragen (Skill leno-guide, README des Plugins, AGENTS.md), Version 0.11.0 in beiden Manifesten, Changelog
     duties: [changelog]

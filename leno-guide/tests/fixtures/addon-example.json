@@ -1,0 +1,79 @@
+{
+  "manifestVersion": "1.0",
+  "storeListing": {
+    "distributionCountries": [
+      "US"
+    ],
+    "locales": {
+      "en-US": {
+        "default": "DEFAULT",
+        "name": {
+          "value": "Notebook"
+        },
+        "shortDescription": "Search your notes and add new ones by voice.",
+        "fullDescription": "Notebook keeps your notes at hand. Search: find notes by keyword or date. Capture: add a new note or append to an existing one. Review: hear the notes you added today.",
+        "examplePhrases": [
+          "find my notes about the garden",
+          "add a note that the bike needs new brakes",
+          "read the notes I added today"
+        ],
+        "privacyAndCompliance": {
+          "privacyPolicyUrl": "https://notizbuch.test/privacy",
+          "termsOfUseUrl": "https://notizbuch.test/terms"
+        },
+        "mediaAssets": {
+          "icons": {
+            "light": [
+              {
+                "size": "72x72",
+                "uri": "https://assets.notizbuch.test/icon-72x72.png"
+              },
+              {
+                "size": "64x64",
+                "uri": "https://assets.notizbuch.test/icon-64x64.png"
+              },
+              {
+                "size": "88x88",
+                "uri": "https://assets.notizbuch.test/icon-88x88.png"
+              },
+              {
+                "size": "126x126",
+                "uri": "https://assets.notizbuch.test/icon-126x126.png"
+              },
+              {
+                "size": "180x180",
+                "uri": "https://assets.notizbuch.test/icon-180x180.png"
+              },
+              {
+                "size": "241x241",
+                "uri": "https://assets.notizbuch.test/icon-241x241.png"
+              }
+            ],
+            "dark": []
+          },
+          "carouselImages": [
+            {
+              "uri": "https://assets.notizbuch.test/carousel-1.png",
+              "altText": "A list of notes on a smart display",
+              "size": "600x900"
+            }
+          ],
+          "bannerImages": []
+        }
+      }
+    }
+  },
+  "integrations": [
+    {
+      "type": "MCP",
+      "config": {
+        "endpoints": {
+          "default": {
+            "type": "HTTPS",
+            "uri": "https://mcp.notizbuch.test/mcp"
+          }
+        }
+      }
+    }
+  ]
+}
