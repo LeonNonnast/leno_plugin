@@ -10,7 +10,7 @@ tasks:
     title: Skill claude-connector-listing mit Review-Kriterien und Vorlage für das Einreichungsdokument; Test kennt den Skill
     duties: [test]
     covers: []
-    status: open
+    status: done
   - id: T2
     title: Skript check_listing.py prüft ein ausgefülltes Einreichungsdokument (Längen, Pflichtfelder, Kategorien, drei Beispiel-Prompts, https, Geheimnisse); Tests mit Vorlage und Beispiel
     duties: [test]
