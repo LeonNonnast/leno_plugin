@@ -76,7 +76,7 @@ Nicht auf den öffentlichen Seiten (Stand 2026-12-16), daher beim Test beobachte
 
 ## Erkenntnisse festhalten
 
-Was der Test zeigt, gehört zum Projekt: ins Ergebnis-Dokument im Repo des Servers, mit Datum. Allgemeines über Widgets (z. B. ein beobachtetes Limit) nennt der Agent in der Abschlussmeldung als Vorschlag für diesen Skill, mit Datum, Quelle und „geprüft“ bzw. „Vermutung“; der Mensch entscheidet, was ins Plugin kommt.
+Was der Test zeigt, gehört zum Projekt: ins Ergebnis-Dokument im Repo des Servers, mit Datum. Allgemeines über Widgets (z. B. ein beobachtetes Limit) nennt der Agent in der Abschlussmeldung als Vorschlag für diesen Skill, mit Datum, Quelle und „geprüft“ bzw. „Vermutung“; der Mensch entscheidet, was ins Plugin kommt. Rückmeldungen aus dem Review eines Connectors gehen nach [review-feedback.md](../leno-guide/references/review-feedback.md) in den zuständigen Skill.
 
 ## Grenzen
 

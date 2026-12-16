@@ -54,7 +54,7 @@ Aufbau: `alexa-ai <befehl> [<unterbefehl>] [optionen]`. Bei Unsicherheit zuerst 
 
 ## Erkenntnisse festhalten
 
-Der Skill liegt nach der Installation im Plugin-Cache und wird bei jedem Update überschrieben; deshalb schreibt der Agent nichts in den Ordner dieses Skills.
+Eine Ablehnung in der Zertifizierung ist nicht schlimm; ihre Befunde gehen aber immer in diesen Skill zurück: im Repo des Plugins direkt, sonst als Vorschlag (unten), nie in den Ordner des installierten Skills. Ablauf und Learnings-Log: [review-feedback.md](../leno-guide/references/review-feedback.md).
 
 - **Zum Projekt** (Add-on-ID, Entscheidungen, Fehlermeldungen von `deploy`, Rückmeldungen aus der Zertifizierung): in `docs/alexa-addon.md` im Repo des Servers, mit Datum.
 - **Allgemein über Alexa+** (CLI-Verhalten, neue oder geänderte Doku, Antworten auf die offenen Fragen unten): in der Abschlussmeldung als „Vorschlag für den Skill alexa-plus-mcp“, je Punkt mit Datum, Quelle und „geprüft“ oder „Vermutung“ – ohne Namen, URLs, IDs oder Inhalte aus dem Projekt. Der Mensch entscheidet, ob der Punkt ins Plugin kommt.

@@ -61,7 +61,7 @@ Claude fragt sie im Schritt „Company“ ab, ChatGPT verlangt `websiteURL`, Ale
 
 Vollständig in [review-criteria.md](../../claude-connector-listing/references/review-criteria.md); für die Seiten zählt:
 
-- **Doku:** öffentlich spätestens zum Veröffentlichungsdatum, mit klarer Einrichtungs- und Nutzungsanleitung; ein Blogpost oder Hilfeartikel genügt, während des Reviews darf sie Anthropic privat vorliegen. Eine der sieben Compliance-Bestätigungen gilt der öffentlichen Doku.
+- **Doku:** öffentlich spätestens zum Veröffentlichungsdatum, mit klarer Einrichtungs- und Nutzungsanleitung und einem Abschnitt zur Fehlerbehebung (Software Directory Policy §3.C; Abschnitt `Troubleshooting` der Doku-Seite); ein Blogpost oder Hilfeartikel genügt, während des Reviews darf sie Anthropic privat vorliegen. Eine der sieben Compliance-Bestätigungen gilt der öffentlichen Doku.
 - **Datenschutzerklärung:** https-URL im Schritt „Listing“. Inhalte nennt die Doku nur für lokale Connectors (Datenerhebung, Nutzung und Speicherung, Weitergabe an Dritte, Aufbewahrung, Kontakt; fehlt etwas, folgt sofort die Ablehnung); für Remote-Server gilt das hier sinngemäß.
 - **Support:** Support-Kontakt im Listing; **Website** im Schritt „Company“.
 - Keine Nutzungsbedingungen verlangt.

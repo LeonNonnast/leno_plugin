@@ -45,7 +45,7 @@ Data is stored <where, e.g. "in data centers of our hosting provider in the EU">
 
 ## Sharing and recipients
 
-<!-- Kategorien von Empfängern: Hosting, Identity Provider, E-Mail, Analyse, KI-Dienste. Auch: die Plattform des Assistenten erhält die Antworten der Werkzeuge. -->
+<!-- Kategorien von Empfängern: Hosting, Identity Provider, E-Mail, Analyse, KI-Dienste, Zahlungsanbieter. Jeden Empfänger namentlich nennen, auch wenn nur die App und nicht der MCP-Server ihn nutzt (ein fehlender Zahlungsanbieter war ein Befund im Claude-Review). Auch: die Plattform des Assistenten erhält die Antworten der Werkzeuge. -->
 We share personal data only with service providers that help us run the service, under contracts that limit their use of it:
 
 - <Recipient category, e.g. "Hosting: name of the hosting provider">
@@ -73,7 +73,7 @@ Depending on where you live, you may have further rights, such as the right to o
 
 ## Children
 
-<!-- ChatGPT: allgemeines Publikum ab 13, nicht an Kinder unter 13. Alexa+: nie an Kinder gerichtet, keine Daten von Kindern. Altersgrenze vom Menschen bestätigen lassen. -->
+<!-- ChatGPT: allgemeines Publikum ab 13, nicht an Kinder unter 13. Alexa+: nie an Kinder gerichtet, keine Daten von Kindern. Altersgrenze vom Menschen bestätigen lassen. Tragen Nutzer Daten über Kinder oder Jugendliche ein (etwa Lehrkräfte über ihre Klasse), genügt der Satz unten nicht: einen eigenen Absatz ergänzen, wer die Daten einträgt, wofür, wer sie sieht, was der Assistent erhält, wie gelöscht wird und wer die Einwilligung der Erziehungsberechtigten einholt; denselben Hinweis in Doku-Seite und Beschreibung im Verzeichnis (Claude-Review). -->
 The service is not directed at children. We do not knowingly collect personal data from children under <Minimum age>.
 
 ## Changes to this policy

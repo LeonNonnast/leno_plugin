@@ -38,6 +38,19 @@ class Skills(unittest.TestCase):
                 self.assertIn('\n## Quellen\n', text)
                 self.assertRegex(text.split('\n## Quellen\n', 1)[1], r'Geprüft am \d{4}-\d{2}-\d{2}')
 
+    def test_review_skills_link_feedback_rule(self):
+        # Skills, die zu einem Review führen, verlinken den plattformneutralen Grundsatz (I-0030),
+        # statt ihn zu wiederholen; der Connector-Skill führt dazu ein Learnings-Log.
+        rule = ROOT / 'skills' / 'leno-guide' / 'references' / 'review-feedback.md'
+        self.assertTrue(rule.is_file())
+        self.assertIn('references/review-feedback.md', (ROOT / 'skills' / 'leno-guide' / 'SKILL.md').read_text(encoding='utf-8'))
+        for name in ('claude-connector-listing', 'alexa-plus-mcp', 'mcp-public-docs', 'claude-widgets'):
+            with self.subTest(skill=name):
+                text = (ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8')
+                self.assertIn('../leno-guide/references/review-feedback.md', text)
+        log = ROOT / 'skills' / 'claude-connector-listing' / 'references' / 'review-learnings.md'
+        self.assertRegex(log.read_text(encoding='utf-8'), r'(?m)^## \d{4}-\d{2}-\d{2} – ')
+
     def test_frontmatter(self):
         for path in SKILLS:
             with self.subTest(skill=path.parent.name):
