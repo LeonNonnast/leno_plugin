@@ -4,7 +4,7 @@ Plugin für Haltung und Vorgehen: Agenten fragen erst nach Nutzen, Kern und klei
 
 ## Inhalt
 
-- `skills/`: Hauptskill `leno-guide` und die Blickwinkel-Skills, für Claude Code und Codex; dazu technische Skills mit allgemeinem Wissen: `agent-runtime-copilot-sdk` (Agent-Laufzeit einbetten) und `agent-ui-protocols` (AG-UI, A2UI).
+- `skills/`: Hauptskill `leno-guide` und die Blickwinkel-Skills, für Claude Code und Codex; dazu technische Skills mit allgemeinem Wissen: `agent-runtime-copilot-sdk` (Agent-Laufzeit einbetten), `agent-ui-protocols` (AG-UI, A2UI) und `claude-connector-listing` (MCP-Server als Connector im Claude-Verzeichnis einreichen).
 - `hooks/hooks.json`: Agenten-Hooks. Beim Sitzungsstart zeigt `leno` den Stand des Branches, vor jeder Dateiänderung prüft es, ob ein Intent aktiv ist ([intent-workflow](../docs/features/F-0005-intent-workflow.md)). `leno` kommt aus dem `PATH`, sonst aus `$GOBIN`, `$GOPATH/bin` oder `~/go/bin`. Fehlt es, meldet das nur der Sitzungsstart in einem Repo mit `leno.yaml`, Änderungen gehen still durch; bricht es ab, melden die Hooks das und lassen die Änderung durch.
 - `workflows/`: Standard-Abläufe für Aufträge an Agenten ([Aufbau](workflows/README.md)).
 
