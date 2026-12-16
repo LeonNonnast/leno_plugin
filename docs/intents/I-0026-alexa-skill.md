@@ -10,7 +10,7 @@ tasks:
     title: Skill alexa-plus-mcp aus dem persönlichen Skill übernehmen – allgemein gehalten, Erkenntnisse eingearbeitet, Vorlage addon.json; Test kennt den Skill
     duties: [test]
     covers: []
-    status: open
+    status: done
   - id: T2
     title: Skripte nur mit Standardbibliothek – validate_addon.py ohne Pillow, check_mcp_server.py statt Shell-Skript; Tests mit Vorlage, gültigem Beispiel, kaputtem Beispiel und einem lokalen Testserver
     duties: [test]
