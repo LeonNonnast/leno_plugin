@@ -20,7 +20,7 @@
 
 ## 2 Werkzeuge
 
-> Aus `tools/list` übernehmen. Art: `readOnlyHint` oder `destructiveHint` (je Werkzeug genau eines davon `true`). Name ≤ 64 Zeichen.
+> Aus `tools/list` übernehmen. Art: `readOnlyHint` oder `destructiveHint` (je Werkzeug genau eines davon `true`); am Server setzt jedes Werkzeug zusätzlich `openWorldHint` ausdrücklich. Name ≤ 64 Zeichen. Beschreibungen ohne Verweise auf andere Werkzeuge.
 
 | Name | title | Art | Beschreibung |
 | --- | --- | --- | --- |
@@ -39,12 +39,12 @@
 
 > Kategorien: Die erlaubten Werte nennt nur das Portal – dort auswählen und hier eintragen.
 > Slug: nach der Veröffentlichung fest; Listing unter https://claude.ai/directory/connectors/SLUG.
-> Icon: Format und Größe für das Listing stehen nicht in der Doku – im Portal ablesen. Name und Icon besser ohne „Claude“ oder „Anthropic“ (Empfehlung, keine Regel aus der Doku).
+> Icon: Format und Größe für das Listing stehen nicht in der Doku – im Portal ablesen. Öffentliche Icon URL auf `.png`, `.svg`, `.jpg` oder `.webp` eintragen, nicht leer lassen; ohne sie zählt das Favicon der Hauptdomain, das Google nur langsam einliest (laut Review-Rückmeldung). Name und Icon besser ohne „Claude“ oder „Anthropic“ (Empfehlung, keine Regel aus der Doku).
 > Jede Änderung am veröffentlichten Listing geht erneut ins Review.
 
 ### Beschreibung
 
-<Text der Detailkarte, ≤ 2000 Zeichen. Was der Connector kann, für wen, was man braucht. Anthropic übernimmt ihn unverändert.>
+<Text der Detailkarte, ≤ 2000 Zeichen. Was der Connector kann, für wen, was man braucht. Anthropic übernimmt ihn unverändert. Verarbeitet der Dienst Daten über Kinder oder Jugendliche, gehört ein Absatz zur Nutzung dieser Daten hierher.>
 
 ### Datenschutzerklärung deckt ab
 

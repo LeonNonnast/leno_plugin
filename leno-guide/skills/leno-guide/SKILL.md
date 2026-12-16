@@ -23,6 +23,8 @@ Leitbilder: *Intention that causes action* – die Absicht steht fest, bevor geh
 
 **Aus der Nutzung lernen.** Was beim Arbeiten auffällt – eine Idee, ein Haken –, geht nicht verloren, sondern landet im Eingang und wird später abgearbeitet (Abschnitt „Wenn Leno selbst dich behindert“ unten, Befehl in [leno-cli](../leno-cli/SKILL.md)).
 
+**Aus Reviews lernen.** Lehnt ein Review etwas ab, ist das nicht schlimm. Korrekturen und Feedback aus dem Review gehen danach aber immer in den Skill zurück, der die Arbeit angeleitet hat, auf jeder Plattform. Ablauf und Learnings-Log: [review-feedback.md](references/review-feedback.md).
+
 ## Leno-Fragen
 
 Bevor etwas entsteht, beantworten Mensch und Agent gemeinsam:

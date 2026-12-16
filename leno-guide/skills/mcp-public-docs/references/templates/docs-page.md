@@ -71,6 +71,12 @@ We do not collect your conversation history or data about your devices. Details:
 - <Limitation>
 - <Limitation>
 
+## Troubleshooting
+
+<!-- Für Claude Pflicht (Software Directory Policy §3.C), fehlte im Review. Häufige Fehler mit Lösung: Anmeldung scheitert, Werkzeuge fehlen, fehlende Rechte oder Abo, Verbindung trennen und neu verbinden. Liegt eine Support-Seite mit Troubleshooting vor, hier kurz zusammenfassen und verlinken. -->
+- **<Problem, e.g. "Sign-in does not finish">:** <Solution>
+- **<Problem, e.g. "Tools are missing">:** <Solution>
+
 ## Support
 
 <!-- Für Claude Pflicht (Support-Kontakt). E-Mail oder Support-Seite; Antwortzeit nur nennen, wenn sie eingehalten wird. -->

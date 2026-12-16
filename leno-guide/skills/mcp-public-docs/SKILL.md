@@ -62,7 +62,8 @@ Vier Seiten als Markdown im Repo des Servers, z. B. unter `docs/public/` (eine b
 
 - Der Skill veröffentlicht nichts und ändert keinen Server von selbst; ob Felder aus Werkzeugantworten entfernt werden, entscheidet der Mensch.
 - Er ersetzt keine Prüfung durch Fachleute für Datenschutz oder Recht und sagt nicht voraus, wie ein Review ausgeht.
-- Inhalte für Sonderfälle (Gesundheit, Finanzen, Zahlungen, Kinder, sensible Daten) deckt er nicht ab; dafür die Regeln der Plattform direkt lesen (Links in `references/requirements.md`).
+- Inhalte für Sonderfälle (Gesundheit, Finanzen, Zahlungen, Kinder, sensible Daten) deckt er nicht ab; dafür die Regeln der Plattform direkt lesen (Links in `references/requirements.md`). Einzige Ausnahme: Für Daten über Kinder, die Nutzer eintragen, nennt die Vorlage der Datenschutzerklärung den Hinweis, den das Claude-Review verlangt hat.
+- Rückmeldungen aus einem Review zu den Seiten gehen nach [review-feedback.md](../leno-guide/references/review-feedback.md) in diesen Skill zurück.
 
 ## Quellen
 
