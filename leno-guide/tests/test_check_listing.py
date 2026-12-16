@@ -76,6 +76,23 @@ class CheckListing(unittest.TestCase):
         self.assertTrue(any('Pflicht' in e for e in errors(
             self.changed('**Datenschutz:** https://example.com/privacy', '**Datenschutz:** entfällt'))))
 
+    def test_autolinks_and_html(self):
+        text = self.changed('**Dokumentation:** https://example.com/docs/claude',
+                            '**Dokumentation:** <http://example.com/docs/claude>')
+        self.assertTrue(any('Dokumentation muss mit https://' in e for e in errors(text)))
+        text = self.changed('**Dokumentation:** https://example.com/docs/claude',
+                            '**Dokumentation:** <https://example.com/docs/claude>')
+        self.assertEqual(errors(text), [])
+        text = self.changed('**Support-Kontakt:** support@example.com', '**Support-Kontakt:** <support@example.com>')
+        self.assertEqual(errors(text), [])
+        text = self.changed('Fasse meine Notizen zum', 'Fasse meine Notizen<br>zum')
+        self.assertEqual(errors(text), [])
+        text = self.changed('**Kategorien:** Produktivität', '**Kategorien:** Produktivität <!-- im Portal prüfen -->')
+        self.assertEqual(errors(text), [])
+
+    def test_umlauts_count_as_one_character(self):
+        self.assertEqual(errors(self.changed('**Servername:** Notizbuch', '**Servername:** ' + 'ü' * 100)), [])
+
     def test_tool_hints(self):
         text = self.changed('| Notizen suchen | readOnlyHint |', '| Notizen suchen | readOnlyHint, destructiveHint |')
         self.assertTrue(any('genau readOnlyHint oder destructiveHint' in e for e in errors(text)))

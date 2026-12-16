@@ -21,6 +21,11 @@ tasks:
     duties: [changelog]
     covers: []
     status: done
+  - id: T4
+    title: Review gegen die offiziellen Seiten – Aussagen ohne Beleg korrigiert (Rollen, Datenschutz, Änderungen nach Veröffentlichung, Beispiel-Prompts), check_listing.py prüft Autolinks wie Links und übergeht einfache HTML-Tags
+    duties: [test]
+    covers: []
+    status: done
 ---
 
 ## Bezug und Änderung

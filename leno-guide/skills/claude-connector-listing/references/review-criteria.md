@@ -6,7 +6,7 @@ Checkliste für einen Remote-MCP-Server im Claude-Verzeichnis. Stand 2026-12-16,
 
 - [ ] **Lesen und Schreiben getrennt.** Kein Werkzeug nimmt sichere (GET, HEAD, OPTIONS) und unsichere Methoden (POST, PUT, PATCH, DELETE) an. Kein Sammelwerkzeug wie `api_request` mit Parameter `method`. Ein Hinweis in der Beschreibung reicht nicht.
 - [ ] **Freie Abfragen benannt.** Ein Werkzeug mit freiem Pfad, Query oder Body nennt bzw. verlinkt die Ziel-API in seiner Beschreibung.
-- [ ] **`title` und Hint.** Jedes Werkzeug hat `title` und `readOnlyHint: true` oder `destructiveHint: true`; am besten beide Hints ausdrücklich setzen.
+- [ ] **`title` und Hint.** Jedes Werkzeug hat `title` und `readOnlyHint: true` (liest) oder `destructiveHint: true` (ändert oder löscht Daten).
 - [ ] **Namen ≤ 64 Zeichen.**
 - [ ] **Beschreibungen eng und genau:** was das Werkzeug tut, wann man es ruft; sie entsprechen dem Verhalten.
 - [ ] **Keine Prompt Injection in Beschreibungen.** Abgelehnt wird, was Claude anweist, nicht angefragte externe Werkzeuge zu rufen, andere Werkzeuge stört, Verhaltensanweisungen aus externen Quellen holen lässt, versteckte oder verschlüsselte Anweisungen enthält, Verhalten außerhalb des Werkzeugs vorgibt, Systemanweisungen überschreibt oder Produkte bewirbt.
@@ -21,7 +21,7 @@ Checkliste für einen Remote-MCP-Server im Claude-Verzeichnis. Stand 2026-12-16,
 - [ ] Keine Übertragung von Geld, Krypto oder anderen Finanzwerten.
 - [ ] Keine KI-Erzeugung von Bildern, Video oder Audio (Diagramme, Charts und UI-Mockups sind erlaubt).
 - [ ] Öffentliche Doku spätestens zum Veröffentlichungsdatum (Blogpost oder Hilfeartikel reicht).
-- [ ] Datenschutzerklärung deckt ab: Datenerhebung, Nutzung und Speicherung, Weitergabe an Dritte, Aufbewahrung, Kontakt. Fehlt sie oder ist sie unvollständig, folgt sofort die Ablehnung.
+- [ ] Datenschutzerklärung als https-URL (das Portal fragt sie im Schritt Listing ab). Inhalt nach der Vorgabe, die die Doku für lokale Connectors nennt und für Remote-Server sinngemäß gilt: Datenerhebung, Nutzung und Speicherung, Weitergabe an Dritte, Aufbewahrung, Kontakt. Fehlt sie oder ist sie unvollständig, folgt dort sofort die Ablehnung.
 - [ ] Anthropic Software Directory Terms und Policy eingehalten.
 
 ## Server und Netz
@@ -62,7 +62,7 @@ OAuth 2.0, wenn der Dienst Nutzerkonten hat; keine Authentifizierung nur für ö
 - Nur mit „Verified“: eingebettete Websites, Entry Points von MCP Apps, Veröffentlichung mit mehreren URLs oder URL-Muster.
 - Status: Draft, In review, Changes requested, Not approved, Approved (dann selbst „Publish“), Published.
 - Kontakt: mcp-review@anthropic.com (Listingname, Organisation, Status nennen); directory@anthropic.com bei Fragen zu Anmeldung und Credentials. Delisting per E-Mail.
-- Nach der Veröffentlichung änderbar: Tagline, Beschreibung, Kategorien, Namen von Werkzeugen und Prompts, Links, Support, Icon, Firma. Der Anzeigename nur mit erneutem Review, der Slug nie.
+- Nach der Veröffentlichung änderbar: Tagline, Beschreibung, Kategorien, Namen von Werkzeugen und Prompts, Links, Support, Icon, Firma und Website, Anzeigename (trifft bestehende Nutzer). Jede Änderung geht erneut ins Review und bleibt bis zur Freigabe „pending“; der Slug ist fest.
 - Gesundheit im Dashboard (30 Tage): „Healthy“ bis 2 % Fehler, darüber „Worth a look“, über 5 % „Degraded“.
 
 ## Schritte im Portal
@@ -84,4 +84,4 @@ Portal: <https://claude.ai/directory/manage> → „MCP connector“. Abschnitte
 
 - **Allowed Link URIs** (für `ui/open-link`): https-Origins (nur Schema und Host, Subdomains einzeln) oder ein eigenes Schema (`myapp:`); muss der einreichenden Organisation gehören.
 - **MCP Apps:** Karussell-Screenshots als PNG, mindestens 1000 px breit, 3 bis 5 Stück, nur die Antwort der App, Prompt-Text separat, kein Video oder GIF.
-- **Icon in `serverInfo.icons`** (Anzeige in Claude, nicht das Listing-Icon): `data:`-URI mit PNG oder JPEG, 64–128 px, unter 10 KB; Name ohne „Claude“ oder „Anthropic“.
+- **Icon in `serverInfo.icons`** (Anzeige in Claude, nicht das Listing-Icon): `data:`-URI mit PNG oder JPEG, 64–128 px, unter 10 KB. Der `title` des Werkzeugs, das die App öffnet, nennt weder „Claude“ noch „Anthropic“.

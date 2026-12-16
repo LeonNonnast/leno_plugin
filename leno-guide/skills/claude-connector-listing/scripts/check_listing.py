@@ -66,13 +66,24 @@ SECRET_VALUE_RES = (
 )
 
 
+HTML_TAG_RE = re.compile(r'/?(?:br|b|i|em|strong|code|sub|sup)\s*/?', re.I)
+AUTOLINK_RE = re.compile(r'^<([^<>\s]+)>$')
+
+
 def is_placeholder(inner):
-    # <Text mit Leerzeichen> ist immer Platzhalter; <a@b.de> und <https://…> sind Autolinks.
+    # <Text mit Leerzeichen> ist immer Platzhalter; <a@b.de> und <https://…> sind Autolinks,
+    # <br> und ähnliche einfache HTML-Tags in Tabellenzellen sind Formatierung.
+    if HTML_TAG_RE.fullmatch(inner):
+        return False
     return ' ' in inner or ('@' not in inner and '://' not in inner)
 
 
 def clean(value):
-    return value.strip().strip('`').strip()
+    value = value.strip().strip('`').strip()
+    autolink = AUTOLINK_RE.match(value)
+    if autolink and not is_placeholder(autolink.group(1)):
+        value = autolink.group(1)  # <https://…> wie https://… prüfen
+    return value
 
 
 class Doc:
@@ -146,7 +157,7 @@ def check(text):
 
     def filled(name):
         value = f.get(name, '')
-        return value and not PLACEHOLDER_RE.search(value) and value != NA
+        return value and value != NA and not any(is_placeholder(i) for i in PLACEHOLDER_RE.findall(value))
 
     # Platzhalter überall außerhalb von Hinweisen und Code
     for number, line, _ in doc.lines:

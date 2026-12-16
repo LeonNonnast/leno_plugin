@@ -42,8 +42,8 @@
 
 > Kategorien: Die erlaubten Werte nennt nur das Portal – dort auswählen und hier eintragen.
 > Slug: nach der Veröffentlichung fest; Listing unter https://claude.ai/directory/connectors/SLUG.
-> Icon: Format und Größe für das Listing stehen nicht in der Doku – im Portal ablesen. Name und Icon ohne „Claude“ oder „Anthropic“.
-> Der Anzeigename lässt sich nach der Veröffentlichung nur mit erneutem Review ändern.
+> Icon: Format und Größe für das Listing stehen nicht in der Doku – im Portal ablesen. Name und Icon besser ohne „Claude“ oder „Anthropic“ (Empfehlung, keine Regel aus der Doku).
+> Jede Änderung am veröffentlichten Listing geht erneut ins Review.
 
 ### Beschreibung
 
@@ -59,7 +59,7 @@ Mit Notizbuch durchsucht Claude deine Notizen und legt auf Wunsch neue an. Du br
 
 ## Beispiel-Prompts
 
-> Genau drei, je Name und Prompt. Anzahl und Längen stehen nicht in der Doku – im Portal abgleichen. Jeder Prompt soll mit dem Connector funktionieren.
+> Genau drei, je Name und Prompt. Die Doku nennt kein eigenes Portalfeld dafür (nur Prompts zu den Screenshots von MCP Apps) – im Portal abgleichen. Jeder Prompt soll mit dem Connector funktionieren.
 
 | Name | Prompt |
 | --- | --- |

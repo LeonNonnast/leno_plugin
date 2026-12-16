@@ -28,7 +28,7 @@ Ein Dokument `docs/connector-listing.md` im Repo des Servers (eine bestehende Ab
 
 ## Was nur der Mensch tut
 
-- Im Portal einreichen; dafür braucht es einen bezahlten Plan (Pro, Max, Ultra, Team, Enterprise), bei Team und Enterprise die Rolle Owner oder ein Recht für das Verzeichnis.
+- Im Portal einreichen; dafür braucht es einen bezahlten Plan (Pro, Max, Ultra, Team, Enterprise), bei Team und Enterprise die Rolle Owner, bei Enterprise auch eine eigene Rolle mit dem Recht „Directory“.
 - Ein Client Secret nur im Portal eingeben („Anthropic holds a client secret“). Nie ins Dokument, nie in den Chat, nie ins Repo.
 - Den URL-Slug bewusst wählen: nach der Veröffentlichung ist er fest.
 - Jedes Werkzeug selbst testen (MCP Inspector und als Custom Connector in Claude) und die sieben Compliance-Bestätigungen abgeben.
@@ -41,7 +41,7 @@ Nicht auf den öffentlichen Seiten (Stand 2026-12-16), daher im Portal ablesen u
 
 - die erlaubten Werte der Kategorien,
 - Format, Größe und Seitenverhältnis des Icons fürs Listing,
-- Anzahl, Format und Längen der Beispiel-Prompts; die Vorlage geht von drei Stück mit Name und Prompt aus, wie das Portal sie abfragt,
+- ob und wo das Portal Beispiel-Prompts abfragt, mit welcher Anzahl und Länge; die Doku nennt Prompts nur als Begleittext zu den Screenshots von MCP Apps. Die Vorlage hält drei Stück mit Name und Prompt fest – für Doku, Anwendungsfälle und Screenshots,
 - ob und wie die `instructions` aus `initialize` im Review zählen.
 
 ## Grenzen
