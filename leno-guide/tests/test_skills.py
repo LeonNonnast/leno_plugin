@@ -12,7 +12,7 @@ MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-set
             'leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test'}
 # Technische Skills (I-0024 bis I-0028): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
 TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connector-listing', 'alexa-plus-mcp', 'claude-widgets',
-             'mcp-public-docs'}
+             'mcp-public-docs', 'admin-view'}
 # Phasen-Skills nach Design Thinking (Feature design-phases).
 PHASES = ('leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test')
 # Verweise auf Dateien, die erst mit einem noch fehlenden Skill kommen. Nur hier eintragen,
