@@ -90,6 +90,31 @@ class ValidateAddon(unittest.TestCase):
                 change(data)
                 self.assertTrue(any(expected in e for e in self.errors(data)), self.errors(data))
 
+    def test_wrong_types_are_findings_not_crashes(self):
+        for change in (lambda d: d.update(storeListing='x'),
+                       lambda d: d['storeListing'].update(locales=['en-US'], distributionCountries='US'),
+                       lambda d: self.locale(d).update(name='x', examplePhrases='abc', mediaAssets=[]),
+                       lambda d: self.locale(d)['name'].update(spokenForm='x'),
+                       lambda d: d['integrations'][0].update(config='x')):
+            data = copy.deepcopy(self.example)
+            change(data)
+            self.assertTrue(self.errors(data))
+
+    def test_image_url_without_extension_warns(self):
+        data = copy.deepcopy(self.example)
+        self.locale(data)['mediaAssets']['carouselImages'][0]['uri'] = 'https://cdn.test/img?id=1'
+        result = validate_addon.check(data)
+        self.assertEqual(result.errors, [])
+        self.assertTrue(any('ohne Bildendung' in w for w in result.warnings))
+
+    def test_default_locale_marker_warns(self):
+        data = copy.deepcopy(self.example)
+        del self.locale(data)['default']
+        self.assertTrue(any('default' in w for w in validate_addon.check(data).warnings))
+
+    def test_unknown_option_is_usage_error(self):
+        self.assertEqual(run(VALIDATE, EXAMPLE, '--fetchh').returncode, 2)
+
     def test_image_sizes_from_headers(self):
         png = b'\x89PNG\r\n\x1a\n' + struct.pack('>I', 13) + b'IHDR' + struct.pack('>II', 600, 900) + b'\x08\x06\x00\x00\x00'
         self.assertEqual(validate_addon.image_size(png), (600, 900))
@@ -107,6 +132,7 @@ class ValidateAddon(unittest.TestCase):
 
 class _Handler(BaseHTTPRequestHandler):
     alexa_ready = True
+    issuer_path = ''
 
     def log_message(self, *args):
         pass
@@ -130,8 +156,8 @@ class _Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         base = f'http://{self.headers["Host"]}'
         if self.path == '/.well-known/oauth-protected-resource/mcp':
-            self._json({'resource': base + '/mcp', 'authorization_servers': [base]})
-        elif self.path == '/.well-known/oauth-authorization-server':
+            self._json({'resource': base + '/mcp', 'authorization_servers': [base + self.issuer_path]})
+        elif self.path == '/.well-known/oauth-authorization-server' + self.issuer_path:
             methods = ['S256'] if self.alexa_ready else ['plain']
             self._json({'issuer': base, 'code_challenge_methods_supported': methods,
                         'registration_endpoint': base + '/register'})
@@ -142,8 +168,8 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 class CheckMcpServer(unittest.TestCase):
-    def serve(self, ready):
-        handler = type('Handler', (_Handler,), {'alexa_ready': ready})
+    def serve(self, ready, issuer_path=''):
+        handler = type('Handler', (_Handler,), {'alexa_ready': ready, 'issuer_path': issuer_path})
         server = HTTPServer(('127.0.0.1', 0), handler)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
@@ -157,6 +183,11 @@ class CheckMcpServer(unittest.TestCase):
         self.assertIn('kein WWW-Authenticate', text)
         self.assertIn('enthält S256', text)
         self.assertIn('registration_endpoint (DCR)', text)
+
+    def test_issuer_with_path_uses_rfc8414_location(self):
+        out = io.StringIO()
+        self.assertTrue(check_mcp_server.check(self.serve(True, '/realms/demo'), runs=1, out=out), out.getvalue())
+        self.assertIn('/.well-known/oauth-authorization-server/realms/demo', out.getvalue())
 
     def test_claude_style_server_fails(self):
         out = io.StringIO()

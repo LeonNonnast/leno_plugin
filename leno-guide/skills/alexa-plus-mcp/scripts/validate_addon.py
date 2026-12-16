@@ -19,6 +19,7 @@ from pathlib import Path
 
 ICON_SIZES = {'72x72', '64x64', '88x88', '126x126', '180x180', '241x241'}
 IMG_EXT = re.compile(r'\.(png|jpe?g|webp)(\?.*)?$', re.I)
+OTHER_EXT = re.compile(r'/[^/?#]+\.[A-Za-z0-9]{2,5}(\?.*)?$')
 PLACEHOLDER = re.compile(r'<[^<>]+>')
 
 
@@ -31,6 +32,15 @@ class Result:
 
     def warn(self, text):
         self.warnings.append(text)
+
+
+def _obj(value):
+    """Objekt oder leeres Objekt, damit falsche Typen zu Befunden statt zu Abstürzen führen."""
+    return value if isinstance(value, dict) else {}
+
+
+def _list(value):
+    return value if isinstance(value, list) else []
 
 
 def _https(r, url, where):
@@ -58,7 +68,11 @@ def _image(r, entry, where, size=None):
         return
     uri = entry.get('uri')
     if _https(r, uri, where) and not IMG_EXT.search(uri):
-        r.err(f'{where}: Format muss PNG, JPG, JPEG oder WEBP sein ({uri})')
+        ext = OTHER_EXT.search(uri)
+        if ext:
+            r.err(f'{where}: Format muss PNG, JPG, JPEG oder WEBP sein ({uri})')
+        else:
+            r.warn(f'{where}: URL ohne Bildendung – Format mit --fetch prüfen ({uri})')
     if size and entry.get('size') != size:
         r.err(f'{where}: size muss {size} sein, ist {entry.get("size")!r}')
     alt = entry.get('altText')
@@ -75,37 +89,40 @@ def check(data):
         return r
     if data.get('manifestVersion') != '1.0':
         r.err('manifestVersion muss "1.0" sein')
-    sl = data.get('storeListing') or {}
+    sl = _obj(data.get('storeListing'))
     countries = sl.get('distributionCountries')
-    if not countries or not all(isinstance(c, str) and re.fullmatch(r'[A-Z]{2}', c) for c in countries):
+    if not isinstance(countries, list) or not countries or not all(isinstance(c, str) and re.fullmatch(r'[A-Z]{2}', c) for c in countries):
         r.err('storeListing.distributionCountries: Liste von Ländercodes nötig, z. B. ["US"]')
-    locales = sl.get('locales') or {}
+    locales = _obj(sl.get('locales'))
     if not locales:
         r.err('storeListing.locales fehlt')
     for loc, entry in locales.items():
         p = f'locales.{loc}'
-        entry = entry or {}
-        name = entry.get('name') or {}
+        entry = _obj(entry)
+        if entry.get('default') != 'DEFAULT':
+            r.warn(f'{p}.default: laut Doku "DEFAULT"')
+        name = _obj(entry.get('name'))
         _text(r, name.get('value'), 30, f'{p}.name.value')
         spoken = name.get('spokenForm')
         if spoken is not None:
+            spoken = _obj(spoken)
             if spoken.get('format') != 'ipa':
                 r.err(f'{p}.name.spokenForm.format muss "ipa" sein')
             _text(r, spoken.get('value'), 200, f'{p}.name.spokenForm.value')
         _text(r, entry.get('shortDescription'), 123, f'{p}.shortDescription')
         _text(r, entry.get('fullDescription'), 4000, f'{p}.fullDescription')
-        phrases = entry.get('examplePhrases') or []
+        phrases = _list(entry.get('examplePhrases'))
         if not 3 <= len(phrases) <= 4:
             r.err(f'{p}.examplePhrases: 3 bis 4 nötig, sind {len(phrases)}')
         for i, phrase in enumerate(phrases):
             _text(r, phrase, 200, f'{p}.examplePhrases[{i}]')
-        pc = entry.get('privacyAndCompliance') or {}
+        pc = _obj(entry.get('privacyAndCompliance'))
         for key in ('privacyPolicyUrl', 'termsOfUseUrl'):
             _https(r, pc.get(key), f'{p}.privacyAndCompliance.{key}')
-        media = entry.get('mediaAssets') or {}
-        icons = media.get('icons') or {}
+        media = _obj(entry.get('mediaAssets'))
+        icons = _obj(media.get('icons'))
         for theme, required in (('light', True), ('dark', False)):
-            items = icons.get(theme) or []
+            items = _list(icons.get(theme))
             if not items and not required:
                 continue
             sizes = [i.get('size') for i in items if isinstance(i, dict)]
@@ -115,21 +132,21 @@ def check(data):
                 r.err(f'{p}.mediaAssets.icons.{theme}: genau die sechs Größen nötig, fehlend {missing}, zu viel {extra}')
             for i, item in enumerate(items):
                 _image(r, item, f'{p}.mediaAssets.icons.{theme}[{i}]')
-        carousel = media.get('carouselImages') or []
+        carousel = _list(media.get('carouselImages'))
         if not carousel:
             r.err(f'{p}.mediaAssets.carouselImages: mindestens ein Bild (600x900) nötig')
         for i, item in enumerate(carousel):
             _image(r, item, f'{p}.mediaAssets.carouselImages[{i}]', '600x900')
-        for i, item in enumerate(media.get('bannerImages') or []):
+        for i, item in enumerate(_list(media.get('bannerImages'))):
             _image(r, item, f'{p}.mediaAssets.bannerImages[{i}]', '1200x600')
-    integrations = data.get('integrations') or []
+    integrations = _list(data.get('integrations'))
     if not any(isinstance(x, dict) and x.get('type') == 'MCP' for x in integrations):
         r.err('integrations: Eintrag mit type "MCP" fehlt')
     for i, item in enumerate(integrations):
         if not isinstance(item, dict):
             r.err(f'integrations[{i}]: muss ein Objekt sein')
             continue
-        endpoint = ((item.get('config') or {}).get('endpoints') or {}).get('default') or {}
+        endpoint = _obj(_obj(_obj(item.get('config')).get('endpoints')).get('default'))
         if endpoint.get('type') != 'HTTPS':
             r.err(f'integrations[{i}].config.endpoints.default.type muss "HTTPS" sein')
         _https(r, endpoint.get('uri'), f'integrations[{i}].config.endpoints.default.uri')
@@ -193,7 +210,7 @@ def fetch_images(r, timeout=15):
 
 def main(argv):
     paths = [a for a in argv if not a.startswith('--')]
-    if len(paths) != 1:
+    if len(paths) != 1 or any(a.startswith('--') and a != '--fetch' for a in argv):
         print(__doc__.strip())
         return 2
     path = Path(paths[0])

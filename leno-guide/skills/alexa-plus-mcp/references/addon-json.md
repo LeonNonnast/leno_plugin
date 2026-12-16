@@ -10,11 +10,12 @@ Pfade unter `storeListing.locales.<locale>`, wenn nicht anders angegeben.
 | --- | --- | --- |
 | `manifestVersion` (oben) | ja | immer `"1.0"` |
 | `storeListing.distributionCountries` | ja | Ländercodes nach ISO, z. B. `["US"]` |
+| `default` | laut Doku | `"DEFAULT"` |
 | `name.value` | ja | höchstens 30 Zeichen |
 | `name.spokenForm` | nein | `{ "format": "ipa", "value": "…" }` für die Aussprache |
 | `shortDescription` | ja | höchstens 123 Zeichen |
 | `fullDescription` | ja | höchstens 4000 Zeichen |
-| `examplePhrases` | ja | 3 bis 4 Stück, je höchstens 200 Zeichen |
+| `examplePhrases` | ja | 3 bis 4 Stück, je höchstens 200 Zeichen (die Functional Requirements sagen „mindestens 3“; das Schema begrenzt auf 4) |
 | `privacyAndCompliance.privacyPolicyUrl`, `termsOfUseUrl` | ja | gültige HTTPS-URL |
 | `mediaAssets.icons.light` | ja | alle sechs Größen: 72, 64, 88, 126, 180, 241 (quadratisch, z. B. `72x72`) |
 | `mediaAssets.icons.dark` | nein | wenn vorhanden, dann alle sechs Größen |

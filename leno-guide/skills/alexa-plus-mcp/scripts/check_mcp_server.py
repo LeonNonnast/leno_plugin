@@ -114,14 +114,25 @@ def check(url, token=None, runs=5, out=sys.stdout):
         rep.bad('keine Protected Resource Metadata gefunden')
     else:
         rep.info(f'resource={prm.get("resource")!r} scopes_supported={prm.get("scopes_supported")!r}')
+        if str(prm.get('resource', '')).rstrip('/') != url.rstrip('/'):
+            rep.info('resource weicht von der MCP-URL ab – Alexa sendet die kanonische MCP-URL als resource')
 
     print('3) Metadaten des Authorization Servers', file=out)
-    servers = (prm or {}).get('authorization_servers') or [origin]
-    issuer = str(servers[0]).rstrip('/')
-    as_url = f'{issuer}/.well-known/oauth-authorization-server'
-    asm = get_json(as_url)
+    servers = (prm or {}).get('authorization_servers')
+    if not isinstance(servers, list) or not servers:
+        servers = [origin]
+    issuer = urlsplit(str(servers[0]).rstrip('/'))
+    as_path = issuer.path.rstrip('/')
+    as_candidates = [f'{issuer.scheme}://{issuer.netloc}/.well-known/oauth-authorization-server{as_path}']
+    if as_path:  # RFC 8414 setzt den Pfad dahinter; manche Server hängen den Well-known-Pfad an
+        as_candidates.append(f'{issuer.scheme}://{issuer.netloc}{as_path}/.well-known/oauth-authorization-server')
+    asm, as_url = None, as_candidates[0]
+    for as_url in as_candidates:
+        asm = get_json(as_url)
+        if asm is not None:
+            break
     if asm is None:
-        rep.bad(f'nicht gefunden unter {as_url}')
+        rep.bad(f'nicht gefunden unter {" oder ".join(as_candidates)}')
     else:
         rep.ok(as_url)
         if 'S256' in (asm.get('code_challenge_methods_supported') or []):
@@ -138,11 +149,13 @@ def check(url, token=None, runs=5, out=sys.stdout):
     for _ in range(runs):
         start = time.perf_counter()
         try:
-            request(url, INIT, headers)
+            status, _, _ = request(url, INIT, headers)
         except (urllib.error.URLError, OSError) as exc:
             rep.bad(f'Anfrage fehlgeschlagen ({exc})')
             continue
         ms = int((time.perf_counter() - start) * 1000)
+        if token and status != 200:
+            rep.info(f'mit Token Status {status} – Token gültig?')
         if ms < LATENCY_MS:
             rep.ok(f'{ms} ms')
         else:

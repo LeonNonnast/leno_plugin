@@ -26,7 +26,8 @@ description: Technischer Skill – einen eigenen Remote-MCP-Server als Add-on an
 6. **Assets und Prüfung.** Datenschutz- und Nutzungsbedingungen-URL, sechs Icon-Größen, mindestens ein Carousel-Bild, alles öffentlich per HTTPS. Dann `python3 …/scripts/validate_addon.py addon-package/addon.json`; mit `--fetch` lädt es die Bilder und vergleicht die echten Maße. Exit-Code 1 bei Fehlern; Warnungen (Platzhalter, `example.com`) ansehen.
 7. **Deploy** mit `alexa-ai deploy`, nur nach Bestätigung: lädt hoch, baut, stellt in die Stufe Development und nennt Add-on-ID und Version – beides in `docs/alexa-addon.md` eintragen.
 8. **Testen** im Web-Simulator, auf einem Gerät oder mit `alexa-ai test` (Optionen in `references/server-requirements.md`).
-9. **Submit** mit `alexa-ai submit` erst nach dem Test **und** auf ausdrückliche Freigabe: Die Zertifizierung ist nach außen gerichtet.
+9. **Zertifizierung vorbereiten.** Die Anforderungen an Funktion und Policy in `references/certification.md` durchgehen; Lücken als offene Punkte in `docs/alexa-addon.md`.
+10. **Submit** mit `alexa-ai submit` erst nach dem Test **und** auf ausdrückliche Freigabe: Die Zertifizierung ist nach außen gerichtet.
 
 **Wichtig:** Alexa+ liest die Werkzeuge nur beim Deploy. Jede Änderung an Werkzeugen oder Konfiguration des Servers braucht ein neues `alexa-ai deploy`.
 
@@ -36,7 +37,8 @@ Aufbau: `alexa-ai <befehl> [<unterbefehl>] [optionen]`. Bei Unsicherheit zuerst 
 
 | Art | Befehle | Zweck |
 | --- | --- | --- |
-| Übergreifend | `configure`, `new`, `deploy`, `test`, `submit` | der Alltag; bündeln mehrere Schritte |
+| Übergreifend | `configure`, `new`, `deploy`, `test`, `submit` | der Alltag; bündeln mehrere Schritte. `new mcp` kennt auch `--requires-auth`, `--auth-client-id`, `--auth-scopes` und `--non-interactive` |
+| Stand und Account Linking | `list`, `status`, `configure-account-linking`, `get-account-linking` | eigene Add-ons und Deployments abfragen, Account Linking mit `--addon-id` einrichten bzw. je Stufe lesen |
 | Katalog | `alexa-ai catalog …` (`create-catalog`, `upload-catalog`, `associate-catalog-with-addon`, `list-catalogs`, `get-catalog`, `list-catalog-uploads`, `get-content-upload-by-id`) | Daten zu Orten (Point of Interest) und Events anlegen, hochladen, mit dem Add-on verknüpfen – nur, wenn das Add-on solche Daten braucht |
 | Metriken | `alexa-ai metrics list-addon-metrics`, `get-addon-metrics` | Nutzung nach dem Go-live: verfügbare Metriken finden, Zeitreihen abfragen |
 
@@ -64,7 +66,8 @@ Stand 2026-12-16, beim ersten echten Durchlauf klären und festhalten:
 - Wo Redirect-URIs für Account Linking herkommen und in welche Allow-List des eigenen Authorization Servers sie gehören; der QuickStart nennt sie nicht.
 - Welchen User-Agent und welche Header Alexa an den MCP-Server sendet (wichtig für eine Weiche bei mehreren Clients).
 - Welche Fehler `alexa-ai deploy` bei einem ungültigen `addon.json` meldet.
-- Vorgaben zu Sicherheit und Datenumgang: laut QuickStart in einer späteren Fassung – vor dem Submit erneut prüfen.
+- Der Abschnitt „Security and data policies“ im QuickStart ist leer; Datenumgang regeln bisher die Policy Requirements (`references/certification.md`). Vor dem Submit erneut prüfen.
+- Dauer der Zertifizierung, Testkonten für Prüfer und Umgang mit einer Ablehnung.
 - Ob es einen Weg unter Windows oder WSL gibt; die Doku nennt macOS und Ubuntu.
 
 ## Grenzen
@@ -78,8 +81,12 @@ Stand 2026-12-16, beim ersten echten Durchlauf klären und festhalten:
 Geprüft am 2026-12-16.
 
 - QuickStart (Server-Anforderungen, addon.json, Deploy; zuletzt geändert 2026-12-03): <https://developer.amazon.com/docs/alexaplus/add-ons/mcp-toolkit-quickstart.html>
-- Überblick MCP Toolkit: <https://developer.amazon.com/docs/alexaplus/add-ons/mcp-toolkit-overview.html>
+- Überblick MCP Toolkit (MCP-Spezifikation 2025-11-25, MCP Apps; zuletzt geändert 2026-12-03): <https://developer.amazon.com/docs/alexaplus/add-ons/mcp-toolkit-overview.html>
 - Entwicklungsumgebung (Node, AWS, CodeArtifact; zuletzt geändert 2026-07-15): <https://developer.amazon.com/docs/alexaplus/add-ons/set-up-your-development-environment>
 - Mit dem Coding-Assistenten bauen (offizielle Agent Skills, Client Secret; zuletzt geändert 2026-12-04): <https://developer.amazon.com/docs/alexaplus/add-ons/build-an-alexa-add-on-with-your-coding-assistant>
 - CLI-Referenz (Befehlsarten, Katalog, Metriken, `test`; zuletzt geändert 2026-11-10): <https://developer.amazon.com/docs/alexaplus/add-ons/alexa-ai-cli-reference.html>
+- MCP-Add-on anlegen (gleiche Anforderungen und Felder wie der QuickStart; zuletzt geändert 2026-07-14): <https://developer.amazon.com/en-US/docs/alexaplus/add-ons/category-sdk-create-mcp-addon.html>
+- Certification Guidelines (zuletzt geändert 2026-07-10): <https://developer.amazon.com/en-US/docs/alexaplus/add-ons/certification-guidelines.html>
+- Functional Requirements (zuletzt geändert 2026-07-21): <https://developer.amazon.com/docs/alexaplus/add-ons/functional-requirements.html>
+- Policy Requirements (zuletzt geändert 2026-07-21): <https://developer.amazon.com/docs/alexaplus/add-ons/policy-requirements.html>
 - Protected Resource Metadata: <https://www.rfc-editor.org/rfc/rfc9728>

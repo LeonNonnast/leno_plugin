@@ -21,6 +21,11 @@ tasks:
     duties: [changelog]
     covers: []
     status: done
+  - id: T4
+    title: Review – Fakten gegen die Amazon-Seiten (MCP-Add-on, Zertifizierung, Policy- und Functional Requirements), Anforderungen der Zertifizierung ergänzen, Skripte robuster (Issuer mit Pfad, unerwartete Typen, Bild-URLs ohne Endung)
+    duties: [test]
+    covers: []
+    status: done
 ---
 
 ## Bezug und Änderung
