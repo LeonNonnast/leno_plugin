@@ -22,6 +22,7 @@ Teil der Admin-Sicht ([SKILL.md](../SKILL.md)). Beschreibt die Bausteine und die
 | `duplicate_of` | Verweis auf den Haupteintrag; Duplikate bleiben erhalten und zählen beim Haupteintrag mit |
 | `admin_note` | interne Notiz, nie öffentlich |
 | `is_public` | Freigabe für ein späteres öffentliches Board, Vorgabe `false` |
+| `status_changed_at` | wann der Status zuletzt wechselte (für „erledigt im Zeitraum“); alternativ eine Status-Historie |
 | `updated_at`, `updated_by` | wer zuletzt bearbeitet hat |
 
 ## Aktionen des Admins
@@ -31,6 +32,7 @@ Teil der Admin-Sicht ([SKILL.md](../SKILL.md)). Beschreibt die Bausteine und die
 - Als Duplikat einem Haupteintrag zuordnen; Zuordnung aufheben.
 - Status setzen, interne Notiz schreiben.
 - Löschen nur auf Wunsch des Nutzers oder bei Missbrauch, mit Bestätigung.
+- Wird ein Konto gelöscht, werden seine Einträge gelöscht oder anonymisiert (`user_id` leeren, `original_text` mit persönlichen Angaben nicht behalten); Duplikat-Zuordnungen bleiben als Zahl erhalten.
 
 Der Nutzer sieht seine eigenen Einträge mit Status, aber nicht die Notiz des Admins.
 

@@ -1,8 +1,8 @@
 # Katalog: Fragen an eine Admin-Sicht
 
-Je Frage: die Kennzahl, ihre Definition, welche Daten sie braucht, welche Entscheidung sie stützt, und der häufigste Fehler. Definitionen an die App anpassen und als Hilfetext neben die Kennzahl schreiben ([SKILL.md](../SKILL.md), Ablauf Schritt 2).
+Je Frage: die Kennzahl, ihre Definition, welche Daten sie braucht, welche Entscheidung sie stützt, und der häufigste Fehler. Definitionen an die App anpassen ([SKILL.md](../SKILL.md), Ablauf Schritt 2). „Eigene Konten“ und der Umgang mit ihnen stehen in den Regeln dort.
 
-„Eigene Konten“ meint überall: Admins, Testkonten und Konten mit Gratis-Lizenz. Sie werden herausgerechnet oder getrennt gezeigt.
+**Wirksamer Tarif ist nicht zahlend.** Der wirksame Tarif ist, was die App erlaubt (mit Kulanzzeit und manuellen Lizenzen). Zahlend ist, wer Geld zahlt: aktives Abo beim Zahlungsdienst, auch in der Kulanzzeit (dort getrennt ausgewiesen), ohne manuelle Lizenzen und ohne Testphasen.
 
 ## Nutzer
 
@@ -10,17 +10,17 @@ Je Frage: die Kennzahl, ihre Definition, welche Daten sie braucht, welche Entsch
 | --- | --- | --- | --- | --- |
 | Wie viele Nutzer haben wir? | Konten gesamt, ohne gelöschte, eigene getrennt | Nutzertabelle mit Status | Größenordnung, Reichweite von Mails | Deaktivierte und unbestätigte Konten mitzählen |
 | Kommen neue dazu? | Neue Konten in 7 und 30 Tagen, Vergleich zum Vorzeitraum | Zeitpunkt der Anlage | Wirkt Werbung, ein Listing, ein Beitrag? | Zeitraum ohne Vergleich ist kaum zu deuten |
-| Wie viele nutzen die App wirklich? | Aktive Nutzer in 7 und 30 Tagen: mindestens eine **Kernhandlung** im Zeitraum (nicht nur Anmeldung) | Zeitpunkt der letzten Kernhandlung, besser ein Ereignisprotokoll | Ist die App gesund, unabhängig vom Wachstum? | „Letzte Anmeldung“ als Aktivität: Token-Erneuerungen und Hintergrundaufrufe zählen sonst mit |
+| Wie viele nutzen die App wirklich? | Aktive Nutzer in 7 und 30 Tagen (WAU, MAU): mindestens eine **Kernhandlung** im Zeitraum (nicht nur Anmeldung) | Zeitpunkt der letzten Kernhandlung, besser ein Ereignisprotokoll | Ist die App gesund, unabhängig vom Wachstum? | „Letzte Anmeldung“ als Aktivität: Token-Erneuerungen und Hintergrundaufrufe zählen sonst mit |
 | Woher kommen Nutzer? | Neue Konten je Kanal (Web-Registrierung, MCP-Client, Einladung) | Kanal bei der Anlage, sonst ab jetzt erfassen | Wo lohnt sich Aufwand? | Kanal nachträglich raten |
 
 ## Zahlende Nutzer und Umsatz
 
 | Frage | Kennzahl und Definition | Daten | Entscheidung | Fallstrick |
 | --- | --- | --- | --- | --- |
-| Wie viele zahlen? | Konten mit **wirksamem** bezahltem Tarif und aktivem Abo beim Zahlungsdienst, ohne Gratis-Lizenzen | Lizenz, Abo-Status, Ablaufdatum, Kulanzzeit | Trägt sich die App? | Gespeicherten Tarif zählen, obwohl das Abo abgelaufen ist |
+| Wie viele zahlen? | Konten mit aktivem bezahltem Abo beim Zahlungsdienst (Definition „zahlend“ oben), Kulanzzeit getrennt | Lizenz, Abo-Status, Ablaufdatum, Kulanzzeit | Trägt sich die App? | Gespeicherten Tarif zählen, obwohl das Abo abgelaufen ist |
 | In welchem Tarif? | Zahlende je Tarif | wie oben | Preise und Tarifgrenzen anpassen | Gratis-Lizenzen als zahlend zählen |
-| Was bringt das ein? | Wiederkehrender Monatsumsatz (MRR): Summe der Monatspreise aktiver Abos, Jahresabos durch 12 | Preise je Tarif, Abo-Intervall; besser direkt vom Zahlungsdienst | Ziele, Kosten decken | Preise im Code und beim Zahlungsdienst weichen ab: Quelle nennen |
-| Welcher Anteil zahlt? | Zahlende ÷ aktive Nutzer (30 Tage), eigene Konten heraus | beides oben | Ist das Gratis-Angebot zu groß oder zu klein? | Teilen durch alle Konten statt aktive |
+| Was bringt das ein? | Wiederkehrender Monatsumsatz (MRR): Summe der auf einen Monat umgerechneten Preise aktiver Abos (Jahr ÷ 12, Quartal ÷ 3), nach Rabatten, ohne Steuern, Einmalzahlungen und Testphasen; festlegen, ob Abos mit fehlgeschlagener Zahlung zählen | Preise je Tarif, Abo-Intervall; besser direkt vom Zahlungsdienst | Ziele, Kosten decken | Preise im Code und beim Zahlungsdienst weichen ab: Quelle nennen |
+| Welcher Anteil zahlt? | Zwei getrennt benannte Anteile: zahlend ÷ Konten, und zahlend und aktiv ÷ aktiv (30 Tage); eigene Konten heraus | beides oben | Ist das Gratis-Angebot zu groß oder zu klein? | Zähler und Nenner aus verschiedenen Grundmengen (zahlend ÷ aktiv kann über 100 % liegen) |
 | Wer steigt um? | Upgrades, Downgrades, Kündigungen im Zeitraum | Ereignisse des Zahlungsdienstes (Webhooks) | Was hält, was vertreibt? | Nur den aktuellen Stand speichern, keine Ereignisse |
 | Gibt es Zahlungsprobleme? | Abos mit fehlgeschlagener Zahlung, in Kulanzzeit | Abo-Status | Nutzer anschreiben, bevor sie herabgestuft werden | — |
 
@@ -37,7 +37,7 @@ Je Frage: die Kennzahl, ihre Definition, welche Daten sie braucht, welche Entsch
 
 | Frage | Kennzahl und Definition | Daten | Entscheidung | Fallstrick |
 | --- | --- | --- | --- | --- |
-| Bleiben Nutzer? | Anteil der Nutzer, die 30 Tage nach der Anlage noch aktiv sind (je Monat der Anlage) | Anlage, Aktivität mit Datum | Lohnt sich Wachstum, oder läuft es aus? | Erst ab einigen Dutzend Nutzern je Monat aussagekräftig; vorher Liste statt Quote |
+| Bleiben Nutzer? | Anteil einer Monatskohorte (Monat der Anlage) mit mindestens einer Kernhandlung an Tag 30 bis 36 nach der Anlage; nur Kohorten, deren Anlage mindestens 37 Tage zurückliegt | Anlage, Aktivität mit Datum | Lohnt sich Wachstum, oder läuft es aus? | Erst ab einigen Dutzend Nutzern je Monat aussagekräftig; vorher Liste statt Quote |
 | Wer schläft ein? | Liste: zahlende Nutzer ohne Kernhandlung seit 14 Tagen | wie oben | Nachfragen, bevor gekündigt wird | — |
 
 ## Kosten und Betrieb
