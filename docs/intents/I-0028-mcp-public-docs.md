@@ -7,12 +7,12 @@ feature:           # optional: Kennung des Features, das der Intent umsetzt (z. 
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
   - id: T1
-    title: Skill mcp-public-docs mit Matrix der Anforderungen je Plattform (Claude, ChatGPT, Alexa+) und Vorlagen für Doku-Seite, Datenschutzerklärung, Nutzungsbedingungen und Support-Seite; Test kennt den Skill
+    title: Skill mcp-public-docs mit Matrix der Anforderungen je Plattform (Claude, ChatGPT, Alexa+) und Vorlagen für Doku-Seite, Datenschutzerklärung, Nutzungsbedingungen und Support-Seite, Prüfskript check_public_docs.py nur mit Standardbibliothek (offene Platzhalter, Pflichtabschnitte je Plattform); Test kennt den Skill
     duties: [test]
     covers: []
-    status: open
+    status: done
   - id: T2
-    title: Prüfskript check_public_docs.py nur mit Standardbibliothek – offene Platzhalter und Pflichtabschnitte je Plattform; Tests mit Vorlagen, ausgefülltem Beispiel und Lücken
+    title: Tests für check_public_docs.py mit Vorlagen, ausgefülltem Beispiel und Lücken je Plattform
     duties: [test]
     covers: []
     status: open
