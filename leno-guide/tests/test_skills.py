@@ -10,8 +10,8 @@ COMMON = ROOT / 'skills' / 'leno-guide' / 'scripts' / 'leno_common.py'
 # Skills, die bereits in dieses Plugin übernommen sind. Bei jeder Übernahme ergänzen.
 MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli', 'leno-guide',
             'leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test'}
-# Technische Skills (I-0024, I-0025): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
-TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connector-listing'}
+# Technische Skills (I-0024, I-0025, I-0026): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
+TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connector-listing', 'alexa-plus-mcp'}
 # Phasen-Skills nach Design Thinking (Feature design-phases).
 PHASES = ('leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test')
 # Verweise auf Dateien, die erst mit einem noch fehlenden Skill kommen. Nur hier eintragen,

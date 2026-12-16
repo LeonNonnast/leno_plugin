@@ -1,0 +1,39 @@
+{
+  "manifestVersion": "1.0",
+  "storeListing": {
+    "distributionCountries": ["US"],
+    "locales": {
+      "en-US": {
+        "default": "DEFAULT",
+        "name": { "value": "<Name, höchstens 30 Zeichen>", "spokenForm": { "format": "ipa", "value": "<IPA, optional – sonst spokenForm entfernen>" } },
+        "shortDescription": "<Ein Satz, höchstens 123 Zeichen>",
+        "fullDescription": "<Fähigkeiten nach Werkzeugen gruppiert, höchstens 4000 Zeichen>",
+        "examplePhrases": ["<Phrase 1>", "<Phrase 2>", "<Phrase 3>"],
+        "privacyAndCompliance": {
+          "privacyPolicyUrl": "https://example.com/privacy",
+          "termsOfUseUrl": "https://example.com/terms"
+        },
+        "mediaAssets": {
+          "icons": {
+            "light": [
+              { "size": "72x72", "uri": "https://example.com/icon-72x72.png" },
+              { "size": "64x64", "uri": "https://example.com/icon-64x64.png" },
+              { "size": "88x88", "uri": "https://example.com/icon-88x88.png" },
+              { "size": "126x126", "uri": "https://example.com/icon-126x126.png" },
+              { "size": "180x180", "uri": "https://example.com/icon-180x180.png" },
+              { "size": "241x241", "uri": "https://example.com/icon-241x241.png" }
+            ],
+            "dark": []
+          },
+          "carouselImages": [
+            { "uri": "https://example.com/carousel-1.png", "altText": "<Bildbeschreibung, höchstens 250 Zeichen>", "size": "600x900" }
+          ],
+          "bannerImages": []
+        }
+      }
+    }
+  },
+  "integrations": [
+    { "type": "MCP", "config": { "endpoints": { "default": { "type": "HTTPS", "uri": "https://mcp.example.com" } } } }
+  ]
+}
