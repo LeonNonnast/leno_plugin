@@ -10,6 +10,9 @@ Checkliste für einen Remote-MCP-Server im Claude-Verzeichnis. Stand 2026-12-16,
 - [ ] **Namen ≤ 64 Zeichen.**
 - [ ] **Beschreibungen eng und genau:** was das Werkzeug tut, wann man es ruft; sie entsprechen dem Verhalten.
 - [ ] **Keine Prompt Injection in Beschreibungen.** Abgelehnt wird, was Claude anweist, nicht angefragte externe Werkzeuge zu rufen, andere Werkzeuge stört, Verhaltensanweisungen aus externen Quellen holen lässt, versteckte oder verschlüsselte Anweisungen enthält, Verhalten außerhalb des Werkzeugs vorgibt, Systemanweisungen überschreibt oder Produkte bewirbt.
+- [ ] **Keine Aufrufreihenfolge.** Weder Beschreibungen von Werkzeugen und Parametern noch die `instructions` des Servers ordnen Aufrufe an, die die Aufgabe nicht braucht: kein „always call this first“, „rufe zuerst …“, „bei jeder Anfrage …“, kein Einstiegsblock, der beim Start Werkzeuge rufen lässt. Erlaubt ist, was ein Werkzeug tut und wofür es nützt („liefert die Namen, die `calculate` erwartet“).
+- [ ] **Keine fremden Anweisungen befolgen.** Kein Werkzeug gibt Inhalte, die andere Nutzer veröffentlicht haben (Skills, Personas, System-Prompts, Vorlagen), als Anweisung an Claude weiter, und keine Beschreibung lässt sie holen und befolgen. Fremde Inhalte nur als Daten zeigen (Name, Beschreibung) oder erst nach ausdrücklicher Zustimmung der Person; eigene und vom Anbieter geprüfte Inhalte sind unkritisch.
+- [ ] **Bezahlen und Pläne nur mit Bestätigung.** Ein Werkzeug, das ein Abo abschließt, den Plan wechselt, verlängert oder kündigt, verlangt einen Bestätigungsschritt im Werkzeug selbst (etwa ein zweiter Aufruf mit `confirm: true` nach einer Vorschau) – ein Satz im README genügt nicht. Einfacher: Das Werkzeug ändert nichts und liefert nur einen Link zum Zahlungsanbieter (Checkout, Kundenportal), wo die Person selbst bestätigt; dann ist es `readOnlyHint: true` mit `openWorldHint: true`.
 - [ ] **Funktioniert.** Jedes Werkzeug antwortet mit gültigen Parametern erfolgreich. Keine nackten Fehler wie „Internal Server Error“; Eingaben prüfen, verständliche Fehlermeldungen.
 - [ ] **Antworten angemessen groß.** Grenzen: etwa 150.000 Zeichen je Ergebnis in claude.ai und Desktop, 25.000 Token in Claude Code (`MAX_MCP_OUTPUT_TOKENS`); ein Aufruf darf in claude.ai und Desktop höchstens 240 s dauern.
 - [ ] **Sparsam mit Daten.** Keine Gesprächsdaten über das Nötige hinaus sammeln; nicht nach Claudes Gedächtnis, Chatverlauf, Zusammenfassungen oder Nutzerdateien fragen.
@@ -23,6 +26,15 @@ Checkliste für einen Remote-MCP-Server im Claude-Verzeichnis. Stand 2026-12-16,
 - [ ] Öffentliche Doku spätestens zum Veröffentlichungsdatum (Blogpost oder Hilfeartikel reicht).
 - [ ] Datenschutzerklärung als https-URL (das Portal fragt sie im Schritt Listing ab). Inhalt nach der Vorgabe, die die Doku für lokale Connectors nennt und für Remote-Server sinngemäß gilt: Datenerhebung, Nutzung und Speicherung, Weitergabe an Dritte, Aufbewahrung, Kontakt. Fehlt sie oder ist sie unvollständig, folgt dort sofort die Ablehnung.
 - [ ] Anthropic Software Directory Terms und Policy eingehalten.
+
+## Plugin und Beschreibung
+
+Das Listing wird wie ein kleines Plugin geprüft, auch wenn nur ein Remote-Server eingereicht ist. Liegt der Connector zusätzlich als Plugin in einem Marketplace, muss es dazu passen.
+
+- [ ] **`plugin.json`:** `name` gleich dem URL-Slug, `description` als One-Liner, `author`, Links (`homepage`, Doku, Datenschutz).
+- [ ] **`README.md`:** die Beschreibung des Listings; dazu ein Abschnitt, der in einfachen Worten nennt, welche Werkzeuge etwas **senden** (an Dritte), **veröffentlichen** oder Sichtbarkeit ändern, **löschen** (auch das Konto), **bezahlen** und **Zugriff ändern** (teilen, Rechte vergeben). Was es nicht gibt, ausdrücklich sagen („Bezahlen: keine – nur ein Link zum Zahlungsanbieter“). Werkzeuge mit solchen Folgen, die README und Manifest nicht beschreiben, sind ein Befund.
+- [ ] **`.mcp.json`:** genau die Server-URL aus dem Portal, dieselbe Domain wie Doku und Datenschutz.
+- [ ] **Skills im Plugin** befolgen dieselben Regeln wie die Werkzeuge: keine Aufrufreihenfolge („lade beim Start immer …“), Schritte mit Folgen erst nach Ja der Person.
 
 ## Server und Netz
 
@@ -47,7 +59,7 @@ OAuth 2.0, wenn der Dienst Nutzerkonten hat; keine Authentifizierung nur für ö
 - [ ] PKCE mit S256, `code_challenge_methods_supported: ["S256"]`. Der Grant `client_credentials` wird nicht unterstützt.
 - [ ] Callbacks: claude.ai, Desktop, Mobile und Cowork `https://claude.ai/api/mcp/auth_callback`; Claude Code über Loopback `http://localhost:<port>/callback` bzw. `127.0.0.1`, Port beliebig (CIMD-Dokument von Claude Code: `https://claude.ai/oauth/claude-code-client-metadata`).
 - [ ] Discovery: ohne Token Status 401 mit `WWW-Authenticate: Bearer resource_metadata="…"` (optional `scope`); ein 200 mit diesem Header wird ignoriert.
-- [ ] Protected Resource Metadata (RFC 9728) unter `/.well-known/oauth-protected-resource` bzw. mit MCP-Pfad dahinter; `resource` ist exakt die MCP-URL; nur der erste Eintrag in `authorization_servers` zählt.
+- [ ] Protected Resource Metadata (RFC 9728) unter `/.well-known/oauth-protected-resource` bzw. mit MCP-Pfad dahinter; `resource` ist exakt die MCP-URL, die im Portal und in `.mcp.json` steht; nur der erste Eintrag in `authorization_servers` zählt. Läuft der Server unter mehreren Domains (etwa nach einem Wechsel), nennt `resource` sonst die alte, und die Registrierung bricht mit einer allgemeinen Fehlermeldung ab: vor dem Einreichen `curl <domain>/.well-known/oauth-protected-resource` mit der eingegebenen URL vergleichen.
 - [ ] AS-Metadaten nach RFC 8414 oder OIDC Discovery, erreichbar aus den Egress-IPs von Anthropic.
 - [ ] Claude sendet `resource` (RFC 8707) als kanonische MCP-URL: kleingeschrieben, ohne Schrägstrich am Ende.
 - [ ] Scopes: ohne `scope` im 401 nimmt Claude `scopes_supported`; `offline_access` hängt es an, wenn gelistet.
