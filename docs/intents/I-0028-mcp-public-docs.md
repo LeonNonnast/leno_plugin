@@ -15,7 +15,7 @@ tasks:
     title: Tests für check_public_docs.py mit Vorlagen, ausgefülltem Beispiel und Lücken je Plattform
     duties: [test]
     covers: []
-    status: open
+    status: done
   - id: T3
     title: Querverweise aus claude-connector-listing und alexa-plus-mcp; Skill eintragen (Skill leno-guide, README des Plugins, AGENTS.md), Version 0.13.0 in beiden Manifesten, Changelog
     duties: [changelog]
