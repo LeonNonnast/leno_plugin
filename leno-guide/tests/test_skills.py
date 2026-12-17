@@ -13,6 +13,9 @@ MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-set
 # Technische Skills (I-0024 bis I-0028): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
 TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connector-listing', 'alexa-plus-mcp', 'claude-widgets',
              'mcp-public-docs', 'admin-view'}
+# Verweis-Skills (I-0032): keine eigenen Anweisungen, laden einen fremden Skill von einem festgehaltenen Commit.
+REFERENCE_SKILLS = {'ci-optimization': 'robinmanuelthiel/agent-skills', 'setup-agent-environment': 'robinmanuelthiel/agent-skills',
+            'youtube-transcript-downloader': 'robinmanuelthiel/agent-skills'}
 # Phasen-Skills nach Design Thinking (Feature design-phases).
 PHASES = ('leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test')
 # Verweise auf Dateien, die erst mit einem noch fehlenden Skill kommen. Nur hier eintragen,
@@ -28,7 +31,7 @@ EXTERNAL_LINKS = {
 
 class Skills(unittest.TestCase):
     def test_expected_skills_present(self):
-        self.assertEqual({p.parent.name for p in SKILLS}, MIGRATED | TECHNICAL)
+        self.assertEqual({p.parent.name for p in SKILLS}, MIGRATED | TECHNICAL | set(REFERENCE_SKILLS))
 
     def test_technical_skills_name_sources(self):
         # Technische Skills nennen ihre Quellen mit Prüfdatum, damit exakte Namen nachprüfbar bleiben.
@@ -37,6 +40,23 @@ class Skills(unittest.TestCase):
                 text = (ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8')
                 self.assertIn('\n## Quellen\n', text)
                 self.assertRegex(text.split('\n## Quellen\n', 1)[1], r'Geprüft am \d{4}-\d{2}-\d{2}')
+
+    def test_external_skills_pin_one_commit(self):
+        # Jeder Verweis-Skill lädt seinen gleichnamigen Upstream-Skill nur von dem Commit, der in
+        # references/external-skills.md für sein Repo steht, nennt Quellen mit Prüfdatum und verlinkt die Regeln.
+        table = (ROOT / 'skills' / 'leno-guide' / 'references' / 'external-skills.md').read_text(encoding='utf-8')
+        pins = dict(re.findall(r'^\| \[([\w.-]+/[\w.-]+)\]\([^)]+\) \|[^|]+\|[^|]+\| `([0-9a-f]{40})` \|', table, re.M))
+        for name, repo in sorted(REFERENCE_SKILLS.items()):
+            with self.subTest(skill=name):
+                self.assertIn(repo, pins)
+                text = (ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8')
+                self.assertIn('`../leno-guide/references/external-skills.md`', text)
+                self.assertIn(f'https://raw.githubusercontent.com/{repo}/{pins[repo]}/skills/{name}/SKILL.md', text)
+                self.assertEqual(set(re.findall(r'github(?:usercontent)?\.com/' + re.escape(repo) + r'/(?:(?:tree|blob)/)?([0-9a-f]{40})', text)),
+                                 {pins[repo]})
+                self.assertNotRegex(text, re.escape(repo) + r'/(?:(?:tree|blob)/)?(?:main|master)/')
+                self.assertRegex(text.split('\n## Quellen\n', 1)[1], r'Geprüft am \d{4}-\d{2}-\d{2}')
+                self.assertIn(f'`{name}`', table)
 
     def test_review_skills_link_feedback_rule(self):
         # Skills, die zu einem Review führen, verlinken den plattformneutralen Grundsatz (I-0030),

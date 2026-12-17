@@ -76,6 +76,14 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | `mcp-public-docs` | die öffentlichen Seiten eines eigenen MCP-Servers für die Verzeichnisse von Claude, ChatGPT und Alexa+ schreiben (Anforderungen je Plattform, Vorlagen für Doku, Datenschutzerklärung, Nutzungsbedingungen, Support, Prüfskript) |
 | `admin-view` | eine Admin-Sicht für eine eigene App oder einen MCP-Server nach den Fragen bauen, die sie beantworten soll (Nutzer, zahlende Nutzer, Nutzung, Bindung, Kosten, Feedback; Zugang über Admin-Adressen in einer Umgebungsvariable) |
 
+Verweis-Skills auf Skills von Robin-Manuel Thiel; sie laden die Anweisungen von einem festgehaltenen Stand ([Laden, Prüfen, Aktualisieren](references/external-skills.md)):
+
+| Skill | Wann |
+| --- | --- |
+| `ci-optimization` | CI/CD-Pipelines schneller oder günstiger machen (GitHub Actions, Caches, Tests, Runner, Docker) |
+| `setup-agent-environment` | die Umgebung eines Cloud-Coding-Agenten für ein Repo einrichten (Werkzeuge, Paketquellen, föderierter Cloud-Zugriff, Secrets, Firewall; GitHub Copilot) |
+| `youtube-transcript-downloader` | das Transkript eines YouTube-Videos als Text laden (yt-dlp) |
+
 ## Fragen stellen
 
 Fragen und Übergaben legen dem Menschen eine Entscheidung vor ([Responsibility before Scale](#haltung)). Diese Regel gilt für jeden Leno-Skill und steht nur hier.
