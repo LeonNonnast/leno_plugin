@@ -1,6 +1,6 @@
 {
   "name": "leno-guide",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Leno Guide: Haltung und Vorgehen für Agenten (Konzept → Feature → Intent → Task), Befehle von leno und Hooks, die vor Änderungen ohne aktiven Intent warnen oder sperren; dazu technische Skills (Agent-Laufzeit, AG-UI/A2UI, Connector im Claude-Verzeichnis einreichen, MCP-Server an Alexa+ anbinden, MCP-Server für Claude-Widgets vorbereiten, öffentliche Seiten eines MCP-Servers).",
   "author": {
     "name": "Leon Nonnast"

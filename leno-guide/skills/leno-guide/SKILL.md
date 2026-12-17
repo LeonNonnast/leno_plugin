@@ -74,6 +74,7 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | `alexa-plus-mcp` | einen eigenen Remote-MCP-Server als Add-on an Alexa+ anbinden (Server-Anforderungen, addon.json, `alexa-ai`, Prüfskripte) |
 | `claude-widgets` | einen eigenen Remote-MCP-Server für Claude-Widgets auf dem Home-Bildschirm vorbereiten (Konsumentenebene, Tools statt UI, kompakte Lese-Tools, Annotationen) |
 | `mcp-public-docs` | die öffentlichen Seiten eines eigenen MCP-Servers für die Verzeichnisse von Claude, ChatGPT und Alexa+ schreiben (Anforderungen je Plattform, Vorlagen für Doku, Datenschutzerklärung, Nutzungsbedingungen, Support, Prüfskript) |
+| `admin-view` | eine Admin-Sicht für eine eigene App oder einen MCP-Server nach den Fragen bauen, die sie beantworten soll (Nutzer, zahlende Nutzer, Nutzung, Bindung, Kosten, Feedback; Zugang über Admin-Adressen in einer Umgebungsvariable) |
 
 ## Fragen stellen
 
