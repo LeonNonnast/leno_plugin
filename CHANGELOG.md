@@ -4,6 +4,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 ## 2026-12-17
 
+- Technischer Skill `healthz-live-commit` im Leno Guide: `/healthz` mit `ok`, Version, Commit des laufenden Builds (sonst `unbekannt`) und Quelle; Commit aus dem Build oder der Plattform (Railway, Render, Vercel, eigene CI), sichtbar auch in `serverInfo.version`, Fußzeile und Vertrauensseite, als Angabe und nicht als Beweis. Dazu die Checkliste MUST / SHOULD / COULD in `leno-guide/skills/leno-guide/references/checklist.md`, abgeleitet aus allen Skills, und der Repo-Skill `add-skill`, der sie bei jeder Änderung an einem Skill mitpflegt; ein Test prüft, dass jeder Skill in der Checkliste als Quelle steht (I-0033).
 - Verweis-Skills im Leno Guide auf die Skills von Robin-Manuel Thiel ([robinmanuelthiel/agent-skills](https://github.com/robinmanuelthiel/agent-skills), MIT): `ci-optimization`, `setup-agent-environment` und `youtube-transcript-downloader`. Sie haben deutsche Beschreibungen, aber keine eigenen Anweisungen und laden den Upstream-Skill von einem festgehaltenen Commit; Laden, Sicherheitsregeln und Aktualisieren in `leno-guide/skills/leno-guide/references/external-skills.md`, Test prüft einen gemeinsamen Commit je Repo (I-0032).
 
 ## 2026-12-16

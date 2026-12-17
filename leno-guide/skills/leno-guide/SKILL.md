@@ -1,6 +1,6 @@
 ---
 name: leno-guide
-description: "Leno Guide – Einstieg in Haltung und Vorgehen: die sieben Prinzipien, die Leno-Fragen (Nutzen, Kern, kleinster Stand), der Ablauf Konzept → Feature → Intent → Task mit den Phasen nach Design Thinking im Double Diamond, welcher Blickwinkel- oder Phasen-Skill wann gilt, wie der Agent Fragen stellt (Auswahl, Wizard) und dass der Agent selbst festhält, wenn ihn ein Leno-Skill, leno oder der Mod behindert (Eingang für Ideen und Feedback). Verwenden zu Beginn der Arbeit in einem Repo mit Leno, wenn ein Vorhaben oder Artefakt neu entsteht oder wesentlich erweitert wird, wenn unklar ist, welcher Leno-Skill passt, wenn eine Anweisung eines Leno-Skills unklar oder widersprüchlich ist, ein leno-Befehl fehlt, eine Meldung von leno falsch oder unverständlich ist, oder wenn eine Idee oder ein Feedback festgehalten werden soll."
+description: "Leno Guide – Einstieg in Haltung und Vorgehen: die sieben Prinzipien, die Leno-Fragen (Nutzen, Kern, kleinster Stand), der Ablauf Konzept → Feature → Intent → Task mit den Phasen nach Design Thinking im Double Diamond, welcher Blickwinkel- oder Phasen-Skill wann gilt, die Checkliste MUST / SHOULD / COULD aus allen Skills, wie der Agent Fragen stellt (Auswahl, Wizard) und dass der Agent selbst festhält, wenn ihn ein Leno-Skill, leno oder der Mod behindert (Eingang für Ideen und Feedback). Verwenden zu Beginn der Arbeit in einem Repo mit Leno, wenn ein Vorhaben oder Artefakt neu entsteht oder wesentlich erweitert wird, wenn unklar ist, welcher Leno-Skill passt, wenn eine Anweisung eines Leno-Skills unklar oder widersprüchlich ist, ein leno-Befehl fehlt, eine Meldung von leno falsch oder unverständlich ist, oder wenn eine Idee oder ein Feedback festgehalten werden soll."
 ---
 
 # Leno Guide
@@ -24,6 +24,8 @@ Leitbilder: *Intention that causes action* – die Absicht steht fest, bevor geh
 **Aus der Nutzung lernen.** Was beim Arbeiten auffällt – eine Idee, ein Haken –, geht nicht verloren, sondern landet im Eingang und wird später abgearbeitet (Abschnitt „Wenn Leno selbst dich behindert“ unten, Befehl in [leno-cli](../leno-cli/SKILL.md)).
 
 **Aus Reviews lernen.** Lehnt ein Review etwas ab, ist das nicht schlimm. Korrekturen und Feedback aus dem Review gehen danach aber immer in den Skill zurück, der die Arbeit angeleitet hat, auf jeder Plattform. Ablauf und Learnings-Log: [review-feedback.md](references/review-feedback.md).
+
+**Checkliste.** Was die Skills verlangen, steht als Kurzform mit Stufe MUST, SHOULD oder COULD und Quelle in [checklist.md](references/checklist.md): zum Planen, vor einem Review und vor einer Einreichung. Die Regel selbst bleibt im Skill; ändert sich ein Skill, zieht die Checkliste im selben Intent nach.
 
 ## Leno-Fragen
 
@@ -75,6 +77,7 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | `claude-widgets` | einen eigenen Remote-MCP-Server für Claude-Widgets auf dem Home-Bildschirm vorbereiten (Konsumentenebene, Tools statt UI, kompakte Lese-Tools, Annotationen) |
 | `mcp-public-docs` | die öffentlichen Seiten eines eigenen MCP-Servers für die Verzeichnisse von Claude, ChatGPT und Alexa+ schreiben (Anforderungen je Plattform, Vorlagen für Doku, Datenschutzerklärung, Nutzungsbedingungen, Support, Prüfskript) |
 | `admin-view` | eine Admin-Sicht für eine eigene App oder einen MCP-Server nach den Fragen bauen, die sie beantworten soll (Nutzer, zahlende Nutzer, Nutzung, Bindung, Kosten, Feedback; Zugang über Admin-Adressen in einer Umgebungsvariable) |
+| `healthz-live-commit` | einen Endpunkt `/healthz` für eine eigene Web-App oder einen MCP-Server bauen, der Version und Live-Commit nennt; den Commit auch in `serverInfo.version`, Fußzeile und Vertrauensseite zeigen (Railway, Render, Vercel, eigene CI) |
 
 Verweis-Skills auf Skills von Robin-Manuel Thiel; sie laden die Anweisungen von einem festgehaltenen Stand ([Laden, Prüfen, Aktualisieren](references/external-skills.md)):
 
