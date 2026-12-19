@@ -12,7 +12,7 @@ MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-set
             'leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test'}
 # Technische Skills (I-0024 bis I-0028): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
 TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connector-listing', 'alexa-plus-mcp', 'claude-widgets',
-             'mcp-public-docs', 'admin-view'}
+             'mcp-public-docs', 'admin-view', 'healthz-live-commit'}
 # Verweis-Skills (I-0032): keine eigenen Anweisungen, laden einen fremden Skill von einem festgehaltenen Commit.
 REFERENCE_SKILLS = {'ci-optimization': 'robinmanuelthiel/agent-skills', 'setup-agent-environment': 'robinmanuelthiel/agent-skills',
             'youtube-transcript-downloader': 'robinmanuelthiel/agent-skills'}
@@ -91,6 +91,33 @@ class Skills(unittest.TestCase):
                 with self.subTest(skill=path.parent.name, ref=ref):
                     self.assertTrue((path.parent / ref).is_file())
             self.assertNotIn('PLUGIN_ROOT', text)
+
+    def test_checklist_covers_every_skill(self):
+        # Checkliste MUST / SHOULD / COULD (I-0033): jede Zeile hat eine eindeutige ID, eine Stufe und
+        # eine Quelle; jeder Skill steht in mindestens einer Zeile als Quelle (Repo-Skill add-skill).
+        path = ROOT / 'skills' / 'leno-guide' / 'references' / 'checklist.md'
+        text = path.read_text(encoding='utf-8')
+        rows = re.findall(r'^\| ([A-Z]-\d{2}) \| ([A-Z]+) \| (.+) \| (.+) \|$', text, re.M)
+        self.assertTrue(rows)
+        ids = [row[0] for row in rows]
+        self.assertEqual(len(ids), len(set(ids)), 'doppelte ID in der Checkliste')
+        cited = set()
+        for ident, level, requirement, source in rows:
+            with self.subTest(row=ident):
+                self.assertIn(level, ('MUST', 'SHOULD', 'COULD'))
+                self.assertTrue(requirement.strip() and source.strip())
+                # Jede Zeile hat eine nachprüfbare Quelle: Link im Plugin oder Datei im Repo des Plugins.
+                self.assertTrue(re.search(r'\]\([^)]+\.md\)', source) or 'im Repo my-plugins: `' in source)
+                cited |= set(re.findall(r'\(\.\./\.\./([a-z0-9-]+)/SKILL\.md\)', source))
+                if '(../SKILL.md)' in source:
+                    cited.add('leno-guide')
+        for section in re.findall(r'^## ([A-Z]) – ', text, re.M):
+            levels = [level for ident, level, _, _ in rows if ident.startswith(section + '-')]
+            with self.subTest(section=section):
+                order = {'MUST': 0, 'SHOULD': 1, 'COULD': 2}
+                self.assertEqual(levels, sorted(levels, key=order.get), 'Zeilen nach Stufe einsortieren')
+        self.assertEqual({p.parent.name for p in SKILLS} - cited, set(), 'Skill ohne Zeile in der Checkliste')
+        self.assertIn('references/checklist.md', (ROOT / 'skills' / 'leno-guide' / 'SKILL.md').read_text(encoding='utf-8'))
 
     def test_setup_uses_leno_not_python(self):
         # leno-setup beschreibt die Einrichtung über leno (ADR-0004, I-0001 T7) und

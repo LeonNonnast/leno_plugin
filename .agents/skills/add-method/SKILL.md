@@ -68,7 +68,7 @@ Ein eigener Skill nur für eine Methode ist die Ausnahme: Methoden sind Werkzeug
 Jede Phase und jede Methode, die ein Ergebnis erzeugt, muss erneut aufrufbar sein: mit Kennung ergänzen statt neu anlegen, Übergabe weiter / zurück / stop durch den Menschen, Phase abgeleitet statt gespeichert (`leno phase`).
 
 ### 5. Umsetzen und prüfen
-Wie jede Änderung: Intent (Skill [leno-intent](../../../leno-guide/skills/leno-intent/SKILL.md)), bei neuem Verhalten Feature mit Akzeptanzkriterien, bei einer Entscheidung mit Alternativen ein ADR. Umsetzung, Review und Doku über Subagenten. Danach die Prüfungen aus [AGENTS.md](../../../AGENTS.md), mindestens die Tests in `leno-guide/tests` (Frontmatter, Links, Befehle nur in leno-cli, Blickwinkel vorhanden). Bei neuer Version der Skills beide Manifeste von `leno-guide` gleich erhöhen und `CHANGELOG.md` ergänzen.
+Wie jede Änderung: Intent (Skill [leno-intent](../../../leno-guide/skills/leno-intent/SKILL.md)), bei neuem Verhalten Feature mit Akzeptanzkriterien, bei einer Entscheidung mit Alternativen ein ADR. Umsetzung, Review und Doku über Subagenten. Danach die Prüfungen aus [AGENTS.md](../../../AGENTS.md), mindestens die Tests in `leno-guide/tests` (Frontmatter, Links, Befehle nur in leno-cli, Blickwinkel vorhanden). Eintragen, Version, Changelog und Checkliste MUST / SHOULD / COULD: Skill [add-skill](../add-skill/SKILL.md).
 
 ## Warnsignale
 - Eine Methode steht an zwei Orten oder ein Phasen-Skill erklärt, was ein Blickwinkel-Skill schon sagt.
