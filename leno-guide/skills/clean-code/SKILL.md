@@ -22,7 +22,7 @@ Guter Code ist Code, den die nächste Person sicher ändern kann. Die Reihenfolg
 
 - **KISS:** Die einfachste Lösung, die die Anforderung erfüllt und sich lesen lässt. Kein Framework, keine Konfiguration, keine Generik, wo eine Funktion reicht.
 - **YAGNI:** Nichts für vermutete künftige Anforderungen bauen. Was man später braucht, kommt später; den Code dafür formbar halten, ist erlaubt (Refactoring fällt nicht unter YAGNI).
-- **DRY mit Maß:** DRY gilt für *Wissen* (eine Regel, eine Validierung, ein Format an einem Ort), nicht für zufällig gleich aussehenden Code. Herauslösen erst beim dritten Vorkommen (Rule of Three). Duplikation ist billiger als die falsche Abstraktion: Braucht eine gemeinsame Funktion Flags und Sonderfälle je Aufrufer, sie wieder an die Aufrufer zurückgeben (inline) und neu schneiden.
+- **DRY mit Maß:** Doppeltes *Wissen* (eine Regel, eine Validierung, ein Format) sofort an einen Ort ziehen. Ähnlich aussehenden Code dagegen erst beim dritten Vorkommen herauslösen (Rule of Three). Duplikation ist billiger als die falsche Abstraktion: Braucht eine gemeinsame Funktion Flags und Sonderfälle je Aufrufer, sie wieder an die Aufrufer zurückgeben (inline) und neu schneiden.
 
 ### Verantwortung und Abhängigkeiten
 
@@ -49,19 +49,22 @@ Guter Code ist Code, den die nächste Person sicher ändern kann. Die Reihenfolg
 ### Erweiterungspunkte und Modulgrenzen
 
 - **Erweiterungspunkte bewusst schaffen:** Wo Varianten wachsen (Anbieter, Formate, Kanäle, Befehle), ein Adapter-Interface mit Registry oder Strategy statt `switch`- oder `if`-Kaskaden, die über mehrere Dateien wiederholt werden. Eine neue Variante ist dann eine neue Datei plus ein Eintrag in der Registry.
-- **Aber erst bei zwei realen Varianten.** Bei einer Variante bleibt es eine konkrete Funktion; die Schnittstelle entsteht beim Herauslösen der zweiten, aus dem, was beide wirklich gemeinsam haben.
+- **Aber erst bei zwei realen Varianten.** Bei einer Variante bleibt es eine konkrete Funktion; die Schnittstelle entsteht beim Herauslösen der zweiten, aus dem, was beide wirklich gemeinsam haben. Zwei Varianten sind das Minimum, damit sich die Schnittstelle aus echten Gemeinsamkeiten ableiten lässt; der Anlass ist die wiederholte Kaskade, nicht die Zahl.
+- **Ausnahme: Ports an I/O-Grenzen.** Ein Port zu Datenbank, Netzwerk, Uhr oder fremder API ist auch mit einem einzigen Adapter gerechtfertigt: Er trennt Seiteneffekte vom Kern, und der Test ersetzt ihn durch eine Attrappe. Die Regel „zwei reale Varianten“ gilt für Erweiterungspunkte über fachliche Varianten (Anbieter, Formate, Kanäle).
 - **Öffentliche Schnittstelle je Modul klein halten.** Nach außen nur exportieren, was andere brauchen. Eine Sammeldatei (`index`, Barrel) nur an echten Modulgrenzen, nicht in jedem Ordner: Sie verschleiert Abhängigkeiten und lädt zu Zyklen ein.
 - **Erweiterungspunkte dokumentieren:** Jeder Erweiterungspunkt bekommt ein Rezept „neue Variante hinzufügen“ mit Dateien und Test, im Repo als Skill nach [docs-as-skills](../docs-as-skills/SKILL.md).
 
-## Refactoring sicher durchführen
+## Ablauf: Refactoring sicher durchführen
 
 1. **Grüne Ausgangsbasis.** Vor dem ersten Schritt laufen alle Tests. Fehlt ein Test für das Verhalten, das umgebaut wird, zuerst einen Charakterisierungstest schreiben, der das heutige Verhalten festhält.
 2. **Verhalten bleibt gleich.** Kein Feature, keine Fehlerbehebung im selben Schritt. Ein gefundener Fehler wird notiert und getrennt behoben, mit eigenem Test.
 3. **Kleine Schritte, Commit je Schritt.** Jeder Schritt ist ein benanntes Refactoring (Funktion herauslösen, Modul verschieben, Parameter-Objekt einführen …), danach laufen die Tests, dann der Commit. Ein Schritt, der scheitert, wird zurückgenommen statt repariert.
-4. **Herauslösen statt Neuschreiben (Strangler).** Neue Struktur neben der alten aufbauen, Aufrufer schrittweise umstellen, die alte Stelle zuletzt entfernen. Kein großer Wurf, der erst am Ende wieder läuft.
-5. **Öffentliche Verträge stabil halten.** HTTP-API, exportierte Funktionen, Datenformate, Ereignisse und Persistenz (Schema, Dateien, Schlüssel) ändern sich im Refactoring nicht. Muss ein Vertrag sich ändern, ist das eine eigene Änderung mit Migration.
+4. **Herauslösen statt Neuschreiben (Parallel Change; im Großen Strangler Fig).** Neue Struktur neben der alten aufbauen (expand), Aufrufer schrittweise umstellen (migrate), die alte Stelle zuletzt entfernen (contract). Kein großer Wurf, der erst am Ende wieder läuft.
+5. **Öffentliche Verträge stabil halten.** HTTP-API, exportierte Funktionen, Datenformate, Ereignisse und Persistenz (Schema, Dateien, Schlüssel) ändern sich im Refactoring nicht. Muss ein Vertrag sich ändern, ist das eine eigene Änderung mit Migration (in Leno: ein eigener Intent).
 6. **Konflikte mit parallelen Branches klein halten.** Code in neue Dateien herauslösen statt große Dateien umzuformatieren; die alte Datei behält zunächst einen dünnen Verweis. Kein Massen-Reformat gemischt mit Logik: Formatierung, wenn überhaupt, als eigener Commit.
-7. **Doku im selben Schritt.** Ändert sich eine Modulgrenze oder ein Erweiterungspunkt, wird der zugehörige Skill im selben Commit nachgezogen ([docs-as-skills](../docs-as-skills/SKILL.md)).
+7. **Doku im selben Schritt.** Ändert sich eine Modulgrenze oder ein Erweiterungspunkt, wird der zugehörige Skill im selben Commit oder Task nachgezogen ([docs-as-skills](../docs-as-skills/SKILL.md)).
+
+Aufräumen beim Vorbeigehen (Pfadfinderregel: den Code etwas besser hinterlassen) ist erwünscht, aber als eigener Commit vor oder nach der fachlichen Änderung, nie im selben.
 
 Welches Refactoring zu welchem Code-Smell passt, steht im Katalog [smells-and-refactorings.md](references/smells-and-refactorings.md).
 
@@ -74,7 +77,7 @@ Welches Refactoring zu welchem Code-Smell passt, steht im Katalog [smells-and-re
 - Boolean-Parameter, die das Verhalten umschalten; lange Parameterlisten.
 - Zyklische Importe; der Kern importiert einen Adapter, ein Framework oder liest selbst Umgebungsvariablen.
 - Leere `catch`-Blöcke oder Fehler, die nur als Text weitergereicht werden.
-- Eine gemeinsame Abstraktion mit Flags je Aufrufer; eine Schnittstelle mit genau einer Umsetzung „für später“.
+- Eine gemeinsame Abstraktion mit Flags je Aufrufer; eine Schnittstelle mit genau einer Umsetzung „für später“, die keine I/O-Grenze ist.
 - Ein Refactoring-Commit, der auch Verhalten, Formatierung oder Abhängigkeiten ändert.
 
 Die Grenzen bei Zeilen sind Anhaltspunkte, keine Regel: Entscheidend ist, ob sich die Stelle sicher ändern lässt.
@@ -88,7 +91,7 @@ Fragen für ein Review auf Wartbarkeit:
 3. Zeigen alle Abhängigkeiten von außen nach innen; kennt der Kern keinen Adapter?
 4. Wird jede Eingabe von außen genau einmal an der Grenze geprüft?
 5. Wird jeder Fehler behandelt oder mit Kontext weitergereicht?
-6. Ist eine neue Abstraktion durch mindestens zwei reale Varianten gedeckt?
+6. Ist eine neue Abstraktion über fachliche Varianten durch mindestens zwei reale Varianten gedeckt (Ports an I/O-Grenzen ausgenommen)?
 7. Lässt sich ein neuer Anbieter oder eine neue Variante hinzufügen, ohne bestehende Verzweigungen zu ändern, und ist das Rezept dafür dokumentiert?
 8. Blieben im Refactoring Tests grün und öffentliche Verträge gleich?
 
@@ -106,10 +109,11 @@ Geprüft am 2026-12-19.
 - Martin Fowler, Code Smell (Hinweis auf ein tieferes Problem, nicht immer selbst eines): <https://martinfowler.com/bliki/CodeSmell.html>
 - Martin Fowler, Beck Design Rules (Tests, Absicht, keine Duplikation, wenig Elemente): <https://martinfowler.com/bliki/BeckDesignRules.html>
 - Martin Fowler, Yagni (Refactoring fällt nicht darunter): <https://martinfowler.com/bliki/Yagni.html>
-- Martin Fowler, Opportunistic Refactoring (Pfadfinderregel): <https://martinfowler.com/bliki/OpportunisticRefactoring.html>
-- Martin Fowler, Strangler Fig (schrittweise Ablösung): <https://martinfowler.com/bliki/StranglerFigApplication.html>
+- Martin Fowler, Opportunistic Refactoring (Aufräumen beim Vorbeigehen; zitiert die Pfadfinderregel): <https://martinfowler.com/bliki/OpportunisticRefactoring.html>
+- Danilo Sato, Parallel Change (expand, migrate, contract): <https://martinfowler.com/bliki/ParallelChange.html>
+- Martin Fowler, Strangler Fig (schrittweise Ablösung ganzer Systeme): <https://martinfowler.com/bliki/StranglerFigApplication.html>
 - Sandi Metz, The Wrong Abstraction (Duplikation ist billiger als die falsche Abstraktion): <https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction>
 - Alistair Cockburn, Hexagonal (Ports & Adapters) Architecture: <https://alistair.cockburn.us/hexagonal-architecture/>
-- Robert C. Martin, „Clean Code“, Prentice Hall 2008 (Buch).
+- Robert C. Martin, „Clean Code“, Prentice Hall 2008 (Buch; Pfadfinderregel).
 - Martin Fowler, „Refactoring“, 2. Auflage, Addison-Wesley 2018 (Buch; Rule of Three nach Don Roberts).
-- Kent Beck, „Tidy First?“, O’Reilly 2023 (Buch; Struktur und Verhalten in getrennten Commits).
+- Kent Beck, „Tidy First?“, O’Reilly 2023 (Buch; Struktur und Verhalten in getrennten Commits bzw. Pull Requests).

@@ -2,7 +2,7 @@
 id: I-0034
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Technische Skills clean-code und docs-as-skills'
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: review          # planned | in_progress | review | done | cancelled
 feature:           # optional: Kennung des Features, das der Intent umsetzt (z. B. F-0003)
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -20,7 +20,7 @@ tasks:
     title: Eintragen (Leno Guide, README des Plugins, AGENTS.md), Version 0.18.0 in beiden Manifesten, Changelog, Review-Befunde eingearbeitet
     duties: [changelog]
     covers: []
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung

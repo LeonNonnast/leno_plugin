@@ -16,7 +16,7 @@ description: <Was der Skill beschreibt> – <Muster und Grenze in einem Halbsatz
 
 ## Warum
 
-<Grund in einem Absatz.> Abwägung: <Link auf ADR-xxxx>. Fachliche Regeln: <Link auf F-xxxx>.
+Mit ADR: <ein Satz> Abwägung: <Link auf ADR-xxxx>. Ohne ADR: <Grund in einem Absatz>. Fachliche Regeln: <Link auf F-xxxx>.
 
 ## Schnittstellen und Verantwortlichkeiten
 

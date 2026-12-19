@@ -20,7 +20,7 @@ Katalog zum Skill [clean-code](../SKILL.md). Ein Smell ist ein Hinweis, kein Urt
 | Wiederholter `switch` über Typ oder Anbieter | dieselbe Kaskade an mehreren Stellen | Bedingung durch Polymorphie ersetzen (Replace Conditional with Polymorphism); Adapter-Interface mit Registry oder Strategy | Erst ab zwei realen Varianten; Registry an einer Stelle beim Start befüllen |
 | Magische Strings und Zahlen | Literale mit Bedeutung im Code verstreut | Magisches Literal durch Konstante ersetzen (Replace Magic Literal); Aufzählungstyp | Eine Definition, alle anderen importieren |
 | Primitive Obsession | Kennungen, Beträge, Zustände als nackte Strings und Zahlen | Primitiv durch Objekt ersetzen (Replace Primitive with Object), eigener Typ mit Prüfung beim Erzeugen | Prüfung an der Grenze, danach dem Typ vertrauen |
-| Spekulative Allgemeinheit | Schnittstelle mit einer Umsetzung, ungenutzte Parameter oder Haken „für später“ | Hierarchie einklappen (Collapse Hierarchy), Funktion inline (Inline Function), Parameter entfernen (Remove Parameter) | YAGNI: zurückbauen, bis die zweite Variante kommt |
+| Spekulative Allgemeinheit | Schnittstelle mit einer Umsetzung, ungenutzte Parameter oder Haken „für später“ | Hierarchie einklappen (Collapse Hierarchy), Funktion inline (Inline Function), Parameter entfernen (Remove Parameter, im Katalog unter Change Function Declaration) | YAGNI: zurückbauen, bis die zweite Variante kommt; Ports an I/O-Grenzen bleiben auch mit einem Adapter |
 | Falsche Abstraktion | gemeinsame Funktion mit Flags und Sonderfällen je Aufrufer | Funktion inline zurück an die Aufrufer (Inline Function), dann neu herauslösen, was wirklich gemeinsam ist | Duplikation ist billiger als die falsche Abstraktion |
 
 ## Kopplung und Abhängigkeiten
@@ -40,7 +40,7 @@ Katalog zum Skill [clean-code](../SKILL.md). Ein Smell ist ein Hinweis, kein Urt
 | Verschluckter Fehler | leeres `catch`, `except: pass`, Fehler nur geloggt und weitergelaufen | Fehler behandeln oder mit Kontext weiterreichen; Fehlerart einführen | Nie stilles Weiterlaufen mit halbem Zustand |
 | Fehler als Text | Aufrufer prüfen Fehlermeldungen mit `includes`/Regex | Typisierte Fehler (Klasse, Code, Ergebnis-Typ) | Die Grenze bildet Fehlerart auf Antwort ab (z. B. HTTP-Status) |
 | Doppelte Validierung | dieselbe Prüfung in Handler, Service und Speicher | Validierung an der Systemgrenze, geprüfter Typ nach innen | – |
-| Kommentar erklärt Was | Kommentar wiederholt den Code oder überbrückt schlechte Namen | Funktion herauslösen bzw. umbenennen (Rename Function / Variable), Kommentar löschen | Warum-Kommentare (Grund, Grenze, Verweis) bleiben |
+| Kommentar erklärt Was | Kommentar wiederholt den Code oder überbrückt schlechte Namen | Funktion herauslösen bzw. umbenennen (Rename Variable; Rename Function im Katalog unter Change Function Declaration), Kommentar löschen | Warum-Kommentare (Grund, Grenze, Verweis) bleiben |
 
 ## Reihenfolge beim Aufräumen eines großen Moduls
 

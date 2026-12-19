@@ -78,6 +78,8 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | `mcp-public-docs` | die öffentlichen Seiten eines eigenen MCP-Servers für die Verzeichnisse von Claude, ChatGPT und Alexa+ schreiben (Anforderungen je Plattform, Vorlagen für Doku, Datenschutzerklärung, Nutzungsbedingungen, Support, Prüfskript) |
 | `admin-view` | eine Admin-Sicht für eine eigene App oder einen MCP-Server nach den Fragen bauen, die sie beantworten soll (Nutzer, zahlende Nutzer, Nutzung, Bindung, Kosten, Feedback; Zugang über Admin-Adressen in einer Umgebungsvariable) |
 | `healthz-live-commit` | einen Endpunkt `/healthz` für eine eigene Web-App oder einen MCP-Server bauen, der Version und Live-Commit nennt; den Commit auch in `serverInfo.version`, Fußzeile und Vertrauensseite zeigen (Railway, Render, Vercel, eigene CI) |
+| `clean-code` | wartbaren Code schreiben und ohne Verhaltensänderung refactoren (KISS, YAGNI, DRY mit Maß, Abhängigkeitsrichtung, Fehler an Grenzen, Erweiterungspunkte; sicherer Ablauf in kleinen Schritten, Warnsignale, Maßstab für Reviews) |
+| `docs-as-skills` | Architektur, Abstraktionen und Erweiterungspunkte eines Repos als Skills unter `.agents/skills/` dokumentieren (Gliederung, Rezepte mit Test, Fehlersuche, Pflege im selben Commit, Vorlage) |
 
 Verweis-Skills auf Skills von Robin-Manuel Thiel; sie laden die Anweisungen von einem festgehaltenen Stand ([Laden, Prüfen, Aktualisieren](references/external-skills.md)):
 
