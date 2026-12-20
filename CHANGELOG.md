@@ -2,6 +2,10 @@
 
 Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt den Intent, aus dem die Änderung stammt; was noch fehlt, zeigt der Reiter „Changelog“ in der Projektübersicht.
 
+## 2026-12-19
+
+- Technische Skills `clean-code` und `docs-as-skills` im Leno Guide: `clean-code` fasst Regeln für wartbaren Code zusammen (KISS, YAGNI, DRY mit Rule of Three und Warnung vor falscher Abstraktion, eine Verantwortung je Modul, Abhängigkeiten nach innen nach Ports & Adapters, Fehler an Grenzen, Erweiterungspunkte erst ab zwei realen Varianten) und einen sicheren Ablauf für Refactoring ohne Verhaltensänderung, mit Warnsignalen, Maßstab für Reviews und Katalog Code-Smell → Refactoring; `docs-as-skills` beschreibt, wie ein Repo Architektur und Erweiterungspunkte als Skills unter `.agents/skills/` festhält (Entscheidung, Warum, Schnittstellen, Rezepte mit Test, Fehlersuche, offene Fragen, Belege; Pflege im selben Commit, Eintrag in AGENTS.md), mit Vorlage. Checkliste um Abschnitt K – Code und Architektur-Doku ergänzt (I-0034).
+
 ## 2026-12-17
 
 - Technischer Skill `healthz-live-commit` im Leno Guide: `/healthz` mit `ok`, Version, Commit des laufenden Builds (sonst `unbekannt`) und Quelle; Commit aus dem Build oder der Plattform (Railway, Render, Vercel, eigene CI), sichtbar auch in `serverInfo.version`, Fußzeile und Vertrauensseite, als Angabe und nicht als Beweis. Dazu die Checkliste MUST / SHOULD / COULD in `leno-guide/skills/leno-guide/references/checklist.md`, abgeleitet aus allen Skills, und der Repo-Skill `add-skill`, der sie bei jeder Änderung an einem Skill mitpflegt; ein Test prüft, dass jeder Skill in der Checkliste als Quelle steht (I-0033).

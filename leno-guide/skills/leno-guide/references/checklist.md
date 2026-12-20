@@ -21,13 +21,13 @@ Ein Abschnitt gilt nur, wenn sein Anlass zutrifft. Wer keine Anwendung mit Agent
 | V-01 | MUST | Vor der ersten Änderung den Stand des Branches über `leno` abfragen (aktiver Intent, offene Tasks, nächster Schritt), nicht selbst aus Markdown auslegen. | [leno-cli](../../leno-cli/SKILL.md), [leno-intent](../../leno-intent/SKILL.md) |
 | V-02 | MUST | Jede Änderung hat einen Intent auf einem Branch; jeder Arbeits-Commit trägt `Task: I-xxxx/Tn`. | [leno-intent](../../leno-intent/SKILL.md) |
 | V-03 | MUST | Ohne aktiven Intent nur Planungsdateien ändern (Intent, Feature, ADR, TRD, Eingang, Erkundung, Konzept); sperrt der Agenten-Hook, den genannten nächsten Schritt gehen, nicht über die Shell ausweichen. | [leno-intent](../../leno-intent/SKILL.md), [leno-setup](../../leno-setup/SKILL.md), [leno-discover](../../leno-discover/SKILL.md), [leno-prototype](../../leno-prototype/SKILL.md) |
-| V-04 | MUST | Tasks nennen ihre Pflichten (ADR, TRD, Doku, Test, Changelog); ein Task auf `done` hat sie erfüllt. Ein Bugfix bringt einen Test. | [leno-intent](../../leno-intent/SKILL.md) |
+| V-04 | MUST | Tasks nennen ihre Pflichten (ADR, TRD, Doku, Test, Changelog); ein Task auf `done` hat sie erfüllt. Ein Bugfix bringt einen Test. | [leno-intent](../../leno-intent/SKILL.md), [clean-code](../../clean-code/SKILL.md) |
 | V-05 | MUST | `Leno-Exempt` nur mit nachvollziehbarem Grund und nach Rücksprache; eine LENO-Meldung nicht umgehen, sondern ihren nächsten Schritt gehen. | [leno-intent](../../leno-intent/SKILL.md) |
 | V-06 | MUST | Ein Intent auf `done` oder `cancelled` wird nicht wieder geöffnet; Nacharbeit bekommt einen Folge-Intent. | [leno-intent](../../leno-intent/SKILL.md) |
-| V-07 | MUST | Eine Information, ein Ort: Vorhandenes verlinken oder ableiten, nicht kopieren. | [leno-guide](../SKILL.md) |
+| V-07 | MUST | Eine Information, ein Ort: Vorhandenes verlinken oder ableiten, nicht kopieren. | [leno-guide](../SKILL.md), [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | V-08 | MUST | Neue Leno-Dateien aus der Vorlage von `leno` anlegen und danach prüfen lassen, nie eine Vorlage kopieren. | [leno-cli](../../leno-cli/SKILL.md) |
 | V-09 | MUST | Entscheidungen und Übergaben legt der Agent dem Menschen vor; ein ADR nimmt nur der Mensch an. | [leno-guide](../SKILL.md), [leno-ideate](../../leno-ideate/SKILL.md) |
-| V-10 | MUST | Aussagen mit Quelle, Test oder Prüfung belegen; Annahmen als solche kennzeichnen, in Feature und Konzept als „(Vorschlag, offen)“. | [leno-guide](../SKILL.md), [leno-discover](../../leno-discover/SKILL.md), [leno-core-function](../../leno-core-function/SKILL.md) |
+| V-10 | MUST | Aussagen mit Quelle, Test oder Prüfung belegen; Annahmen als solche kennzeichnen, in Feature und Konzept als „(Vorschlag, offen)“. | [leno-guide](../SKILL.md), [leno-discover](../../leno-discover/SKILL.md), [leno-core-function](../../leno-core-function/SKILL.md), [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | V-11 | MUST | Ein Feature ist eine Datei mit nummerierten, beobachtbaren Akzeptanzkriterien (`AC-01` …), die nie neu vergeben werden. | [leno-core-function](../../leno-core-function/SKILL.md), [leno-define](../../leno-define/SKILL.md) |
 | V-12 | MUST | Die Phase Test bessert nichts nach: Ergebnis je Kriterium mit Beleg festhalten und übergeben. | [leno-test](../../leno-test/SKILL.md) |
 | V-13 | MUST | Einträge im Eingang über Leno selbst beschreiben nur das Verhalten des Plugins, ohne Dateinamen, Pfade, Kunden- oder Projektnamen. | [leno-guide](../SKILL.md) |
@@ -40,7 +40,7 @@ Ein Abschnitt gilt nur, wenn sein Anlass zutrifft. Wer keine Anwendung mit Agent
 | V-20 | SHOULD | Ideate entwirft mehrere Optionen, bewertet sie gegen die Kriterien und gutes Design und schlägt die Entscheidung als ADR vor. | [leno-ideate](../../leno-ideate/SKILL.md) |
 | V-21 | SHOULD | Prototype baut zuerst den kleinsten Stand, den ein Mensch ausprobieren kann. | [leno-prototype](../../leno-prototype/SKILL.md) |
 | V-22 | SHOULD | Tasks nennen in `covers:` die Akzeptanzkriterien, die sie erfüllen. | [leno-intent](../../leno-intent/SKILL.md) |
-| V-23 | SHOULD | Review oder Abnahme durch jemanden, der nicht umgesetzt hat. | [leno-guide](../SKILL.md), [leno-test](../../leno-test/SKILL.md) |
+| V-23 | SHOULD | Review oder Abnahme durch jemanden, der nicht umgesetzt hat. | [leno-guide](../SKILL.md), [leno-test](../../leno-test/SKILL.md), [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | V-24 | SHOULD | Fragen in der einfachsten passenden Form stellen (Text, Auswahl, Wizard), mit Kontext, Empfehlung und Folgen je Antwort; Antworten wörtlich übernehmen. | [leno-guide](../SKILL.md) |
 | V-25 | SHOULD | Behindert Leno selbst die Arbeit, das im Eingang festhalten (`--from agent`), höchstens ein Eintrag je Ursache. | [leno-guide](../SKILL.md) |
 | V-26 | SHOULD | Bei relevanter Änderung der Auslieferung einen Changelog-Eintrag, der den Intent nennt. | [leno-intent](../../leno-intent/SKILL.md) |
@@ -121,3 +121,26 @@ Gilt für die Arbeit am Plugin selbst. Die Regeln stehen im Repo des Plugins (im
 | E-01 | MUST | Anweisungen nur vom festgehaltenen Commit laden, nie von einem Branch; was sie über das Ziel der Person hinaus verlangen, erst mit ihr abstimmen. | [external-skills.md](external-skills.md), [ci-optimization](../../ci-optimization/SKILL.md), [setup-agent-environment](../../setup-agent-environment/SKILL.md), [youtube-transcript-downloader](../../youtube-transcript-downloader/SKILL.md) |
 | E-02 | MUST | Fremde Skripte in einen eigenen, leeren Ordner laden, vor dem Ausführen lesen und die Person fragen. | [external-skills.md](external-skills.md), [ci-optimization](../../ci-optimization/SKILL.md) |
 | E-03 | SHOULD | Ist das Upstream-Plugin installiert, dessen Skill nehmen und den Verweis nicht zusätzlich. | [external-skills.md](external-skills.md), [setup-agent-environment](../../setup-agent-environment/SKILL.md), [youtube-transcript-downloader](../../youtube-transcript-downloader/SKILL.md) |
+
+## K – Code und Architektur-Doku: wartbarer Code, Refactoring, Erweiterungspunkte als Skills
+
+Gilt, wenn Code geschrieben, umgebaut oder auf Wartbarkeit geprüft wird, und für die Skills, mit denen ein Repo seine Architektur und Erweiterungspunkte beschreibt.
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| K-01 | MUST | Refactoring ändert kein beobachtbares Verhalten: grüne Tests vor und nach jedem Schritt (fehlt einer, zuerst ein Charakterisierungstest), kein Feature und keine Fehlerbehebung im selben Schritt. | [clean-code](../../clean-code/SKILL.md) |
+| K-02 | MUST | Öffentliche Verträge (HTTP-API, exportierte Funktionen, Datenformate, Ereignisse, Persistenz) bleiben im Refactoring stabil; eine Vertragsänderung ist eine eigene Änderung mit Migration (in Leno: ein eigener Intent). | [clean-code](../../clean-code/SKILL.md) |
+| K-03 | MUST | Kein verschluckter Fehler: behandeln, mit Kontext weiterreichen oder bewusst protokollieren, nie leer abfangen. | [clean-code](../../clean-code/SKILL.md) |
+| K-04 | MUST | Ändert sich eine Schnittstelle, ein Erweiterungspunkt oder eine Regel, wird der zugehörige Architektur-Skill im selben Commit oder Task nachgezogen. | [docs-as-skills](../../docs-as-skills/SKILL.md), [clean-code](../../clean-code/SKILL.md) |
+| K-05 | MUST | Architektur-Skills im `SKILL.md`-Format ohne werkzeugspezifische Variablen: Ordner gleich `name`, `description` mit Auslösern; AGENTS.md bzw. CLAUDE.md verlinkt jeden mit einem Satz. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
+| K-06 | MUST | Jedes Erweiterungsrezept nennt den Test (oder seine Vorlage), der die neue Variante prüft. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
+| K-07 | SHOULD | KISS und YAGNI: die einfachste lesbare Lösung, nichts für vermutete Anforderungen; doppeltes Wissen sofort an einen Ort, ähnlichen Code erst beim dritten Vorkommen herauslösen, falsche Abstraktion zurückbauen statt erweitern. | [clean-code](../../clean-code/SKILL.md) |
+| K-08 | SHOULD | Ein Grund zur Änderung je Modul; Abhängigkeiten zeigen nach innen (Kern kennt keine Adapter, Ports & Adapters), keine zyklischen Importe; öffentliche Schnittstelle klein, Sammeldateien nur an echten Modulgrenzen. | [clean-code](../../clean-code/SKILL.md) |
+| K-09 | SHOULD | Konfiguration und Seiteneffekte (Umgebung, Zeit, Zufall, I/O) am Rand lesen und hineinreichen; Eingaben von außen einmal an der Systemgrenze prüfen; Fehler typisiert statt als Text. | [clean-code](../../clean-code/SKILL.md) |
+| K-10 | SHOULD | Wachsende fachliche Varianten über Adapter-Interface mit Registry oder Strategy statt wiederholter `switch`-Kaskaden, aber erst ab zwei realen Varianten (Ports an I/O-Grenzen ausgenommen). | [clean-code](../../clean-code/SKILL.md) |
+| K-11 | SHOULD | Lesbarkeit: sprechende Namen, kleine Funktionen mit einer Abstraktionsebene, frühe Rückgabe, keine Boolean-Parameter als Schalter, keine magischen Werte, Kommentare erklären Warum. | [clean-code](../../clean-code/SKILL.md) |
+| K-12 | SHOULD | Refactoring in kleinen, benannten Schritten mit Commit je Schritt, ein gescheiterter Schritt wird zurückgenommen; herauslösen statt neu schreiben; Konflikte mit parallelen Branches klein halten, kein Massen-Reformat gemischt mit Logik; Aufräumen beim Vorbeigehen als eigener Commit. | [clean-code](../../clean-code/SKILL.md) |
+| K-13 | SHOULD | Architektur-Skills liegen unter `.agents/skills/<name>/`, je Thema bzw. Erweiterungspunkt einer (nicht je Ordner), in der Gliederung Entscheidung, Warum, Schnittstellen und Verantwortlichkeiten, Erweitern, Fehlersuche, offene Fragen, Belege; jeder Erweiterungspunkt hat ein Rezept mit Dateien, Eintrag und Prüfung. | [docs-as-skills](../../docs-as-skills/SKILL.md), [clean-code](../../clean-code/SKILL.md) |
+| K-14 | SHOULD | Architektur-Skills nennen Datei (als Link) und Symbol statt Code zu kopieren; ein Beispiel nur mit Verweis auf die Herkunftsdatei. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
+| K-15 | SHOULD | Wird das Repo mit Claude Code bearbeitet: `.claude/skills` als Symlink auf `.agents/skills`, und eine vorhandene `CLAUDE.md` bindet `AGENTS.md` mit `@AGENTS.md` ein. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
+| K-16 | COULD | Ein Test prüft, dass die in Skills genannten Dateien existieren und jeder Skill in AGENTS.md steht. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
