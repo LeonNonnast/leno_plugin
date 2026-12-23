@@ -144,3 +144,19 @@ Gilt, wenn Code geschrieben, umgebaut oder auf Wartbarkeit geprüft wird, und f�
 | K-14 | SHOULD | Architektur-Skills nennen Datei (als Link) und Symbol statt Code zu kopieren; ein Beispiel nur mit Verweis auf die Herkunftsdatei. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | K-15 | SHOULD | Wird das Repo mit Claude Code bearbeitet: `.claude/skills` als Symlink auf `.agents/skills`, und eine vorhandene `CLAUDE.md` bindet `AGENTS.md` mit `@AGENTS.md` ein. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | K-16 | COULD | Ein Test prüft, dass die in Skills genannten Dateien existieren und jeder Skill in AGENTS.md steht. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
+
+## U – UI-Delight: Easter Eggs, Jahreszeiten-Effekte, Gimmicks
+
+Gilt, wenn eine Oberfläche dekorative Extras bekommt.
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| U-01 | MUST | Effekte sind reine Dekoration und stören die Arbeit nicht: hinter dem Inhalt (was darüber liegen muss, ist klein, kurz und verdeckt weder Text noch Bedienelemente), kein Layoutversatz, Fokus, Ton oder selbsttätiges Öffnen. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-02 | MUST | Keine Eingaben abfangen (`pointer-events: none`, bei Spielen nur die Spielobjekte); Dekoration mit `aria-hidden`, bedienbare Spielobjekte als beschriftete Schaltflächen ohne `aria-hidden`. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-03 | MUST | Aus bei `prefers-reduced-motion: reduce`; Bewegung über fünf Sekunden ist über einen Schalter abschaltbar; nichts blinkt oder leuchtet öfter als dreimal je Sekunde auf. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-04 | MUST | Pause im verdeckten Tab; `stop()` entfernt Elemente, Frames, Zeitgeber, Listener und Abos; außerhalb von Zeitfenster und Theme keine Frames und keine Elemente im DOM. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-05 | MUST | Zeitfenster als reine Funktion mit Tests an den Grenzen. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-06 | MUST | Keine Abhängigkeiten, keine nachgeladenen Skripte oder Bilder von Dritten; keine fremden Figuren, Logos oder Grafiken ohne Lizenz. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-07 | MUST | Ein Agent schaltet keinen Effekt ohne Auftrag ein. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-08 | SHOULD | Canvas mit `devicePixelRatio` skalieren und bei Größen- oder Zoomänderung neu aufbauen; wenige, ruhige Objekte. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-09 | COULD | Neuer Effekt als eigene Datei unter `references/` mit Zeile im Katalog des Skills. | [ui-delight](../../ui-delight/SKILL.md) |

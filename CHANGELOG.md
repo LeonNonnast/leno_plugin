@@ -2,6 +2,10 @@
 
 Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt den Intent, aus dem die Änderung stammt; was noch fehlt, zeigt der Reiter „Changelog“ in der Projektübersicht.
 
+## 2026-12-23
+
+- Technischer Skill `ui-delight` im Leno Guide: dekorative Extras für Weboberflächen, unabhängig von Framework und Design-System, mit gemeinsamen Regeln (hinter dem Inhalt, keine Eingaben abfangen, `prefers-reduced-motion`, Pause im verdeckten Tab, Aufräumen, abschaltbar, Zeitfenster als getestete Funktion) und Anleitung für weitere Effekte; dabei sind Winterschnee (1.12. bis Ende Februar, mit Beispiel in Vanilla JS), Weihnachten (1. bis 26.12., Lichterkette und Rentierschlitten), Ostern (Palmsonntag bis Ostermontag, Eiersuche) und Sommer (21.6. bis 31.8., Glühwürmchen). Checkliste um Abschnitt U – UI-Delight ergänzt (I-0035).
+
 ## 2026-12-19
 
 - Technische Skills `clean-code` und `docs-as-skills` im Leno Guide: `clean-code` fasst Regeln für wartbaren Code zusammen (KISS, YAGNI, DRY mit Rule of Three und Warnung vor falscher Abstraktion, eine Verantwortung je Modul, Abhängigkeiten nach innen nach Ports & Adapters, Fehler an Grenzen, Erweiterungspunkte erst ab zwei realen Varianten) und einen sicheren Ablauf für Refactoring ohne Verhaltensänderung, mit Warnsignalen, Maßstab für Reviews und Katalog Code-Smell → Refactoring; `docs-as-skills` beschreibt, wie ein Repo Architektur und Erweiterungspunkte als Skills unter `.agents/skills/` festhält (Entscheidung, Warum, Schnittstellen, Rezepte mit Test, Fehlersuche, offene Fragen, Belege; Pflege im selben Commit, Eintrag in AGENTS.md), mit Vorlage. Checkliste um Abschnitt K – Code und Architektur-Doku ergänzt (I-0034).
