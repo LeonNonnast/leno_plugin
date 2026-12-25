@@ -39,7 +39,7 @@ Normale User sehen nie Betreiber-Geheimnisse und keine Schritte, die sie nicht a
 Nicht „wer zuerst kommt“ ohne Nachweis: Sonst übernimmt die App, wer sie vor dem Betreiber findet. Zwei Wege:
 
 - **Admin-Adresse aus der Umgebung**, verglichen nur mit einer bestätigten Adresse (siehe [admin-view](../admin-view/SKILL.md), Regeln).
-- **Einmaliges Bootstrap-Geheimnis**, das nur sieht, wer Zugriff auf das Deployment hat; nach der ersten Verwendung ungültig und nie wieder nötig. Der Wizard sagt genau, wo es steht.
+- **Einmaliges Bootstrap-Geheimnis:** ein langer Zufallswert, den der Betreiber als Umgebungsvariable setzt; die App schreibt ihn nicht ins Log. Nur ein angemeldetes Konto kann ihn einlösen, mit begrenzten Versuchen. Die App speichert die Einlösung dauerhaft, sodass derselbe Wert auch nach einem neuen Deployment nicht erneut gilt, und bindet das Betreiberrecht an dieses Konto. Die Doku sagt, wie es entzogen wird.
 
 ## Regeln
 
@@ -47,6 +47,7 @@ Nicht „wer zuerst kommt“ ohne Nachweis: Sonst übernimmt die App, wer sie vo
 - **Gespeicherte Geheimnisse verschlüsseln**; der Schlüssel liegt nicht neben den Daten.
 - **Ersetzen nur mit ausdrücklicher Bestätigung**, die nennt, was dadurch ungültig wird (z. B. bestehende Verbindungen der User).
 - **Sicherheitsabwägungen dem Menschen vorlegen.** Macht ein Schutz die Einrichtung umständlich, ihn nicht still entfernen, sondern Alternativen mit Folgen nennen.
+- **Rückrufe eines Anbieters** (z. B. der Code aus dem Manifest-Ablauf) nur für den angemeldeten Betreiber und nur mit passendem, an seine Sitzung gebundenem, einmaligem `state` annehmen; die Formulare des Wizards gegen CSRF schützen. Sonst schiebt ein Angreifer dem Betreiber fremde Zugangsdaten unter.
 - **Prüfung auf dem Server** bei jedem Schritt; ein ausgeblendeter Menüpunkt ist kein Schutz.
 
 ## Quellen
