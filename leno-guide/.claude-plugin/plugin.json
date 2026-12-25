@@ -1,7 +1,7 @@
 {
   "name": "leno-guide",
-  "version": "0.18.0",
-  "description": "Leno Guide: Haltung und Vorgehen für Agenten (Konzept → Feature → Intent → Task), Befehle von leno und Hooks, die vor Änderungen ohne aktiven Intent warnen oder sperren; dazu technische Skills (Agent-Laufzeit, AG-UI/A2UI, Connector im Claude-Verzeichnis einreichen, MCP-Server an Alexa+ anbinden, MCP-Server für Claude-Widgets vorbereiten, öffentliche Seiten eines MCP-Servers, Admin-Sicht, /healthz mit Live-Commit, Clean Code und Refactoring, Architektur als Skills dokumentieren), eine Checkliste MUST/SHOULD/COULD aus allen Skills und Verweise auf die Skills von Robin-Manuel Thiel (CI optimieren, Umgebung eines Cloud-Agenten einrichten, YouTube-Transkripte).",
+  "version": "0.20.0",
+  "description": "Leno Guide: Haltung und Vorgehen für Agenten (Konzept → Feature → Intent → Task), Befehle von leno und Hooks, die vor Änderungen ohne aktiven Intent warnen oder sperren; dazu technische Skills (Agent-Laufzeit, AG-UI/A2UI, Connector im Claude-Verzeichnis einreichen, MCP-Server an Alexa+ anbinden, MCP-Server für Claude-Widgets vorbereiten, öffentliche Seiten eines MCP-Servers, Admin-Sicht, /healthz mit Live-Commit, Clean Code und Refactoring, Architektur als Skills dokumentieren, Ersteinrichtung als Wizard), eine Checkliste MUST/SHOULD/COULD aus allen Skills und Verweise auf die Skills von Robin-Manuel Thiel (CI optimieren, Umgebung eines Cloud-Agenten einrichten, YouTube-Transkripte).",
   "author": {
     "name": "Leon Nonnast"
   },

@@ -2,6 +2,10 @@
 
 Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt den Intent, aus dem die Änderung stammt; was noch fehlt, zeigt der Reiter „Changelog“ in der Projektübersicht.
 
+## 2026-12-25
+
+- Technischer Skill `first-run-wizard` im Leno Guide: die einmalige Einrichtung einer eigenen Web-App oder eines MCP-Servers als geführter Wizard für den ersten User – Betreiber-Einrichtung getrennt von den Verbindungen je User, Betreiber sicher bestimmt (bestätigte Admin-Adresse oder einmaliges Bootstrap-Geheimnis), jeder Schritt erklärt und sofort geprüft, Geheimnisse nie angezeigt oder geloggt. Checkliste um Abschnitt W – Ersteinrichtung ergänzt (I-0036).
+
 ## 2026-12-19
 
 - Technische Skills `clean-code` und `docs-as-skills` im Leno Guide: `clean-code` fasst Regeln für wartbaren Code zusammen (KISS, YAGNI, DRY mit Rule of Three und Warnung vor falscher Abstraktion, eine Verantwortung je Modul, Abhängigkeiten nach innen nach Ports & Adapters, Fehler an Grenzen, Erweiterungspunkte erst ab zwei realen Varianten) und einen sicheren Ablauf für Refactoring ohne Verhaltensänderung, mit Warnsignalen, Maßstab für Reviews und Katalog Code-Smell → Refactoring; `docs-as-skills` beschreibt, wie ein Repo Architektur und Erweiterungspunkte als Skills unter `.agents/skills/` festhält (Entscheidung, Warum, Schnittstellen, Rezepte mit Test, Fehlersuche, offene Fragen, Belege; Pflege im selben Commit, Eintrag in AGENTS.md), mit Vorlage. Checkliste um Abschnitt K – Code und Architektur-Doku ergänzt (I-0034).

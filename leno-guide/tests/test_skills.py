@@ -10,9 +10,10 @@ COMMON = ROOT / 'skills' / 'leno-guide' / 'scripts' / 'leno_common.py'
 # Skills, die bereits in dieses Plugin übernommen sind. Bei jeder Übernahme ergänzen.
 MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli', 'leno-guide',
             'leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test'}
-# Technische Skills (I-0024 bis I-0028, I-0031, I-0033, I-0034): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
+# Technische Skills (I-0024 bis I-0028, I-0031, I-0033, I-0034, I-0036): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
 TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connector-listing', 'alexa-plus-mcp', 'claude-widgets',
-             'mcp-public-docs', 'admin-view', 'healthz-live-commit', 'clean-code', 'docs-as-skills'}
+             'mcp-public-docs', 'admin-view', 'healthz-live-commit', 'clean-code', 'docs-as-skills',
+             'first-run-wizard'}
 # Verweis-Skills (I-0032): keine eigenen Anweisungen, laden einen fremden Skill von einem festgehaltenen Commit.
 REFERENCE_SKILLS = {'ci-optimization': 'robinmanuelthiel/agent-skills', 'setup-agent-environment': 'robinmanuelthiel/agent-skills',
             'youtube-transcript-downloader': 'robinmanuelthiel/agent-skills'}

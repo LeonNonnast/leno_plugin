@@ -80,6 +80,7 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | `healthz-live-commit` | einen Endpunkt `/healthz` für eine eigene Web-App oder einen MCP-Server bauen, der Version und Live-Commit nennt; den Commit auch in `serverInfo.version`, Fußzeile und Vertrauensseite zeigen (Railway, Render, Vercel, eigene CI) |
 | `clean-code` | wartbaren Code schreiben und ohne Verhaltensänderung refactoren (KISS, YAGNI, DRY mit Maß, Abhängigkeitsrichtung, Fehler an Grenzen, Erweiterungspunkte; sicherer Ablauf in kleinen Schritten, Warnsignale, Maßstab für Reviews) |
 | `docs-as-skills` | Architektur, Abstraktionen und Erweiterungspunkte eines Repos als Skills unter `.agents/skills/` dokumentieren (Gliederung, Rezepte mit Test, Fehlersuche, Pflege im selben Commit, Vorlage) |
+| `first-run-wizard` | die einmalige Einrichtung einer eigenen App oder eines MCP-Servers als geführten Wizard für den ersten User bauen (Betreiber sicher bestimmen, Werte sofort prüfen, Geheimnisse nie anzeigen) |
 
 Verweis-Skills auf Skills von Robin-Manuel Thiel; sie laden die Anweisungen von einem festgehaltenen Stand ([Laden, Prüfen, Aktualisieren](references/external-skills.md)):
 

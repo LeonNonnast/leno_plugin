@@ -73,7 +73,7 @@ Gilt für die Arbeit am Plugin selbst. Die Regeln stehen im Repo des Plugins (im
 | ID | Stufe | Anforderung | Quelle |
 | --- | --- | --- | --- |
 | M-01 | MUST | Ein `/healthz` gibt keine Geheimnisse, Umgebungsvariablen, Hostnamen oder Konfiguration aus, fragt keine Abhängigkeiten ab und hängt nicht am Ratenlimit. | [healthz-live-commit](../../healthz-live-commit/SKILL.md) |
-| M-02 | MUST | Zugangsdaten und Client Secrets nie in Chat, Dokument, Log oder Repo; die Person setzt sie selbst. | [claude-connector-listing](../../claude-connector-listing/SKILL.md), [alexa-plus-mcp](../../alexa-plus-mcp/SKILL.md) |
+| M-02 | MUST | Zugangsdaten und Client Secrets nie in Chat, Dokument, Log oder Repo; die Person setzt sie selbst. | [claude-connector-listing](../../claude-connector-listing/SKILL.md), [alexa-plus-mcp](../../alexa-plus-mcp/SKILL.md), [first-run-wizard](../../first-run-wizard/SKILL.md) |
 | M-03 | MUST | Einreichen, Deploy in einen Store, Submit und Publish nur auf ausdrückliche Freigabe; Name und Texte bestätigt der Mensch; den Server nur ändern, wenn der Mensch es will. | [claude-connector-listing](../../claude-connector-listing/SKILL.md), [alexa-plus-mcp](../../alexa-plus-mcp/SKILL.md) |
 | M-04 | MUST | Fakten am Server sammeln (`tools/list`, Auth-Antworten, Code), nicht erfinden; was sich nicht belegen lässt, bleibt offener Punkt. Öffentliche Seiten versprechen nichts, was der Server nicht tut. | [claude-connector-listing](../../claude-connector-listing/SKILL.md), [mcp-public-docs](../../mcp-public-docs/SKILL.md), [alexa-plus-mcp](../../alexa-plus-mcp/SKILL.md) |
 | M-05 | MUST | Datenschutzerklärung für jedes Verzeichnis; sie nennt die personenbezogenen Daten, die Werkzeuge zurückgeben, und alle Empfänger. Nutzungsbedingungen für ChatGPT und Alexa+, Support für Claude und ChatGPT, Doku-Seite für Claude. | [mcp-public-docs](../../mcp-public-docs/SKILL.md) |
@@ -144,3 +144,19 @@ Gilt, wenn Code geschrieben, umgebaut oder auf Wartbarkeit geprüft wird, und f�
 | K-14 | SHOULD | Architektur-Skills nennen Datei (als Link) und Symbol statt Code zu kopieren; ein Beispiel nur mit Verweis auf die Herkunftsdatei. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | K-15 | SHOULD | Wird das Repo mit Claude Code bearbeitet: `.claude/skills` als Symlink auf `.agents/skills`, und eine vorhandene `CLAUDE.md` bindet `AGENTS.md` mit `@AGENTS.md` ein. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | K-16 | COULD | Ein Test prüft, dass die in Skills genannten Dateien existieren und jeder Skill in AGENTS.md steht. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
+
+## W – Ersteinrichtung: Wizard für den ersten User
+
+Gilt, wenn eine eigene Web-App oder ein MCP-Server eine einmalige Einrichtung durch den Betreiber braucht.
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| W-01 | MUST | Betreiber sicher bestimmen (bestätigte Admin-Adresse aus der Umgebung oder einmaliges Bootstrap-Geheimnis), nie „wer zuerst kommt“ ohne Nachweis. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-02 | MUST | Einrichtung des Betreibers von den Verbindungen je User trennen; normale User sehen nie Betreiber-Geheimnisse; der Server prüft jeden Schritt. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-03 | MUST | Gespeicherte Geheimnisse verschlüsseln und nie wieder anzeigen. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-04 | MUST | Bestehende Einrichtung nur mit ausdrücklicher Bestätigung ersetzen. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-05 | MUST | Einen Schutz nie still entfernen, um die Einrichtung zu vereinfachen; die Abwägung dem Menschen vorlegen. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-06 | SHOULD | Die Ersteinrichtung als geführten Wizard bauen, der nach der Anmeldung die offenen Schritte mit Status zeigt und wiederaufnehmbar ist, statt versteckter Seiten und README-Listen. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-07 | SHOULD | Je Schritt sagen: wozu, wer, wo man den Wert findet, was nicht hineingehört. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-08 | SHOULD | Jeden Wert sofort prüfen; ein Fehler nennt den nächsten Schritt. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-09 | SHOULD | Nur als Umgebungsvariable verlangen, was die App nicht selbst erzeugen oder verschlüsselt speichern kann. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
