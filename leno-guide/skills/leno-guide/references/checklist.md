@@ -144,3 +144,20 @@ Gilt, wenn Code geschrieben, umgebaut oder auf Wartbarkeit geprüft wird, und f�
 | K-14 | SHOULD | Architektur-Skills nennen Datei (als Link) und Symbol statt Code zu kopieren; ein Beispiel nur mit Verweis auf die Herkunftsdatei. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | K-15 | SHOULD | Wird das Repo mit Claude Code bearbeitet: `.claude/skills` als Symlink auf `.agents/skills`, und eine vorhandene `CLAUDE.md` bindet `AGENTS.md` mit `@AGENTS.md` ein. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | K-16 | COULD | Ein Test prüft, dass die in Skills genannten Dateien existieren und jeder Skill in AGENTS.md steht. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
+
+## W – Ersteinrichtung: Wizard für den ersten User
+
+Gilt, wenn eine eigene Web-App oder ein MCP-Server eine einmalige Einrichtung durch den Betreiber braucht.
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| W-01 | MUST | Betreiber sicher bestimmen (bestätigte Admin-Adresse aus der Umgebung oder einmaliges Bootstrap-Geheimnis), nie „wer zuerst kommt“ ohne Nachweis. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-02 | MUST | Einrichtung des Betreibers von den Verbindungen je User trennen; normale User sehen nie Betreiber-Geheimnisse; der Server prüft jeden Schritt. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-03 | MUST | Geheimnisse nie anzeigen oder loggen, auch nicht in Fehlermeldungen; gespeicherte verschlüsseln, den Schlüssel nicht neben den Daten ablegen. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-04 | MUST | Bestehende Einrichtung nur mit ausdrücklicher Bestätigung ersetzen. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-05 | MUST | Einen Schutz nie still entfernen, um die Einrichtung zu vereinfachen; die Abwägung dem Menschen vorlegen. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-10 | MUST | Rückrufe eines Anbieters nur für den angemeldeten Betreiber mit einmaligem, an die Sitzung gebundenem `state` annehmen; Formulare gegen CSRF schützen. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-06 | SHOULD | Die Ersteinrichtung als geführten Wizard bauen, der nach der Anmeldung die offenen Schritte mit Status zeigt und wiederaufnehmbar ist, statt versteckter Seiten und README-Listen. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-07 | SHOULD | Je Schritt sagen: wozu, wer, wo man den Wert findet, was nicht hineingehört. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-08 | SHOULD | Jeden Wert sofort prüfen; ein Fehler nennt den nächsten Schritt. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+| W-09 | SHOULD | Nur als Umgebungsvariable verlangen, was die App nicht selbst erzeugen oder verschlüsselt speichern kann, sowie Werte, ohne die sie nicht startet oder niemanden anmelden kann. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
