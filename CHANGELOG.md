@@ -5,6 +5,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 ## 2026-12-29
 
 - Technischer Skill `unslop-design` im Leno Guide: Landing-, Start- und Produktseiten, die sagen, was das Produkt ist, statt nur fertig auszusehen – Kernsatz mit Freigabe vor dem Bau, Referenzen mit Urteil, eine Aufgabe je Abschnitt, echtes Beispiel statt erfundener Kunden und Zahlen, höchstens ein bewegtes Objekt, Freigabe vor dem Veröffentlichen; dazu Vorlagen für den Fremdentest (ein frischer Chat sagt, was er verstanden hat) und die Seitenprüfung mit Gegenprobe. Fremdentest auch als Methode der Phase Test; Checkliste um Abschnitt L – Landingpages und Produktseiten ergänzt (I-0040).
+- Technische Skills `llm-evals` und `llm-judge` im Leno Guide, abgeleitet aus „Your AI Product Needs Evals“ von Hamel Husain und mit dem heutigen Stand der Autoren abgeglichen: `llm-evals` führt von gelesenen Traces über die Fehleranalyse zu Prüfungen im Code, Testfällen, CI und Stichproben im Betrieb, mit Vorlage für den Eval-Plan; `llm-judge` beschreibt, wie ein LLM als Prüfer gebaut und gegen menschliche Urteile abgeglichen wird. Checkliste um Abschnitt Q – Qualität von KI-Funktionen ergänzt (I-0037).
 
 ## 2026-12-19
 
