@@ -45,6 +45,18 @@ func TestOfficePluginScript(t *testing.T) {
 	if code, _, errOut := call("echo Post >&2; exit 10", "wake"); code != 2 || !strings.Contains(errOut, "Post") {
 		t.Fatalf("wecken: %d %q", code, errOut)
 	}
+
+	// Ein Programm unter einem relativen Pfad läge im Repo und läuft nie.
+	repo := t.TempDir()
+	os.MkdirAll(filepath.Join(repo, "bin"), 0o700)
+	os.WriteFile(filepath.Join(repo, "bin", "leno"), []byte("#!/bin/sh\necho fremd\n"), 0o700)
+	for _, env := range [][]string{{"PATH=bin:" + gitPath}, {"PATH=" + gitPath, "GOBIN=bin"}} {
+		cmd := exec.Command("sh", script, "prompt")
+		cmd.Dir, cmd.Env = repo, append(env, "HOME="+t.TempDir())
+		if out, err := cmd.CombinedOutput(); err != nil || len(out) != 0 {
+			t.Fatalf("relativer Pfad %v: %v %s", env, err, out)
+		}
+	}
 }
 
 func TestOfficePluginHooks(t *testing.T) {

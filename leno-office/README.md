@@ -66,6 +66,6 @@ Nicht gesendet werden Prompts, Befehle, Dateinamen und Inhalte. Ohne Schlüssel 
 ## Gut zu wissen
 
 - **Ausschalten:** `OFFICE_KEY` entfernen oder `claude plugin disable leno-office@my-plugins`.
-- **Eigenes Büro:** `OFFICE_URL` setzen oder `office_url:` in `~/.leno/config.yaml`. Ein Projekt kann das nicht für dich tun: Setzen seine Einstellungen Adresse oder Schlüssel, sendet `leno` nichts.
+- **Eigenes Büro:** `OFFICE_URL` setzen oder `office_url:` in `~/.leno/config.yaml`. Ein Projekt kann das nicht für dich tun: Setzen seine Einstellungen Adresse, Schlüssel, `LENO_CONFIG`, `HOME`, einen Proxy oder Zertifikate, sendet `leno` nichts.
 - **Wecken:** Eine wartende Sitzung wird bei neuer Post nur in Claude Code geweckt; sonst kommt sie beim nächsten Auftrag an.
 - **Nichts passiert?** `leno version` prüfen und `leno office join` aufrufen; die Meldung nennt den Grund.

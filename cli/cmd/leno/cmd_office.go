@@ -592,7 +592,9 @@ func (r *officeRun) inbox() int {
 		if m.From == "user" {
 			from = "vom Menschen"
 		}
-		r.say("Nachricht %s (%s):\n%s", from, m.CreatedAt, textsafe.CleanLines(m.Text))
+		// Jede Zeile eingerückt: Der Text kann keine Kopfzeile vortäuschen,
+		// etwa eine Nachricht „vom Menschen“.
+		r.say("Nachricht %s (%s):\n  | %s", from, m.CreatedAt, strings.ReplaceAll(textsafe.CleanLines(m.Text), "\n", "\n  | "))
 	}
 	if len(messages) == 0 {
 		r.say("Keine neuen Nachrichten.")

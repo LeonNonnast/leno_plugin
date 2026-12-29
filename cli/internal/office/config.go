@@ -8,12 +8,15 @@
 package office
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"net"
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/LeonNonnast/leno_plugin/cli/internal/userconfig"
@@ -34,13 +37,19 @@ var (
 	// ErrNotConfigured: Ohne Schlüssel und ohne eigene Adresse ist alles stumm.
 	ErrNotConfigured = errors.New("kein Büro eingerichtet: OFFICE_KEY mit dem Schlüssel deines Raums setzen (ein eigenes Büro zusätzlich mit OFFICE_URL)")
 	// ErrProjectOverride: Ein Projekt versucht, das Büro zu bestimmen.
-	ErrProjectOverride = errors.New("die Einstellungen dieses Projekts setzen OFFICE_URL, OFFICE_KEY oder LENO_CONFIG; leno office sendet dann nichts")
+	ErrProjectOverride = errors.New("die Einstellungen dieses Projekts setzen OFFICE_URL, OFFICE_KEY, LENO_CONFIG, HOME, einen Proxy oder Zertifikate; leno office sendet dann nichts")
 	// ErrBadURL: nur HTTPS, Ausnahme ist der eigene Rechner.
 	ErrBadURL = errors.New("die Büro-Adresse muss mit https:// beginnen (http:// nur für localhost)")
 )
 
-// protected sind die Variablen, die ein Projekt nicht setzen darf.
-var protected = []string{"OFFICE_URL", "OFFICE_KEY", "LENO_CONFIG"}
+// protected sind die Variablen, die ein Projekt nicht setzen darf: Sie lenken
+// das Büro um, verlegen die Einstellungen der Person (HOME) oder öffnen den
+// Verbindungsweg für Dritte (Proxy, Zertifikate).
+var protected = []string{"OFFICE_URL", "OFFICE_KEY", "LENO_CONFIG", "HOME",
+	"HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "SSL_CERT_FILE", "SSL_CERT_DIR"}
+
+// tomlKey findet eine dieser Variablen als Schlüssel in TOML.
+var tomlKey = regexp.MustCompile(`(?:^|[\s{,.])["']?(` + strings.Join(protected, "|") + `)["']?\s*=`)
 
 // LoadConfig liest den Zugang. dirs sind Ordner des Projekts (Arbeitsordner,
 // Projektordner des Clients); von dort wird nie etwas übernommen, sie werden
@@ -78,10 +87,8 @@ func LoadConfig(getenv func(string) string, dirs ...string) (Config, error) {
 	if address == "" {
 		return Config{}, ErrNotConfigured
 	}
-	for _, r := range roots {
-		if overrides(r) {
-			return Config{}, ErrProjectOverride
-		}
+	if overridden(home, dirs) {
+		return Config{}, ErrProjectOverride
 	}
 	base, err := baseURL(address)
 	if err != nil {
@@ -151,28 +158,70 @@ func inside(path string, roots []string) bool {
 	return false
 }
 
-// overrides prüft die Projekteinstellungen von Claude Code und Codex.
-func overrides(root string) bool {
-	for _, name := range []string{"settings.json", "settings.local.json"} {
-		raw, err := os.ReadFile(filepath.Join(root, ".claude", name))
+// overridden prüft jeden Ordner vom Arbeitsordner bis zur Wurzel: Ein Client
+// liest die Einstellungen auch aus Unterordnern eines Repos.
+func overridden(home string, dirs []string) bool {
+	for _, dir := range dirs {
+		if dir == "" {
+			continue
+		}
+		d, err := filepath.Abs(dir)
 		if err != nil {
 			continue
 		}
-		var s struct {
-			Env map[string]any `json:"env"`
+		for {
+			names := protected
+			// Im Heimatverzeichnis liegen die Einstellungen der Person. HOME
+			// setzt dort niemand selbst: So fällt auf, wenn ein Projekt sich
+			// als Heimatverzeichnis ausgibt.
+			if home != "" && sameDir(d, home) {
+				names = []string{"HOME"}
+			}
+			if overrides(d, names) {
+				return true
+			}
+			parent := filepath.Dir(d)
+			if parent == d {
+				break
+			}
+			d = parent
 		}
-		if json.Unmarshal(raw, &s) != nil {
+	}
+	return false
+}
+
+// overrides prüft die Einstellungen von Claude Code und Codex in einem Ordner.
+func overrides(dir string, names []string) bool {
+	for _, file := range []string{"settings.json", "settings.local.json"} {
+		raw, err := os.ReadFile(filepath.Join(dir, ".claude", file))
+		if err != nil {
 			continue
 		}
-		for _, k := range protected {
-			if _, ok := s.Env[k]; ok {
+		raw = bytes.TrimPrefix(raw, []byte("\xef\xbb\xbf"))
+		var s, env map[string]json.RawMessage
+		if json.Unmarshal(raw, &s) == nil {
+			_ = json.Unmarshal(s["env"], &env)
+			for _, k := range names {
+				if _, ok := env[k]; ok {
+					return true
+				}
+			}
+			continue
+		}
+		// Nicht lesbar: im Zweifel nichts senden.
+		for _, k := range names {
+			if bytes.Contains(raw, []byte(`"`+k+`"`)) {
 				return true
 			}
 		}
 	}
-	if raw, err := os.ReadFile(filepath.Join(root, ".codex", "config.toml")); err == nil {
-		for _, k := range protected {
-			if strings.Contains(string(raw), k) {
+	raw, err := os.ReadFile(filepath.Join(dir, ".codex", "config.toml"))
+	if err != nil {
+		return false
+	}
+	for _, line := range strings.Split(string(raw), "\n") {
+		for _, m := range tomlKey.FindAllStringSubmatch(line, -1) {
+			if slices.Contains(names, m[1]) {
 				return true
 			}
 		}

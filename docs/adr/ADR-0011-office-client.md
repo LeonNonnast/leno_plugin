@@ -14,7 +14,7 @@ Ein Büro ist ein eigener Server, den ein Mensch selbst betreibt: Dort sieht er 
 Angenommen ist **A** (2026-12-29, entschieden durch den Menschen). Verteilt wird die CLI per `go install` aus dem Modul dieses Repos.
 
 - Standardadresse ist der öffentliche Dienst `https://office.nonnast.dev` (2026-12-30, entschieden durch den Menschen). Er gilt nur, wenn `OFFICE_KEY` gesetzt ist; ohne Schlüssel und ohne eigene Adresse wird nichts gesendet. Ändern lässt sich die Adresse in `~/.leno/config.yaml` (`office_url`) oder mit `OFFICE_URL`, nie aus einem Repo. Der Schlüssel kommt nur aus `OFFICE_KEY` und steht in keinem Repo.
-- Ein Projekt darf das Büro nicht bestimmen: Die Nutzereinstellung geht der Umgebung vor; setzt ein Projekt `OFFICE_URL`, `OFFICE_KEY` oder `LENO_CONFIG` in seinen Einstellungen für Claude Code oder Codex, sendet `leno office` nichts; Weiterleitungen folgt `leno` nicht (Vorschlag, offen).
+- Ein Projekt darf das Büro nicht bestimmen: Die Nutzereinstellung geht der Umgebung vor; setzt ein Projekt `OFFICE_URL`, `OFFICE_KEY`, `LENO_CONFIG`, `HOME`, einen Proxy oder Zertifikate in seinen Einstellungen für Claude Code oder Codex (in einem Ordner vom Arbeitsordner aufwärts), sendet `leno office` nichts; Weiterleitungen folgt `leno` nicht (Vorschlag, offen).
 - Hooks blockieren nie und schlagen nie sichtbar fehl; nur der Weck-Hook meldet sich (Exit 2 an Claude Code).
 - Hooks senden nur Sitzung, Projekt und Art der Tätigkeit, nie Prompts, Befehle, Dateinamen oder Inhalte.
 - Fragen ans Büro nutzen A2UI, dasselbe Format wie die Umstellung von `leno ask`.
