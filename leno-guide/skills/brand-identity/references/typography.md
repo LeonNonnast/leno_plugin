@@ -24,7 +24,7 @@ In vielen Produkten ist Schrift fast die ganze Oberfläche. Sie entscheidet übe
 - **Quelle:** [UX Collective, UI font selection](https://uxdesign.cc/strategic-ui-font-selection-ratio-efficiency-shape-language-support-8c510d707905) (Schritt 2); [NN/g, Pairing Typefaces](https://www.nngroup.com/articles/pairing-typefaces); Schritt 4 ist eine Praxisregel, ohne geprüfte Quelle.
 
 ### TYP-04 Eine Familie, zwei Rollen
-- **Wozu:** Charakter in großen Größen, Ruhe im Lesetext, trotzdem ein Klang.
+- **Wozu:** Charakter in großen Größen, Ruhe im Lesetext, trotzdem wie aus einem Guss.
 - **Wann:** Die Marke hat viel Fließtext.
 - **Wie:** (1) Eine Familie suchen, die eine Fassung mit Eigenheiten und eine ruhigere hat. (2) Ausdrucksstarke Fassung für Überschrift und Marketing, ruhige für Fließtext. (3) Größe festlegen, ab der gewechselt wird. (4) Einen langen Absatz in beiden lesen und vergleichen.
 - **Ergebnis:** Rollenregel mit Wechselgröße.

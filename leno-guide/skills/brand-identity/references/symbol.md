@@ -19,14 +19,14 @@ Ein Zeichen braucht eine Idee aus dem Produkt, eine Form, die klein trägt, und 
 ### SYM-03 Skizzieren in Runden
 - **Wozu:** Die ersten Ideen sind meist die, die alle haben.
 - **Wann:** Nach Metapher oder Wortkarte.
-- **Wie:** (1) Klein und schwarz auf Weiß skizzieren. (2) Nach den ersten vier Ideen nicht aufhören, sondern kombinieren und neu beginnen. (3) Pause machen. (4) Lieblinge auswählen, erst dann als Vektor zeichnen, weiter in Schwarz-Weiß.
+- **Wie:** (1) Klein und schwarz auf Weiß skizzieren. (2) Nach einer Handvoll Ideen nicht aufhören, sondern kombinieren und neu beginnen. (3) Pause machen. (4) Lieblinge auswählen, erst dann als Vektor zeichnen, weiter in Schwarz-Weiß.
 - **Ergebnis:** Drei bis fünf Vektorentwürfe ohne Farbe.
 - **Quelle:** [G2, The Logo Design Process](https://www.g2.com/articles/logo-design-process); die Zahl der Entwürfe ist eine Praxisregel, ohne geprüfte Quelle.
 
 ### SYM-04 Mehrfachlesung
 - **Wozu:** Ein Zeichen mit zweiter Bedeutung bleibt länger interessant.
 - **Wann:** Ein Entwurf ist klar, aber flach.
-- **Wie:** (1) Den Entwurf drei Personen ohne Erklärung zeigen und notieren, was sie sehen. (2) Lesarten sammeln, die zur Marke passen. (3) Die Form so schärfen, dass Hauptlesart zuerst und zweite danach kommt. (4) Unerwünschte Lesarten entfernen.
+- **Wie:** (1) Den Entwurf drei Personen ohne Erklärung zeigen und notieren, was sie sehen. (2) Lesarten sammeln, die zur Marke passen. (3) Die Form so schärfen, dass die Hauptlesart zuerst und die zweite danach kommt. (4) Unerwünschte Lesarten entfernen.
 - **Ergebnis:** Zeichen mit Hauptlesart, höchstens zwei Nebenlesarten.
 - **Quelle:** Abgeleitet aus dem [Fall Perplexity](case-perplexity.md) (Sternchen, Buchseiten, sich schneidende Fenster); Test ist eine Praxisregel, ohne geprüfte Quelle.
 
@@ -40,7 +40,7 @@ Ein Zeichen braucht eine Idee aus dem Produkt, eine Form, die klein trägt, und 
 ### SYM-06 Bewegungsprobe im echten Ort
 - **Wozu:** Bewegung zeigt früh, ob die Form Tiefe und Verhalten hat.
 - **Wann:** Zwei oder drei Entwürfe sind im Rennen, und das Zeichen lebt in einem Produkt.
-- **Wie:** (1) Den Ort wählen, an dem das Zeichen am häufigsten erscheint, etwa Suchfeld oder Ladezustand. (2) Je Entwurf eine einfache Bewegung aus der Form ableiten: drehen, aufklappen, aufbauen. (3) Im Ort ansehen, nicht auf leerer Fläche. (4) Entwürfe streichen, die nur mit Zusatzeffekten funktionieren.
+- **Wie:** (1) Den Ort wählen, an dem das Zeichen am häufigsten erscheint, etwa Suchfeld oder Ladezustand. (2) Je Entwurf eine einfache Bewegung aus der Form ableiten: drehen, aufklappen, aufbauen. (3) Im Ort ansehen, nicht auf leerer Fläche. (4) Entwürfe streichen, die nur mit Zusatzeffekten funktionieren. Hier geht es um die Auswahl; die gewählte Bewegung arbeitet MOT-01 aus.
 - **Ergebnis:** Kurze Animation je Entwurf und Entscheidung.
 - **Quelle:** Abgeleitet aus dem [Fall Perplexity](case-perplexity.md) (Animation in der Suchleiste bestätigte das Zeichen).
 

@@ -17,25 +17,25 @@ Zuerst klären, was die Marke leisten soll. Jede spätere Wahl (Zeichen, Schrift
 - **Quelle:** [The Three-Hour Brand Sprint, Nachdruck](https://www.brandknewmag.com/?p=9091).
 
 ### STR-03 Persönlichkeitsregler
-- **Wozu:** Macht unterschiedliche Vorstellungen im Team sichtbar, bevor sie im Entwurf aufeinanderprallen.
+- **Wozu:** Übung 5 aus STR-02, auch einzeln nutzbar: macht unterschiedliche Vorstellungen im Team sichtbar, bevor sie im Entwurf aufeinanderprallen.
 - **Wann:** Mehrere Beteiligte, oder die Person beschreibt die Marke mit Widersprüchen.
 - **Wie:** (1) Vier Skalen vorlegen: Freund bis Autorität, jung und innovativ bis reif und klassisch, verspielt bis ernst, für alle bis exklusiv. (2) Jede Person setzt allein ihre Marken. (3) Nur über die größten Abstände sprechen. (4) Endgültige Position festlegen.
 - **Ergebnis:** Vier Positionen mit je einem Satz Begründung.
 - **Quelle:** [The Three-Hour Brand Sprint, Nachdruck](https://www.brandknewmag.com/?p=9091).
 
 ### STR-04 Wettbewerbskarte
-- **Wozu:** Zeigt, wo die Kategorie sich gleicht und wo Platz ist.
+- **Wozu:** Übung 6 aus STR-02, auch einzeln nutzbar: zeigt, wo die Kategorie sich gleicht und wo Platz ist.
 - **Wann:** Vor der visuellen Richtung, sobald Wettbewerber bekannt sind.
 - **Wie:** (1) Achsen klassisch bis modern und ausdrucksstark bis zurückhaltend zeichnen. (2) Wettbewerber mit Bildschirmfoto von Logo und Startseite einordnen. (3) Farbe, Schriftart und Zeichenart je Wettbewerber notieren. (4) Eigene Position setzen und gegen STR-01 prüfen.
 - **Ergebnis:** Karte und Liste der Gewohnheiten der Kategorie, je mit „folgen“ oder „abweichen“.
 - **Quelle:** [The Three-Hour Brand Sprint, Nachdruck](https://www.brandknewmag.com/?p=9091); Schritt 3 ist eine Praxisregel, ohne geprüfte Quelle.
 
-### STR-05 Der einzige, der (Onliness)
+### STR-05 Alleinstellungssatz (Onliness)
 - **Wozu:** Prüft, ob die Marke etwas Eigenes sagt.
 - **Wann:** Die Beschreibung passt auch auf Wettbewerber.
-- **Wie:** (1) Satz füllen: „Die einzige [Kategorie], die [Angebot] für [Zielgruppe], die [Ziel] wollen, in einer Zeit, in der [Umstand].“ (2) In Gruppen acht Minuten allein schreiben, dann zu zweit zusammenführen. (3) Den Namen eines Wettbewerbers einsetzen: Stimmt der Satz weiter, ist er zu allgemein. (4) Schärfen und wiederholen.
+- **Wie:** (1) Satz füllen: „Die einzige [Kategorie], die [Angebot] für [Zielgruppe], die [Ziel] wollen, in einer Zeit, in der [Umstand].“ (2) In Gruppen acht Minuten allein schreiben, dann zu zweit, zu viert und zu acht zusammenführen. (3) Den Namen eines Wettbewerbers einsetzen: Stimmt der Satz weiter, ist er zu allgemein. (4) Schärfen und wiederholen.
 - **Ergebnis:** Zwei bis drei starke Sätze, einer davon gewählt.
-- **Quelle:** [Dan Mall, The Only-ness Statement](https://danmall.com/posts/onlyness/), nach Marty Neumeier.
+- **Quelle:** [Dan Mall, The Only-ness Statement](https://danmall.com/posts/onlyness/), nach Marty Neumeier; der Lückentext ist eine eigene deutsche Fassung nach den Beispielen dort.
 
 ### STR-06 Identitätsprisma
 - **Wozu:** Deckt Lücken zwischen Auftritt und innerer Haltung auf.
@@ -47,7 +47,7 @@ Zuerst klären, was die Marke leisten soll. Jede spätere Wahl (Zeichen, Schrift
 ### STR-07 Sichtbarkeitsgrad der Marke festlegen
 - **Wozu:** Entscheidet, ob die Marke auffallen oder hinter Inhalt und Aufgabe zurücktreten soll.
 - **Wann:** Marken für Werkzeuge, Suche, Lesen, Daten.
-- **Wie:** (1) Je Berührungspunkt (Produkt, Website, Vortrag, Social Media, Fundstücke) festlegen: leise, mittel oder laut. (2) Begründen, was die Nutzer dort tun. (3) Im Produkt leise beginnen, Ausdruck dorthin legen, wo niemand arbeitet.
+- **Wie:** (1) Je Berührungspunkt (Produkt, Website, Vortrag, Social Media, Fundstücke) festlegen: leise, mittel oder laut. (2) Begründen, was die Nutzer dort tun. (3) Im Produkt leise beginnen, Ausdruck dorthin legen, wo niemand arbeitet. (4) Für einzelne Ansichten im Produkt mit APP-02 fortfahren.
 - **Ergebnis:** Tabelle Berührungspunkt, Lautstärke, Grund.
 - **Quelle:** Abgeleitet aus dem [Fall Perplexity](case-perplexity.md) (unauffällig im Produkt, Überraschung außerhalb).
 

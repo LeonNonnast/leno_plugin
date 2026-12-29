@@ -26,13 +26,13 @@ description: Technischer Skill – eine Marke oder ein Erscheinungsbild methodis
 
 Abgeleitet aus dem [Fall Perplexity](references/case-perplexity.md), ergänzt um Recht, Barrierefreiheit und Tests, die dort nicht vorkommen:
 
-1. **Erst das Leitbild, dann die Form.** Ein Satz mit klaren Ausschlüssen entscheidet Streitfälle.
-2. **Jede Wahl hat einen Grund aus Produkt oder Verhalten.** „Sieht modern aus“ ist keiner.
+1. **Erst das Leitbild, dann die Form.** Ein Satz mit klaren Ausschlüssen entscheidet Streitfälle; eine benannte Person hat das letzte Wort.
+2. **Jede Wahl hat einen Grund aus Produkt oder Verhalten.** „Sieht modern aus“ ist keiner. Die Idee des Zeichens lässt sich in einem Satz erklären.
 3. **Im Produkt prüfen, nicht auf der Logotafel.** Der Entwurf der Oberfläche zeigt, wie viel Farbe, Schrift und Zeichen nötig ist.
 4. **Bewegung früh.** Sie hilft bei der Wahl des Zeichens und kommt nicht erst danach.
 5. **Leiser Kern, Freude am Rand.** Wo gearbeitet wird, tritt die Marke zurück; Überraschungen liegen außerhalb.
 6. **Teile verwandt machen.** Zeichen, Wort, Raster, Muster und Bewegung teilen wenige Merkmale.
-7. **Lesbar und zugänglich ist Teil der Marke.** Kontrast, Sprachen und ruhige Fassung sind Pflicht, keine Nacharbeit.
+7. **Lesbar und zugänglich ist Teil der Marke.** Pflicht nach WCAG 2.2 sind Kontrast, sichtbarer Fokus, größere Textabstände ohne Schaden am Layout, nichts, das schnell blitzt, anhaltbare Bewegung und anhaltbarer Ton, und keine Information nur über Farbe. Dazu kommen eine ruhige Fassung jeder Animation, alle Zielsprachen und unterscheidbare Zeichen („I l 1“), wo Codes oder Zahlen vorkommen. Das Zeichen ist einfarbig und klein erkennbar, sonst gibt es eine kleine Fassung.
 
 Der Fall zeigt eine leise Werkzeugmarke. Soll die Marke laut, verspielt oder luxuriös sein, gelten die Grundsätze 1 bis 4, 6 und 7; Grundsatz 5 neu entscheiden (STR-07).
 
@@ -44,8 +44,8 @@ Der Fall zeigt eine leise Werkzeugmarke. Soll die Marke laut, verspielt oder lux
 4. **Richtung:** [Visuelle Richtung](references/visual-direction.md). Zwei bis drei deutlich verschiedene Richtungen zeigen. **Halt: Der Mensch wählt.**
 5. **Kern:** [Zeichen](references/symbol.md) und [Wortmarke](references/wordmark.md), parallel [Schrift](references/typography.md) und [Farbe](references/color.md), geprüft an [Produktansichten](references/product-application.md); [Bewegung](references/motion.md) schon als Probe. **Halt: Der Mensch wählt Zeichen und Schrift**, mit Trefferliste der Ähnlichkeitssuche und Lizenzkosten.
 6. **System:** [Layout](references/layout.md), [Bildwelt](references/imagery.md), bei Bedarf [Klang](references/sound.md).
-7. **Prüfen:** [Tests](references/testing.md) und [Marken-Checkliste](references/checklist.md). Durchgefallenes geht in das jeweilige Kapitel zurück.
-8. **Festhalten und einführen:** [Leitfaden, Rechte, Einführung](references/guidelines-and-rollout.md), Markendokument nach [Vorlage](references/brand-template.md). Je Entscheidung Methode, Grund und Verworfenes notieren.
+7. **Prüfen:** [Tests](references/testing.md) und [Marken-Checkliste](references/checklist.md). Mindestens ein Test mit Menschen außerhalb des Teams. Durchgefallenes geht in das jeweilige Kapitel zurück.
+8. **Festhalten und einführen:** [Leitfaden, Rechte, Einführung](references/guidelines-and-rollout.md), Markendokument nach [Vorlage](references/brand-template.md). Je Entscheidung Methode, Grund und Verworfenes notieren; Werte als Tokens an einem Ort (GOV-02).
 
 ## Warnsignale
 

@@ -47,4 +47,4 @@
 - **Wann:** Der Kern steht und ist ruhig.
 - **Wie:** (1) Orte außerhalb der Arbeit wählen: Poster, Heft, Hintergrundbild, Aufkleber. (2) Eine Anspielung aus der Geschichte des Themas nehmen. (3) Klein halten, nie den Kern ändern. (4) Rechte an Vorbildern prüfen, nur anspielen, nicht kopieren.
 - **Ergebnis:** Zwei bis drei Fundstücke.
-- **Quelle:** Abgeleitet aus dem [Fall Perplexity](case-perplexity.md) (Poster, Heft, Chip-Figur, Hintergrundbild im Stil der 90er); Schritte 3 und 4 sind eine Praxisregel, ohne geprüfte Quelle.
+- **Quelle:** Abgeleitet aus dem [Fall Perplexity](case-perplexity.md) (Poster, Chip-Figur, Hintergrundbild im Stil der 90er; ein Heft nur als Ansicht); Schritte 3 und 4 sind eine Praxisregel, ohne geprüfte Quelle.

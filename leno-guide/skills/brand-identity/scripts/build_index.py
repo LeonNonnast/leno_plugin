@@ -26,19 +26,32 @@ def methods(chapter, refs=REFS):
     return re.search(r'(?m)^# (.+)$', text).group(1), found
 
 
+def anchor(ident, name):
+    """Anker, den GitHub aus der Überschrift „### ID Name“ bildet."""
+    return re.sub(r'[^\w\- ]', '', f'{ident} {name}'.lower()).replace(' ', '-')
+
+
+def cell(text):
+    return text.replace('|', '\\|')
+
+
 def generated(refs=REFS):
     parts = []
     for chapter in CHAPTERS:
         title, found = methods(chapter, refs)
         parts.append(f'\n## {title}\n\n| ID | Methode | Wann | Ergebnis |\n| --- | --- | --- | --- |\n')
         for ident, name, fields in found:
-            parts.append(f'| [{ident}]({chapter}.md) | {name} | {fields["Wann"]} | {fields["Ergebnis"]} |\n')
+            row = ' | '.join(cell(text) for text in (name, fields['Wann'], fields['Ergebnis']))
+            parts.append(f'| [{ident}]({chapter}.md#{anchor(ident, name)}) | {row} |\n')
     return ''.join(parts)
 
 
 def main(argv):
     path = REFS / 'index.md'
     text = path.read_text(encoding='utf-8')
+    if MARKER not in text:
+        print('Marke für den erzeugten Teil fehlt in index.md', file=sys.stderr)
+        return 1
     wanted = text.split(MARKER, 1)[0] + MARKER + generated()
     if '--check' in argv:
         if text != wanted:

@@ -12,7 +12,7 @@ Nur wenn die Marke an Orten mit Ton vorkommt: Video, Podcast, Gerät, Sprachassi
 ### SND-02 Klangbild aus dem Markenkern
 - **Wozu:** Klang und Aussehen erzählen dasselbe.
 - **Wann:** Vor der ersten Komposition.
-- **Wie:** (1) Eigenschaften aus STR-01 übernehmen. (2) Je Eigenschaft Klangfarbe, Tempo, Tonhöhe, Material notieren. (3) Hörbeispiele sammeln, auch Gegenbeispiele. (4) Herausfinden, was die Zielgruppe hört. (5) Mit Farbe und Schrift gemeinsam ansehen und hören.
+- **Wie:** (1) Eigenschaften aus STR-01 übernehmen. (2) Je Eigenschaft Klangfarbe, Tempo, Tonhöhe, Material notieren, etwa „ruhig“ als langsames Tempo, tiefe Lage und Holz statt Metall. (3) Hörbeispiele sammeln, auch Gegenbeispiele. (4) Herausfinden, was die Zielgruppe hört. (5) Mit Farbe und Schrift gemeinsam ansehen und hören.
 - **Ergebnis:** Klangtafel mit Hörbeispielen.
 - **Quelle:** [Creative Bloq, Sonic identity](https://www.creativebloq.com/design/branding/how-to-develop-a-sonic-identity-4-expert-tips); Schritte 2 und 3 sind eine Praxisregel, ohne geprüfte Quelle.
 

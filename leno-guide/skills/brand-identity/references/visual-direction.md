@@ -20,7 +20,7 @@ Die Richtung vergleichen und entscheiden, bevor jemand ein Logo ausarbeitet.
 - **Wozu:** Die Person sieht, wie weit sie gehen will.
 - **Wann:** Auftrag ist unsicher zwischen mutig und vorsichtig.
 - **Wie:** (1) Drei breite Tafeln im Raster bauen: kräftig, mittel, zurückhaltend. (2) Bilder, Farbe, Schrift und Texturen als zusammenhängendes Bild anordnen. (3) Pause, dann mit frischem Blick prüfen. (4) Vorstellen, gezielt fragen, eine Richtung festlegen, den Rest ablegen.
-- **Ergebnis:** Eine Leit-Tafel für alle weiteren Entwürfe.
+- **Ergebnis:** Eine Leittafel für alle weiteren Entwürfe.
 - **Quelle:** [Weekly Sop, Stylescapes](https://weeklysop.substack.com/p/stylescapes-visual-direction-before).
 
 ### DIR-04 Eigenschaft in Form übersetzen
@@ -33,12 +33,12 @@ Die Richtung vergleichen und entscheiden, bevor jemand ein Logo ausarbeitet.
 ### DIR-05 Klischees der Kategorie streichen
 - **Wozu:** Verhindert ein Ergebnis, das wie alle anderen aussieht.
 - **Wann:** Vor der ersten Skizze, besonders wenn ein Agent entwirft.
-- **Wie:** (1) Aus STR-04 die häufigsten Farben, Formen und Schriften nehmen. (2) Je Klischee entscheiden: vermeiden, leicht verschieben oder bewusst nutzen. (3) Eine kleine Verschiebung reicht, wenn die Marke seriös bleiben soll. (4) Entscheidung mit Grund notieren.
+- **Wie:** (1) Aus STR-04 die häufigsten Farben, Formen und Schriften nehmen. (2) Je Klischee entscheiden: vermeiden, leicht verschieben oder bewusst nutzen. (3) Eine kleine Verschiebung reicht, wenn die Marke seriös bleiben soll. (4) Entscheidung mit Grund notieren; für die Farbe weiter mit COL-03.
 - **Ergebnis:** Liste der Klischees mit Entscheidung.
 - **Quelle:** Abgeleitet aus dem [Fall Perplexity](case-perplexity.md) (weg vom üblichen Blau, aber nur wenig).
 
 ### DIR-06 Viel ändern, vertraut bleiben
-- **Wozu:** Eine Überarbeitung wirkt besser, ohne bestehende Nutzer zu verlieren.
+- **Wozu:** Eine Überarbeitung verbessert die Marke, ohne bestehende Nutzer zu verlieren.
 - **Wann:** Die Marke ist schon bekannt.
 - **Wie:** (1) Aus STR-08 höchstens drei Merkmale wählen, die bleiben. (2) Alles andere frei neu entwickeln. (3) Alt und neu nebeneinander zeigen und fragen, ob es dieselbe Marke ist. (4) Bei „nein“ ein Merkmal zurückholen.
 - **Ergebnis:** Liste der bleibenden Merkmale und Vergleichsbild.

@@ -9,7 +9,7 @@ Zum Abhaken für ein konkretes Projekt. **MUST**: sonst nicht fertig. **SHOULD**
 - [ ] **SHOULD** Die Beschreibung passt nicht auf einen Wettbewerber (STR-05).
 - [ ] **SHOULD** Je Berührungspunkt ist festgelegt, wie laut die Marke ist (STR-07).
 - [ ] **SHOULD** Wettbewerber und Gewohnheiten der Kategorie sind erfasst (STR-04).
-- [ ] **COULD** Bestand ist als behalten, ändern, streichen eingestuft (STR-08).
+- [ ] **SHOULD** Bei einer Überarbeitung: Bestand ist eingestuft, und es steht fest, was vertraut bleibt (STR-08, DIR-06).
 
 ## Name und Stimme
 
@@ -23,6 +23,7 @@ Zum Abhaken für ein konkretes Projekt. **MUST**: sonst nicht fertig. **SHOULD**
 - [ ] **MUST** Der Mensch hat eine Richtung gewählt, bevor das Logo ausgearbeitet wurde (DIR-02, DIR-03).
 - [ ] **SHOULD** Zwei bis drei deutlich verschiedene Richtungen lagen zur Wahl (DIR-02, DIR-03).
 - [ ] **SHOULD** Jede Eigenschaft ist in beobachtbare Gestaltung übersetzt (DIR-04).
+- [ ] **SHOULD** Jede Richtung ist an denselben echten Orten gezeigt (APP-05).
 - [ ] **SHOULD** Klischees der Kategorie sind bewusst vermieden oder genutzt (DIR-05).
 
 ## Zeichen
@@ -36,7 +37,8 @@ Zum Abhaken für ein konkretes Projekt. **MUST**: sonst nicht fertig. **SHOULD**
 
 ## Wortmarke
 
-- [ ] **MUST** Abstände sind von Hand geprüft, auch gedruckt oder in mehreren Größen (WMK-06).
+- [ ] **SHOULD** Abstände sind von Hand geprüft, auch gedruckt oder in mehreren Größen (WMK-06).
+- [ ] **SHOULD** Ausgangsschrift im Vergleich gewählt, Lizenz vor der Festlegung geprüft (WMK-01).
 - [ ] **SHOULD** Wort und Zeichen teilen ein benanntes Merkmal (WMK-04).
 - [ ] **SHOULD** Eigene Eingriffe sind wenige und begründet (WMK-03, WMK-05).
 - [ ] **SHOULD** Fassungen einfarbig, farbig, klein und gestapelt liegen als SVG vor (WMK-07).
@@ -83,9 +85,10 @@ Zum Abhaken für ein konkretes Projekt. **MUST**: sonst nicht fertig. **SHOULD**
 
 ## Produkt
 
+- [ ] **MUST** Verlinktes Logo hat einen zugänglichen Namen und ist als Bedienelement erkennbar (APP-06).
+- [ ] **MUST** Der Fokus ist an jedem Bedienelement sichtbar, mindestens 3:1 (COL-07, APP-04).
 - [ ] **SHOULD** Häufigste, vollste und leere Ansicht mit echtem Inhalt geprüft (APP-01).
 - [ ] **SHOULD** Bausteine in allen Zuständen, hell und dunkel (APP-04).
-- [ ] **SHOULD** Verlinktes Logo ist als Bedienelement erkennbar und benannt (APP-06).
 - [ ] **SHOULD** Arbeitsansichten sind frei von Schmuck (APP-02).
 
 ## Klang

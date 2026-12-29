@@ -5,7 +5,7 @@ Die Marke beweist sich im Produkt, nicht auf der Logotafel.
 ### APP-01 Produktentwurf als Prüfstand
 - **Wozu:** Zeigt früh, was von der Marke im Alltag übrig bleibt.
 - **Wann:** Parallel zu Farbe und Schrift, nicht danach.
-- **Wie:** (1) Drei Ansichten mit echtem Inhalt bauen: häufigste, vollste, leere. (2) Schrift, Farbe und Zeichen einsetzen. (3) Jede Markenentscheidung dort prüfen. (4) Was nur auf der Logotafel wirkt, überarbeiten.
+- **Wie:** (1) Drei Ansichten mit echtem Inhalt bauen: häufigste, vollste, leere. (2) Schrift, Farbe und Zeichen einsetzen. (3) Jede Markenentscheidung dort prüfen. (4) Was nur auf der Logotafel wirkt, überarbeiten. Dieselben Ansichten dienen COL-01 und TYP-07.
 - **Ergebnis:** Drei Ansichten als dauerhafter Prüfstand.
 - **Quelle:** Abgeleitet aus dem [Fall Perplexity](case-perplexity.md) (Produktentwürfe vor der Palette); Auswahl der Ansichten ist eine Praxisregel, ohne geprüfte Quelle.
 
@@ -26,7 +26,7 @@ Die Marke beweist sich im Produkt, nicht auf der Logotafel.
 ### APP-04 Komponentenprobe
 - **Wozu:** Entscheidungen gelten für Bausteine, nicht für einzelne Bilder.
 - **Wann:** Übergang in Code.
-- **Wie:** (1) Knopf, Eingabefeld, Link, Karte, Meldung und Navigation mit Tokens bauen. (2) Alle Zustände zeigen: normal, Hover, Fokus, aktiv, gesperrt, Fehler. (3) Hell und dunkel. (4) Kontrast nach COL-07, Bewegung nach MOT-04.
+- **Wie:** (1) Knopf, Eingabefeld, Link, Karte, Meldung und Navigation mit Tokens bauen. (2) Alle Zustände zeigen: normal, Hover, Fokus, aktiv, gesperrt, Fehler. (3) Hell und dunkel. (4) Kontrast nach COL-07 (gesperrt ist ausgenommen), Bewegung nach MOT-04.
 - **Ergebnis:** Komponentenseite mit allen Zuständen.
 - **Quelle:** Praxisregel, ohne geprüfte Quelle.
 

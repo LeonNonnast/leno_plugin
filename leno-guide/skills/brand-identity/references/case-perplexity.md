@@ -6,7 +6,7 @@ Was das Studio nach eigenem Bericht getan hat, und getrennt davon, was wir darau
 
 ## 1. Auftrag
 
-**Im Artikel:** Gewünscht war eine Marke wie eine skandinavische U-Bahn: sauber, überlegt, beinahe unsichtbar, ein Gefäß für Fakten; nicht auffällig, modisch oder jugendlich. Das Studio schreibt, dass es sonst eher verspielte Logos und Maskottchen macht, und nahm sich vor, die unsichtbarste Marke zu bauen, die geht.
+**Im Artikel:** Gewünscht war eine Marke wie eine skandinavische U-Bahn: sauber, überlegt, aber auf unsichtbare Art, ein Gefäß für Fakten; nicht auffällig, modern oder jugendlich. Das Studio schreibt, dass es sonst eher verspielte Logos und Maskottchen macht, und nahm sich vor, die unsichtbarste Marke zu bauen, die geht.
 
 **Unsere Ableitung:**
 - Ein Bild aus einem fremden Bereich steuert besser als Adjektive, vor allem wenn es sagt, was ausgeschlossen ist: STR-01, DIR-04.
@@ -15,10 +15,11 @@ Was das Studio nach eigenem Bericht getan hat, und getrennt davon, was wir darau
 
 ## 2. Zeichen
 
-**Im Artikel:** Fast alles sollte sich ändern, ohne dass es so aussieht. Das neue Zeichen sollte so einfach sein wie das alte, aber mit mehr Tiefe. Ausgangspunkt war die Funktion: Die Suche fasst zusammen und nennt Quellen, daraus wurde ein Sternchen. Durch die Tiefe erinnert es an eine drehende Rollkartei. Eine Animation in der Suchleiste gab dem Team Sicherheit, dass es das richtige Zeichen ist. Der Cursor ist Startpunkt der Ladeanimation, die nach dem Tippen das Sternchen aufbaut. Weitere Lesarten kamen hinzu: Seiten eines offenen Buchs und sich schneidende Fenster als Blick ins Internet.
+**Im Artikel:** Fast alles sollte sich ändern, ohne dass es so aussieht. Das neue Zeichen sollte so einfach sein wie das alte, aber mit mehr Tiefe. Ausgangspunkt war die Funktion: Die Suche fasst zusammen und nennt Quellen, daraus wurde ein Sternchen. Dahinter steht auch eine Haltung: Das Studio spottet über Suchmaschinen, die vor den Treffern Reihen von Anzeigen zeigen, und über das Verbot von Büchern; Perplexity soll verlässlich Ordnung in die Informationen bringen. Durch die Tiefe erinnert es an eine Drehtür oder Rollkartei. Eine Animation in der Suchleiste gab dem Team Sicherheit, dass es das richtige Zeichen ist. Der Cursor ist Startpunkt der Ladeanimation, die nach dem Tippen das Sternchen aufbaut. Weitere Lesarten kamen hinzu: Seiten eines offenen Buchs, der Informationsquelle vor dem Internet, und sich schneidende Fenster als Blick ins Internet.
 
 **Unsere Ableitung:**
 - Die Idee kommt aus der Handlung des Produkts, nicht aus der Branche: SYM-01.
+- Die Haltung, wogegen die Marke antritt, gibt dem Zeichen zusätzliches Gewicht: STR-01, SYM-01.
 - Mehrere passende Lesarten machen ein einfaches Zeichen reich: SYM-04.
 - Bewegung ist ein Auswahlkriterium, keine Zugabe am Ende: SYM-06, MOT-01.
 - Der beste Ort für die Animation ist ein Moment, in dem ohnehin gewartet wird: MOT-02.
@@ -26,7 +27,7 @@ Was das Studio nach eigenem Bericht getan hat, und getrennt davon, was wir darau
 
 ## 3. Wortmarke
 
-**Im Artikel:** Gesucht war eine Grotesk mit etwas Charakter, nicht reine Strenge; gewählt wurde FK Display. Die Schnitte im X passen zu den Spitzen des Zeichens. Kleine, weiche Tintenfallen an p, t und y erinnern an gedruckte Telefonbücher und Lexika. Das Studio räumt ein, dass die meisten das nicht bemerken. Das kleine p folgt der Art, wie Menschen Suchen tippen, und lässt sich nach Ansicht des Studios leichter ausgleichen als das große.
+**Im Artikel:** Gesucht war eine Grotesk mit etwas Charakter, nicht reine Strenge; gewählt wurde FK Display. Die Schnitte im X passen zu den Spitzen des Zeichens. Kleine, weiche Tintenfallen an p, t und y erinnern an gedruckte Telefonbücher und Lexika. Das Studio räumt ein, dass die meisten das nicht bemerken. Das kleine p folgt der Art, wie Menschen Suchen tippen, und lässt sich nach Ansicht des Studios leichter ausgleichen: Unter dem großen P bleibt eine unschöne Lücke.
 
 **Unsere Ableitung:**
 - Eine gute Schrift plus wenige begründete Eingriffe genügt: WMK-02, WMK-03.
@@ -55,7 +56,7 @@ Was das Studio nach eigenem Bericht getan hat, und getrennt davon, was wir darau
 
 ## 6. Markenelemente
 
-**Im Artikel:** Ein Raster trägt Marketing und Pitch-Decks, schräge Schnitte bringen Bewegung hinein. Poster und ein Heft entstanden ohne Zweck, nur weil sie schön sind. Ein einziger Stil für Symbole und Illustration fühlte sich gezwungen an, also wurde die Mischung zum Prinzip, passend zu einer Firma, die wie das Internet ist. Muster im Art-déco-Stil aus dem Logo dienen als Hintergründe für Social Media. Dazu kamen eine Chip-Figur als Verbeugung vor der frühen Apple-Ikonografie und ein Hintergrundbild im Stil der 90er; ob sie verwendet werden, blieb offen.
+**Im Artikel:** Ein Raster trägt Marketing und Pitch-Decks, schräge Schnitte bringen Bewegung hinein. Dazu gibt es Poster ohne praktischen Zweck und ein Heft, das nur als Ansicht existiert. Ein einziger Stil für Symbole und Illustration fühlte sich gezwungen an, also wurde die Mischung zum Prinzip, passend zu einer Firma, die wie das Internet ist; eine Collage daraus wurde als Poster für das Büro des Auftraggebers gemacht. Muster im Art-déco-Stil aus dem Logo dienen als Hintergründe für Social Media, das Studio nennt sie ein Easter Egg. Dazu kamen eine Chip-Figur als Verbeugung vor der frühen Apple-Ikonografie und ein Hintergrundbild im Stil der 90er, angeregt vom Auftraggeber; ob sie verwendet werden, blieb offen.
 
 **Unsere Ableitung:**
 - Eine leise Marke braucht ein starkes Raster: LAY-02, LAY-03.

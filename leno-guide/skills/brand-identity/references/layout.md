@@ -40,6 +40,6 @@ Das Raster trägt die Marke dort, wo kein Logo steht.
 ### LAY-06 Leerraum als Entscheidung
 - **Wozu:** Weißraum bleibt erhalten, wenn Inhalte wachsen.
 - **Wann:** Leise Marken, volle Seiten.
-- **Wie:** (1) Je Vorlage eine Zone festlegen, die leer bleibt. (2) Höchstmenge je Seite bestimmen, etwa eine Aussage je Folie. (3) Regel, was bei zu viel Inhalt passiert: teilen, nicht verkleinern.
+- **Wie:** (1) Je Vorlage eine Zone festlegen, die leer bleibt, etwa das obere Drittel einer Folie oder zwei von zwölf Spalten. (2) Höchstmenge je Seite bestimmen, etwa eine Aussage je Folie. (3) Regel, was bei zu viel Inhalt passiert: teilen, nicht verkleinern.
 - **Ergebnis:** Vorlagen mit leerer Zone und Mengenregel.
 - **Quelle:** Praxisregel, ohne geprüfte Quelle.

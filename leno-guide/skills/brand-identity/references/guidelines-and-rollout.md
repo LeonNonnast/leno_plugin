@@ -12,9 +12,25 @@ Keine Rechtsberatung. Anmeldung, Lizenzkauf und rechtliche Bewertung bleiben bei
 ### GOV-02 Design-Tokens
 - **Wozu:** Ein Ort für Werte, aus dem Design und Code lesen.
 - **Wann:** Die Marke geht in ein Produkt.
-- **Wie:** (1) Datei `brand.tokens.json` anlegen. (2) Je Token `$value`, `$type` und `$description`. (3) Grundwerte (Farbe blau-500) von Rollen (Link) trennen, Rollen verweisen mit `{gruppe.token}`. (4) Farbe, Schrift, Maß, Dauer und Kurve aufnehmen. (5) CSS-Variablen daraus erzeugen, nie von Hand doppelt pflegen.
+- **Wie:** (1) Datei `brand.tokens.json` anlegen. (2) Je Token `$value`; `$type` am Token oder geerbt von der Gruppe, `$description` nach Bedarf (Form der Werte im Beispiel unten). (3) Grundwerte (Farbe blau-500) von Rollen (Link) trennen, Rollen verweisen mit `{gruppe.token}`. (4) Farbe, Schrift, Maß, Dauer und Kurve aufnehmen. (5) CSS-Variablen daraus erzeugen, nie von Hand doppelt pflegen.
 - **Ergebnis:** Token-Datei und erzeugte Variablen.
 - **Quelle:** [Design Tokens Format Module 2025.10](https://w3c.github.io/cg-reports/design-tokens/CG-FINAL-format-20251028/) (Bericht einer Community Group, kein W3C-Standard); Trennung und Erzeugung sind eine Praxisregel, ohne geprüfte Quelle.
+
+Beispiel mit erfundenen Werten: Farbe als Objekt, Dauer als Wert mit Einheit (`ms` oder `s`), Kurve als vier Zahlen, Rolle als Verweis. Maße haben dieselbe Form wie Dauern, mit `px` oder `rem`.
+
+```json
+{
+  "color": {
+    "$type": "color",
+    "blue-500": { "$value": { "colorSpace": "srgb", "components": [0.1, 0.45, 0.91] } },
+    "link": { "$value": "{color.blue-500}", "$description": "Links im Fließtext" }
+  },
+  "motion": {
+    "fast": { "$type": "duration", "$value": { "value": 110, "unit": "ms" } },
+    "standard": { "$type": "cubicBezier", "$value": [0.2, 0, 0.38, 0.9] }
+  }
+}
+```
 
 ### GOV-03 Vorprüfung auf ältere Marken
 - **Wozu:** Findet offensichtliche Konflikte, bevor Geld in den Entwurf fließt.
@@ -26,16 +42,16 @@ Keine Rechtsberatung. Anmeldung, Lizenzkauf und rechtliche Bewertung bleiben bei
 ### GOV-04 Lizenzliste
 - **Wozu:** Keine Schrift und kein Bild ohne passendes Recht.
 - **Wann:** Vor der Festlegung auf Schrift, Bild oder Klang.
-- **Wie:** (1) Je Teil Quelle, Lizenz, Nutzung (Desktop, Web, App, Server), Nutzerzahl, Seitenaufrufe, Inhaber und Kosten eintragen. (2) Klären, wer kauft; wer Text ändert oder die Schrift im Web nutzt, braucht meist eine eigene Lizenz. (3) Bei der SIL Open Font License: Logos und kommerzielle Nutzung sind erlaubt; geänderte Fassungen brauchen bei reserviertem Namen einen neuen, auch Umwandlung und Teilmenge fürs Web gelten als Änderung. (4) Kauf gibt der Mensch frei.
+- **Wie:** (1) Je Teil Quelle, Lizenz, Nutzung (Desktop, Web, App, Server), Nutzerzahl, Seitenaufrufe, Inhaber und Kosten eintragen. (2) Klären, wer kauft; wer Text ändert oder die Schrift im Web nutzt, braucht meist eine eigene Lizenz. (3) Bei der SIL Open Font License: Logos und kommerzielle Nutzung sind erlaubt; geänderte Fassungen brauchen bei reserviertem Namen einen neuen, Teilmengen gelten als Änderung, Umwandlung des Formats in der Regel auch; Ausnahme ist die reine WOFF-Kompression ohne geänderte Schriftdaten und Metadaten. (4) Kauf gibt der Mensch frei.
 - **Ergebnis:** Lizenztabelle im Leitfaden.
-- **Quelle:** [Creative Bloq, Font licensing](https://creativebloq.com/features/font-licensing); [SIL OFL-FAQ, Kopie bei CTAN](https://ctan.math.washington.edu/tex-archive/fonts/gentium-sil/GentiumBook/OFL-FAQ.txt) (Fassung kann veraltet sein, vor Nutzung aktuelle FAQ lesen).
+- **Quelle:** [Creative Bloq, Font licensing](https://creativebloq.com/features/font-licensing); [SIL OFL-FAQ, Kopie bei CTAN](https://ctan.math.washington.edu/tex-archive/fonts/gentium-sil/GentiumBook/OFL-FAQ.txt) (gelesene Fassung 1.1-update7, November 2023; vor Nutzung aktuelle FAQ lesen).
 
 ### GOV-05 Zuständigkeit und Versionen
 - **Wozu:** Der Leitfaden bleibt aktuell und glaubwürdig.
 - **Wann:** Mehr als eine Person arbeitet mit der Marke.
 - **Wie:** (1) Je Abschnitt eine verantwortliche Person sichtbar nennen. (2) Was sich oft ändert, vierteljährlich prüfen, Stabiles jährlich. (3) Jede Änderung mit Versionsnummer und einem Satz festhalten. (4) Häufige Suchen ohne Treffer als Lücke behandeln.
 - **Ergebnis:** Zuständigkeiten und Änderungsliste.
-- **Quelle:** [Fabrik, Online brand guidelines](https://fabrikbrands.com/insights/strategy/online-brand-guidelines?print=print).
+- **Quelle:** [Fabrik, Online brand guidelines](https://fabrikbrands.com/insights/strategy/online-brand-guidelines?print=print); Schritt 4 ist eine Praxisregel, ohne geprüfte Quelle (Fabrik empfiehlt nur, Suchen und Aufrufe zu beobachten).
 
 ### GOV-06 Einführung in Stufen
 - **Wozu:** Kein Nebeneinander von alter und neuer Marke über Monate.

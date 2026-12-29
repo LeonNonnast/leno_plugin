@@ -147,6 +147,15 @@ class Skills(unittest.TestCase):
             with self.subTest(file=path.name):
                 self.assertEqual(set(re.findall(r'\b[A-Z]{3}-\d{2}\b', path.read_text(encoding='utf-8'))) - set(known), set())
         self.assertEqual(module.main(['--check']), 0, 'Index veraltet: scripts/build_index.py ausführen')
+        links = re.findall(r'\[([A-Z]{3}-\d{2})\]\(([\w-]+\.md)#([^)]+)\)', (refs / 'index.md').read_text(encoding='utf-8'))
+        self.assertEqual([ident for ident, _, _ in links], known)
+        for ident, file, target in links:
+            with self.subTest(link=ident):
+                # Anker unabhängig vom Skript bilden wie GitHub: klein, ohne Satzzeichen, Leerzeichen als Bindestrich.
+                heads = re.findall(r'(?m)^### (.+)$', (refs / file).read_text(encoding='utf-8'))
+                slugs = [''.join(c for c in head.lower() if c.isalnum() or c in ' -_').replace(' ', '-') for head in heads]
+                self.assertEqual(slugs.count(target), 1)
+                self.assertTrue(target.startswith(ident.lower() + '-'))
         for line in re.findall(r'(?m)^- \[ \] .+$', (refs / 'checklist.md').read_text(encoding='utf-8')):
             with self.subTest(item=line):
                 self.assertRegex(line, r'^- \[ \] \*\*(MUST|SHOULD|COULD)\*\* .+\((?:[A-Z]{3}-\d{2}(?:, )?)+\)\.$')
