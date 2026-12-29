@@ -2,6 +2,10 @@
 
 Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt den Intent, aus dem die Änderung stammt; was noch fehlt, zeigt der Reiter „Changelog“ in der Projektübersicht.
 
+## 2026-12-29
+
+- Technischer Skill `brand-identity` im Leno Guide: eine Marke methodisch entwickeln, erneuern oder prüfen, mit 100 Methoden in 14 Kapiteln (Strategie, Name und Stimme, visuelle Richtung, Zeichen, Wortmarke, Schrift, Farbe, Bewegung und Logo-Animation, Layout, Bildwelt, Produkt, Klang, Leitfaden und Rechte, Tests), je mit Wozu, Wann, Wie, Ergebnis und Quelle; dazu erzeugter Index, Marken-Checkliste, Vorlage für das Markendokument und der Fall Perplexity von Smith & Diction, getrennt nach Bericht und Ableitung. Checkliste um Abschnitt B – Branding ergänzt (I-0038).
+
 ## 2026-12-19
 
 - Technische Skills `clean-code` und `docs-as-skills` im Leno Guide: `clean-code` fasst Regeln für wartbaren Code zusammen (KISS, YAGNI, DRY mit Rule of Three und Warnung vor falscher Abstraktion, eine Verantwortung je Modul, Abhängigkeiten nach innen nach Ports & Adapters, Fehler an Grenzen, Erweiterungspunkte erst ab zwei realen Varianten) und einen sicheren Ablauf für Refactoring ohne Verhaltensänderung, mit Warnsignalen, Maßstab für Reviews und Katalog Code-Smell → Refactoring; `docs-as-skills` beschreibt, wie ein Repo Architektur und Erweiterungspunkte als Skills unter `.agents/skills/` festhält (Entscheidung, Warum, Schnittstellen, Rezepte mit Test, Fehlersuche, offene Fragen, Belege; Pflege im selben Commit, Eintrag in AGENTS.md), mit Vorlage. Checkliste um Abschnitt K – Code und Architektur-Doku ergänzt (I-0034).
