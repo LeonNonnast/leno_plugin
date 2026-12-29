@@ -202,3 +202,21 @@ Gilt, wenn eine Landing-, Start- oder Produktseite entsteht oder überarbeitet w
 | L-11 | SHOULD | Jede neue Prüfung findet einmal einen absichtlich eingebauten Fehler (Gegenprobe). | [unslop-design](../../unslop-design/SKILL.md) |
 | L-12 | SHOULD | Der Bericht nennt, was nicht geprüft wurde und was am echten Gerät zu bestätigen ist. | [unslop-design](../../unslop-design/SKILL.md) |
 | L-13 | COULD | `llms.txt` als Zusatz für andere Dienste; die Google-Suche nutzt sie nicht. | [unslop-design](../../unslop-design/SKILL.md) |
+
+## B – Branding: Marke und Erscheinungsbild
+
+Gilt, wenn eine Marke entwickelt, erneuert oder geprüft wird. Zum Abhaken je Projekt dient die ausführliche [Marken-Checkliste](../../brand-identity/references/checklist.md).
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| B-01 | MUST | Leitbild mit Ausschlüssen und die Person mit dem letzten Wort stehen vor dem ersten Entwurf fest; Richtung, Name und Logo wählt der Mensch. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-02 | MUST | Lizenzkäufe, Markenanmeldung und Veröffentlichung nur durch den Menschen; der Agent recherchiert und protokolliert ältere Marken und Lizenzen, bewertet sie nicht rechtlich. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-03 | MUST | Keine Nachahmung bestehender Marken; Bilder und Schriften nur mit geklärter Herkunft und passender Lizenz. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-04 | MUST | Die Idee des Zeichens lässt sich in einem Satz erklären; es ist einfarbig und klein erkennbar, sonst eine eigene kleine Fassung. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-05 | MUST | Nach WCAG 2.2 prüfen: Kontrast, Fokus, zugängliche Namen, Textabstände, Blitzen, Anhalten von Bewegung und Ton, keine Information nur über Farbe; dazu alle Zielsprachen und unterscheidbare Zeichen, wo Codes oder Zahlen vorkommen, zu jeder Animation eine ruhige Fassung. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-06 | SHOULD | Je Kapitel ein bis drei Methoden aus dem Index wählen, nicht alle, und die Wahl begründen. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-07 | SHOULD | Zwei bis drei deutlich verschiedene Richtungen zeigen, bevor das Logo ausgearbeitet wird. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-08 | SHOULD | Schrift, Farbe, Zeichen und Bewegung an echten Produktansichten prüfen, Bewegung schon bei der Wahl des Zeichens. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-09 | SHOULD | Entscheidungen mit Methode, Grund und Verworfenem im Markendokument festhalten, Werte als Tokens an einem Ort. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-10 | SHOULD | Praxisregeln und ungetestete Wirkung als solche kennzeichnen, mindestens ein Test mit Menschen außerhalb des Teams. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-11 | COULD | Klang, Muster und Fundstücke ergänzen, wenn die Marke passende Orte hat. | [brand-identity](../../brand-identity/SKILL.md) |

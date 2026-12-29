@@ -15,7 +15,7 @@ tasks:
     title: Tests für Methoden-IDs, Pflichtfelder und Aktualität des Index, Name in TECHNICAL, Abschnitt B in der Checkliste
     duties: [test]
     covers: []
-    status: open
+    status: done
   - id: T3
     title: Eintragen (Leno Guide, README des Plugins, AGENTS.md), Version 0.22.0 in beiden Manifesten, Changelog
     duties: [changelog]
