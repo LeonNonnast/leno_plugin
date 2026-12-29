@@ -16,8 +16,8 @@ import (
 	"path/filepath"
 	"regexp"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	"github.com/LeonNonnast/my-plugins/cli/internal/pytext"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/pytext"
 )
 
 // Type ist die Typ-ID.

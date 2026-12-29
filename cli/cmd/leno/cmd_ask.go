@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/ask"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/ask"
 )
 
 func init() {

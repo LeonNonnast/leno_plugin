@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/show"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/show"
 )
 
 func init() {

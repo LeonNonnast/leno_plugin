@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/intent"
 )
 
 // adrRepo legt ein Repo ohne Git mit den angegebenen ADR-Dateien an.

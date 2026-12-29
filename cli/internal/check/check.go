@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
-	"github.com/LeonNonnast/my-plugins/cli/internal/pytext"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/pytext"
 )
 
 // Snapshot ist der Stand eines Commits: geänderte Dateien, Inhalte vorher

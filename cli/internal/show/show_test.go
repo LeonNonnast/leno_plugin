@@ -14,8 +14,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	_ "github.com/LeonNonnast/my-plugins/cli/internal/objects/all"
-	"github.com/LeonNonnast/my-plugins/cli/internal/show"
+	_ "github.com/LeonNonnast/leno_plugin/cli/internal/objects/all"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/show"
 )
 
 var self = flag.Bool("self", false, "Ausgabe für dieses Repo als Testdaten des Mods schreiben")

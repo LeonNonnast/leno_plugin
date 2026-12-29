@@ -19,12 +19,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/check"
-	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
-	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	entry "github.com/LeonNonnast/my-plugins/cli/internal/objects/changelog"
-	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/check"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/gitx"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	entry "github.com/LeonNonnast/leno_plugin/cli/internal/objects/changelog"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/textsafe"
 )
 
 // Format ist die Fassung des Vertrags.

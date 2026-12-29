@@ -14,12 +14,12 @@ import (
 	"sort"
 	"strings"
 
-	lenointent "github.com/LeonNonnast/my-plugins/cli/internal/intent"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/discovery"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/feature"
-	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
-	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
+	lenointent "github.com/LeonNonnast/leno_plugin/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/discovery"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/feature"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/textsafe"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/yamlsubset"
 )
 
 // Format ist die Kennung des Vertrags.

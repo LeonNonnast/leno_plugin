@@ -13,9 +13,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	_ "github.com/LeonNonnast/my-plugins/cli/internal/objects/all"
-	"github.com/LeonNonnast/my-plugins/cli/internal/phase"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	_ "github.com/LeonNonnast/leno_plugin/cli/internal/objects/all"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/phase"
 )
 
 var update = flag.Bool("update", false, "Golden-Datei neu schreiben")

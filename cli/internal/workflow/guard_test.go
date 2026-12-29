@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/intent"
 )
 
 // Planungsdateien sind genau die Menge aus L1 (check.Planning); ein Link im

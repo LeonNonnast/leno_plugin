@@ -4,9 +4,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
-	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
-	"github.com/LeonNonnast/my-plugins/cli/internal/pytext"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/gitx"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/pytext"
 )
 
 // Bausteine der Prüfung für den Stand des Branches und die Sperre (Paket

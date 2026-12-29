@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
-	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/gitx"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/intent"
 )
 
 // NextFree liefert die nächste freie Feature-Kennung (F-0004): höchste je

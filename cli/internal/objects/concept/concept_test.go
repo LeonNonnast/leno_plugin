@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	_ "github.com/LeonNonnast/my-plugins/cli/internal/objects/all"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/concept"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	_ "github.com/LeonNonnast/leno_plugin/cli/internal/objects/all"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/concept"
 )
 
 func TestTitle(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
 )
 
 func init() {

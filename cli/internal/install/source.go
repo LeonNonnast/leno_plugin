@@ -19,8 +19,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/component"
-	"github.com/LeonNonnast/my-plugins/cli/internal/userconfig"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/component"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/userconfig"
 )
 
 // manifestPath ist das Manifest eines Marketplace, relativ zu seinem Ordner.

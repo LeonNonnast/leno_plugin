@@ -15,8 +15,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	"github.com/LeonNonnast/my-plugins/cli/internal/overview"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/overview"
 )
 
 // Format ist die Kennung des Vertrags.

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/intent"
 )
 
 func fixture(t *testing.T, name string) string {

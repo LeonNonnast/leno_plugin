@@ -17,7 +17,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/gitx"
 )
 
 // Format ist die Fassung des Vertrags.

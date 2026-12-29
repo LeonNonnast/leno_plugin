@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/check"
-	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	_ "github.com/LeonNonnast/my-plugins/cli/internal/objects/all"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/note"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/check"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	_ "github.com/LeonNonnast/leno_plugin/cli/internal/objects/all"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/note"
 )
 
 var day = time.Date(2026, 12, 10, 9, 0, 0, 0, time.UTC)

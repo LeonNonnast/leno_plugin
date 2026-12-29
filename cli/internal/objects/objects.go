@@ -13,7 +13,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/intent"
 )
 
 // Format ist die Kennung des Vertrags.

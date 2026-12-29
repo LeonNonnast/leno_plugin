@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
 )
 
 // Wortlaut der Status, die `leno adr accept` kennt.

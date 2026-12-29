@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/workflow"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/workflow"
 )
 
 // AC-02 mit L7: Ein Feature außerhalb von features_dir lehnt `intent new`

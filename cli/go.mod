@@ -1,3 +1,3 @@
-module github.com/LeonNonnast/my-plugins/cli
+module github.com/LeonNonnast/leno_plugin/cli
 
 go 1.23

@@ -7,7 +7,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
 )
 
 // Agenten-Hooks (Claude Code; Plugin leno-guide, hooks/hooks.json): Der Hook

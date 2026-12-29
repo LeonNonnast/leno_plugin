@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/changelog"
-	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/changelog"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/gitx"
 )
 
 func init() {

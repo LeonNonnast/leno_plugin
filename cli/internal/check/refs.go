@@ -5,9 +5,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/feature"
-	objintent "github.com/LeonNonnast/my-plugins/cli/internal/objects/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/feature"
+	objintent "github.com/LeonNonnast/leno_plugin/cli/internal/objects/intent"
 )
 
 // references prüft die Bezüge des Intents auf sein Feature (feature:) und

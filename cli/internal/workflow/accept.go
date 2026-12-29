@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
 )
 
 // Arten des nächsten Schritts nach dem Annehmen einer Entscheidung.

@@ -7,9 +7,9 @@ import (
 	"io"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/note"
-	"github.com/LeonNonnast/my-plugins/cli/internal/workflow"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/note"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/workflow"
 )
 
 func init() {

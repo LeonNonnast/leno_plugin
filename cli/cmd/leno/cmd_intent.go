@@ -9,9 +9,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
-	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
-	"github.com/LeonNonnast/my-plugins/cli/internal/workflow"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/textsafe"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/workflow"
 )
 
 // stdin ist für Tests austauschbar (Eingabe der Agenten-Hooks).

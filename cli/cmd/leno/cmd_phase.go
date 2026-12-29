@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/phase"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/phase"
 )
 
 func init() {
