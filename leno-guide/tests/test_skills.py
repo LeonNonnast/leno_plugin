@@ -1,3 +1,4 @@
+import importlib.util
 import re
 import sys
 import unittest
@@ -10,9 +11,9 @@ COMMON = ROOT / 'skills' / 'leno-guide' / 'scripts' / 'leno_common.py'
 # Skills, die bereits in dieses Plugin übernommen sind. Bei jeder Übernahme ergänzen.
 MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli', 'leno-guide',
             'leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test'}
-# Technische Skills (I-0024 bis I-0028, I-0031, I-0033, I-0034): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
+# Technische Skills (I-0024 bis I-0028, I-0031, I-0033, I-0034, I-0038): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
 TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connector-listing', 'alexa-plus-mcp', 'claude-widgets',
-             'mcp-public-docs', 'admin-view', 'healthz-live-commit', 'clean-code', 'docs-as-skills'}
+             'mcp-public-docs', 'admin-view', 'healthz-live-commit', 'clean-code', 'docs-as-skills', 'brand-identity'}
 # Verweis-Skills (I-0032): keine eigenen Anweisungen, laden einen fremden Skill von einem festgehaltenen Commit.
 REFERENCE_SKILLS = {'ci-optimization': 'robinmanuelthiel/agent-skills', 'setup-agent-environment': 'robinmanuelthiel/agent-skills',
             'youtube-transcript-downloader': 'robinmanuelthiel/agent-skills'}
@@ -118,6 +119,37 @@ class Skills(unittest.TestCase):
                 self.assertEqual(levels, sorted(levels, key=order.get), 'Zeilen nach Stufe einsortieren')
         self.assertEqual({p.parent.name for p in SKILLS} - cited, set(), 'Skill ohne Zeile in der Checkliste')
         self.assertIn('references/checklist.md', (ROOT / 'skills' / 'leno-guide' / 'SKILL.md').read_text(encoding='utf-8'))
+
+    def test_brand_methods_consistent(self):
+        # brand-identity (I-0038): jede Methode hat eine eindeutige ID und alle fünf Felder, der erzeugte
+        # Index ist aktuell, und jede irgendwo im Skill genannte ID gibt es.
+        base = ROOT / 'skills' / 'brand-identity'
+        spec = importlib.util.spec_from_file_location('build_index', base / 'scripts' / 'build_index.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        refs = base / 'references'
+        others = {'index', 'checklist', 'case-perplexity', 'brand-template'}
+        self.assertEqual({p.stem for p in refs.glob('*.md')}, set(module.CHAPTERS) | others)
+        known = []
+        for chapter in module.CHAPTERS:
+            found = module.methods(chapter)[1]
+            with self.subTest(chapter=chapter):
+                self.assertGreaterEqual(len(found), 5)
+                prefix = found[0][0].split('-')[0]
+                self.assertEqual([ident for ident, _, _ in found], [f'{prefix}-{n:02d}' for n in range(1, len(found) + 1)])
+            for ident, name, fields in found:
+                known.append(ident)
+                with self.subTest(method=ident):
+                    self.assertTrue(name)
+                    self.assertEqual(tuple(fields), module.FIELDS)
+        self.assertEqual(len(known), len(set(known)), 'doppelte Methoden-ID')
+        for path in sorted(base.glob('**/*.md')):
+            with self.subTest(file=path.name):
+                self.assertEqual(set(re.findall(r'\b[A-Z]{3}-\d{2}\b', path.read_text(encoding='utf-8'))) - set(known), set())
+        self.assertEqual(module.main(['--check']), 0, 'Index veraltet: scripts/build_index.py ausführen')
+        for line in re.findall(r'(?m)^- \[ \] .+$', (refs / 'checklist.md').read_text(encoding='utf-8')):
+            with self.subTest(item=line):
+                self.assertRegex(line, r'^- \[ \] \*\*(MUST|SHOULD|COULD)\*\* .+\((?:[A-Z]{3}-\d{2}(?:, )?)+\)\.$')
 
     def test_setup_uses_leno_not_python(self):
         # leno-setup beschreibt die Einrichtung über leno (ADR-0004, I-0001 T7) und

@@ -144,3 +144,21 @@ Gilt, wenn Code geschrieben, umgebaut oder auf Wartbarkeit geprüft wird, und f�
 | K-14 | SHOULD | Architektur-Skills nennen Datei (als Link) und Symbol statt Code zu kopieren; ein Beispiel nur mit Verweis auf die Herkunftsdatei. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | K-15 | SHOULD | Wird das Repo mit Claude Code bearbeitet: `.claude/skills` als Symlink auf `.agents/skills`, und eine vorhandene `CLAUDE.md` bindet `AGENTS.md` mit `@AGENTS.md` ein. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | K-16 | COULD | Ein Test prüft, dass die in Skills genannten Dateien existieren und jeder Skill in AGENTS.md steht. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
+
+## B – Branding: Marke und Erscheinungsbild
+
+Gilt, wenn eine Marke entwickelt, erneuert oder geprüft wird. Zum Abhaken je Projekt dient die ausführliche [Marken-Checkliste](../../brand-identity/references/checklist.md).
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| B-01 | MUST | Leitbild mit Ausschlüssen steht vor dem ersten Entwurf; Richtung, Name und Logo wählt der Mensch. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-02 | MUST | Lizenzkäufe, Markenanmeldung und Veröffentlichung nur durch den Menschen; der Agent recherchiert und protokolliert ältere Marken und Lizenzen, bewertet sie nicht rechtlich. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-03 | MUST | Keine Nachahmung bestehender Marken; Bilder und Schriften nur mit geklärter Herkunft und passender Lizenz. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-04 | MUST | Zeichen einfarbig und klein erkennbar, sonst eine eigene kleine Fassung. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-05 | MUST | Kontrast nach WCAG 2.2 messen, keine Information nur über Farbe, alle Zielsprachen abgedeckt, zu jeder Animation eine ruhige Fassung. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-06 | SHOULD | Je Kapitel ein bis drei Methoden aus dem Index wählen, nicht alle, und die Wahl begründen. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-07 | SHOULD | Zwei bis drei deutlich verschiedene Richtungen zeigen, bevor das Logo ausgearbeitet wird. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-08 | SHOULD | Schrift, Farbe, Zeichen und Bewegung an echten Produktansichten prüfen, Bewegung schon bei der Wahl des Zeichens. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-09 | SHOULD | Entscheidungen mit Methode, Grund und Verworfenem im Markendokument festhalten, Werte als Tokens an einem Ort. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-10 | SHOULD | Praxisregeln und ungetestete Wirkung als solche kennzeichnen, mindestens ein Test mit Menschen außerhalb des Teams. | [brand-identity](../../brand-identity/SKILL.md) |
+| B-11 | COULD | Klang, Muster und Fundstücke ergänzen, wenn die Marke passende Orte hat. | [brand-identity](../../brand-identity/SKILL.md) |
