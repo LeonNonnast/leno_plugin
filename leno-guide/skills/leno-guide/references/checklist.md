@@ -162,3 +162,23 @@ Gilt, wenn wiederverwendete UI-Komponenten gebaut, geändert oder für Agenten b
 | D-07 | SHOULD | Probe durch jemanden ohne Vorwissen: Fragen beantworten und nur aus der Spezifikation bauen; Abweichungen in der Spezifikation schließen, nicht nur im Code. | [component-spec](../../component-spec/SKILL.md) |
 | D-08 | SHOULD | Die Spezifikation im selben Commit wie die Komponente ändern; AGENTS.md bzw. CLAUDE.md nennt ihren Ort. | [component-spec](../../component-spec/SKILL.md) |
 | D-09 | COULD | Bewegung, Entscheidungsbaum für Varianten, Gegenbeispiele und Migration ergänzen, wo die Komponente es braucht. | [component-spec](../../component-spec/SKILL.md) |
+
+## Q – Qualität von KI-Funktionen: Evals und Judges
+
+Gilt, wenn eine eigene Anwendung ein LLM nutzt und ihre Ergebnisse beurteilt, verglichen oder überwacht werden.
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| Q-01 | MUST | Traces mit Inhalten liegen in einem eigenen Speicher mit geklärter Rechtsgrundlage, begrenztem Zugriff und Löschfrist, ohne Zugangsdaten, genannt in der Datenschutzerklärung und mit dem Konto löschbar; ins Repo, in die CI und in die Beispiele von Judge-Prompts kommen nur erfundene oder bereinigte Fälle. | [llm-evals](../../llm-evals/SKILL.md) |
+| Q-02 | MUST | Benannte harte Regeln (Sicherheit, Geheimnisse, interne Kennungen) prüft Code bei jeder Änderung; jeder Fehler lässt den Lauf scheitern. | [llm-evals](../../llm-evals/SKILL.md) |
+| Q-03 | MUST | Einem Judge erst glauben, wenn er gegen Urteile einer Fachperson abgeglichen ist: TPR und TNR auf zurückgehaltenen Testdaten, die einmal benutzt werden; Beispiele im Prompt nur aus Train; unter 80 % bei einem der Werte nicht verwenden. | [llm-judge](../../llm-judge/SKILL.md) |
+| Q-04 | MUST | Was ein Judge bewertet, ist als nicht vertrauenswürdiger Inhalt abgegrenzt; der Judge hat keine Werkzeuge. | [llm-judge](../../llm-judge/SKILL.md) |
+| Q-05 | SHOULD | Fehleranalyse vor dem ersten Prüfer: etwa 100 verschiedenartige Traces, die ersten 30 liest ein Mensch ohne Vorschläge, eine Fachperson entscheidet; weiter, bis keine neuen Fehlerbilder kommen. | [llm-evals](../../llm-evals/SKILL.md) |
+| Q-06 | SHOULD | Prüfer nur für beobachtete, bleibende Fehlerbilder oder feste Vorgaben; Lücken im Prompt zuerst beheben; keine allgemeinen Kennzahlen als Qualitätsmaß. | [llm-evals](../../llm-evals/SKILL.md) |
+| Q-07 | SHOULD | Code vor Judge; Prüfer im Code mit bestandenen, gescheiterten und Grenzfällen testen; je Judge ein Fehlerbild, Urteil zweiwertig, Begründung davor. | [llm-evals](../../llm-evals/SKILL.md), [llm-judge](../../llm-judge/SKILL.md) |
+| Q-08 | SHOULD | Testfälle nach Dimensionen (Feature × Szenario × Persona) erzeugen, von der Fachperson auf Realismus geprüft; echte Abläufe gehen vor. | [llm-evals](../../llm-evals/SKILL.md) |
+| Q-09 | SHOULD | Ein kleiner CI-Satz aus Kernabläufen, behobenen Fehlern und Grenzfällen; die Schwelle je Fehlerbild entscheidet der Mensch, Ergebnisse mit Version von Prompt und Modell festhalten. | [llm-evals](../../llm-evals/SKILL.md) |
+| Q-10 | SHOULD | Fehleranalyse nach größeren Änderungen und regelmäßig wiederholen; Fehler aus dem Betrieb werden Fälle im CI-Satz. | [llm-evals](../../llm-evals/SKILL.md) |
+| Q-11 | SHOULD | Judge mit fester Modellversion; neu abgleichen, wenn Prompt, Modell oder Anwendung sich ändern, und in festem Abstand; Quoten im Betrieb korrigiert und mit Vertrauensintervall berichten. | [llm-judge](../../llm-judge/SKILL.md), [llm-evals](../../llm-evals/SKILL.md) |
+| Q-12 | COULD | A/B-Test, sobald das Produkt reif ist und die Prüfungen darunter tragen. | [llm-evals](../../llm-evals/SKILL.md) |
+| Q-13 | COULD | Eval-Strecke für Debugging und für Daten zum Fine-Tuning weiterverwenden. | [llm-evals](../../llm-evals/SKILL.md) |
