@@ -144,3 +144,23 @@ Gilt, wenn Code geschrieben, umgebaut oder auf Wartbarkeit geprüft wird, und f�
 | K-14 | SHOULD | Architektur-Skills nennen Datei (als Link) und Symbol statt Code zu kopieren; ein Beispiel nur mit Verweis auf die Herkunftsdatei. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | K-15 | SHOULD | Wird das Repo mit Claude Code bearbeitet: `.claude/skills` als Symlink auf `.agents/skills`, und eine vorhandene `CLAUDE.md` bindet `AGENTS.md` mit `@AGENTS.md` ein. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | K-16 | COULD | Ein Test prüft, dass die in Skills genannten Dateien existieren und jeder Skill in AGENTS.md steht. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
+
+## L – Landingpages und Produktseiten
+
+Gilt, wenn eine Landing-, Start- oder Produktseite entsteht oder überarbeitet wird.
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| L-01 | MUST | Nichts erfinden: keine Kunden, Stimmen, Zahlen oder Funktionen, kein Preis für etwas, das man nicht kaufen kann. Unfertiges als unfertig benennen; ein Beispiel wirkt nicht wie ein Ergebnis des Produkts, wenn es keines ist. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-02 | MUST | Aus Referenzen nur Ideen übernehmen, nie Code, Bilder oder Texte. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-03 | MUST | Kernsatz und Abschnittsliste gibt der Mensch frei, bevor gebaut wird; veröffentlicht wird nur mit seiner Freigabe. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-04 | MUST | Bei `prefers-reduced-motion: reduce` Standbilder statt Bewegung. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-05 | SHOULD | Die Idee steht in einem Satz; jeder Abschnitt hat genau eine Aufgabe, sonst teilen oder streichen. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-06 | SHOULD | Vorhandene Marke übernehmen; fehlt sie, wählt der Mensch aus zwei Richtungen, ebenso das bewegte Objekt aus drei Vorschlägen. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-07 | SHOULD | Fremdentest mit je Runde frischem Chat, bis die Antwort zum Kernsatz passt; die Punktzahl ist kein Maß. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-08 | SHOULD | Ein echtes Beispiel, das genau das zeigt, was die Seite verspricht. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-09 | SHOULD | Höchstens ein bewegtes Objekt, das den Kernsatz erklärt; bis es geladen ist, hält ein Standbild seinen Platz; Text ohne Animation lesbar. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-10 | SHOULD | Prüfen über viele Fenstergrößen, in der ersten Sekunde vor dem Laden und mit echtem Scrollen (langsam, schnell, vor und zurück). | [unslop-design](../../unslop-design/SKILL.md) |
+| L-11 | SHOULD | Jede neue Prüfung findet einmal einen absichtlich eingebauten Fehler (Gegenprobe). | [unslop-design](../../unslop-design/SKILL.md) |
+| L-12 | SHOULD | Der Bericht nennt, was nicht geprüft wurde und was am echten Gerät zu bestätigen ist. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-13 | COULD | `llms.txt` als Zusatz für andere Dienste; die Google-Suche nutzt sie nicht. | [unslop-design](../../unslop-design/SKILL.md) |

@@ -2,6 +2,10 @@
 
 Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt den Intent, aus dem die Änderung stammt; was noch fehlt, zeigt der Reiter „Changelog“ in der Projektübersicht.
 
+## 2026-12-29
+
+- Technischer Skill `unslop-design` im Leno Guide: Landing-, Start- und Produktseiten, die sagen, was das Produkt ist, statt nur fertig auszusehen – Kernsatz mit Freigabe vor dem Bau, Referenzen mit Urteil, eine Aufgabe je Abschnitt, echtes Beispiel statt erfundener Kunden und Zahlen, höchstens ein bewegtes Objekt, Freigabe vor dem Veröffentlichen; dazu Vorlagen für den Fremdentest (ein frischer Chat sagt, was er verstanden hat) und die Seitenprüfung mit Gegenprobe. Fremdentest auch als Methode der Phase Test; Checkliste um Abschnitt L – Landingpages und Produktseiten ergänzt (I-0040).
+
 ## 2026-12-19
 
 - Technische Skills `clean-code` und `docs-as-skills` im Leno Guide: `clean-code` fasst Regeln für wartbaren Code zusammen (KISS, YAGNI, DRY mit Rule of Three und Warnung vor falscher Abstraktion, eine Verantwortung je Modul, Abhängigkeiten nach innen nach Ports & Adapters, Fehler an Grenzen, Erweiterungspunkte erst ab zwei realen Varianten) und einen sicheren Ablauf für Refactoring ohne Verhaltensänderung, mit Warnsignalen, Maßstab für Reviews und Katalog Code-Smell → Refactoring; `docs-as-skills` beschreibt, wie ein Repo Architektur und Erweiterungspunkte als Skills unter `.agents/skills/` festhält (Entscheidung, Warum, Schnittstellen, Rezepte mit Test, Fehlersuche, offene Fragen, Belege; Pflege im selben Commit, Eintrag in AGENTS.md), mit Vorlage. Checkliste um Abschnitt K – Code und Architektur-Doku ergänzt (I-0034).

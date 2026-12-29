@@ -24,6 +24,17 @@ Ein bis zwei Methoden wählen. Der Abgleich gegen die Akzeptanzkriterien gehört
   4. Funde mit Schwere ins Ergebnis bzw. in den Eingang.
 - **Quelle:** Jakob Nielsen, „Why You Only Need to Test with 5 Users“, Nielsen Norman Group, 2000, https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/; Steve Krug, *Rocket Surgery Made Easy*, New Riders, 2010.
 
+## Fremdentest
+
+- **Wozu:** schnell sehen, ob ein Text oder eine Oberfläche ohne Vorwissen verständlich ist.
+- **Wann:** vor einem Nutzertest, als Filter; er ersetzt ihn nicht.
+- **Wie:**
+  1. Einem frischen Chat ohne Kontext nur geben, was ein Besucher sieht.
+  2. Fragen, was es ist, für wen und was unklar bleibt ([Vorlage](../../unslop-design/references/stranger-test.md)).
+  3. Die Antwort mit der Absicht aus Konzept oder Feature vergleichen.
+  4. Abweichungen ins Ergebnis bzw. in den Eingang.
+- **Quelle:** Malik Chohra, „How to unslop your design with AI“, 2026, https://codemeetai.substack.com/p/how-to-unslop-your-design-with-ai
+
 ## Feedback Capture Grid
 
 - **Wozu:** Rückmeldungen geordnet festhalten, statt sie zu verlieren oder zu verteidigen.
