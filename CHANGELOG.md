@@ -2,6 +2,10 @@
 
 Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt den Intent, aus dem die Änderung stammt; was noch fehlt, zeigt der Reiter „Changelog“ in der Projektübersicht.
 
+## 2026-12-30
+
+- Büro: neuer Befehl `leno office` (anmelden, fragen mit A2UI, Post und Antworten) und neues Plugin `leno-office` für Claude Code und Codex mit Hooks, die nur die Art der Tätigkeit melden, nie blockieren und eine wartende Sitzung von Claude Code bei Post wecken. Standard ist der öffentliche Dienst, sobald `OFFICE_KEY` gesetzt ist; ohne Schlüssel und eigene Adresse bleibt alles stumm (I-0043).
+
 ## 2026-12-29
 
 - Modulpfad der CLI auf das vorhandene Repo umgestellt: `github.com/LeonNonnast/leno_plugin/cli` statt des nicht vorhandenen `my-plugins`; Voraussetzung, um `leno` in Cloud-Umgebungen zu installieren (I-0041).
