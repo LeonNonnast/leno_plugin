@@ -1,0 +1,112 @@
+package office
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"fmt"
+	"os"
+	"strconv"
+	"time"
+)
+
+// WatchOptions sind die Zeiten des Weck-Hooks; Null heißt Standard.
+type WatchOptions struct {
+	MaxLife time.Duration // unter der Zeitgrenze im Hook (43200 s)
+	Appear  time.Duration // auf die Anmeldung beim Sitzungsstart warten
+	Pause   time.Duration // zwischen zwei Nachfragen ohne Neues
+}
+
+func (w WatchOptions) withDefaults() WatchOptions {
+	if w.MaxLife == 0 {
+		w.MaxLife = 11*time.Hour + 50*time.Minute
+	}
+	if w.Appear == 0 {
+		w.Appear = 15 * time.Second
+	}
+	if w.Pause == 0 {
+		w.Pause = 10 * time.Second
+	}
+	return w
+}
+
+const longPoll = 50 // Sekunden
+
+// wake wartet im Hintergrund, bis Neues da ist. Es gilt immer nur der zuletzt
+// gestartete Weck-Hook; die übrigen beenden sich.
+func (h Hook) wake(o *Office, id string) int {
+	opt := h.Watch.withDefaults()
+	raw := make([]byte, 8)
+	_, _ = rand.Read(raw)
+	nonce := hex.EncodeToString(raw)
+	o.Store.setWatch(id, nonce)
+
+	start := time.Now()
+	client, _ := strconv.Atoi(h.Getenv("CLAUDE_PID"))
+	parent := os.Getppid()
+	current := func() bool {
+		return o.Store.watching(id, nonce) && os.Getppid() == parent && (client <= 0 || alive(client)) &&
+			time.Since(start) < opt.MaxLife
+	}
+	st, ok := o.Load(id)
+	for !ok && current() && time.Since(start) < opt.Appear {
+		time.Sleep(min(opt.Pause, 500*time.Millisecond))
+		st, ok = o.Load(id)
+	}
+	if !ok {
+		return 0
+	}
+	failures := 0
+	for current() {
+		asked := time.Now()
+		var res SessionResponse
+		ctx, cancel := context.WithTimeout(context.Background(), longPoll*time.Second+o.Timeout+8*time.Second)
+		err := o.Config.request(ctx, "GET", "/me?wait="+strconv.Itoa(longPoll), st.Token, nil, &res)
+		cancel()
+		if !current() {
+			return 0
+		}
+		if err != nil {
+			if isStatus(err, 401) {
+				// Ein anderer Aufruf hat die Sitzung neu angemeldet, oder sie
+				// ist weg: neu lesen, sonst selbst neu anmelden.
+				if again, ok := o.Load(id); ok && again.Token != st.Token {
+					st = again
+					continue
+				}
+				if o.Refresh(st) == nil {
+					continue
+				}
+				return 0
+			}
+			if isStatus(err, 404) || isStatus(err, 409) {
+				return 0
+			}
+			failures++
+			time.Sleep(min(time.Duration(failures)*3*opt.Pause, 30*opt.Pause))
+			continue
+		}
+		failures = 0
+		text := ""
+		st, ok = o.Store.Update(id, func(s *State) {
+			s.apply(res.Counts)
+			if s.news() {
+				text = fmt.Sprintf("Leno Office: %s. Abholen mit `%s office inbox`. %s", Waiting(s.Inbox, s.Answers), Command(), notApproval)
+				s.SeenInbox, s.SeenAnswers = s.Inbox, s.Answers
+			}
+		})
+		if !ok {
+			return 0
+		}
+		if text != "" {
+			o.Store.setWatch(id, "woken")
+			fmt.Fprintln(h.Stderr, text)
+			return ExitWake
+		}
+		// Schon Gemeldetes lässt das Büro sofort antworten: nicht kreiseln.
+		if time.Since(asked) < opt.Pause {
+			time.Sleep(opt.Pause)
+		}
+	}
+	return 0
+}

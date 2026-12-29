@@ -1,0 +1,375 @@
+package office
+
+import (
+	"context"
+	"errors"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// Office verbindet Zugang und gespeicherte Sitzungen.
+type Office struct {
+	Config  Config
+	Store   Store
+	Timeout time.Duration // je Aufruf
+}
+
+// Open liest den Zugang und öffnet den Speicher.
+func Open(getenv func(string) string, timeout time.Duration, dirs ...string) (*Office, error) {
+	cfg, err := LoadConfig(getenv, dirs...)
+	if err != nil {
+		return nil, err
+	}
+	store, err := NewStore(getenv("HOME"))
+	if err != nil {
+		return nil, err
+	}
+	return &Office{Config: cfg, Store: store, Timeout: timeout}, nil
+}
+
+// Identity beschreibt die Sitzung des Assistenten.
+type Identity struct {
+	ExternalID  string
+	Agent       string // claude-code, codex, other
+	Environment string // local, cloud, unknown
+}
+
+// Identify bestimmt Sitzung, Assistent und Umgebung. id und agent kommen aus
+// den Hooks; bei Befehlen von Hand liefern sie die Variablen der Clients.
+func Identify(getenv func(string) string, id, agent, fallback string) Identity {
+	codex, claude := getenv("CODEX_THREAD_ID"), getenv("CLAUDE_CODE_SESSION_ID")
+	if id == "" {
+		for _, v := range []string{getenv("LENO_OFFICE_SESSION"), codex, claude, fallback} {
+			if v != "" {
+				id = v
+				break
+			}
+		}
+	}
+	if agent == "" {
+		switch {
+		case codex != "":
+			agent = "codex"
+		case claude != "" || getenv("CLAUDECODE") != "":
+			agent = "claude-code"
+		default:
+			agent = "other"
+		}
+	}
+	env := "unknown"
+	switch {
+	case getenv("CLAUDE_CODE_REMOTE") == "true":
+		env = "cloud"
+	case agent == "claude-code":
+		env = "local"
+	}
+	return Identity{ExternalID: id, Agent: agent, Environment: env}
+}
+
+func (o *Office) ctx() (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.Background(), o.Timeout)
+}
+
+func (o *Office) direct(method, path, token string, body, out any) error {
+	ctx, cancel := o.ctx()
+	defer cancel()
+	return o.Config.request(ctx, method, path, token, body, out)
+}
+
+// Load liefert die Sitzung, wenn sie zu diesem Büro gehört.
+func (o *Office) Load(id string) (*State, bool) {
+	st, ok := o.Store.Load(id)
+	if !ok || st.Office != o.Config.Base {
+		return nil, false
+	}
+	return st, true
+}
+
+// Projects listet die Projekte.
+func (o *Office) Projects() ([]Project, error) {
+	var out struct {
+		Projects []Project `json:"projects"`
+	}
+	if err := o.direct("GET", "/projects", "", nil, &out); err != nil {
+		return nil, err
+	}
+	for i := range out.Projects {
+		out.Projects[i] = o.cleanProject(out.Projects[i])
+	}
+	return out.Projects, nil
+}
+
+// Mapping liefert das Projekt zu einem Repo oder nil. Gesendet wird nur der Hash.
+func (o *Office) Mapping(repoKey string) (*Project, error) {
+	var out struct {
+		Project *Project `json:"project"`
+	}
+	if err := o.direct("GET", "/mapping?repoKey="+url.QueryEscape(repoKey), "", nil, &out); err != nil {
+		return nil, err
+	}
+	return out.Project, nil
+}
+
+func (o *Office) cleanProject(p Project) Project {
+	p.ID, p.Name = o.Config.clean(p.ID, ""), o.Config.clean(p.Name, "")
+	p.Color, p.Status = o.Config.clean(p.Color, ""), o.Config.clean(p.Status, "")
+	return p
+}
+
+// Register meldet die Sitzung an (oder erneut, mit neuem Token).
+func (o *Office) Register(req SessionRequest) (*State, error) {
+	var res SessionResponse
+	if err := o.direct("POST", "/sessions", "", req, &res); err != nil {
+		return nil, err
+	}
+	if res.SessionToken == "" {
+		return nil, ErrUnreachable
+	}
+	defer o.Store.lock(req.ExternalID)()
+	st := &State{}
+	if old, ok := o.Load(req.ExternalID); ok {
+		st = old
+		if old.SessionID != res.SessionID {
+			st = &State{}
+		}
+	}
+	st.Office, st.ExternalID = o.Config.Base, req.ExternalID
+	st.SessionID, st.Token = o.Config.clean(res.SessionID, ""), res.SessionToken
+	st.Name, st.Status = o.Config.clean(res.Name, res.SessionToken), o.Config.clean(res.Status, "")
+	st.Project = o.cleanProject(res.Project)
+	st.Agent, st.Environment = req.Agent, req.Environment
+	st.RepoKey, st.RepoName = req.RepoKey, req.RepoName
+	st.apply(res.Counts)
+	if err := o.Store.Save(st); err != nil {
+		return nil, err
+	}
+	return st, nil
+}
+
+// Call ruft einen Weg unter /me auf. Gilt das Token nicht mehr, meldet er
+// die Sitzung einmal neu an; ist sie beendet, vergisst er sie.
+func (o *Office) Call(st *State, method, path string, body, out any) error {
+	err := o.direct(method, path, st.Token, body, out)
+	if isStatus(err, 401) && st.Project.ID != "" {
+		var again *State
+		again, err = o.Register(SessionRequest{Agent: st.Agent, Environment: st.Environment, ExternalID: st.ExternalID,
+			ProjectID: st.Project.ID, RepoKey: st.RepoKey, RepoName: st.RepoName})
+		if err == nil {
+			*st = *again
+			err = o.direct(method, path, st.Token, body, out)
+		}
+	}
+	if isCode(err, "session_ended") {
+		o.Store.Delete(st.ExternalID)
+		return err
+	}
+	if isCode(err, "project_pending") {
+		o.Store.Update(st.ExternalID, func(s *State) { s.Status = "pending" })
+		st.Status = "pending"
+	}
+	if err != nil {
+		return err
+	}
+	if c, ok := out.(counted); ok {
+		st.apply(c.counts())
+		o.Store.Update(st.ExternalID, func(s *State) { s.apply(c.counts()) })
+	}
+	return nil
+}
+
+// Refresh holt Name, Status, Projekt und Zähler (GET /me).
+func (o *Office) Refresh(st *State) error {
+	var res SessionResponse
+	if err := o.Call(st, "GET", "/me", nil, &res); err != nil {
+		return err
+	}
+	status, project := o.Config.clean(res.Status, st.Token), o.cleanProject(res.Project)
+	change := func(s *State) {
+		if status != "" {
+			s.Status = status
+		}
+		if project.ID != "" {
+			s.Project = project
+		}
+	}
+	change(st)
+	o.Store.Update(st.ExternalID, change)
+	return nil
+}
+
+// Report meldet die Art der Tätigkeit.
+func (o *Office) Report(st *State, kind string) error {
+	var res Counts
+	if err := o.Call(st, "POST", "/me/events", map[string]string{"kind": kind}, &res); err != nil {
+		return err
+	}
+	change := func(s *State) { s.Kind, s.KindAt = kind, time.Now() }
+	change(st)
+	o.Store.Update(st.ExternalID, change)
+	return nil
+}
+
+// Message ist eine Nachricht an die Sitzung.
+type Message struct {
+	ID        string `json:"id"`
+	From      string `json:"from"`
+	Text      string `json:"text"`
+	CreatedAt string `json:"createdAt"`
+}
+
+// Inbox holt die Nachrichten; das Büro zählt sie damit als gelesen.
+func (o *Office) Inbox(st *State) ([]Message, error) {
+	var res struct {
+		Messages []Message `json:"messages"`
+		Counts
+	}
+	if err := o.Call(st, "GET", "/me/inbox", nil, &res); err != nil {
+		return nil, err
+	}
+	for i, m := range res.Messages {
+		text := m.Text
+		for _, secret := range []string{o.Config.Key, st.Token} {
+			if secret != "" {
+				text = strings.ReplaceAll(text, secret, "***")
+			}
+		}
+		res.Messages[i].Text = text
+		res.Messages[i].From = o.Config.clean(m.From, st.Token)
+		res.Messages[i].ID = o.Config.clean(m.ID, st.Token)
+		res.Messages[i].CreatedAt = o.Config.clean(m.CreatedAt, st.Token)
+	}
+	return res.Messages, nil
+}
+
+// Result ist die Antwort auf eine Rückfrage: Fläche mit Daten oder nur Text.
+type Result struct {
+	Action    any            `json:"action,omitempty"`
+	DataModel map[string]any `json:"dataModel,omitempty"`
+	Note      string         `json:"note,omitempty"`
+	Text      string         `json:"text,omitempty"`
+}
+
+// Answer ist der Stand einer Rückfrage: open, answered oder dismissed.
+type Answer struct {
+	Status string  `json:"status"`
+	Result *Result `json:"result,omitempty"`
+	Counts
+}
+
+// Ask legt eine Rückfrage auf den Schreibtisch.
+func (o *Office) Ask(st *State, q Question) (string, error) {
+	var res struct {
+		QuestionID string `json:"questionId"`
+		Counts
+	}
+	if err := o.Call(st, "POST", "/me/questions", q, &res); err != nil {
+		return "", err
+	}
+	id := o.Config.clean(res.QuestionID, st.Token)
+	if id == "" {
+		return "", ErrUnreachable
+	}
+	change := func(s *State) { s.Questions = append(s.Questions, id) }
+	change(st)
+	o.Store.Update(st.ExternalID, change)
+	return id, nil
+}
+
+// Question fragt nach der Antwort und wartet serverseitig bis zu wait
+// Sekunden (0 bis 50). Eine beantwortete Frage gilt danach als abgeholt.
+func (o *Office) Question(st *State, id string, wait int) (Answer, error) {
+	var res Answer
+	long := *o
+	long.Timeout = o.Timeout + time.Duration(wait)*time.Second
+	err := long.Call(st, "GET", "/me/questions/"+url.PathEscape(id)+"?wait="+strconv.Itoa(wait), nil, &res)
+	if err != nil && !isStatus(err, 404) {
+		return res, err
+	}
+	if isStatus(err, 404) {
+		res = Answer{Status: "dismissed"}
+	}
+	if res.Status != "open" {
+		change := func(s *State) {
+			var rest []string
+			for _, q := range s.Questions {
+				if q != id {
+					rest = append(rest, q)
+				}
+			}
+			s.Questions = rest
+		}
+		change(st)
+		o.Store.Update(st.ExternalID, change)
+	}
+	return res, nil
+}
+
+// Peer ist eine andere Sitzung im Projekt.
+type Peer struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Presence string `json:"presence,omitempty"`
+	Activity string `json:"activity,omitempty"`
+}
+
+// Rule ist eine Hausregel.
+type Rule struct {
+	ID    string `json:"id,omitempty"`
+	Text  string `json:"text"`
+	Scope string `json:"scope,omitempty"`
+}
+
+// ErrNotSupported: Das Büro kennt diesen Weg nicht.
+var ErrNotSupported = errors.New("dieses Büro kann das noch nicht")
+
+// Die folgenden drei Wege beschreibt die Schnittstelle noch nicht (ADR-0011,
+// Vorschlag, offen). Ein 404 heißt: Das Büro kennt sie nicht.
+
+// Peers listet die Sitzungen des Projekts.
+func (o *Office) Peers(st *State) ([]Peer, error) {
+	var res struct {
+		Sessions []Peer `json:"sessions"`
+		Counts
+	}
+	if err := o.optional(st, "GET", "/me/peers", nil, &res); err != nil {
+		return nil, err
+	}
+	for i, p := range res.Sessions {
+		res.Sessions[i] = Peer{ID: o.Config.clean(p.ID, st.Token), Name: o.Config.clean(p.Name, st.Token),
+			Presence: o.Config.clean(p.Presence, st.Token), Activity: o.Config.clean(p.Activity, st.Token)}
+	}
+	return res.Sessions, nil
+}
+
+// Send legt einer anderen Sitzung eine Nachricht hin.
+func (o *Office) Send(st *State, to, text string) error {
+	var res Counts
+	return o.optional(st, "POST", "/me/messages", map[string]string{"to": to, "text": text}, &res)
+}
+
+// Rules liest die Hausregeln.
+func (o *Office) Rules(st *State) ([]Rule, error) {
+	var res struct {
+		Rules []Rule `json:"rules"`
+		Counts
+	}
+	if err := o.optional(st, "GET", "/me/rules", nil, &res); err != nil {
+		return nil, err
+	}
+	return res.Rules, nil
+}
+
+func (o *Office) optional(st *State, method, path string, body, out any) error {
+	err := o.Call(st, method, path, body, out)
+	var a *APIError
+	// Ein unbekannter Empfänger ist ein eigener Code; sonst fehlt der Weg.
+	if errors.As(err, &a) && a.Status == 404 && a.Code != "unknown_recipient" {
+		return ErrNotSupported
+	}
+	if errors.As(err, &a) && a.Status == 405 {
+		return ErrNotSupported
+	}
+	return err
+}
