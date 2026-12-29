@@ -84,6 +84,7 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | `llm-judge` | ein LLM als Prüfer bauen oder einem vorhandenen misstrauen (ein Fehlerbild, zweiwertiges Urteil, Abgleich mit TPR und TNR, Pflege) |
 | `component-spec` | je UI-Komponente eine Spezifikation (component.md) führen, aus der Mensch und Agent sie ohne Raten bauen (API, Struktur, Farb-Token je Zustand, Screenreader, Verhalten; extrahieren, deuten, abgleichen, Probe; Vorlage) |
 | `unslop-design` | eine Landing-, Start- oder Produktseite bauen oder überarbeiten, die sagt, was das Produkt ist (Kernsatz, eine Aufgabe je Abschnitt, Fremdentest, ein bewegtes Objekt, Prüfungen mit Gegenprobe) |
+| `brand-identity` | eine Marke entwickeln, erneuern oder prüfen (Methoden je Kapitel für Strategie, Logo, Schrift, Farbe, Bewegung, Bildwelt und mehr, mit Index, Checkliste, Vorlage und Praxisfall) |
 
 Verweis-Skills auf Skills von Robin-Manuel Thiel; sie laden die Anweisungen von einem festgehaltenen Stand ([Laden, Prüfen, Aktualisieren](references/external-skills.md)):
 
