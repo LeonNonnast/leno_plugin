@@ -17,10 +17,10 @@ tasks:
     covers: []
     status: done
   - id: T3
-    title: Eintragen (Leno Guide, README des Plugins, AGENTS.md), Version 0.22.0 in beiden Manifesten, Changelog
+    title: Eintragen (Leno Guide, README des Plugins, AGENTS.md), Version 0.25.0 in beiden Manifesten, Changelog
     duties: [changelog]
     covers: []
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
@@ -30,6 +30,6 @@ Schnitt:
 - **Ein Skill mit Kapiteln statt eines Skills je Thema:** Die Kapitel hängen voneinander ab und werden zusammen gewählt; die `SKILL.md` führt, die Methoden liegen in `references/`.
 - **Der Index wird erzeugt** (`scripts/build_index.py`), damit Name, Wann und Ergebnis nur im Kapitel gepflegt werden.
 - **Zwei Checklisten mit verschiedenem Zweck:** `references/checklist.md` hakt ein konkretes Markenprojekt ab; Abschnitt B der gemeinsamen Checkliste hält nur, was der Skill verlangt.
-- Kennung und Version sind mit den parallelen Vorhaben abgestimmt: I-0037 mit 0.21.0 ist schon auf `main`; I-0035, I-0036, I-0039 und I-0040 liegen auf anderen Branches.
+- Kennung mit den parallelen Vorhaben abgestimmt; Version 0.25.0, weil I-0037, I-0039 und I-0040 (bis 0.24.0) schon auf `main` sind.
 
 Prüfung: `leno-guide/tests/test_skills.py`; `leno validate`.
