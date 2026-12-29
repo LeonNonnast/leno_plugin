@@ -31,7 +31,7 @@ Jede Phase ist ein Skill im Plugin `leno-guide` (`leno-guide/skills/leno-<phase>
 | Define | [leno-problem-value](../../leno-guide/skills/leno-problem-value/SKILL.md), [leno-core-function](../../leno-guide/skills/leno-core-function/SKILL.md), Working Backwards (Pressemitteilung/FAQ), Focus & Simplicity | `leno new concept`, `leno new feature`, `leno validate` | `CONCEPT.md`, Feature mit Akzeptanzkriterien |
 | Ideate | Crazy 8s, morphologischer Kasten, Entscheidungsmatrix, Rams' zehn Prinzipien als Prüfliste | `leno objects --type component`, `leno new adr`, `leno adr accept`, `leno validate` | ADR, `ARCHITECTURE.md` |
 | Prototype | [leno-intent](../../leno-guide/skills/leno-intent/SKILL.md), Walking Skeleton, Wizard of Oz bzw. Fake Door | `leno intent new --feature`, `leno intent current`, Commit-Prüfung, Sperre ohne Intent | Intent mit Tasks, Branch, Prototyp |
-| Test | Abgleich gegen Akzeptanzkriterien, Nutzertest, Feedback Capture Grid | Tests des Repos, `leno validate`, `leno check range` | Ergebnis je Kriterium im Intent, Erkenntnisse im Eingang |
+| Test | Abgleich gegen Akzeptanzkriterien, Nutzertest, Fremdentest, Feedback Capture Grid | Tests des Repos, `leno validate`, `leno check range` | Ergebnis je Kriterium im Intent, Erkenntnisse im Eingang |
 
 ### Objekttyp Erkundung (`discovery`)
 Neuer Objekttyp nach [object-model](F-0007-object-model.md) für das, was Discover findet und noch kein Konzept ist: Frage (Wozu?), Beobachtungen, Referenzen mit Quelle, Annahmen (als solche gekennzeichnet), offene Fragen.

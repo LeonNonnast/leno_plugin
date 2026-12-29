@@ -29,7 +29,7 @@ Rückfragen stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-g
 
 ## Methoden
 
-Ein bis zwei passende wählen, nicht alle: Abgleich gegen Akzeptanzkriterien, Nutzertest, Feedback Capture Grid – in [references/methods.md](references/methods.md).
+Ein bis zwei passende wählen, nicht alle: Abgleich gegen Akzeptanzkriterien, Nutzertest, Fremdentest, Feedback Capture Grid – in [references/methods.md](references/methods.md).
 
 ## Determinismen
 
