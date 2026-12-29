@@ -7,7 +7,7 @@ id: F-0019
 Als Mensch mit mehreren laufenden Assistenten will ich, dass sie sich in meinem Büro anmelden, mich dort fragen und dort Post bekommen, damit ich nicht jeden Verlauf einzeln öffnen muss. Richtung: [Konzept](../../CONCEPT.md).
 
 ## Umfang und Grenzen
-Dazu gehört die Seite des Assistenten: die Befehle `leno office` und das Plugin `leno-office` für Claude Code und Codex.
+Dazu gehört die Seite des Assistenten: die Befehle `leno office` und das Plugin `leno-office` für Claude Code und Codex, lokal und in der Cloud. Ohne weitere Angabe gilt der öffentliche Dienst, sobald ein Schlüssel gesetzt ist.
 
 Nicht dazu gehört: der Büro-Server und seine Website, Berechtigungsfragen der Kommandozeile, Sitzungen starten.
 
@@ -26,7 +26,7 @@ Nicht dazu gehört: der Büro-Server und seine Website, Berechtigungsfragen der 
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |
 | --- | --- |
-| Das Büro hat ein neues Projekt noch nicht bestätigt | Es wird keine Tätigkeit gemeldet; der Befehl sagt, dass die Bestätigung fehlt. |
+| Der Mensch hat ein neues Projekt oder Repo noch nicht bestätigt | Es wird keine Tätigkeit gemeldet; der Befehl sagt, dass die Bestätigung fehlt. |
 | Niemand antwortet | Der Assistent bricht nach der Zeitgrenze ab, sagt das und kann die Antwort später holen. |
 | Umgebung ohne Hooks | Der Assistent meldet sich selbst per Befehl an. |
 | Das Büro kennt einen Befehl noch nicht | Der Befehl sagt das verständlich. |
