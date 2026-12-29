@@ -382,5 +382,10 @@ func (o *Office) optional(st *State, method, path string, body, out any) error {
 	if errors.As(err, &a) && a.Status == 405 {
 		return ErrNotSupported
 	}
+	// Die drei Wege antworten nur bestätigten Sitzungen: Der Stand „wartet“
+	// ist dann überholt. Scheitert das Nachfragen, bleibt es beim Erfolg.
+	if err == nil && st.Status == "pending" {
+		_ = o.Refresh(st)
+	}
 	return err
 }
