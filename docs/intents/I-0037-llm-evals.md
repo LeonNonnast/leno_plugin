@@ -2,7 +2,7 @@
 id: I-0037
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Technische Skills llm-evals und llm-judge'
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: done            # planned | in_progress | review | done | cancelled
 feature:           # optional: Kennung des Features, das der Intent umsetzt (z. B. F-0003)
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -10,17 +10,17 @@ tasks:
     title: Technischer Skill llm-evals (Evals für eine Anwendung mit LLM aufbauen – Fehleranalyse, drei Stufen, Testfälle, Betrieb), Vorlage für Fehleranalyse und Eval-Plan in references/, Name in TECHNICAL, Zeilen in der Checkliste
     duties: [test]
     covers: []
-    status: open
+    status: done
   - id: T2
     title: Technischer Skill llm-judge (LLM als Prüfer – ein Fehlerbild je Judge, binär, gegen menschliche Urteile abgeglichen), Name in TECHNICAL, Zeilen in der Checkliste
     duties: [test]
     covers: []
-    status: open
+    status: done
   - id: T3
     title: Eintragen (Leno Guide, README des Plugins, AGENTS.md), Version 0.21.0 in beiden Manifesten, Changelog, Review-Befunde eingearbeitet
     duties: [changelog]
     covers: []
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
