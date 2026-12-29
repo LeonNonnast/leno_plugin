@@ -20,7 +20,7 @@ tasks:
     title: Plugin leno-office für Claude Code und Codex
     duties: [test]
     covers: [AC-06]
-    status: open
+    status: done
   - id: T4
     title: Einrichtung, Bedienung und Changelog beschrieben
     duties: [changelog, "docs:README.md"]
