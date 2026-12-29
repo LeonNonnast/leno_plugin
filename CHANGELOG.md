@@ -2,6 +2,10 @@
 
 Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt den Intent, aus dem die Änderung stammt; was noch fehlt, zeigt der Reiter „Changelog“ in der Projektübersicht.
 
+## 2026-12-29
+
+- Technische Skills `llm-evals` und `llm-judge` im Leno Guide, abgeleitet aus „Your AI Product Needs Evals“ von Hamel Husain und mit dem heutigen Stand der Autoren abgeglichen: `llm-evals` führt von gelesenen Traces über die Fehleranalyse zu Prüfungen im Code, Testfällen, CI und Stichproben im Betrieb, mit Vorlage für den Eval-Plan; `llm-judge` beschreibt, wie ein LLM als Prüfer gebaut und gegen menschliche Urteile abgeglichen wird. Checkliste um Abschnitt Q – Qualität von KI-Funktionen ergänzt (I-0037).
+
 ## 2026-12-19
 
 - Technische Skills `clean-code` und `docs-as-skills` im Leno Guide: `clean-code` fasst Regeln für wartbaren Code zusammen (KISS, YAGNI, DRY mit Rule of Three und Warnung vor falscher Abstraktion, eine Verantwortung je Modul, Abhängigkeiten nach innen nach Ports & Adapters, Fehler an Grenzen, Erweiterungspunkte erst ab zwei realen Varianten) und einen sicheren Ablauf für Refactoring ohne Verhaltensänderung, mit Warnsignalen, Maßstab für Reviews und Katalog Code-Smell → Refactoring; `docs-as-skills` beschreibt, wie ein Repo Architektur und Erweiterungspunkte als Skills unter `.agents/skills/` festhält (Entscheidung, Warum, Schnittstellen, Rezepte mit Test, Fehlersuche, offene Fragen, Belege; Pflege im selben Commit, Eintrag in AGENTS.md), mit Vorlage. Checkliste um Abschnitt K – Code und Architektur-Doku ergänzt (I-0034).

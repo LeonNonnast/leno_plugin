@@ -80,6 +80,8 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | `healthz-live-commit` | einen Endpunkt `/healthz` für eine eigene Web-App oder einen MCP-Server bauen, der Version und Live-Commit nennt; den Commit auch in `serverInfo.version`, Fußzeile und Vertrauensseite zeigen (Railway, Render, Vercel, eigene CI) |
 | `clean-code` | wartbaren Code schreiben und ohne Verhaltensänderung refactoren (KISS, YAGNI, DRY mit Maß, Abhängigkeitsrichtung, Fehler an Grenzen, Erweiterungspunkte; sicherer Ablauf in kleinen Schritten, Warnsignale, Maßstab für Reviews) |
 | `docs-as-skills` | Architektur, Abstraktionen und Erweiterungspunkte eines Repos als Skills unter `.agents/skills/` dokumentieren (Gliederung, Rezepte mit Test, Fehlersuche, Pflege im selben Commit, Vorlage) |
+| `llm-evals` | prüfen, ob eine Anwendung mit LLM gut antwortet und eine Änderung an Prompt oder Modell hilft (Traces lesen, Fehleranalyse, Prüfungen im Code, Testfälle, CI, Stichproben, A/B-Test; Vorlage Eval-Plan) |
+| `llm-judge` | ein LLM als Prüfer bauen oder einem vorhandenen misstrauen (ein Fehlerbild, zweiwertiges Urteil, Abgleich mit TPR und TNR, Pflege) |
 
 Verweis-Skills auf Skills von Robin-Manuel Thiel; sie laden die Anweisungen von einem festgehaltenen Stand ([Laden, Prüfen, Aktualisieren](references/external-skills.md)):
 
