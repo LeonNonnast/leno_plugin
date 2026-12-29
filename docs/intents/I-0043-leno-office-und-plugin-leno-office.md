@@ -1,0 +1,36 @@
+---
+id: I-0043
+type: feature           # feature | bugfix | refactoring | docs | patch
+title: 'leno office und Plugin leno-office'
+status: planned         # planned | in_progress | review | done | cancelled
+feature: F-0019    # optional: Kennung des Features, das der Intent umsetzt (z. B. F-0003)
+taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
+tasks:
+  - id: T1
+    title: Verhalten und Entscheidung zum Büro-Client festgehalten
+    duties: [adr:ADR-0011, "docs:docs/features/F-0019-*.md"]
+    covers: []
+    status: open
+  - id: T2
+    title: leno office meldet an, fragt, liest Post und bedient die Hooks
+    duties: [test]
+    covers: [AC-01, AC-02, AC-03, AC-04, AC-05, AC-07, AC-08]
+    status: open
+  - id: T3
+    title: Plugin leno-office für Claude Code und Codex
+    duties: [test]
+    covers: [AC-06]
+    status: open
+  - id: T4
+    title: Einrichtung, Bedienung und Changelog beschrieben
+    duties: [changelog, "docs:README.md"]
+    covers: []
+    status: open
+---
+
+## Bezug und Änderung
+[F-0019](../features/F-0019-buero-sitzungen-anmelden-fragen-und-post-ueber-leno-office.md), [ADR-0011](../adr/ADR-0011-office-client.md). Setzt auf der Reparatur des Modulpfads (I-0041) auf. `leno ask` bleibt unverändert; dessen Umstellung auf A2UI ist I-0042.
+
+## Offene Arbeitsfragen
+- Wege für Post zwischen Assistenten, Anwesenheit und Hausregeln (AC-09, AC-10): mit dem Server abstimmen.
+- Hooks in Codex und in Cloud-Sitzungen sind nicht erprobt.
