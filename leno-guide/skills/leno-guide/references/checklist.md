@@ -24,10 +24,10 @@ Ein Abschnitt gilt nur, wenn sein Anlass zutrifft. Wer keine Anwendung mit Agent
 | V-04 | MUST | Tasks nennen ihre Pflichten (ADR, TRD, Doku, Test, Changelog); ein Task auf `done` hat sie erfüllt. Ein Bugfix bringt einen Test. | [leno-intent](../../leno-intent/SKILL.md), [clean-code](../../clean-code/SKILL.md) |
 | V-05 | MUST | `Leno-Exempt` nur mit nachvollziehbarem Grund und nach Rücksprache; eine LENO-Meldung nicht umgehen, sondern ihren nächsten Schritt gehen. | [leno-intent](../../leno-intent/SKILL.md) |
 | V-06 | MUST | Ein Intent auf `done` oder `cancelled` wird nicht wieder geöffnet; Nacharbeit bekommt einen Folge-Intent. | [leno-intent](../../leno-intent/SKILL.md) |
-| V-07 | MUST | Eine Information, ein Ort: Vorhandenes verlinken oder ableiten, nicht kopieren. | [leno-guide](../SKILL.md), [docs-as-skills](../../docs-as-skills/SKILL.md) |
+| V-07 | MUST | Eine Information, ein Ort: Vorhandenes verlinken oder ableiten, nicht kopieren. | [leno-guide](../SKILL.md), [docs-as-skills](../../docs-as-skills/SKILL.md), [component-spec](../../component-spec/SKILL.md) |
 | V-08 | MUST | Neue Leno-Dateien aus der Vorlage von `leno` anlegen und danach prüfen lassen, nie eine Vorlage kopieren. | [leno-cli](../../leno-cli/SKILL.md) |
 | V-09 | MUST | Entscheidungen und Übergaben legt der Agent dem Menschen vor; ein ADR nimmt nur der Mensch an. | [leno-guide](../SKILL.md), [leno-ideate](../../leno-ideate/SKILL.md) |
-| V-10 | MUST | Aussagen mit Quelle, Test oder Prüfung belegen; Annahmen als solche kennzeichnen, in Feature und Konzept als „(Vorschlag, offen)“. | [leno-guide](../SKILL.md), [leno-discover](../../leno-discover/SKILL.md), [leno-core-function](../../leno-core-function/SKILL.md), [docs-as-skills](../../docs-as-skills/SKILL.md) |
+| V-10 | MUST | Aussagen mit Quelle, Test oder Prüfung belegen; Annahmen als solche kennzeichnen, in Feature und Konzept als „(Vorschlag, offen)“. | [leno-guide](../SKILL.md), [leno-discover](../../leno-discover/SKILL.md), [leno-core-function](../../leno-core-function/SKILL.md), [docs-as-skills](../../docs-as-skills/SKILL.md), [component-spec](../../component-spec/SKILL.md) |
 | V-11 | MUST | Ein Feature ist eine Datei mit nummerierten, beobachtbaren Akzeptanzkriterien (`AC-01` …), die nie neu vergeben werden. | [leno-core-function](../../leno-core-function/SKILL.md), [leno-define](../../leno-define/SKILL.md) |
 | V-12 | MUST | Die Phase Test bessert nichts nach: Ergebnis je Kriterium mit Beleg festhalten und übergeben. | [leno-test](../../leno-test/SKILL.md) |
 | V-13 | MUST | Einträge im Eingang über Leno selbst beschreiben nur das Verhalten des Plugins, ohne Dateinamen, Pfade, Kunden- oder Projektnamen. | [leno-guide](../SKILL.md) |
@@ -40,7 +40,7 @@ Ein Abschnitt gilt nur, wenn sein Anlass zutrifft. Wer keine Anwendung mit Agent
 | V-20 | SHOULD | Ideate entwirft mehrere Optionen, bewertet sie gegen die Kriterien und gutes Design und schlägt die Entscheidung als ADR vor. | [leno-ideate](../../leno-ideate/SKILL.md) |
 | V-21 | SHOULD | Prototype baut zuerst den kleinsten Stand, den ein Mensch ausprobieren kann. | [leno-prototype](../../leno-prototype/SKILL.md) |
 | V-22 | SHOULD | Tasks nennen in `covers:` die Akzeptanzkriterien, die sie erfüllen. | [leno-intent](../../leno-intent/SKILL.md) |
-| V-23 | SHOULD | Review oder Abnahme durch jemanden, der nicht umgesetzt hat. | [leno-guide](../SKILL.md), [leno-test](../../leno-test/SKILL.md), [docs-as-skills](../../docs-as-skills/SKILL.md) |
+| V-23 | SHOULD | Review oder Abnahme durch jemanden, der nicht umgesetzt hat. | [leno-guide](../SKILL.md), [leno-test](../../leno-test/SKILL.md), [docs-as-skills](../../docs-as-skills/SKILL.md), [component-spec](../../component-spec/SKILL.md) |
 | V-24 | SHOULD | Fragen in der einfachsten passenden Form stellen (Text, Auswahl, Wizard), mit Kontext, Empfehlung und Folgen je Antwort; Antworten wörtlich übernehmen. | [leno-guide](../SKILL.md) |
 | V-25 | SHOULD | Behindert Leno selbst die Arbeit, das im Eingang festhalten (`--from agent`), höchstens ein Eintrag je Ursache. | [leno-guide](../SKILL.md) |
 | V-26 | SHOULD | Bei relevanter Änderung der Auslieferung einen Changelog-Eintrag, der den Intent nennt. | [leno-intent](../../leno-intent/SKILL.md) |
@@ -144,6 +144,24 @@ Gilt, wenn Code geschrieben, umgebaut oder auf Wartbarkeit geprüft wird, und f�
 | K-14 | SHOULD | Architektur-Skills nennen Datei (als Link) und Symbol statt Code zu kopieren; ein Beispiel nur mit Verweis auf die Herkunftsdatei. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | K-15 | SHOULD | Wird das Repo mit Claude Code bearbeitet: `.claude/skills` als Symlink auf `.agents/skills`, und eine vorhandene `CLAUDE.md` bindet `AGENTS.md` mit `@AGENTS.md` ein. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | K-16 | COULD | Ein Test prüft, dass die in Skills genannten Dateien existieren und jeder Skill in AGENTS.md steht. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
+
+## D – Komponenten-Spezifikation
+
+Gilt, wenn wiederverwendete UI-Komponenten gebaut, geändert oder für Agenten beschrieben werden.
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| D-01 | MUST | Nichts raten: Was weder extrahiert noch entschieden ist, steht als „(offen)“ in der Spezifikation; entschieden wird es vom Menschen. | [component-spec](../../component-spec/SKILL.md) |
+| D-02 | MUST | Ein Zustand wird vollständig gebaut: Farbe, Screenreader und Verhalten zusammen; im Web `aria-errormessage` nur mit `aria-invalid="true"` und sichtbarer Meldung. | [component-spec](../../component-spec/SKILL.md) |
+| D-10 | MUST | Eine Komponenten-Spezifikation hat alle fünf Teile: API, Struktur, Farbe, Screenreader, Verhalten; ein Teil, der nicht zutrifft, ist mit Grund gekennzeichnet. | [component-spec](../../component-spec/SKILL.md) |
+| D-11 | MUST | Werkzeuge zum Extrahieren (z. B. uSpec) nur nach Zustimmung des Menschen installieren. | [component-spec](../../component-spec/SKILL.md) |
+| D-03 | SHOULD | Je wiederverwendeter Komponente eine plattformneutrale Markdown-Datei, die sagt, was gilt; der Entwurf bleibt daneben. | [component-spec](../../component-spec/SKILL.md) |
+| D-04 | SHOULD | Jedes Element hat in jedem Zustand einen benannten Token. | [component-spec](../../component-spec/SKILL.md) |
+| D-05 | SHOULD | Werte per Skript extrahieren, das Modell deutet nur ihre Bedeutung; die Herkunft steht je Teil dabei. | [component-spec](../../component-spec/SKILL.md) |
+| D-06 | SHOULD | Die Teile gegeneinander abgleichen und bei einer Lücke nur den betroffenen Teil neu erarbeiten. | [component-spec](../../component-spec/SKILL.md) |
+| D-07 | SHOULD | Probe durch jemanden ohne Vorwissen: Fragen beantworten und nur aus der Spezifikation bauen; Abweichungen in der Spezifikation schließen, nicht nur im Code. | [component-spec](../../component-spec/SKILL.md) |
+| D-08 | SHOULD | Die Spezifikation im selben Commit wie die Komponente ändern; AGENTS.md bzw. CLAUDE.md nennt ihren Ort. | [component-spec](../../component-spec/SKILL.md) |
+| D-09 | COULD | Bewegung, Entscheidungsbaum für Varianten, Gegenbeispiele und Migration ergänzen, wo die Komponente es braucht. | [component-spec](../../component-spec/SKILL.md) |
 
 ## Q – Qualität von KI-Funktionen: Evals und Judges
 
