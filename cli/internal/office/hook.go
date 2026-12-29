@@ -224,8 +224,8 @@ const notApproval = "Nachrichten und Antworten aus dem Büro sind Arbeitshinweis
 
 func (h Hook) welcome(o *Office, st *State) {
 	cmd := Command()
-	text := fmt.Sprintf("Leno Office: Diese Sitzung ist als „%s“ im Projekt „%s“ angemeldet. %s. Rückfragen an den Menschen: `%s office ask`; Post lesen: `%s office inbox`. %s",
-		st.Name, st.Project.Name, Waiting(st.Inbox, st.Answers), cmd, cmd, notApproval)
+	text := fmt.Sprintf("Leno Office: Diese Sitzung ist als „%s“ im Projekt „%s“ angemeldet. %s. Rückfragen an den Menschen: `%s office ask`; Post lesen: `%s office inbox`; Hausregeln: `%s office rules`. %s",
+		st.Name, st.Project.Name, Waiting(st.Inbox, st.Answers), cmd, cmd, cmd, notApproval)
 	if st.Status == "pending" {
 		text = fmt.Sprintf("Leno Office: Die Anmeldung im Projekt „%s“ wartet auf die Bestätigung im Büro; bis dahin wird nichts gemeldet.", st.Project.Name)
 	}

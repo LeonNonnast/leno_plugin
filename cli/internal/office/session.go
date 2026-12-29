@@ -148,6 +148,10 @@ func (o *Office) Register(req SessionRequest) (*State, error) {
 	return st, nil
 }
 
+// sendPath: Ein session_ended meint hier den Empfänger, nicht die eigene
+// Sitzung.
+const sendPath = "/me/messages"
+
 // Call ruft einen Weg unter /me auf. Gilt das Token nicht mehr, meldet er
 // die Sitzung einmal neu an; ist sie beendet, vergisst er sie.
 func (o *Office) Call(st *State, method, path string, body, out any) error {
@@ -161,7 +165,7 @@ func (o *Office) Call(st *State, method, path string, body, out any) error {
 			err = o.direct(method, path, st.Token, body, out)
 		}
 	}
-	if isCode(err, "session_ended") {
+	if isCode(err, "session_ended") && path != sendPath {
 		o.Store.Delete(st.ExternalID)
 		return err
 	}
@@ -324,32 +328,35 @@ type Rule struct {
 // ErrNotSupported: Das Büro kennt diesen Weg nicht.
 var ErrNotSupported = errors.New("dieses Büro kann das noch nicht")
 
-// Die folgenden drei Wege beschreibt die Schnittstelle noch nicht (ADR-0011,
-// Vorschlag, offen). Ein 404 heißt: Das Büro kennt sie nicht.
-
-// Peers listet die Sitzungen des Projekts.
+// Peers listet die anderen Sitzungen des Projekts.
 func (o *Office) Peers(st *State) ([]Peer, error) {
 	var res struct {
 		Sessions []Peer `json:"sessions"`
+		Peers    []Peer `json:"peers"`
 		Counts
 	}
 	if err := o.optional(st, "GET", "/me/peers", nil, &res); err != nil {
 		return nil, err
 	}
-	for i, p := range res.Sessions {
-		res.Sessions[i] = Peer{ID: o.Config.clean(p.ID, st.Token), Name: o.Config.clean(p.Name, st.Token),
-			Presence: o.Config.clean(p.Presence, st.Token), Activity: o.Config.clean(p.Activity, st.Token)}
+	var list []Peer
+	for _, p := range append(res.Sessions, res.Peers...) {
+		if p.ID != "" && p.ID == st.SessionID {
+			continue
+		}
+		list = append(list, Peer{ID: o.Config.clean(p.ID, st.Token), Name: o.Config.clean(p.Name, st.Token),
+			Presence: o.Config.clean(p.Presence, st.Token), Activity: o.Config.clean(p.Activity, st.Token)})
 	}
-	return res.Sessions, nil
+	return list, nil
 }
 
-// Send legt einer anderen Sitzung eine Nachricht hin.
+// Send legt einer anderen Sitzung des Projekts eine Nachricht hin; to ist ihr
+// Name oder ihre Kennung.
 func (o *Office) Send(st *State, to, text string) error {
 	var res Counts
-	return o.optional(st, "POST", "/me/messages", map[string]string{"to": to, "text": text}, &res)
+	return o.optional(st, "POST", sendPath, map[string]string{"to": to, "text": text}, &res)
 }
 
-// Rules liest die Hausregeln.
+// Rules liest die für die Sitzung geltenden Hausregeln.
 func (o *Office) Rules(st *State) ([]Rule, error) {
 	var res struct {
 		Rules []Rule `json:"rules"`
@@ -358,9 +365,13 @@ func (o *Office) Rules(st *State) ([]Rule, error) {
 	if err := o.optional(st, "GET", "/me/rules", nil, &res); err != nil {
 		return nil, err
 	}
+	for i, r := range res.Rules {
+		res.Rules[i].ID, res.Rules[i].Scope = o.Config.clean(r.ID, st.Token), o.Config.clean(r.Scope, st.Token)
+	}
 	return res.Rules, nil
 }
 
+// optional ruft einen Weg auf, den ein älteres Büro noch nicht kennt.
 func (o *Office) optional(st *State, method, path string, body, out any) error {
 	err := o.Call(st, method, path, body, out)
 	var a *APIError

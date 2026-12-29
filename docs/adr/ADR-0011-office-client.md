@@ -21,5 +21,5 @@ Angenommen ist **A** (2026-12-29, entschieden durch den Menschen). Verteilt wird
 
 ## Folgen und Neubewertung
 - Codex bekommt eigene Hooks ohne Wecken (`hooks/codex-hooks.json`): Wecken ist nur für das lokale Claude Code zugesagt, und ein dort unbekanntes `asyncRewake` dürfte nicht blockieren.
-- Die Schnittstelle gehört dem Server. Für Post zwischen Assistenten, Anwesenheit und Hausregeln beschreibt sie noch keine Wege; die Befehle dafür nutzen vorläufige Wege und melden, wenn das Büro sie nicht kennt (Vorschlag, offen).
+- Die Schnittstelle gehört dem Server. Anwesenheit, Post zwischen Assistenten und Hausregeln laufen über `GET /me/peers`, `POST /me/messages` und `GET /me/rules`; kennt ein älteres Büro sie nicht, sagt der Befehl das.
 - Neu bewerten, wenn eine Umgebung ohne Go gebraucht wird (Release-Programme).

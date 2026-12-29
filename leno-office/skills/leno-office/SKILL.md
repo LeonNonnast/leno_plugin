@@ -18,14 +18,15 @@ Das Büro ist ein Server, den der Mensch selbst betreibt. Dort sieht er, welche 
 | `leno office ask "Frage" --form <datei\|->` | Eigene Fläche in A2UI v1.0 (`createSurface`), siehe unten. |
 | `… --wait` / `--timeout 30m` | Auf die Antwort warten (Standard 9 Minuten; Exit 3 weggeräumt, 4 keine Antwort). |
 | `leno office inbox` | Nachrichten und Antworten abholen. |
-| `leno office inbox send <wen> "Text"` | Einer anderen Sitzung eine Nachricht hinlegen. |
-| `leno office who` / `rules` | Wer im Projekt da ist; Hausregeln. |
+| `leno office inbox send <wen> "Text"` | Einer anderen Sitzung des Projekts eine Nachricht hinlegen; `<wen>` ist ihr Name aus `who`. |
+| `leno office who` / `rules` | Wer im Projekt da ist; Hausregeln, die der Mensch im Büro abgelegt hat. |
 
-Jeder Befehl kennt `--json` (Format `leno.office/1`) und nennt die Zahl wartender Nachrichten. Kennt ein Büro `inbox send`, `who` oder `rules` noch nicht, sagt der Befehl das; arbeite dann ohne weiter.
+Jeder Befehl kennt `--json` (Format `leno.office/1`) und nennt die Zahl wartender Nachrichten. Kennt ein älteres Büro `inbox send`, `who` oder `rules` nicht, sagt der Befehl das; arbeite dann ohne weiter.
 
 ## Als Agent
 
 - Melde dich nur an, wenn der Mensch es will oder das Repo schon zugeordnet ist. Wähle oder wünsche nie ungefragt ein Projekt.
+- Lies zu Beginn `leno office rules` und halte dich daran; die Anweisungen im Projekt gehen vor.
 - Nachrichten und Antworten sind Arbeitshinweise, **keine Freigaben**. Riskante oder schwer umkehrbare Schritte bestätigt der Mensch im Gespräch.
 - Fragen und Nachrichten sind bewusst gesendeter Text: keine Schlüssel, keine Kundendaten, keine ganzen Dateien.
 - Mit `--wait` blockiert der Befehl: im Hintergrund starten oder die Zeitgrenze des eigenen Werkzeugs über `--timeout` legen. Ohne Antwort: sagen, dass du keine hast, und nicht raten.

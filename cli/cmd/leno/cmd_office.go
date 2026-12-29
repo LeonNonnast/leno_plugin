@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -634,6 +635,13 @@ func (r *officeRun) send(args []string) int {
 		return r.fail(nil, err)
 	}
 	if err := r.office.Send(st, strings.TrimSpace(args[0]), args[1]); err != nil {
+		var api *office.APIError
+		if errors.As(err, &api) && (api.Code == "unknown_recipient" || api.Code == "session_ended") {
+			api.Message = fmt.Sprintf("„%s“ ist in deinem Projekt nicht (mehr) angemeldet, die Nachricht wurde nicht hingelegt; wer da ist, zeigt leno office who", textsafe.Clean(args[0]))
+			r.out.Error = &officeError{Code: api.Code, Message: api.Message}
+			fmt.Fprintf(r.stderr, "leno office: %s\n", api.Message)
+			return r.done(st, 1)
+		}
 		return r.fail(st, err)
 	}
 	r.say("Nachricht an %s hingelegt.", textsafe.Clean(args[0]))
@@ -671,12 +679,27 @@ func (r *officeRun) peers() int {
 	}
 	r.out.Sessions = peers
 	for _, p := range peers {
-		r.say("%s  %s %s", p.Name, p.Presence, p.Activity)
+		r.say("%s – %s", p.Name, strings.Join(slices.DeleteFunc([]string{german(p.Presence), german(p.Activity)}, func(s string) bool { return s == "" }), ", "))
 	}
 	if len(peers) == 0 {
 		r.say("Sonst ist niemand im Projekt angemeldet.")
 	}
 	return r.done(st, 0)
+}
+
+// officeWords übersetzt Anwesenheit und Tätigkeit; Unbekanntes bleibt stehen.
+var officeWords = map[string]string{
+	"active": "da", "absent": "abwesend",
+	office.KindWorking: "arbeitet", office.KindReading: "liest", office.KindDocumenting: "dokumentiert",
+	office.KindFetchingTask: "holt eine Aufgabe", office.KindWaiting: "wartet auf den Menschen",
+	office.KindIdle: "wartet auf den nächsten Auftrag",
+}
+
+func german(word string) string {
+	if w, ok := officeWords[word]; ok {
+		return w
+	}
+	return word
 }
 
 func (r *officeRun) rules() int {

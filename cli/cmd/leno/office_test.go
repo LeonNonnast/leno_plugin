@@ -339,34 +339,46 @@ func TestOfficeJoin(t *testing.T) {
 	}
 }
 
-func TestOfficeProposedRoutes(t *testing.T) {
+func TestOfficePeersMailAndRules(t *testing.T) {
 	e := newOffice(t, true)
-	code, out, _ := e.run(t, "who")
-	if code != 0 || !strings.Contains(out, "Sitzungen im Projekt: 1") || !strings.Contains(out, "Wartende Nachrichten: 0") {
-		t.Fatalf("who: %d %s", code, out)
+	if code, out, errOut := e.run(t, "who"); code != 0 || !strings.Contains(out, "niemand") {
+		t.Fatalf("allein: %d %s %s", code, out, errOut)
 	}
-	for _, args := range [][]string{{"rules"}, {"inbox", "send", "CLI 2", "hallo"}} {
-		code, out, errOut := e.run(t, args...)
-		if code != 1 || !strings.Contains(errOut, "kann das noch nicht") || !strings.Contains(out, "Wartende Nachrichten") {
-			t.Fatalf("%v: %d %s %s", args, code, out, errOut)
-		}
-	}
-	e.server.Do(func() { e.server.Proposed = true })
-	if code, out, errOut := e.run(t, "rules"); code != 0 || !strings.Contains(out, "Erst fragen") {
+	if code, out, errOut := e.run(t, "rules"); code != 0 || !strings.Contains(out, "Erst fragen") || !strings.Contains(out, "Wartende Nachrichten: 0") {
 		t.Fatalf("rules: %d %s %s", code, out, errOut)
 	}
 	t.Setenv("LENO_OFFICE_SESSION", "session-2")
 	if code, _, errOut := e.run(t, "join"); code != 0 {
 		t.Fatal(errOut)
 	}
+	if code, out, _ := e.run(t, "who"); code != 0 || !strings.Contains(out, "CLI 1 – da, arbeitet") || strings.Contains(out, "CLI 2 –") {
+		t.Fatalf("who: %d %s", code, out)
+	}
 	if code, out, errOut := e.run(t, "inbox", "send", "CLI 1", "hallo"); code != 0 || !strings.Contains(out, "hingelegt") {
 		t.Fatalf("send: %d %s %s", code, out, errOut)
 	}
-	if code, _, errOut := e.run(t, "inbox", "send", "CLI 9", "hallo"); code != 1 || !strings.Contains(errOut, "unknown_recipient") {
-		t.Fatalf("unbekannter Empfänger: %d %s", code, errOut)
+	if body := e.server.Requests[len(e.server.Requests)-1].Body; body != `{"text":"hallo","to":"CLI 1"}` {
+		t.Fatalf("Körper: %s", body)
 	}
-	if code, out, _ := e.run(t, "who", "--json"); code != 0 || !strings.Contains(out, `"CLI 1"`) || !strings.Contains(out, `"inbox": 0`) {
-		t.Fatalf("who: %d %s", code, out)
+	code, out, errOut := e.run(t, "inbox", "send", "CLI 9", "hallo", "--json")
+	if code != 1 || !strings.Contains(errOut, "leno office who") || !strings.Contains(out, `"unknown_recipient"`) || !strings.Contains(out, `"inbox": 0`) {
+		t.Fatalf("unbekannter Empfänger: %d %s %s", code, out, errOut)
+	}
+	t.Setenv("LENO_OFFICE_SESSION", "session-1")
+	if code, out, _ := e.run(t, "inbox"); code != 0 || !strings.Contains(out, "von CLI 2") || !strings.Contains(out, "hallo") {
+		t.Fatalf("inbox: %d %s", code, out)
+	}
+
+	// Ein älteres Büro kennt die drei Wege nicht.
+	e.server.Do(func() { e.server.Old = true })
+	if code, out, _ := e.run(t, "who"); code != 0 || !strings.Contains(out, "Sitzungen im Projekt: 2") {
+		t.Fatalf("who alt: %d %s", code, out)
+	}
+	for _, args := range [][]string{{"rules"}, {"inbox", "send", "CLI 2", "hallo"}} {
+		code, out, errOut := e.run(t, args...)
+		if code != 1 || !strings.Contains(errOut, "kann das noch nicht") || !strings.Contains(out, "Wartende Nachrichten") {
+			t.Fatalf("%v: %d %s %s", args, code, out, errOut)
+		}
 	}
 }
 

@@ -26,12 +26,17 @@ tasks:
     duties: [changelog, "docs:README.md"]
     covers: []
     status: done
+  - id: T5
+    title: Anwesenheit, Post zwischen Assistenten und Hausregeln
+    duties: [test]
+    covers: [AC-09, AC-10]
+    status: done
 ---
 
 ## Bezug und Änderung
 [F-0019](../features/F-0019-buero-sitzungen-anmelden-fragen-und-post-ueber-leno-office.md), [ADR-0011](../adr/ADR-0011-office-client.md). Setzt auf der Reparatur des Modulpfads (I-0041) auf. `leno ask` bleibt unverändert; dessen Umstellung auf A2UI ist I-0042.
 
 ## Offene Arbeitsfragen
-- Wege für Post zwischen Assistenten, Anwesenheit und Hausregeln (AC-09, AC-10): mit dem Server abstimmen.
+- Antwortformen von `/me/peers` und `/me/rules` mit der Schnittstelle abgleichen, sobald sie dort stehen.
 - Die Schnittstelle nennt noch keine Standardadresse (ADR-0011): Ohne `OFFICE_URL` gilt mit Schlüssel der öffentliche Dienst.
 - Nicht erprobt: Hooks in Codex, Claude Code und Codex in der Cloud.

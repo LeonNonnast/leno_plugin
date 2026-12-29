@@ -29,7 +29,8 @@ Nicht dazu gehört: der Büro-Server und seine Website, Berechtigungsfragen der 
 | Der Mensch hat ein neues Projekt oder Repo noch nicht bestätigt | Es wird keine Tätigkeit gemeldet; der Befehl sagt, dass die Bestätigung fehlt. |
 | Niemand antwortet | Der Assistent bricht nach der Zeitgrenze ab, sagt das und kann die Antwort später holen. |
 | Umgebung ohne Hooks | Der Assistent meldet sich selbst per Befehl an. |
+| Der Empfänger einer Nachricht ist nicht (mehr) da | Der Absender erfährt das; er bleibt selbst angemeldet. |
 | Das Büro kennt einen Befehl noch nicht | Der Befehl sagt das verständlich. |
 
 ## Verweise und offene Fachfragen
-[ADR-0011](../adr/ADR-0011-office-client.md), Intent [I-0043](../intents/I-0043-leno-office-und-plugin-leno-office.md), Bedienung im Skill [leno-office](../../leno-office/skills/leno-office/SKILL.md). Offen: AC-09 und AC-10 brauchen Wege, die der Server noch nicht beschreibt.
+[ADR-0011](../adr/ADR-0011-office-client.md), Intent [I-0043](../intents/I-0043-leno-office-und-plugin-leno-office.md), Bedienung im Skill [leno-office](../../leno-office/skills/leno-office/SKILL.md).

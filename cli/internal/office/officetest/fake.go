@@ -1,7 +1,6 @@
 // Package officetest ist ein nachgebautes Büro nach der Schnittstelle v1 des
-// Servers, nur für Tests. Wege, die die Schnittstelle nicht beschreibt
-// (/me/peers, /me/messages, /me/rules), antworten mit 404, solange
-// Proposed nicht gesetzt ist.
+// Servers, nur für Tests. Mit Old verhält es sich wie ein älteres
+// Büro ohne /me/peers, /me/messages und /me/rules.
 package officetest
 
 import (
@@ -51,7 +50,7 @@ type Server struct {
 	Sessions  map[string]*Session
 	Questions []*Question
 	Requests  []Request
-	Proposed  bool // die vorgeschlagenen Wege bedienen
+	Old       bool // ohne peers, messages und rules
 	tokens    int
 }
 
@@ -279,7 +278,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		x.Messages = nil
 		inbox = 0
 		reply(w, 200, with(map[string]any{"messages": messages}))
-	case s.Proposed && r.Method == "GET" && path == "/me/peers":
+	case !s.Old && r.Method == "GET" && path == "/me/peers":
 		list := []map[string]any{}
 		for _, c := range s.Sessions {
 			if c != x && c.ProjectID == x.ProjectID {
@@ -287,16 +286,16 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		reply(w, 200, with(map[string]any{"sessions": list}))
-	case s.Proposed && r.Method == "POST" && path == "/me/messages":
+	case !s.Old && r.Method == "POST" && path == "/me/messages":
 		for _, c := range s.Sessions {
-			if c.Name == str("to") || c.ID == str("to") {
+			if c != x && c.ProjectID == x.ProjectID && (c.Name == str("to") || c.ID == str("to")) {
 				c.Messages = append(c.Messages, map[string]any{"id": "m", "from": x.Name, "text": str("text"), "createdAt": "2026-01-01T10:00:00Z"})
 				reply(w, 201, with(map[string]any{}))
 				return
 			}
 		}
 		fail(w, 404, "unknown_recipient")
-	case s.Proposed && r.Method == "GET" && path == "/me/rules":
+	case !s.Old && r.Method == "GET" && path == "/me/rules":
 		reply(w, 200, with(map[string]any{"rules": []map[string]any{{"id": "r1", "text": "Erst fragen, dann löschen.", "scope": "all"}}}))
 	default:
 		fail(w, 404, "not_found")
