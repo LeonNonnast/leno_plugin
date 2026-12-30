@@ -129,6 +129,11 @@ func (h Hook) snapshot(o *Office, st *State) {
 		}
 		running[helperID(st.ExternalID, t.ID)] = kind
 	}
+	// Läuft der fragende Helfer nicht mehr, ist seine Abfrage hinfällig.
+	if _, ok := running[st.Asker]; !ok && st.Asker != askerMain {
+		st.Asker = ""
+		o.Store.Update(st.ExternalID, func(s *State) { s.Asker = "" })
+	}
 	had := len(st.Helpers) > 0
 	remember(o, st, func(m map[string]string) {
 		for id, local := range m {

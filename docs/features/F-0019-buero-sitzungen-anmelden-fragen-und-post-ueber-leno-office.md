@@ -36,7 +36,7 @@ Nicht dazu gehört: der Büro-Server und seine Website, das Beantworten von Bere
 | --- | --- |
 | Der Mensch hat ein neues Projekt oder Repo noch nicht bestätigt | Es wird keine Tätigkeit gemeldet; der Befehl sagt, dass die Bestätigung fehlt. |
 | Niemand antwortet | Der Assistent bricht nach der Zeitgrenze ab, sagt das und kann die Antwort später holen. |
-| Eine Erlaubnis-Abfrage ist offen, während Helfer arbeiten | Der Grund „Erlaubnis“ bleibt im Büro stehen, bis die Abfrage beantwortet ist. |
+| Eine Erlaubnis-Abfrage ist offen, während Helfer arbeiten | Der Grund „Erlaubnis“ bleibt im Büro stehen, bis das erlaubte Werkzeug fertig ist, der fragende Helfer endet oder ein neuer Auftrag kommt. |
 | Umgebung ohne Hooks | Der Assistent meldet sich selbst per Befehl an. |
 | Der Empfänger einer Nachricht ist nicht (mehr) da | Der Absender erfährt das; er bleibt selbst angemeldet. |
 | Das Büro kennt einen Befehl noch nicht | Der Befehl sagt das verständlich; die Hooks bleiben still. |

@@ -133,3 +133,21 @@ func TestOfficePermissionUnknownAsker(t *testing.T) {
 		t.Fatalf("beendetes Werkzeug: %q", got)
 	}
 }
+
+// Fragt ein Helfer, nimmt weder `ask --wait` der Hauptsitzung den Hinweis noch
+// bleibt er, wenn der Helfer ohne Ende verschwindet.
+func TestOfficeHelperPermissionAskAndSnapshot(t *testing.T) {
+	e := newOffice(t, true)
+	mustHook(t, e, "session-start", nil)
+	mustHook(t, e, "permission-request", map[string]any{"agent_id": "a1", "tool_name": "Bash"})
+	mustHook(t, e, "notification", map[string]any{"notification_type": "permission_prompt"})
+	e.age(t)
+	e.run(t, "ask", "Weiter?", "--wait", "--timeout", "100ms")
+	if got := e.waitingFor(); got != "permission" {
+		t.Fatalf("nach ask: %q %v", got, e.server.Kinds())
+	}
+	mustHook(t, e, "stop", map[string]any{"background_tasks": []any{}})
+	if got := e.waitingFor(); got != "" {
+		t.Fatalf("Helfer weg: %q", got)
+	}
+}

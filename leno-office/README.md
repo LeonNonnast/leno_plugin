@@ -87,7 +87,7 @@ Ein Büro, das Helfer noch nicht kennt, ignoriert das.
 
 - Beim Start einer Sitzung eine Prüfsumme der Repo-Adresse, um zu fragen, ob das Repo zu einem Projekt gehört.
 - In zugeordneten Projekten: Sitzung, Projekt, Name des Repos und die **Art** der Tätigkeit (arbeitet, liest, dokumentiert, wartet …).
-- Wartet die Sitzung im Terminal auf eine Erlaubnis, zusätzlich dieser Grund, damit das Büro „Freigabe nötig“ zeigen kann. Was erlaubt werden soll, geht nicht mit, und erlauben lässt sich dort nichts.
+- Wartet die Sitzung im Terminal auf eine Erlaubnis, zusätzlich dieser Grund, damit das Büro „Freigabe nötig“ zeigen kann. Was erlaubt werden soll, geht nicht mit, und erlauben lässt sich dort nichts. Dass du zugestimmt hast, erfährt `leno` nicht: Der Hinweis bleibt, bis das erlaubte Werkzeug fertig ist, der fragende Helfer endet oder du einen neuen Auftrag gibst.
 - Zu Helfern nur Beginn, Ende, Art (Unter-Assistent, Ablauf, Befehl) und eine anonyme Kennung.
 - Fragen und Nachrichten: der Text, den dein Assistent bewusst schickt.
 

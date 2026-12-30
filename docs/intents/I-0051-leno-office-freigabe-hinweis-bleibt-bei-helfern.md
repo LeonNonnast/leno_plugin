@@ -2,7 +2,7 @@
 id: I-0051
 type: bugfix           # feature | bugfix | refactoring | docs | patch
 title: 'leno office behält den Freigabe-Hinweis, während Helfer arbeiten'
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: done            # planned | in_progress | review | done | cancelled
 feature: F-0019          # optional: Kennung des Features, das der Intent umsetzt (z. B. F-0003)
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -10,7 +10,7 @@ tasks:
     title: Der Freigabe-Hinweis bleibt stehen, bis die Abfrage beantwortet ist, auch wenn Helfer arbeiten
     duties: [test, changelog]  # Nur tatsächlich nötige Nachweise: adr:<ID>, trd:<ID>, docs:<Pfad>, file:<Pfad>, test, changelog, concept
     covers: [AC-03]     # optional: Akzeptanzkriterien, die der Task erfüllt, z. B. [AC-01, AC-02]; eines anderen Features: F-0005/AC-01
-    status: in_progress # open | in_progress | done | cancelled
+    status: done        # open | in_progress | done | cancelled
 ---
 
 ## Bezug und Änderung
