@@ -2,7 +2,7 @@
 id: I-0045
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'leno office: Briefe an den Menschen'
-status: review         # planned | in_progress | review | done | cancelled
+status: done           # planned | in_progress | review | done | cancelled
 feature: F-0019          # optional: Kennung des Features, das der Intent umsetzt (z. B. F-0003)
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
