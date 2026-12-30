@@ -4,6 +4,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 ## 2026-12-30
 
+- Büro: `leno office ask --form` bringt mit dem Büro-Katalog alles zum Entscheiden mit (Zusammenfassung, Möglichkeiten mit Empfehlung und Folgen, Vergleich, Checkliste, Code-Ausschnitt, Links), `inbox send human` nimmt ebenfalls `--form`; ältere Büros und Projekte mit „nur Kurzfassung“ nennt der Befehl. Plugin `leno-office` 0.4.0 (I-0047).
 - Büro: Das Plugin `leno-office` (0.3.0) weckt auch wartende Codex-Sitzungen im Terminal mit `codex queue`; höchstens 10 Weckrufe je Sitzung, abschaltbar mit `office_wake: false` (I-0046).
 - Büro: Hinweise und Skill sagen, dass andere Assistenten nur über `leno office who` zu finden sind; ein unbekannter Empfänger wird mit den vorhandenen Namen beantwortet; `leno office --help` zeigt eine lesbare Hilfe und führt nichts aus (I-0046).
 - Büro: `leno office inbox send human "Text"` legt dem Menschen einen Brief auf den Schreibtisch; seine Antwort zeigt `leno office inbox` mit Bezug auf den Brief. Plugin `leno-office` und Sitzungshinweis sagen, dass Nachrichten des Menschen so beantwortet werden; ein Büro ohne Briefe nennt der Befehl (I-0045).

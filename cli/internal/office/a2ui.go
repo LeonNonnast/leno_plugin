@@ -14,7 +14,20 @@ const (
 	basicCatalog   = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 	maxDocument    = 32 << 10
 	maxTitle       = 200
+	// officeCatalog bringt Kontext zum Entscheiden mit (Summary, OptionCards …).
+	// Felder und Grenzen prüft das Büro und nennt den Grund.
+	officeCatalog = "https://office.nonnast.dev/a2ui/catalogs/office/v1/catalog.json"
 )
+
+var officeComponents = map[string]bool{
+	"Summary": true, "OptionCards": true, "Comparison": true, "Checklist": true, "Code": true, "Links": true,
+}
+
+// Ein Brief zeigt nur an.
+var inputComponents = map[string]bool{
+	"ChoicePicker": true, "CheckBox": true, "TextField": true, "Slider": true, "DateTimeInput": true,
+	"Button": true, "OptionCards": true,
+}
 
 var allowedComponents = map[string]bool{
 	"Text": true, "Column": true, "Row": true, "List": true, "Card": true, "Divider": true, "Tabs": true,
@@ -110,6 +123,15 @@ func FormQuestion(text string, raw []byte) (Question, error) {
 	return document(short, raw)
 }
 
+func usesOfficeCatalog(raw []byte) bool {
+	var doc struct {
+		CreateSurface struct {
+			CatalogID string `json:"catalogId"`
+		} `json:"createSurface"`
+	}
+	return json.Unmarshal(raw, &doc) == nil && doc.CreateSurface.CatalogID == officeCatalog
+}
+
 func document(short string, raw []byte) (Question, error) {
 	var b bytes.Buffer
 	if err := json.Compact(&b, raw); err != nil {
@@ -121,8 +143,23 @@ func document(short string, raw []byte) (Question, error) {
 	return Question{Format: QuestionFormat, Title: short, Document: b.Bytes()}, nil
 }
 
+// LetterDocument prüft die Fläche zu einem Brief (inbox send human --form):
+// Büro-Katalog ohne Eingaben und Knöpfe.
+func LetterDocument(raw []byte) (json.RawMessage, error) {
+	err := checkSurface(raw, true)
+	if err == nil {
+		var q Question
+		if q, err = document("", raw); err == nil {
+			return q.Document, nil
+		}
+	}
+	return nil, fmt.Errorf("Fläche ungültig: %w", err)
+}
+
 // checkDocument lehnt ab, was die Website nicht zeigt.
-func checkDocument(raw []byte) error {
+func checkDocument(raw []byte) error { return checkSurface(raw, false) }
+
+func checkSurface(raw []byte, letter bool) error {
 	var doc struct {
 		Version       string `json:"version"`
 		CreateSurface *struct {
@@ -135,8 +172,11 @@ func checkDocument(raw []byte) error {
 		return fmt.Errorf("kein gültiges JSON: %w", err)
 	}
 	s := doc.CreateSurface
-	if doc.Version != "1.0" || s == nil || s.SurfaceID == "" || s.CatalogID != basicCatalog {
-		return fmt.Errorf("erwartet version \"1.0\" und createSurface mit surfaceId und catalogId %s", basicCatalog)
+	if doc.Version != "1.0" || s == nil || s.SurfaceID == "" || s.CatalogID != basicCatalog && s.CatalogID != officeCatalog {
+		return fmt.Errorf("erwartet version \"1.0\" und createSurface mit surfaceId und catalogId %s oder %s", basicCatalog, officeCatalog)
+	}
+	if letter && s.CatalogID != officeCatalog {
+		return fmt.Errorf("ein Brief braucht catalogId %s", officeCatalog)
 	}
 	ids := map[string]bool{}
 	buttons := 0
@@ -147,7 +187,10 @@ func checkDocument(raw []byte) error {
 			return fmt.Errorf("Kennung eines Bausteins fehlt oder ist doppelt (%q)", id)
 		}
 		ids[id] = true
-		if !allowedComponents[kind] {
+		if letter && inputComponents[kind] {
+			return fmt.Errorf("Baustein %q: ein Brief zeigt nur an; Entscheidungen mit leno office ask", id)
+		}
+		if !allowedComponents[kind] && !(officeComponents[kind] && s.CatalogID == officeCatalog) {
 			return fmt.Errorf("Baustein %q: %q ist nicht erlaubt", id, kind)
 		}
 		if kind == "TextField" && c["variant"] == "obscured" {
@@ -165,6 +208,12 @@ func checkDocument(raw []byte) error {
 			return fmt.Errorf("Baustein %q: %w", id, err)
 		}
 	}
+	if letter {
+		if !ids["root"] {
+			return errors.New("es braucht den Baustein \"root\"")
+		}
+		return nil
+	}
 	if !ids["root"] || buttons == 0 {
 		return errors.New("es braucht den Baustein \"root\" und einen Button zum Absenden")
 	}
@@ -174,8 +223,10 @@ func checkDocument(raw []byte) error {
 func checkCalls(v any) error {
 	switch x := v.(type) {
 	case obj:
-		if name, ok := x["call"].(string); ok && !allowedCalls[name] {
-			return fmt.Errorf("Funktion %q ist nicht erlaubt", name)
+		for _, key := range []string{"call", "@call"} {
+			if name, ok := x[key].(string); ok && !allowedCalls[name] {
+				return fmt.Errorf("Funktion %q ist nicht erlaubt", name)
+			}
 		}
 		if _, ok := x["functionCall"]; ok {
 			return errors.New("Knöpfe lösen nur action.event aus")

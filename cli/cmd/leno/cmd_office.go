@@ -27,7 +27,7 @@ var officeHelp = []string{
 	"leno office join [--project <name>|--new <name>] [--json]\tSitzung im Büro anmelden, Projekt wählen oder wünschen",
 	"leno office ask <question> [--option <text>]… [--form <file|->] [--link <url>] [--wait] [--json]\tdem Menschen eine Rückfrage ins Büro legen",
 	"leno office inbox [--json]\tPost und Antworten abholen",
-	"leno office inbox send <name|project/name|human> <text> [--link <url>]\tNachricht an einen Assistenten oder Brief an den Menschen",
+	"leno office inbox send <name|project/name|human> <text> [--link <url>] [--form <file|->]\tNachricht an einen Assistenten oder Brief an den Menschen (--form nur an human)",
 	"leno office task [next|done <id>] [--json]\tzugeteilte Aufgaben ansehen, übernehmen, fertig melden",
 	"leno office who [--json]\twer in welchem Projekt da ist, mit den Namen zum Schreiben",
 	"leno office rules [--json]\tHausregeln",
@@ -507,12 +507,7 @@ func (r *officeRun) ask(args []string) int {
 			return usageError(r.stderr, "--form ersetzt --option und --multi")
 		}
 		var raw []byte
-		if form == "-" {
-			raw, err = io.ReadAll(officeStdin)
-		} else {
-			raw, err = os.ReadFile(form)
-		}
-		if err == nil {
+		if raw, err = readForm(form); err == nil {
 			q, err = office.FormQuestion(texts[0], raw)
 		}
 	} else {
@@ -533,7 +528,7 @@ func (r *officeRun) ask(args []string) int {
 	}
 	q.Link = link
 	id, err := r.office.Ask(st, q)
-	if errors.Is(err, office.ErrLinkDropped) {
+	if dropped(err) {
 		fmt.Fprintf(r.stderr, "leno office: %v\n", err)
 	} else if err != nil {
 		return r.fail(st, err)
@@ -586,6 +581,18 @@ func (r *officeRun) ask(args []string) int {
 	}
 	fmt.Fprintf(r.stderr, "Keine Antwort in %s. Die Frage bleibt liegen; später: leno office inbox\n", timeout)
 	return r.done(st, exitOfficeTimeout)
+}
+
+// dropped: angekommen, aber ein älteres Büro hat einen Teil verworfen.
+func dropped(err error) bool {
+	return errors.Is(err, office.ErrLinkDropped) || errors.Is(err, office.ErrDetailsDropped)
+}
+
+func readForm(name string) ([]byte, error) {
+	if name == "-" {
+		return io.ReadAll(officeStdin)
+	}
+	return os.ReadFile(name)
 }
 
 func (r *officeRun) printResult(res *office.Result) {
@@ -694,20 +701,27 @@ func (r *officeRun) inbox() int {
 
 func (r *officeRun) send(args []string) int {
 	var rest []string
-	var link string
+	var link, form string
 	for i := 0; i < len(args); i++ {
 		if args[i] == "--" {
 			rest = append(rest, args[i+1:]...)
 			break
 		}
 		name, val, hasVal := strings.Cut(args[i], "=")
-		if name != "--link" {
+		if name != "--link" && name != "--form" {
 			rest = append(rest, args[i])
 			continue
 		}
 		if !hasVal && i+1 < len(args) {
 			i++
 			val = args[i]
+		}
+		if name == "--form" {
+			if val == "" {
+				return usageError(r.stderr, "--form braucht eine Datei (oder - für stdin)")
+			}
+			form = val
+			continue
 		}
 		if !webLink(val) {
 			return usageError(r.stderr, "--link braucht eine Adresse mit http:// oder https://")
@@ -727,12 +741,25 @@ func (r *officeRun) send(args []string) int {
 	if letter {
 		to = office.ToHuman
 	}
+	var document []byte
+	if form != "" {
+		if !letter {
+			return usageError(r.stderr, "--form geht nur mit einem Brief an human")
+		}
+		raw, err := readForm(form)
+		if err == nil {
+			document, err = office.LetterDocument(raw)
+		}
+		if err != nil {
+			return usageError(r.stderr, err.Error())
+		}
+	}
 	st, err := r.session()
 	if err != nil {
 		return r.fail(nil, err)
 	}
-	err = r.office.Send(st, to, args[1], link)
-	if errors.Is(err, office.ErrLinkDropped) {
+	err = r.office.Send(st, to, args[1], link, document)
+	if dropped(err) {
 		fmt.Fprintf(r.stderr, "leno office: %v\n", err)
 		err = nil
 	}
