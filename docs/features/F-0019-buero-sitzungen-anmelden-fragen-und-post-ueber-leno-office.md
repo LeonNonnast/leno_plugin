@@ -9,12 +9,12 @@ Als Mensch mit mehreren laufenden Assistenten will ich, dass sie sich in meinem 
 ## Umfang und Grenzen
 Dazu gehört die Seite des Assistenten: die Befehle `leno office` und das Plugin `leno-office` für Claude Code und Codex, lokal und in der Cloud. Ohne weitere Angabe gilt der öffentliche Dienst, sobald ein Schlüssel gesetzt ist.
 
-Nicht dazu gehört: der Büro-Server und seine Website, Berechtigungsfragen der Kommandozeile, Sitzungen starten.
+Nicht dazu gehört: der Büro-Server und seine Website, das Beantworten von Berechtigungsfragen der Kommandozeile, Sitzungen starten.
 
 ## Akzeptanzkriterien
 - AC-01: In einem eingeschalteten Projekt meldet sich eine Sitzung von selbst an und am Ende wieder ab; aus einem anderen Projekt geht nur die Bitte um Zuordnung mit einer nicht lesbaren Repo-Kennung hinaus.
 - AC-02: Der Assistent kann die Projekte sehen, einem beitreten oder ein neues wünschen.
-- AC-03: Von selbst gesendet werden nur die Art der Tätigkeit (arbeiten, lesen, dokumentieren, Aufgabe holen, auf den Menschen warten, fertig) und Helfer nach AC-18.
+- AC-03: Von selbst gesendet werden nur die Art der Tätigkeit (arbeiten, lesen, dokumentieren, Aufgabe holen, auf den Menschen warten, fertig), beim Warten auf eine Erlaubnis im Terminal dieser Grund (ohne Befehle, Dateinamen oder Inhalte; erlauben lässt sich im Büro nichts) und Helfer nach AC-18.
 - AC-04: Der Assistent kann mit Freitext, Auswahl, Mehrfachauswahl oder eigener Fläche fragen und die Antwort gleich oder später holen.
 - AC-05: Der Assistent liest seine Post; jede Ausgabe nennt die Zahl wartender Nachrichten.
 - AC-06: Eine arbeitende Sitzung erfährt von neuer Post ohne zu fragen; eine wartende Sitzung von Claude Code oder von Codex im Terminal wird geweckt, abschaltbar und begrenzt.
@@ -36,6 +36,7 @@ Nicht dazu gehört: der Büro-Server und seine Website, Berechtigungsfragen der 
 | --- | --- |
 | Der Mensch hat ein neues Projekt oder Repo noch nicht bestätigt | Es wird keine Tätigkeit gemeldet; der Befehl sagt, dass die Bestätigung fehlt. |
 | Niemand antwortet | Der Assistent bricht nach der Zeitgrenze ab, sagt das und kann die Antwort später holen. |
+| Eine Erlaubnis-Abfrage ist offen, während Helfer arbeiten | Der Grund „Erlaubnis“ bleibt im Büro stehen, bis das erlaubte Werkzeug fertig ist, der fragende Helfer endet oder ein neuer Auftrag kommt. |
 | Umgebung ohne Hooks | Der Assistent meldet sich selbst per Befehl an. |
 | Der Empfänger einer Nachricht ist nicht (mehr) da | Der Absender erfährt das; er bleibt selbst angemeldet. |
 | Das Büro kennt einen Befehl noch nicht | Der Befehl sagt das verständlich; die Hooks bleiben still. |

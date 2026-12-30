@@ -36,9 +36,12 @@ type State struct {
 	Kind        string    `json:"kind,omitempty"`
 	KindAt      time.Time `json:"kindAt"`
 	// Permission: Das Büro weiß, dass die Sitzung auf eine Freigabe wartet.
-	Permission bool     `json:"permission,omitempty"`
-	Questions  []string `json:"questions,omitempty"` // offene Rückfragen
-	Wakes      int      `json:"wakes,omitempty"`     // Weckrufe an Codex
+	Permission bool `json:"permission,omitempty"`
+	// Asker: wer zuletzt um Erlaubnis bat (askerMain oder Kennung eines
+	// Helfers, leer: unbekannt). Bleibt auf dem Rechner.
+	Asker     string   `json:"asker,omitempty"`
+	Questions []string `json:"questions,omitempty"` // offene Rückfragen
+	Wakes     int      `json:"wakes,omitempty"`     // Weckrufe an Codex
 	// Helpers: anonyme Kennung → Art der laufenden Helfer.
 	Helpers map[string]string `json:"helpers,omitempty"`
 	// HelpersStale: Eine Änderung kam nicht an; der nächste Stop schickt alles.

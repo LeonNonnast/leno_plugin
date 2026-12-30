@@ -59,7 +59,7 @@ func (in HookInput) file() string {
 // Hook ist ein Aufruf aus den Hooks des Plugins.
 type Hook struct {
 	// session-start, prompt, tool-start, tool-done, helper-start, helper-stop,
-	// notification, permission, stop, session-end, wake
+	// notification, permission, permission-request, stop, session-end, wake
 	Name   string
 	Agent  string
 	Input  HookInput
@@ -162,13 +162,22 @@ func (h Hook) Run() (code int) {
 		h.helperStart(o, st)
 	case "helper-stop":
 		h.helperStop(o, st)
+		h.askerGone(o, st)
+	case "permission-request":
+		// Claude Code: nur merken, wer fragt. Den Hinweis meldet erst die
+		// Notification; bis dahin ist manche Abfrage schon erledigt.
+		h.ask(o, st)
 	case "permission":
+		h.ask(o, st)
 		h.permission(o, st)
 	case "notification":
 		switch h.Input.NotificationType {
 		case "idle_prompt":
 			h.report(o, st, restingKind(st), false)
 		case "permission_prompt":
+			if h.Input.AgentID != "" { // sonst gilt, was permission-request nannte
+				h.ask(o, st)
+			}
 			h.permission(o, st)
 		case "elicitation_dialog", "elicitation_url_dialog", "agent_needs_input":
 			h.report(o, st, KindWaiting, false)
@@ -198,8 +207,14 @@ func (h Hook) note(o *Office, err error) {
 	}
 }
 
-// report meldet bei einem Wechsel der Art, sonst nur als Lebenszeichen.
+// report meldet bei einem Wechsel der Art, sonst nur als Lebenszeichen. Ist
+// eine Abfrage nach Erlaubnis noch offen, bleibt es bei ihr: Das Büro löscht
+// den Hinweis mit jeder Meldung ohne ihn.
 func (h Hook) report(o *Office, st *State, kind string, always bool) {
+	if h.stillAsking(st) {
+		h.permission(o, st)
+		return
+	}
 	if !always && kind == st.Kind && time.Since(st.KindAt) < lifesign {
 		return
 	}
@@ -212,6 +227,56 @@ func (h Hook) permission(o *Office, st *State) {
 		return
 	}
 	h.note(o, o.ReportPermission(st))
+}
+
+const askerMain = "main"
+
+// actor nennt, von wem das Ereignis kommt.
+func (h Hook) actor(st *State) string {
+	if h.Input.AgentID == "" {
+		return askerMain
+	}
+	return helperID(st.ExternalID, h.Input.AgentID)
+}
+
+// stillAsking: Eine Abfrage nach Erlaubnis ist offen und dieses Ereignis
+// beantwortet sie nicht.
+func (h Hook) stillAsking(st *State) bool {
+	switch {
+	case !st.Permission || h.Name == "prompt":
+		return false
+	case h.Input.AgentID != "" && (h.Name == "tool-start" || h.Name == "tool-done"):
+		if st.Asker == "" { // nur ein beendetes Werkzeug zählt als Antwort
+			return h.Name == "tool-start"
+		}
+		return st.Asker != h.actor(st)
+	case h.Name == "helper-stop":
+		return st.Asker != h.actor(st)
+	}
+	// Die Hauptsitzung beendet nicht, was ein Helfer fragt.
+	return st.Asker != "" && st.Asker != askerMain
+}
+
+// ask merkt, wer um Erlaubnis bittet.
+func (h Hook) ask(o *Office, st *State) {
+	st.Asker = h.actor(st)
+	o.Store.Update(st.ExternalID, func(s *State) { s.Asker = st.Asker })
+}
+
+// askerGone: Endet der fragende Helfer, ist seine Abfrage hinfällig.
+func (h Hook) askerGone(o *Office, st *State) {
+	if h.Input.AgentID == "" || st.Asker != h.actor(st) {
+		return
+	}
+	if st.Permission {
+		kind := KindWorking
+		if st.Resting {
+			kind = restingKind(st)
+		}
+		h.report(o, st, kind, true)
+	}
+	st.Asker = ""
+	o.Store.Update(st.ExternalID, func(s *State) { s.Asker = "" })
 }
 
 func (h Hook) sessionStart(o *Office, who Identity) {

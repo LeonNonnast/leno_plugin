@@ -541,7 +541,7 @@ func (r *officeRun) ask(args []string) int {
 
 	until := time.Now().Add(timeout)
 	fmt.Fprintf(r.stderr, "Frage %s liegt auf dem Schreibtisch – warte bis %s; bei Abbruch holt leno office inbox die Antwort.\n", id, until.Format("15:04"))
-	_ = r.office.Report(st, office.KindWaiting)
+	_ = r.office.ReportOwn(st, office.KindWaiting)
 	answer := office.Answer{Status: "open"}
 	var last error
 	for {
@@ -566,7 +566,7 @@ func (r *officeRun) ask(args []string) int {
 			time.Sleep(min(officePause, max(time.Until(until), 0)))
 		}
 	}
-	_ = r.office.Report(st, office.KindWorking)
+	_ = r.office.ReportOwn(st, office.KindWorking)
 	r.out.Questions = []officeQuestion{{ID: id, Status: answer.Status, Result: answer.Result}}
 	switch answer.Status {
 	case "answered":

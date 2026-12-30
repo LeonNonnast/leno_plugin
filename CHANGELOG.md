@@ -4,6 +4,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 ## 2026-12-30
 
+- Büro: Der Hinweis „Freigabe nötig“ bleibt stehen, bis das erlaubte Werkzeug fertig ist, auch wenn nebenher Helfer arbeiten; bisher ging er mit deren Lebenszeichen verloren. Plugin `leno-office` 0.5.2, dafür auch `leno` neu installieren (I-0051).
 - Büro: Wartet eine Sitzung auf eine Erlaubnis im Terminal, sagt `leno office` das dem Büro (`waitingFor: "permission"`), ohne Inhalte; freigeben lässt sich dort nichts. Plugin `leno-office` 0.5.1 (I-0050).
 - `leno note`: Art und Herkunft heißen jetzt `idea`, `feedback`, `bug` und `human`, `agent`; die früheren Werte `idee`, `fehler`, `mensch` gelten in Aufrufen und Bestandseinträgen weiter, `leno objects` gibt die neuen aus (I-0049).
 - Büro: Das README von `leno-office` sagt, wann sich eine Codex-Sitzung abmeldet: etwa eine Minute nach dem Schließen des Fensters, mit `codex exec` und `--no-daemon` sofort (I-0049).

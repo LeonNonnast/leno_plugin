@@ -129,6 +129,11 @@ func (h Hook) snapshot(o *Office, st *State) {
 		}
 		running[helperID(st.ExternalID, t.ID)] = kind
 	}
+	// Läuft der fragende Helfer nicht mehr, ist seine Abfrage hinfällig.
+	if _, ok := running[st.Asker]; !ok && st.Asker != askerMain {
+		st.Asker = ""
+		o.Store.Update(st.ExternalID, func(s *State) { s.Asker = "" })
+	}
 	had := len(st.Helpers) > 0
 	remember(o, st, func(m map[string]string) {
 		for id, local := range m {
@@ -175,13 +180,14 @@ func (h Hook) rest(o *Office, st *State, resting bool) {
 }
 
 // lifesignOnly: Werkzeuge eines Helfers ändern nicht, was die Sitzung selbst
-// tut. Nur eine erledigte Rückfrage nach Erlaubnis endet damit.
+// tut. Nur eine beantwortete Abfrage nach Erlaubnis endet damit.
 func (h Hook) lifesignOnly(o *Office, st *State) {
 	kind := st.Kind
+	answered := kind == KindWaiting && (h.Name == "tool-done" || st.Permission && !h.stillAsking(st))
 	switch {
-	case kind == KindWaiting && h.Name == "tool-done" && st.Resting:
+	case answered && st.Resting:
 		kind = restingKind(st)
-	case kind == "" || kind == KindWaiting && h.Name == "tool-done":
+	case kind == "" || answered:
 		kind = KindWorking
 	}
 	h.report(o, st, kind, false)

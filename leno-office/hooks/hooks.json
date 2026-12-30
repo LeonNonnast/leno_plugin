@@ -76,6 +76,18 @@
         ]
       }
     ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/office-hook.sh\" permission-request --agent claude-code || true",
+            "async": true,
+            "timeout": 8
+          }
+        ]
+      }
+    ],
     "SubagentStart": [
       {
         "hooks": [

@@ -211,6 +211,18 @@ func (o *Office) Report(st *State, kind string) error {
 	return o.report(st, kind, false)
 }
 
+// ReportOwn meldet aus einem Befehl der Sitzung. Er läuft, ihre eigene Abfrage
+// nach Erlaubnis ist also beantwortet; die eines Helfers bleibt stehen.
+func (o *Office) ReportOwn(st *State, kind string) error {
+	if now, ok := o.Load(st.ExternalID); ok { // die Hooks liefen nebenher
+		st.Permission, st.Asker = now.Permission, now.Asker
+	}
+	if st.Permission && st.Asker != "" && st.Asker != askerMain {
+		return o.ReportPermission(st)
+	}
+	return o.Report(st, kind)
+}
+
 // ReportPermission meldet, dass die Sitzung im Terminal auf eine Freigabe
 // wartet. Das Büro zeigt nur den Hinweis; freigeben lässt sich dort nichts.
 func (o *Office) ReportPermission(st *State) error {
@@ -226,7 +238,14 @@ func (o *Office) report(st *State, kind string, permission bool) error {
 	if err := o.Call(st, "POST", "/me/events", body, &res); err != nil {
 		return err
 	}
-	change := func(s *State) { s.Kind, s.KindAt, s.Permission = kind, time.Now(), permission }
+	asker := st.Asker
+	change := func(s *State) {
+		// Wer inzwischen neu gefragt hat, bleibt stehen.
+		if s.Permission && !permission && s.Asker == asker {
+			s.Asker = "" // beantwortet
+		}
+		s.Kind, s.KindAt, s.Permission = kind, time.Now(), permission
+	}
 	change(st)
 	o.Store.Update(st.ExternalID, change)
 	return nil
