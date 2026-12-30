@@ -34,6 +34,11 @@ type HookInput struct {
 	NotificationType string          `json:"notification_type"`
 	AgentID          string          `json:"agent_id"`
 	TranscriptPath   string          `json:"transcript_path"`
+	Source           string          `json:"source"` // SessionStart
+	AgentType        string          `json:"agent_type"`
+	// Background läuft laut Claude Code beim Stop noch weiter; gelesen werden
+	// nur Kennung, Art und Stand. Fehlt das Feld (Codex), bleibt es nil.
+	Background *[]BackgroundTask `json:"background_tasks"`
 	// WatchPIDs gibt der Stop-Hook an den Codex-Wächter weiter: die Fenster,
 	// mit deren Ende er endet.
 	WatchPIDs []int `json:"watch_pids,omitempty"`
@@ -53,7 +58,9 @@ func (in HookInput) file() string {
 
 // Hook ist ein Aufruf aus den Hooks des Plugins.
 type Hook struct {
-	Name   string // session-start, prompt, tool-start, tool-done, notification, permission, stop, session-end, wake
+	// session-start, prompt, tool-start, tool-done, helper-start, helper-stop,
+	// notification, permission, stop, session-end, wake
+	Name   string
 	Agent  string
 	Input  HookInput
 	Getenv func(string) string
@@ -99,7 +106,9 @@ func (h Hook) Run() (code int) {
 		}
 		return 0
 	}
-	if o.Store.down() {
+	// Helfer werden auch bei fehlendem Büro gemerkt; der nächste Stop holt
+	// die Meldung nach.
+	if o.Store.down() && h.Name != "helper-start" && h.Name != "helper-stop" {
 		return 0
 	}
 	switch h.Name {
@@ -113,6 +122,7 @@ func (h Hook) Run() (code int) {
 	}
 	if h.Name == "prompt" {
 		o.Store.setWatch(id, "busy") // während der Arbeit meldet tool-done die Post
+		h.rest(o, st, false)
 	}
 	if st.Status == "pending" {
 		// Bis zur Bestätigung wird nichts gemeldet, nur nachgesehen.
@@ -130,16 +140,28 @@ func (h Hook) Run() (code int) {
 		h.report(o, st, KindWorking, true)
 		h.announce(o, st, "UserPromptSubmit")
 	case "tool-start":
+		if h.Input.AgentID != "" {
+			h.lifesignOnly(o, st)
+			return 0
+		}
+		h.rest(o, st, false)
 		h.report(o, st, KindFor(h.Input.ToolName, h.Input.file()), false)
 	case "tool-done":
+		if h.Input.AgentID != "" { // den Hinweis bekommt die Hauptsitzung
+			h.lifesignOnly(o, st)
+			return 0
+		}
+		h.rest(o, st, false)
 		kind := st.Kind
 		if kind == "" || kind == KindIdle || kind == KindWaiting {
 			kind = KindWorking
 		}
 		h.report(o, st, kind, false)
-		if h.Input.AgentID == "" { // den Hinweis bekommt die Hauptsitzung
-			h.announce(o, st, "PostToolUse")
-		}
+		h.announce(o, st, "PostToolUse")
+	case "helper-start":
+		h.helperStart(o, st)
+	case "helper-stop":
+		h.helperStop(o, st)
 	case "permission":
 		h.report(o, st, KindWaiting, false)
 	case "notification":
@@ -150,6 +172,8 @@ func (h Hook) Run() (code int) {
 			h.report(o, st, KindWaiting, false)
 		}
 	case "stop":
+		h.rest(o, st, true)
+		h.snapshot(o, st) // zuerst, sonst schliefe die Figur kurz
 		h.report(o, st, restingKind(st), true)
 		if who.Agent == "codex" {
 			h.startCodexWatch(o, st)
@@ -184,6 +208,9 @@ func (h Hook) sessionStart(o *Office, who Identity) {
 	if st, ok := o.Load(who.ExternalID); ok {
 		err := o.Refresh(st)
 		if err == nil {
+			if h.Input.Source != "compact" { // neu begonnen: nichts läuft mehr
+				h.clearHelpers(o, st)
+			}
 			h.welcome(o, st)
 			return
 		}

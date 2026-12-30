@@ -973,7 +973,7 @@ var officeWords = map[string]string{
 	"active": "da", "absent": "abwesend",
 	office.KindWorking: "arbeitet", office.KindReading: "liest", office.KindDocumenting: "dokumentiert",
 	office.KindFetchingTask: "holt eine Aufgabe", office.KindWaiting: "wartet auf den Menschen",
-	office.KindIdle: "wartet auf den nächsten Auftrag",
+	office.KindIdle: "wartet auf den nächsten Auftrag", office.KindWaitingHelpers: "wartet auf Helfer",
 }
 
 func german(word string) string {

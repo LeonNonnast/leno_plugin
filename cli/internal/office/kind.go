@@ -13,6 +13,8 @@ const (
 	KindFetchingTask = "fetching_task"
 	KindWaiting      = "waiting"
 	KindIdle         = "idle"
+	// KindWaitingHelpers leitet das Büro ab; gesendet wird es nie.
+	KindWaitingHelpers = "waiting_helpers"
 )
 
 // asks sind Werkzeuge, mit denen der Assistent auf den Menschen wartet.

@@ -73,10 +73,20 @@ Wartet eine Sitzung, erfährt sie von neuer Post ohne dein Zutun; sonst beim nä
   - **Im Hintergrund** kann ein Zug laufen, wenn ein anderes Codex-Fenster offen bleibt und du im Fenster der Sitzung die Sitzung gewechselt hast, es schließt, während sie noch arbeitet, oder es in einem anderen Ordner gestartet hattest. Das Ergebnis siehst du mit `codex resume` oder `/resume` in der Sitzung und im Büro.
 - **Abschalten:** `office_wake: false` in `~/.leno/config.yaml` (oder `LENO_OFFICE_WAKE=off`; bei Codex wirkt die Variable erst nach `codex app-server daemon restart`, die Datei sofort).
 
+## Helfer
+
+Wartet eine Sitzung auf eigene Unter-Assistenten oder auf Arbeit im Hintergrund, soll ihre Figur nicht schlafen. Dafür meldet das Plugin, was nebenher läuft:
+
+- **Claude Code:** Unter-Assistenten (auch im Hintergrund und in Abläufen) beim Beginn und Ende; Befehle und Abläufe im Hintergrund, sobald die Sitzung eine Antwort beendet. Ihr Ende erfährt das Büro, wenn Claude Code danach das nächste Mal antwortet.
+- **Codex:** nur Unter-Assistenten (erprobt mit codex-cli 0.179.0); Befehle im Hintergrund nennt Codex den Hooks nicht.
+
+Ein Büro, das Helfer noch nicht kennt, ignoriert das.
+
 ## Was dein Rechner verlässt
 
 - Beim Start einer Sitzung eine Prüfsumme der Repo-Adresse, um zu fragen, ob das Repo zu einem Projekt gehört.
 - In zugeordneten Projekten: Sitzung, Projekt, Name des Repos und die **Art** der Tätigkeit (arbeitet, liest, dokumentiert, wartet …).
+- Zu Helfern nur Beginn, Ende, Art (Unter-Assistent, Ablauf, Befehl) und eine anonyme Kennung.
 - Fragen und Nachrichten: der Text, den dein Assistent bewusst schickt.
 
 Nicht gesendet werden Prompts, Befehle, Dateinamen und Inhalte. Ohne Schlüssel und ohne eigene Adresse sendet das Plugin nichts. Zum Datenschutz des Dienstes siehe [office.nonnast.dev](https://office.nonnast.dev).
