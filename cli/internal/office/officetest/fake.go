@@ -27,6 +27,7 @@ type Request struct {
 type Session struct {
 	ID, ExternalID, Token, ProjectID, Agent, Environment, Name string
 	Kinds                                                      []string
+	Helpers                                                    map[string]string // Kennung → Art
 	Messages                                                   []map[string]any
 	Tasks                                                      []*Task
 }
@@ -279,6 +280,31 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		x.Kinds = append(x.Kinds, str("kind"))
+		reply(w, 200, with(map[string]any{}))
+	case !s.Old && r.Method == "POST" && path == "/me/helpers":
+		if p.Status == "pending" {
+			fail(w, 409, "project_pending")
+			return
+		}
+		var in struct {
+			Running *[]struct{ ID, Type string }
+			Started []struct{ ID, Type string }
+			Ended   []string
+		}
+		_ = json.Unmarshal(raw, &in)
+		if x.Helpers == nil {
+			x.Helpers = map[string]string{}
+		}
+		if in.Running != nil {
+			x.Helpers = map[string]string{}
+			in.Started = *in.Running
+		}
+		for _, h := range in.Started {
+			x.Helpers[h.ID] = h.Type
+		}
+		for _, id := range in.Ended {
+			delete(x.Helpers, id)
+		}
 		reply(w, 200, with(map[string]any{}))
 	case r.Method == "POST" && path == "/me/questions":
 		if p.Status == "pending" {

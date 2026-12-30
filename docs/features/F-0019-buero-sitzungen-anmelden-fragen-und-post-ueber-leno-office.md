@@ -14,7 +14,7 @@ Nicht dazu gehört: der Büro-Server und seine Website, Berechtigungsfragen der 
 ## Akzeptanzkriterien
 - AC-01: In einem eingeschalteten Projekt meldet sich eine Sitzung von selbst an und am Ende wieder ab; aus einem anderen Projekt geht nur die Bitte um Zuordnung mit einer nicht lesbaren Repo-Kennung hinaus.
 - AC-02: Der Assistent kann die Projekte sehen, einem beitreten oder ein neues wünschen.
-- AC-03: Von selbst gesendet wird nur die Art der Tätigkeit: arbeiten, lesen, dokumentieren, Aufgabe holen, auf den Menschen warten, fertig.
+- AC-03: Von selbst gesendet werden nur die Art der Tätigkeit (arbeiten, lesen, dokumentieren, Aufgabe holen, auf den Menschen warten, fertig) und Helfer nach AC-18.
 - AC-04: Der Assistent kann mit Freitext, Auswahl, Mehrfachauswahl oder eigener Fläche fragen und die Antwort gleich oder später holen.
 - AC-05: Der Assistent liest seine Post; jede Ausgabe nennt die Zahl wartender Nachrichten.
 - AC-06: Eine arbeitende Sitzung erfährt von neuer Post ohne zu fragen; eine wartende Sitzung von Claude Code oder von Codex im Terminal wird geweckt, abschaltbar und begrenzt.
@@ -29,6 +29,7 @@ Nicht dazu gehört: der Büro-Server und seine Website, Berechtigungsfragen der 
 - AC-15: Der Assistent findet andere nur über das Büro; die Hinweise sagen das, und ein unbekannter Empfängername wird mit den vorhandenen Namen beantwortet.
 - AC-16: `leno office` und `--help` zeigen eine lesbare Hilfe und führen nichts aus.
 - AC-17: Der Assistent kann Rückfrage und Brief alles zum Entscheiden mitgeben (Büro-Katalog), ohne Geheimnisse; zeigt das Büro es nicht oder nimmt das Projekt nur Kurzfassungen, sagt der Befehl das.
+- AC-18: Das Büro erfährt, welche Helfer neben einer Sitzung laufen (Unter-Assistenten, Abläufe und Befehle im Hintergrund, soweit der Assistent sie nennt), nur mit Beginn, Ende, Art und anonymer Kennung, nie Auftrag, Namen, Befehle oder Inhalte.
 
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |

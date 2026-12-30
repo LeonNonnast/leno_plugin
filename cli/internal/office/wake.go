@@ -39,24 +39,27 @@ func (w WatchOptions) withDefaults() WatchOptions {
 const longPoll = 50 // Sekunden
 
 // wake ist der Weck-Hook für Claude Code: Er wartet im Hintergrund, bis Neues
-// da ist, und meldet es mit ExitWake.
+// da ist, und meldet es mit ExitWake. Wer nicht geweckt werden will, bekommt
+// nur Lebenszeichen, solange Helfer laufen.
 func (h Hook) wake(o *Office, id string) int {
-	if o.Config.NoWake {
-		return 0
-	}
 	client, _ := strconv.Atoi(h.Getenv("CLAUDE_PID"))
 	parent := os.Getppid()
 	connected := func() bool { return os.Getppid() == parent && (client <= 0 || alive(client)) }
 	code := 0
-	h.watch(o, id, connected, func(text string) {
+	deliver := func(text string) {
 		o.Store.setWatch(id, "woken")
 		fmt.Fprintln(h.Stderr, text)
 		code = ExitWake
-	})
+	}
+	if o.Config.NoWake {
+		deliver = nil
+	}
+	h.watch(o, id, connected, deliver)
 	return code
 }
 
 // watch wartet, bis Neues da ist, und übergibt den Hinweis einmal an deliver.
+// Ohne deliver hält es die Sitzung nur am Leben, solange Helfer laufen.
 // Es gilt immer nur der zuletzt gestartete Wächter einer Sitzung; die übrigen
 // beenden sich, ebenso jeder, dessen Sitzung nicht mehr da ist.
 func (h Hook) watch(o *Office, id string, connected func() bool, deliver func(text string)) {
@@ -79,7 +82,16 @@ func (h Hook) watch(o *Office, id string, connected func() bool, deliver func(te
 		return
 	}
 	failures := 0
+	if deliver == nil {
+		// Die Hooks, die Helfer merken, laufen nebenher: kurz warten.
+		time.Sleep(min(opt.Pause, 2*time.Second))
+	}
 	for current() {
+		if deliver == nil {
+			if st, ok = o.Load(id); !ok || len(st.Helpers) == 0 {
+				return
+			}
+		}
 		asked := time.Now()
 		var res SessionResponse
 		ctx, cancel := context.WithTimeout(context.Background(), longPoll*time.Second+o.Timeout+8*time.Second)
@@ -109,6 +121,10 @@ func (h Hook) watch(o *Office, id string, connected func() bool, deliver func(te
 			continue
 		}
 		failures = 0
+		if deliver == nil {
+			time.Sleep(min(6*opt.Pause, time.Minute))
+			continue
+		}
 		text := ""
 		st, ok = o.Store.Update(id, func(s *State) {
 			s.apply(res.Counts)

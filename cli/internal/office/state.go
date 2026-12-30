@@ -37,6 +37,11 @@ type State struct {
 	KindAt      time.Time `json:"kindAt"`
 	Questions   []string  `json:"questions,omitempty"` // offene Rückfragen
 	Wakes       int       `json:"wakes,omitempty"`     // Weckrufe an Codex
+	// Helpers: anonyme Kennung → Art der laufenden Helfer.
+	Helpers map[string]string `json:"helpers,omitempty"`
+	// HelpersStale: Eine Änderung kam nicht an; der nächste Stop schickt alles.
+	HelpersStale bool `json:"helpersStale,omitempty"`
+	Resting      bool `json:"resting,omitempty"` // selbst fertig
 }
 
 // news: Es wartet mehr, als schon gemeldet wurde.

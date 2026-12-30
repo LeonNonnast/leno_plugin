@@ -1,5 +1,5 @@
 {
-  "description": "Leno Office: meldet die Sitzung im eigenen Büro an, meldet nur die Art der Tätigkeit, weist auf Post hin und weckt eine wartende Sitzung. Ohne eingerichtetes Büro oder ohne zugeordnetes Projekt stumm; kein Hook blockiert (docs/features/F-0019).",
+  "description": "Leno Office: meldet die Sitzung im eigenen Büro an, meldet nur die Art der Tätigkeit und anonym Beginn und Ende von Helfern, weist auf Post hin und weckt eine wartende Sitzung. Ohne eingerichtetes Büro oder ohne zugeordnetes Projekt stumm; kein Hook blockiert (docs/features/F-0019).",
   "hooks": {
     "SessionStart": [
       {
@@ -71,6 +71,28 @@
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/office-hook.sh\" notification --agent claude-code || true",
             "async": true,
+            "timeout": 8
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/office-hook.sh\" helper-start --agent claude-code || true",
+            "timeout": 8
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/office-hook.sh\" helper-stop --agent claude-code || true",
             "timeout": 8
           }
         ]
