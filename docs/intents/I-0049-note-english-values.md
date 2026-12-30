@@ -2,7 +2,7 @@
 id: I-0049
 type: refactoring           # feature | bugfix | refactoring | docs | patch
 title: 'leno note: Art und Herkunft englisch; Codex-Abmeldung dokumentiert'
-status: in_progress         # planned | in_progress | review | done | cancelled
+status: review         # planned | in_progress | review | done | cancelled
 feature: F-0013          # optional: Kennung des Features, das der Intent umsetzt (z. B. F-0003)
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -14,7 +14,7 @@ tasks:
   - id: T2
     title: Im README von leno-office steht, wann sich eine Codex-Sitzung abmeldet
     duties: ["docs:leno-office/README.md", changelog]
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
