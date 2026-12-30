@@ -14,9 +14,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
-	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/textsafe"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/yamlsubset"
 )
 
 // Format ist die Kennung des Vertrags von `leno skills --json`.

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/yamlsubset"
 )
 
 func TestDefaultConfigTextMatchesDefaults(t *testing.T) {

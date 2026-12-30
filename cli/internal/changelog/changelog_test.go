@@ -15,8 +15,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/changelog"
-	_ "github.com/LeonNonnast/my-plugins/cli/internal/objects/all"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/changelog"
+	_ "github.com/LeonNonnast/leno_plugin/cli/internal/objects/all"
 )
 
 func TestMain(m *testing.M) {

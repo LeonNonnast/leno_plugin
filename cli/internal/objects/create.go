@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
-	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/yamlsubset"
 )
 
 // NewOptions sind die Angaben für `leno new`.

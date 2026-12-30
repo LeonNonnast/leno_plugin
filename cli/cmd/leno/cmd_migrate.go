@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/migrate"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/migrate"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
 )
 
 func init() {

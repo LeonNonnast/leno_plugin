@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
-	"github.com/LeonNonnast/my-plugins/cli/internal/report"
-	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/gitx"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/report"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/yamlsubset"
 )
 
 // Row ist ein Intent in der Übersicht.

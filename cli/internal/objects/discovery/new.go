@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
-	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/feature"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/gitx"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/feature"
 )
 
 // NextFree liefert die nächste freie Kennung (D-0002): höchste je vergebene

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/yamlsubset"
 )
 
 // Path ist der Ort der Nutzereinstellung: LENO_CONFIG oder

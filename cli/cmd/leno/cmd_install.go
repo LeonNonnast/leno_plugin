@@ -6,8 +6,8 @@ import (
 	"io"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/install"
-	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/install"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/textsafe"
 )
 
 // installEnv ist austauschbar, damit Tests nie echte Clients aufrufen.

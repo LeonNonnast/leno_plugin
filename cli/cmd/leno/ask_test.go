@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/ask"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/ask"
 )
 
 const askExample = "../../internal/ask/testdata/example.json"

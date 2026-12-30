@@ -12,11 +12,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/concept"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/feature"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/intent"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/note"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/concept"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/feature"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/note"
 )
 
 // Format ist die Kennung des Vertrags.

@@ -4,8 +4,8 @@ import (
 	"path"
 	"sort"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/gitx"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
 )
 
 // Pending ist ein Eintrag im Eingang des Repos, der noch nicht committet ist

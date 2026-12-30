@@ -14,8 +14,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/changelog"
-	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/changelog"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/gitx"
 )
 
 var self = flag.Bool("self", false, "Testdaten des Mods aus diesem Repo neu schreiben")

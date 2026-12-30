@@ -12,7 +12,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/yamlsubset"
 )
 
 var (

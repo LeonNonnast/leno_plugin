@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	_ "github.com/LeonNonnast/my-plugins/cli/internal/objects/all"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/architecture"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	_ "github.com/LeonNonnast/leno_plugin/cli/internal/objects/all"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/architecture"
 )
 
 func copyTree(t *testing.T, src string) string {

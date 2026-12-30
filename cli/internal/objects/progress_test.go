@@ -10,9 +10,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/adr"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/feature"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/adr"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/feature"
 )
 
 func writeRepo(t *testing.T, files map[string]string) string {

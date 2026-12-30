@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/adr"
-	"github.com/LeonNonnast/my-plugins/cli/internal/workflow"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/adr"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/workflow"
 )
 
 // AcceptFormat ist die Kennung der JSON-Ausgabe von `leno adr accept --json`.

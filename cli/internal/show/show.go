@@ -18,14 +18,14 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
-	lenointent "github.com/LeonNonnast/my-plugins/cli/internal/intent"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects/concept"
-	objintent "github.com/LeonNonnast/my-plugins/cli/internal/objects/intent"
-	"github.com/LeonNonnast/my-plugins/cli/internal/pytext"
-	"github.com/LeonNonnast/my-plugins/cli/internal/workflow"
-	"github.com/LeonNonnast/my-plugins/cli/internal/yamlsubset"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/gitx"
+	lenointent "github.com/LeonNonnast/leno_plugin/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects/concept"
+	objintent "github.com/LeonNonnast/leno_plugin/cli/internal/objects/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/pytext"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/workflow"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/yamlsubset"
 )
 
 // Format ist die Kennung des Vertrags.

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/userconfig"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/userconfig"
 )
 
 // Kontext eines Repos, abgeleitet aus seinem Pfad.

@@ -15,7 +15,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/pytext"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/pytext"
 )
 
 // Map ist eine Zuordnung, die die Reihenfolge der Schlüssel behält.

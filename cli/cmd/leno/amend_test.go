@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/check"
-	"github.com/LeonNonnast/my-plugins/cli/internal/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/check"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/intent"
 )
 
 func TestAmendCountsWholeCommit(t *testing.T) {

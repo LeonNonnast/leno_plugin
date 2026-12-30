@@ -3,7 +3,7 @@ package main
 import (
 	"io"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/install"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/install"
 )
 
 func init() {

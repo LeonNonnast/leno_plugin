@@ -14,7 +14,7 @@ Zum Benutzen installieren, in den `PATH` aufnehmen und aktualisieren: [README im
 
 Außerhalb eines Git-Repos (z. B. aus einem entpackten Archiv) und in manchen Worktrees braucht `go build` bzw. `go install` zusätzlich `-buildvcs=false`. Die Version setzt `-ldflags "-X main.version=<version>"`, sonst `dev`. Das gebaute Programm nicht einchecken.
 
-Der Modulpfad `github.com/LeonNonnast/my-plugins/cli` ist vorläufig, bis das Repo auf GitHub liegt.
+Modulpfad: `github.com/LeonNonnast/leno_plugin/cli`. `go install` direkt aus dem Modul setzt einen Tag `cli/vX.Y.Z` voraus, den es noch nicht gibt (Vorschlag, offen).
 
 ## Aufruf
 

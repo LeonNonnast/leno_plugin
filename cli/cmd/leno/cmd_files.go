@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/files"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/files"
 )
 
 func init() {

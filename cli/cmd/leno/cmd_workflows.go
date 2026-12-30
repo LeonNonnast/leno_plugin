@@ -7,10 +7,10 @@ import (
 	"os"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	"github.com/LeonNonnast/my-plugins/cli/internal/skills"
-	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
-	"github.com/LeonNonnast/my-plugins/cli/internal/workflows"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/skills"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/textsafe"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/workflows"
 )
 
 func init() {

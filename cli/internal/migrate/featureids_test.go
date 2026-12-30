@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	_ "github.com/LeonNonnast/my-plugins/cli/internal/objects/all"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	_ "github.com/LeonNonnast/leno_plugin/cli/internal/objects/all"
 )
 
 const body = "# Feature: %s\n\n## Verhalten und Nutzen\nx\n\n## Akzeptanzkriterien\n- AC-01: y\n"

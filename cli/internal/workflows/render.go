@@ -9,11 +9,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/gitx"
-	"github.com/LeonNonnast/my-plugins/cli/internal/objects"
-	intentobj "github.com/LeonNonnast/my-plugins/cli/internal/objects/intent"
-	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
-	"github.com/LeonNonnast/my-plugins/cli/internal/workflow"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/gitx"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/objects"
+	intentobj "github.com/LeonNonnast/leno_plugin/cli/internal/objects/intent"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/textsafe"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/workflow"
 )
 
 // RenderFormat ist die Kennung des Vertrags von `leno workflow render --json`.

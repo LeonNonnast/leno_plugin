@@ -7,7 +7,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/textsafe"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/textsafe"
 )
 
 // encode schreibt v als JSON ohne HTML-Ersetzungen und ohne Zeilenende.

@@ -5,7 +5,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/LeonNonnast/my-plugins/cli/internal/check"
+	"github.com/LeonNonnast/leno_plugin/cli/internal/check"
 )
 
 func init() {
