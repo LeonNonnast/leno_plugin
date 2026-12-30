@@ -11,8 +11,8 @@ COMMON = ROOT / 'skills' / 'leno-guide' / 'scripts' / 'leno_common.py'
 # Skills, die bereits in dieses Plugin übernommen sind. Bei jeder Übernahme ergänzen.
 MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli', 'leno-guide',
             'leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test'}
-# Technische Skills (I-0024 bis I-0028, I-0031, I-0033, I-0034, I-0036, I-0037, I-0038, I-0039, I-0040, I-0052): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
-MARKETING = {'content-marketing', 'social-media', 'community-building', 'seo', 'geo', 'ai-visibility'}
+# Technische Skills (I-0024 bis I-0028, I-0031, I-0033, I-0034, I-0036, I-0037, I-0038, I-0039, I-0040, I-0052, I-0054): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
+MARKETING = {'marketing', 'content-marketing', 'social-media', 'community-building', 'seo', 'geo', 'ai-visibility'}
 TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connector-listing', 'alexa-plus-mcp', 'claude-widgets',
              'mcp-public-docs', 'admin-view', 'healthz-live-commit', 'clean-code', 'docs-as-skills',
              'llm-evals', 'llm-judge', 'component-spec', 'unslop-design', 'brand-identity',
@@ -51,7 +51,7 @@ class Skills(unittest.TestCase):
                 self.assertRegex(text.split('\n## Quellen\n', 1)[1], r'Geprüft am \d{4}-\d{2}-\d{2}')
 
     def test_marketing_index_reaches_skills(self):
-        # F-0020, AC-06. Dem Einstieg im installierten Plugin bis zu den sechs Skills folgen.
+        # F-0020, AC-06. Dem Einstieg im installierten Plugin bis zu den Marketing-Skills folgen.
         guide = ROOT / 'skills' / 'leno-guide' / 'SKILL.md'
         index = guide.parent / 'references' / 'marketing.md'
 
@@ -65,11 +65,20 @@ class Skills(unittest.TestCase):
             with self.subTest(skill=name):
                 self.assertIn(ROOT / 'skills' / name / 'SKILL.md', destinations)
 
-    def test_campaign_template_reachable_from_index_and_both_skills(self):
-        # Die drei Einstiege führen zur selben kopierbaren Vorlage im installierten Plugin.
+    def test_marketing_invocation_in_readme_and_index(self):
+        index = ROOT / 'skills' / 'leno-guide' / 'references' / 'marketing.md'
+        for entry in (ROOT / 'README.md', index):
+            with self.subTest(entry=entry.relative_to(ROOT)):
+                text = entry.read_text(encoding='utf-8')
+                self.assertIn('`/leno-guide:marketing`', text)
+                self.assertIn('`$leno-guide:marketing`', text)
+                self.assertIn('`/skills`', text)
+
+    def test_campaign_template_reachable_from_index_and_skills(self):
         skills = ROOT / 'skills'
         campaign = skills / 'social-media' / 'references' / 'campaign.md'
         for start in (skills / 'leno-guide' / 'references' / 'marketing.md',
+                      skills / 'marketing' / 'SKILL.md',
                       skills / 'content-marketing' / 'SKILL.md', skills / 'social-media' / 'SKILL.md'):
             with self.subTest(entry=start.relative_to(ROOT)):
                 self.assertIn(campaign, {(start.parent / ref).resolve() for ref in relative_links(start)})

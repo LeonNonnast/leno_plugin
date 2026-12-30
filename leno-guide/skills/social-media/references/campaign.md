@@ -13,12 +13,15 @@ im Alltag ändert. Die Person kennt weder die App noch unsere Fachbegriffe.
 Das gewünschte Ziel am Handy ist [öffentliche Adresse oder noch offen].
 
 Lies die Projektregeln, das Konzept, die aktuelle Funktion, Tests, Marke und
-bisherige Kampagnen. Finde zwei Situationen mit sichtbarem Produktnutzen.
+bisherige Kampagnen. Finde drei Alltagsszenen mit sichtbarem Produktnutzen.
+Was fühlt die Person vorher und danach? Welches leicht übersehene Detail
+macht den Unterschied sichtbar?
 Eine späte Änderung nach der ersten Absprache ist besonders anschaulich,
 wenn sie zur App passt. Sonst zeige eine überraschende Folge oder einen
 belegten Vorher-Nachher-Unterschied. Erfinde keine Handlung für die Vorlage.
-Empfiehl den stärksten Fall. Erzähle ihn in einem Satz, privat und, wenn es
-passt, beruflich.
+Empfiehl die stärkste beweisbare Idee und begründe die Wahl. Erzähle sie
+in einem Satz, wie du ihn deiner Oma sagen würdest, ohne Fachwörter.
+Ergänze eine berufliche Variante, wenn sie passt.
 Zeige mir, was heute belegbar ist und welche Idee noch Zukunftsmusik ist.
 
 Prüfe in einer isolierten Demo mit erfundenen Daten die beteiligten Rollen
@@ -28,11 +31,18 @@ Fehlt eine sichere Demo, bleib beim gekennzeichneten Drehbuch mit offenen
 Prüfschritten. Keine echten Buchungen, Nachrichten oder Änderungen auslösen.
 
 Nutze die bestehende Projektablage oder docs/marketing/campaigns/YYYY-MM-slug/.
-Erstelle dort einen kurzen Kampagnenplan mit Text, Storyboard und Test über
-mehrere Wochen. Bei geprüfter Demo gestalte den Flyer als PNG und den lautlos
-verständlichen Clip als MP4 im Format 9:16. Liefere dazu die bearbeitbare Vorlage, einen
-kurzen Begleittext je Kanal, einen ruhigen QR-Code und den Linkweg auf
-demselben Handy. Fehlt das Ziel, lass die QR-Fläche als Entwurf erkennbar.
+Erstelle dort einen Kampagnenplan mit Text, Storyboard und Test über vier Wochen.
+Zeige bei geprüfter Demo die echte App mit Testdaten. Nutze die Marke,
+bei Bedarf einen handschriftlichen Akzent am entscheidenden Detail.
+Vermeide KI-Glanz und austauschbare Werbebilder.
+
+Exportiere bei geprüfter Demo drei separate Dateien im Format 9:16.
+Erstelle einen Flyer als PNG, ein Reel als MP4 und einen WhatsApp-Status
+als eigene MP4. Passe Einstieg und Schluss an den jeweiligen Kanal an.
+Beide Videos sollen ohne Ton verständlich sein. Zeige eine Vorschau der
+fertigen Dateien. Liefere die bearbeitbare Vorlage, einen kurzen Begleittext
+je Kanal, einen ruhigen QR-Code und einen anklickbaren Link auf demselben
+Handy. Fehlt das Ziel, lass die QR-Fläche als Entwurf erkennbar.
 
 Prüfe erstellte Exporte und den Weg bis zur ersten eigenen Handlung. Berichte
 Dateipfade, Belege, offene Geräteprüfungen und nötige Freigaben. Nichts
@@ -41,7 +51,7 @@ veröffentlichen oder versenden. Keine Antworten oder Messwerte erfinden.
 
 ## Den Stoff im Projekt finden
 
-1. **Einen Satz aus dem Alltag suchen.** Das Konzept beschreibt den gewünschten Nutzen. In der laufenden App und ihren Tests nachsehen, wo dieser Satz heute schon stimmt. Zwei Fälle gegenüberstellen, etwa „Wir legen einen Termin fest“ und „Zwei Zusagen kommen später“. Welcher Fall zeigt einen Unterschied zum bisherigen Vorgehen?
+1. **Einen Satz aus dem Alltag suchen.** Das Konzept beschreibt den gewünschten Nutzen. In der laufenden App und ihren Tests nachsehen, wo dieser Satz heute schon stimmt. Drei Fälle gegenüberstellen, etwa „Wir legen einen Termin fest“, „Zwei Zusagen kommen später“ und „Ein Gast prüft vor der Abfahrt noch einmal die Uhrzeit“. Welcher Fall zeigt einen Unterschied zum bisherigen Vorgehen?
 2. **Den Beleg sichern.** Version, Funktion, Rolle, Voraussetzung und beobachtetes Ergebnis im Plan vermerken. Als Beispiel reicht „Lokaler Teststand · Plan bearbeiten · Organisatorin ändert Zeit · Gast sieht nach erneutem Öffnen 18 Uhr“. Eine serverseitige Änderung allein belegt noch keine Aktualisierung auf dem zweiten Gerät.
 3. **Den Gegenfall spielen.** Was sieht eine Person mit Leserechten? Bleibt der alte Stand ohne Verbindung sichtbar? Wenn die Änderung erst nach dem Öffnen erscheint, diesen Schritt im Bild lassen. Für jedes Motiv einen Satz streichen, der mehr verspricht, als die Vorführung belegt.
 4. **Das Material zuordnen.** „Demo · echte App mit Testdaten“ für eine Aufnahme des geprüften Ablaufs. „Nachstellung“ für eine nachgebaute Ansicht. „Idee“ für eine noch fehlende Fähigkeit. Die Kennzeichnung im betreffenden Bild belassen, damit sie beim Weiterleiten erhalten bleibt. Fehlt eine sichere Testumgebung, beim Drehbuch bleiben.
@@ -93,7 +103,7 @@ Eine laufende Kampagne an ihrem Ort ergänzen. Fehlt eine Konvention, unter `doc
 | --- | --- |
 | `campaign.md` | Publikum, Satz, Produktbeleg, Rollen, Rechte am Material, Storyboard, Kanaltexte, Ziel, offene Prüfungen, Freigabestatus und Wochenprotokoll |
 | `source/` | Bearbeitbares Motiv und freigegebene Beispiele mit Testdaten |
-| `exports/` | Etwa `status-v1.png` und `reel-v1.mp4`, bei externer Medienablage genügen Verweise im Plan |
+| `exports/` | Etwa `flyer-v1.png`, `reel-v1.mp4` und `status-v1.mp4`, bei externer Medienablage genügen Verweise im Plan |
 
 Nur benötigte Dateien anlegen. Entwurf, geprüfte Fassung und tatsächlich eingesetzte Version im Plan auseinanderhalten. Die technische Probe bleibt getrennt von der Freigabe für Publikum und Versand.
 

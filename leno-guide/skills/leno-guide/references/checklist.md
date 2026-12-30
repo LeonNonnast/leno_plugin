@@ -255,6 +255,8 @@ Gilt, wenn eine eigene Web-App oder ein MCP-Server eine einmalige Einrichtung du
 | G-08 | MUST | Nur freigegebene öffentliche Eingaben auf erlaubten Wegen verwenden, echte Läufe von Beispielen trennen und fehlenden Zugang als offene Messung ausweisen. | [ai-visibility](../../ai-visibility/SKILL.md) |
 | G-09 | MUST | Nennung, Empfehlung und eigene Quelle getrennt mit Nennern, Ausfällen und Belegprüfung ausweisen, daraus keinen Marktanteil ableiten. | [ai-visibility](../../ai-visibility/SKILL.md) |
 | G-21 | MUST | Für Vorführungen Rollen und Rechte prüfen, echte App mit Testdaten, Nachstellung und Vision sichtbar unterscheiden und keine realen Aktionen auslösen. | [social-media](../../social-media/SKILL.md) |
+| G-25 | MUST | Beim Kampagnenstart den Umfang einhalten, Annahmen zum Publikum kennzeichnen, unbekannte Ziele offenlassen und nichts versenden oder veröffentlichen. | [marketing](../../marketing/SKILL.md) |
+| G-27 | MUST | Ohne sichere Demo beim gekennzeichneten Drehbuch bleiben und offene Prüfungen benennen. | [marketing](../../marketing/SKILL.md) |
 | G-10 | SHOULD | Eine Alltagsszene mit Handlung und beobachtbarem Unterschied ohne Hilfestellung weitererzählen lassen, je Beitrag Frage, Beleg, nächste Handlung und Messung festlegen. | [content-marketing](../../content-marketing/SKILL.md) |
 | G-11 | SHOULD | Eine hochkant und ohne Ton verständliche Szene mit einer Handlung und einem messbaren Ergebnis zeigen. | [social-media](../../social-media/SKILL.md) |
 | G-12 | SHOULD | Eine konkrete Frage beantworten, Zuständigkeit und Rückmeldung klären und das Gelernte mit einer Gegenprobe prüfen. | [community-building](../../community-building/SKILL.md) |
@@ -263,6 +265,7 @@ Gilt, wenn eine eigene Web-App oder ein MCP-Server eine einmalige Einrichtung du
 | G-15 | SHOULD | Offene Fragen von solchen mit Markennamen trennen und je Dienst, Oberfläche und Suchmodus wiederholen. | [ai-visibility](../../ai-visibility/SKILL.md) |
 | G-22 | SHOULD | Für eine Serie je nach Produkt eine späte Änderung im selben Vorgang, eine überraschende Folge oder einen Vorher-Nachher-Vergleich in der App belegen und Verständnis sowie Zielhandlung über mehrere Wochen prüfen. | [content-marketing](../../content-marketing/SKILL.md), [social-media](../../social-media/SKILL.md) |
 | G-23 | SHOULD | Kampagnen in der vorhandenen Projektablage führen, andernfalls unter `docs/marketing/campaigns/YYYY-MM-slug/`. | [social-media](../../social-media/SKILL.md) |
+| G-26 | SHOULD | Ohne Zusatz im aktuellen Projekt aus drei Alltagsszenen die stärkste begründet auswählen, vier Wochen Tests planen und bei geprüfter Demo Reel und Status als eigene MP4 sowie einen PNG-Flyer erstellen, QR-Code erst bei bekanntem öffentlichem Ziel ergänzen. | [marketing](../../marketing/SKILL.md) |
 | G-16 | COULD | Einen belegten Fall in mehrere Formate übertragen, etwa als animierte Briefmarke oder Variante mit Gutschein. | [content-marketing](../../content-marketing/SKILL.md), [social-media](../../social-media/SKILL.md) |
 | G-17 | COULD | Eine befristete Fragerunde mit sichtbarem Abschluss anbieten. | [community-building](../../community-building/SKILL.md) |
 | G-18 | COULD | Eine unveränderte Vergleichsseite mitbeobachten. | [seo](../../seo/SKILL.md) |

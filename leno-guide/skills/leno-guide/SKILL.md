@@ -92,6 +92,7 @@ Für [Marketing in der Praxis](references/marketing.md) führt der Einstieg von 
 | Skill | Wann |
 | --- | --- |
 | `content-marketing` | eine App in Alltagssprache erklären, ihren Unterschied zeigen und aus echten Fragen Beiträge entwickeln |
+| [`marketing`](../marketing/SKILL.md) | im aktuellen Projekt eine mobile Kampagne starten oder den Auftrag eingrenzen, etwa auf drei Ideen für Familien |
 | `social-media` | einen WhatsApp-Flyer, Status oder ein Reel mit QR-Code und optionalem Coupon gestalten, eine [mobile Kampagne planen und prüfen](../social-media/references/campaign.md) |
 | `community-building` | in einer Community hilfreiche Antworten geben und Rückmeldungen ins Produkt einbringen |
 | `seo` | Suchabsicht, öffentliche Zielseite, Indexierung und Weg zur ersten Handlung prüfen |
