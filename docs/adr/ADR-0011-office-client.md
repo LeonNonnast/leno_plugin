@@ -1,0 +1,25 @@
+# ADR-0011 – Büro-Client in leno: eigenes Plugin, keine Adresse aus dem Repo
+
+Entscheidungsstatus: angenommen · Datum: 2026-12-30
+
+## Entscheidungsfrage und Kontext
+Ein Büro ist ein eigener Server, den ein Mensch selbst betreibt: Dort sieht er seine Assistenten, beantwortet Rückfragen und schreibt ihnen. Wie kommen Befehle und Meldungen in jede Umgebung, ohne dass ein fremdes Projekt Daten umlenken kann und ohne dass Uneingerichtete etwas senden? Verhalten: [F-0019](../features/F-0019-buero-sitzungen-anmelden-fragen-und-post-ueber-leno-office.md).
+
+## Erwogene Alternativen
+- **A – `leno office …` in der vorhandenen CLI, Hooks im eigenen Plugin `leno-office`:** ein Programm, Büro und Methode getrennt abschaltbar.
+- **B – Büro-Hooks im Plugin `leno-guide`:** nichts Zusätzliches zu installieren, aber jede Nutzung der Methode trüge das Büro mit, und dessen Hooks sperren Schreibzugriffe.
+- **C – eigenes Büro-Programm:** unabhängig, aber eine zweite Verteilung neben `leno`.
+
+## Entscheidung und Gründe
+Angenommen ist **A** (2026-12-29, entschieden durch den Menschen). Verteilt wird die CLI per `go install` aus dem Modul dieses Repos.
+
+- Standardadresse ist der öffentliche Dienst `https://office.nonnast.dev` (2026-12-30, entschieden durch den Menschen). Er gilt nur, wenn `OFFICE_KEY` gesetzt ist; ohne Schlüssel und ohne eigene Adresse wird nichts gesendet. Ändern lässt sich die Adresse in `~/.leno/config.yaml` (`office_url`) oder mit `OFFICE_URL`, nie aus einem Repo. Der Schlüssel kommt nur aus `OFFICE_KEY` und steht in keinem Repo.
+- Ein Projekt darf das Büro nicht bestimmen: Die Nutzereinstellung geht der Umgebung vor; setzt ein Projekt `OFFICE_URL`, `OFFICE_KEY`, `LENO_CONFIG`, `HOME`, einen Proxy oder Zertifikate in seinen Einstellungen für Claude Code oder Codex (in einem Ordner vom Arbeitsordner aufwärts), sendet `leno office` nichts; Weiterleitungen folgt `leno` nicht (Vorschlag, offen).
+- Hooks blockieren nie und schlagen nie sichtbar fehl; nur der Weck-Hook meldet sich (Exit 2 an Claude Code).
+- Hooks senden nur Sitzung, Projekt und Art der Tätigkeit, nie Prompts, Befehle, Dateinamen oder Inhalte.
+- Fragen ans Büro nutzen A2UI, dasselbe Format wie die Umstellung von `leno ask`.
+
+## Folgen und Neubewertung
+- Codex bekommt eigene Hooks ohne Wecken (`hooks/codex-hooks.json`): Wecken ist nur für das lokale Claude Code zugesagt, und ein dort unbekanntes `asyncRewake` dürfte nicht blockieren.
+- Die Schnittstelle gehört dem Server. Anwesenheit, Post zwischen Assistenten und Hausregeln laufen über `GET /me/peers`, `POST /me/messages` und `GET /me/rules`; kennt ein älteres Büro sie nicht, sagt der Befehl das.
+- Neu bewerten, wenn eine Umgebung ohne Go gebraucht wird (Release-Programme).

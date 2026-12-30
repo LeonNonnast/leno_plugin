@@ -14,7 +14,7 @@ Zum Benutzen installieren, in den `PATH` aufnehmen und aktualisieren: [README im
 
 Außerhalb eines Git-Repos (z. B. aus einem entpackten Archiv) und in manchen Worktrees braucht `go build` bzw. `go install` zusätzlich `-buildvcs=false`. Die Version setzt `-ldflags "-X main.version=<version>"`, sonst `dev`. Das gebaute Programm nicht einchecken.
 
-Modulpfad: `github.com/LeonNonnast/leno_plugin/cli`. `go install` direkt aus dem Modul setzt einen Tag `cli/vX.Y.Z` voraus, den es noch nicht gibt (Vorschlag, offen).
+Modulpfad: `github.com/LeonNonnast/leno_plugin/cli`. Installieren ohne Klon: `go install github.com/LeonNonnast/leno_plugin/cli/cmd/leno@latest`; ohne Tag `cli/vX.Y.Z` ist das der neueste Stand des Standardzweigs, mit Tags der höchste Tag.
 
 ## Aufruf
 
@@ -41,6 +41,8 @@ Arbeiten mit Intents ([intent-workflow](../docs/features/F-0005-intent-workflow.
 Abläufe für Prompts ([workflow-builder](../docs/features/F-0015-workflow-builder.md)): `leno workflows`, `leno workflow render` und `leno skills`, Code in `internal/workflows/` und `internal/skills/` (nicht zu verwechseln mit `internal/workflow/`). Die Standard-Abläufe stehen im Leno Guide (`leno-guide/workflows/`); `leno` bettet eine Kopie unter `internal/workflows/std/` ein ([ADR-0007](../docs/adr/ADR-0007-workflow-templates.md)). Nach einer Änderung dort `go generate ./...` ausführen; `TestStdCopy` meldet eine veraltete Kopie. Die Testdaten des Mods schreibt `go test ./cmd/leno -run TestModWorkflows -self`.
 
 Installation ([installation](../docs/features/F-0004-installation.md)): `leno install`, `leno doctor` und `leno uninstall` liegen in `internal/install/`. Sie rufen nur die Befehle der Clients auf (`claude plugin …`, `codex plugin …`) und lesen deren `--json`-Ausgabe; ein Mod wird mit `component.IsMod` erkannt. Jeder Aufruf hat eine Zeitgrenze (`DefaultTimeout`, `LENO_CLIENT_TIMEOUT`) und eine leere Eingabe; hängt ein Client, liefert er `TimeoutError`, und die Meldung nennt die Befehle von Hand (`manual`). Unter Unix läuft der Client in einer eigenen Prozessgruppe; Zeitgrenze und Strg+C beenden die ganze Gruppe (`procgroup_unix.go`). Die Schreibrechte prüft `leno` vorab nur unter Unix; sonst meldet der Client selbst den Fehler. Tests rufen nie einen echten Client auf: `internal/install` spielt beide in Go nach, `cmd/leno/install_test.go` legt Skripte `claude` und (hängend) `codex` in einen temporären `PATH` und setzt `HOME` auf einen temporären Ordner.
+
+Büro ([F-0019](../docs/features/F-0019-buero-sitzungen-anmelden-fragen-und-post-ueber-leno-office.md), [ADR-0011](../docs/adr/ADR-0011-office-client.md)): `leno office` liegt in `cmd/leno/cmd_office.go` und `internal/office/` (Zugang, Sitzung, Fragen in A2UI, Hooks, Wecken); Einrichtung und Hooks im Plugin [leno-office](../leno-office/README.md). Tests sprechen mit dem nachgebauten Büro in `internal/office/officetest/` und erreichen nie einen echten Server.
 
 Interaktive Fragen ([interactive-questions](../docs/features/F-0018-interactive-questions.md), [ADR-0009](../docs/adr/ADR-0009-ask-schema.md)): `leno ask` liegt in `internal/ask/`: `ask.go` prüft den Fragebogen (`leno.ask/1`), `render.go` setzt ihn mit dem Schlüssel in die eingebettete Seite `page.html`, `server.go` dient sie auf `127.0.0.1` und nimmt die erste Antwort an (`answers.go`, `leno.ask.answers/1`), `browser.go` öffnet den Browser. Tests öffnen nie einen Browser (`--no-open`, `askOpenBrowser` in `cmd/leno/cmd_ask.go`); Strg+C spielen sie über `askNotify` nach.
 

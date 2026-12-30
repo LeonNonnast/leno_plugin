@@ -4,7 +4,7 @@
     "name": "Leon Nonnast"
   },
   "metadata": {
-    "description": "Plugins von Leon Nonnast: Leno Guide (Haltung und Vorgehen für Agenten) und Projektübersicht (smr), die zeigt, was in einem Repo ansteht."
+    "description": "Plugins von Leon Nonnast: Leno Guide (Haltung und Vorgehen für Agenten), Projektübersicht (smr), die zeigt, was in einem Repo ansteht, und Leno Office (Rückfragen und Post im eigenen Büro)."
   },
   "plugins": [
     {
@@ -16,6 +16,11 @@
       "name": "project-overview",
       "source": "./smr/claude-mod",
       "description": "Projektübersicht neben dem Chat: Vorhaben, Features, Entscheidungen und laufende Arbeit, mit Klick direkt in den Chat."
+    },
+    {
+      "name": "leno-office",
+      "source": "./leno-office",
+      "description": "Anmeldung im eigenen Büro: Rückfragen, Post und die Art der Tätigkeit. Ohne eingerichtetes Büro stumm."
     }
   ]
 }
