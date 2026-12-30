@@ -4,6 +4,8 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 ## 2026-12-30
 
+- Leno Guide 0.27.0 erweitert das Konzept um die erste Erfahrung und die Landingpage um einen Willkommensbereich. Sechs [Marketing-Skills](leno-guide/skills/leno-guide/references/marketing.md) helfen beim Erklären einer App, bei mobilen QR-Flyern, beim Community-Aufbau und bei der Prüfung von Suchergebnissen und KI-Antworten. Mit Studien, realen Vorbildern und eigenen Praxisbeispielen (I-0052).
+
 - Büro: Der Hinweis „Freigabe nötig“ bleibt stehen, bis das erlaubte Werkzeug fertig ist, auch wenn nebenher Helfer arbeiten; bisher ging er mit deren Lebenszeichen verloren. Plugin `leno-office` 0.5.2, dafür auch `leno` neu installieren (I-0051).
 - Büro: Wartet eine Sitzung auf eine Erlaubnis im Terminal, sagt `leno office` das dem Büro (`waitingFor: "permission"`), ohne Inhalte; freigeben lässt sich dort nichts. Plugin `leno-office` 0.5.1 (I-0050).
 - `leno note`: Art und Herkunft heißen jetzt `idea`, `feedback`, `bug` und `human`, `agent`; die früheren Werte `idee`, `fehler`, `mensch` gelten in Aufrufen und Bestandseinträgen weiter, `leno objects` gibt die neuen aus (I-0049).

@@ -87,6 +87,17 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | `brand-identity` | eine Marke entwickeln, erneuern oder prüfen (Methoden je Kapitel für Strategie, Logo, Schrift, Farbe, Bewegung, Bildwelt und mehr, mit Index, Checkliste, Vorlage und Praxisfall) |
 | `first-run-wizard` | die einmalige Einrichtung einer eigenen App oder eines MCP-Servers als geführten Wizard für den ersten User bauen (Betreiber sicher bestimmen, Werte sofort prüfen, Geheimnisse nie anzeigen) |
 
+Für [Marketing in der Praxis](references/marketing.md) führt der Einstieg von einer Alltagsszene über die mobile Einladung zur ersten eigenen Erfahrung und zur Auswertung.
+
+| Skill | Wann |
+| --- | --- |
+| `content-marketing` | eine App in Alltagssprache erklären, ihren Unterschied zeigen und aus echten Fragen Beiträge entwickeln |
+| `social-media` | einen WhatsApp-Flyer, Status oder ein Reel mit QR-Code und optionalem Coupon gestalten |
+| `community-building` | in einer Community hilfreiche Antworten geben und Rückmeldungen ins Produkt einbringen |
+| `seo` | Suchabsicht, öffentliche Zielseite, Indexierung und Weg zur ersten Handlung prüfen |
+| `geo` | Produktangaben für generative Suchdienste überprüfbar machen und Missverständnisse vermeiden |
+| `ai-visibility` | prüfen, wann KI-Antworten ein Produkt nennen, empfehlen oder als Quelle verlinken |
+
 Verweis-Skills auf Skills von Robin-Manuel Thiel; sie laden die Anweisungen von einem festgehaltenen Stand ([Laden, Prüfen, Aktualisieren](references/external-skills.md)):
 
 | Skill | Wann |

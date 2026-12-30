@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hast du schon Brot? · Brotzeit – Muster für den Status</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; min-height:100vh; display:grid; place-items:center; background:#0b241e }
+main { width:min(100vw,56.25vh); width:min(100vw,56.25svh); position:relative }
+svg { display:block; width:100%; font-family:system-ui,sans-serif; fill:#fff8e8 }
+.serif { font:bold 52px Georgia,serif; letter-spacing:-2px }
+.brand { font:italic bold 24px Georgia,serif; letter-spacing:-1px }
+.ink { fill:#153d32 }
+.caps { font-weight:800; letter-spacing:1.55px; font-size:9px }
+.check { transform-box:fill-box; transform-origin:center }
+.stamp { transform-origin:180px 289px; transform:rotate(-3deg) }
+a:focus-visible { outline:none }
+a:focus-visible rect { stroke:#1252cc; stroke-width:4 }
+a:hover rect { fill:#ffbc37 }
+@media (prefers-reduced-motion:no-preference) {
+ .stamp { animation:arrive 8s both }
+ .first { animation:mark 8s both }
+ .second { animation:share 8s both }
+ @keyframes arrive {
+  0% { transform:translateY(-3px) rotate(5deg) scale(1.04) }
+  7% { transform:rotate(-4deg) scale(.98) }
+  12%,100% { transform:rotate(-3deg) }
+ }
+ @keyframes mark {
+  0%,25% { opacity:0; transform:scale(1.8) rotate(-17deg) }
+  29% { opacity:1; transform:scale(.9) }
+  32%,100% { opacity:1; transform:scale(1) }
+ }
+ @keyframes share {
+  0%,37.5% { opacity:0; transform:scale(.6) }
+  42% { opacity:1; transform:scale(1.14) }
+  46%,100% { opacity:1; transform:scale(1) }
+ }
+}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 360 640" xmlns="http://www.w3.org/2000/svg" aria-labelledby="name description">
+ <title id="name">Brotzeit · Hast du schon Brot?</title>
+ <desc id="description">Fiktive Einkaufslisten-App. Du hakst das Brot im Supermarkt ab. Sam sieht den Haken beim Bäcker. Der QR-Code enthält die Musteradresse example.org/hi. Zum lokalen Ausprobieren den Link wählen.</desc>
+ <defs>
+  <mask id="perf" maskUnits="userSpaceOnUse" x="30" y="185" width="300" height="210">
+   <rect x="36" y="193" width="288" height="192" fill="white"/>
+   <path d="M36 193H324V385H36Z" fill="none" stroke="black" stroke-width="7" stroke-linecap="round" stroke-dasharray=".01 11.99"/>
+  </mask>
+  <path id="tick" d="M0 5l5 6L17 -3" stroke="#153d32" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="glint" d="M0 -10Q0 0 8 0Q0 0 0 10Q0 0 -8 0Q0 0 0 -10Z"/>
+ </defs>
+ <rect width="360" height="640" class="ink"/>
+ <g text-anchor="middle">
+  <path d="M33 35H113M247 35H327" stroke="#fff8e8" stroke-opacity=".65"/>
+  <text class="brand" x="180" y="43">Brotzeit</text>
+  <text class="serif" x="180" y="103" textLength="209" lengthAdjust="spacingAndGlyphs">Hast du</text>
+  <text class="serif" x="180" y="156" textLength="293" lengthAdjust="spacingAndGlyphs">schon <tspan fill="#ffd459" font-style="italic">Brot?</tspan></text>
+  <path d="M194 168 Q247 156 315 164Q243 163 194 171Z" fill="#ffd459"/>
+ </g>
+ <g fill="#ffd459">
+  <use href="#glint" x="54" y="84"/><use href="#glint" x="305" y="93"/>
+  <use href="#glint" transform="translate(319 80) scale(.5)"/>
+ </g>
+ <g class="stamp">
+  <rect x="36" y="193" width="288" height="192" fill="#ffd459" mask="url(#perf)"/>
+  <rect x="47" y="204" width="266" height="170" fill="none" stroke="#153d32" stroke-width="1.5"/>
+  <g class="ink" text-anchor="middle">
+   <text x="180" y="228" class="caps" textLength="196" lengthAdjust="spacingAndGlyphs">UNSERE EINKAUFSLISTE</text>
+   <path d="M60 224H74M286 224H300M58 242H302M58 343H302" stroke="#153d32"/>
+   <text x="180" y="363" font-size="12" font-weight="700">Ein Zettel auf zwei Handys.</text>
+  </g>
+  <!-- Die Illustration gehört zum Motiv. Der QR-Code liegt außerhalb der Bewegung. -->
+  <g transform="translate(41 224) scale(.82)" stroke="#153d32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+   <path d="M20 97C14 71 52 42 92 44Q133 46 132 81C131 98 105 116 70 117Q26 120 20 97Z" fill="#fff8e8"/>
+   <path d="M20 92C35 115 108 99 131 71C139 100 101 117 70 117Q21 120 20 92Z" fill="#e89842"/>
+   <path d="M39 62Q60 64 63 84Q49 67 33 69ZM60 51Q81 56 85 76Q73 59 51 55ZM84 45Q104 50 106 66Q96 51 74 47Z" fill="#153d32" stroke-width="1.5"/>
+   <path d="M51 40L45 33M69 34V26M86 34L92 26M40 89L43 87M93 86L96 84M110 76L113 74M73 87L76 85"/>
+  </g>
+  <g fill="#fff8e8" stroke="#153d32" stroke-width="1.6">
+   <rect x="170" y="260" width="23" height="23" rx="4"/>
+   <rect x="170" y="304" width="23" height="23" rx="4"/>
+  </g>
+  <g class="ink" font-size="12">
+   <text x="201" y="269" font-size="16" font-weight="750">Du</text>
+   <text x="201" y="284">im Supermarkt</text>
+   <text x="201" y="313" font-size="16" font-weight="750">Sam</text>
+   <text x="201" y="328">beim Bäcker</text>
+  </g>
+  <g transform="translate(174 267)"><g class="check first"><use href="#tick"/></g></g>
+  <g transform="translate(174 311)"><g class="check second"><use href="#tick"/></g></g>
+ </g>
+ <g text-anchor="middle" font-weight="600" font-size="18">
+  <text x="180" y="421">Du hakst Brot ab.</text>
+  <text x="180" y="444">Sam sieht den Haken auch.</text>
+ </g>
+ <rect x="21" y="464" width="318" height="139" rx="14" fill="#fff8e8"/>
+ <image href="./demo-qr.svg" x="35" y="478" width="111" height="111"/>
+ <g class="ink" text-anchor="middle">
+  <text x="237" y="497" class="caps">MUSTER-QR</text>
+  <text x="237" y="519" font-size="16" font-weight="700">example.org/hi</text>
+  <a href="../../unslop-design/assets/hi.html" aria-label="Liste ausprobieren, lokale Demo öffnen">
+   <rect x="156" y="535" width="162" height="45" rx="22.5" fill="#ffd459"/>
+   <text x="237" y="562" font-size="14" font-weight="750" textLength="135" lengthAdjust="spacingAndGlyphs">Liste ausprobieren</text>
+  </a>
+ </g>
+ <text x="180" y="625" class="caps" text-anchor="middle">FIKTIVE APP · LOKALE DEMO</text>
+</svg>
+</main>
+</body>
+</html>

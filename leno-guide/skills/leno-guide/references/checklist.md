@@ -27,14 +27,14 @@ Ein Abschnitt gilt nur, wenn sein Anlass zutrifft. Wer keine Anwendung mit Agent
 | V-07 | MUST | Eine Information, ein Ort: Vorhandenes verlinken oder ableiten, nicht kopieren. | [leno-guide](../SKILL.md), [docs-as-skills](../../docs-as-skills/SKILL.md), [component-spec](../../component-spec/SKILL.md) |
 | V-08 | MUST | Neue Leno-Dateien aus der Vorlage von `leno` anlegen und danach prüfen lassen, nie eine Vorlage kopieren. | [leno-cli](../../leno-cli/SKILL.md) |
 | V-09 | MUST | Entscheidungen und Übergaben legt der Agent dem Menschen vor; ein ADR nimmt nur der Mensch an. | [leno-guide](../SKILL.md), [leno-ideate](../../leno-ideate/SKILL.md) |
-| V-10 | MUST | Aussagen mit Quelle, Test oder Prüfung belegen; Annahmen als solche kennzeichnen, in Feature und Konzept als „(Vorschlag, offen)“. | [leno-guide](../SKILL.md), [leno-discover](../../leno-discover/SKILL.md), [leno-core-function](../../leno-core-function/SKILL.md), [docs-as-skills](../../docs-as-skills/SKILL.md), [component-spec](../../component-spec/SKILL.md) |
+| V-10 | MUST | Aussagen mit Quelle, Test oder Prüfung belegen. Annahmen als solche kennzeichnen, in Feature und Konzept als „(Vorschlag, offen)“. | [leno-guide](../SKILL.md), [leno-discover](../../leno-discover/SKILL.md), [leno-problem-value](../../leno-problem-value/SKILL.md), [leno-core-function](../../leno-core-function/SKILL.md), [docs-as-skills](../../docs-as-skills/SKILL.md), [component-spec](../../component-spec/SKILL.md) |
 | V-11 | MUST | Ein Feature ist eine Datei mit nummerierten, beobachtbaren Akzeptanzkriterien (`AC-01` …), die nie neu vergeben werden. | [leno-core-function](../../leno-core-function/SKILL.md), [leno-define](../../leno-define/SKILL.md) |
 | V-12 | MUST | Die Phase Test bessert nichts nach: Ergebnis je Kriterium mit Beleg festhalten und übergeben. | [leno-test](../../leno-test/SKILL.md) |
 | V-13 | MUST | Einträge im Eingang über Leno selbst beschreiben nur das Verhalten des Plugins, ohne Dateinamen, Pfade, Kunden- oder Projektnamen. | [leno-guide](../SKILL.md) |
 | V-14 | MUST | In einem Repo mit `leno.yaml`: `leno` im `PATH`, commit-msg-Hook eingerichtet, die CI prüft jeden Commit des Pull Requests. | [leno-setup](../../leno-setup/SKILL.md) |
 | V-15 | SHOULD | Vor einem Vorhaben die Leno-Fragen klären (Nutzen, Kern, kleinster Stand), nur so weit, wie die Aufgabe es braucht. | [leno-guide](../SKILL.md) |
 | V-16 | SHOULD | Vor dem Anlegen über `leno` prüfen, ob es das Objekt schon gibt; dann ergänzen statt doppelt anlegen. | [leno-cli](../../leno-cli/SKILL.md), [leno-discover](../../leno-discover/SKILL.md) |
-| V-17 | SHOULD | Das Konzept beschreibt Warum und Was auf Funktionsebene, keine Technik, Komponenten oder Werkzeuge. | [leno-problem-value](../../leno-problem-value/SKILL.md), [leno-define](../../leno-define/SKILL.md) |
+| V-17 | SHOULD | Das Konzept beschreibt Warum und Was auf Funktionsebene, keine Technik, Komponenten oder Werkzeuge. Wenn das erste Erlebnis zum Nutzen gehört, festhalten, was jemand verstehen, selbst tun und weitererzählen kann. | [leno-problem-value](../../leno-problem-value/SKILL.md), [leno-define](../../leno-define/SKILL.md) |
 | V-18 | SHOULD | Größere Vorhaben durchlaufen die Phasen Discover bis Test; jede Phase endet mit der Übergabe weiter / zurück / stop. | [leno-discover](../../leno-discover/SKILL.md), [leno-define](../../leno-define/SKILL.md), [leno-ideate](../../leno-ideate/SKILL.md), [leno-prototype](../../leno-prototype/SKILL.md), [leno-test](../../leno-test/SKILL.md) |
 | V-19 | SHOULD | Discover beginnt mit dem Wozu; Lösungseinfälle gehen als Rohidee in den Eingang. | [leno-discover](../../leno-discover/SKILL.md) |
 | V-20 | SHOULD | Ideate entwirft mehrere Optionen, bewertet sie gegen die Kriterien und gutes Design und schlägt die Entscheidung als ADR vor. | [leno-ideate](../../leno-ideate/SKILL.md) |
@@ -193,6 +193,7 @@ Gilt, wenn eine Landing-, Start- oder Produktseite entsteht oder überarbeitet w
 | L-02 | MUST | Aus Referenzen nur Ideen übernehmen, nie Code, Bilder oder Texte. | [unslop-design](../../unslop-design/SKILL.md) |
 | L-03 | MUST | Kernsatz und Abschnittsliste gibt der Mensch frei, bevor gebaut wird; veröffentlicht wird nur mit seiner Freigabe. | [unslop-design](../../unslop-design/SKILL.md) |
 | L-04 | MUST | Bei `prefers-reduced-motion: reduce` Standbilder statt Bewegung. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-14 | MUST | Eine Probe kennzeichnen, ohne reale Außenwirkung und per Tastatur nutzbar gestalten, Zustandswechsel auch als zugänglichen Text vermitteln. | [unslop-design](../../unslop-design/SKILL.md) |
 | L-05 | SHOULD | Die Idee steht in einem Satz; jeder Abschnitt hat genau eine Aufgabe, sonst teilen oder streichen. | [unslop-design](../../unslop-design/SKILL.md) |
 | L-06 | SHOULD | Vorhandene Marke übernehmen; fehlt sie, wählt der Mensch aus zwei Richtungen, ebenso das bewegte Objekt aus drei Vorschlägen. | [unslop-design](../../unslop-design/SKILL.md) |
 | L-07 | SHOULD | Fremdentest mit je Runde frischem Chat, bis die Antwort zum Kernsatz passt; die Punktzahl ist kein Maß. | [unslop-design](../../unslop-design/SKILL.md) |
@@ -201,7 +202,9 @@ Gilt, wenn eine Landing-, Start- oder Produktseite entsteht oder überarbeitet w
 | L-10 | SHOULD | Prüfen über viele Fenstergrößen, in der ersten Sekunde vor dem Laden und mit echtem Scrollen (langsam, schnell, vor und zurück). | [unslop-design](../../unslop-design/SKILL.md) |
 | L-11 | SHOULD | Jede neue Prüfung findet einmal einen absichtlich eingebauten Fehler (Gegenprobe). | [unslop-design](../../unslop-design/SKILL.md) |
 | L-12 | SHOULD | Der Bericht nennt, was nicht geprüft wurde und was am echten Gerät zu bestätigen ist. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-15 | SHOULD | Abschnitt oder eigene Seite wie `/hi` nach dem Besuchsweg wählen und das Versprechen durch eine Handlung und ihre sichtbare Folge bis zum nächsten Schritt führen. | [unslop-design](../../unslop-design/SKILL.md) |
 | L-13 | COULD | `llms.txt` als Zusatz für andere Dienste; die Google-Suche nutzt sie nicht. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-16 | COULD | Eine kleine hilfreiche Überraschung erproben, die den Unterschied deutlich macht. | [unslop-design](../../unslop-design/SKILL.md) |
 
 ## B – Branding: Marke und Erscheinungsbild
 
@@ -237,3 +240,28 @@ Gilt, wenn eine eigene Web-App oder ein MCP-Server eine einmalige Einrichtung du
 | W-07 | SHOULD | Je Schritt sagen: wozu, wer, wo man den Wert findet, was nicht hineingehört. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
 | W-08 | SHOULD | Jeden Wert sofort prüfen; ein Fehler nennt den nächsten Schritt. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
 | W-09 | SHOULD | Nur als Umgebungsvariable verlangen, was die App nicht selbst erzeugen oder verschlüsselt speichern kann, sowie Werte, ohne die sie nicht startet oder niemanden anmelden kann. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+
+## G – Marketing für Inhalte, Social Media, Community, Suche und KI-Antworten
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| G-01 | MUST | Produkt- und Vergleichsaussagen belegen, fiktive Übungen kennzeichnen und fremde Erfahrungen, Zitate, Screenshots oder persönliche Inhalte nur mit Erlaubnis übernehmen. | [content-marketing](../../content-marketing/SKILL.md), [community-building](../../community-building/SKILL.md) |
+| G-02 | MUST | Nur freigegebene Aussagen und Medien einsetzen, Kontakt, Versand und Veröffentlichung durch den Menschen für die jeweilige Fassung und das Publikum freigeben lassen. | [content-marketing](../../content-marketing/SKILL.md), [social-media](../../social-media/SKILL.md), [community-building](../../community-building/SKILL.md) |
+| G-03 | MUST | Bei QR-Flyern und QR-Clips ruhigen kontrastreichen Code mit mindestens vier freien Modulen ringsum, Kurzadresse und funktionierenden Weg am selben Handy vorsehen, Ziel und empfangene Fassung vor Freigabe prüfen. Keine privaten Listenlinks, Zugangsdaten oder persönlichen Gutscheinwerte im öffentlichen QR-Code. | [social-media](../../social-media/SKILL.md) |
+| G-04 | MUST | Bei Gutscheinen Bedingungen bestätigen lassen und Einlösung prüfen. | [social-media](../../social-media/SKILL.md) |
+| G-05 | MUST | Gruppenregeln respektieren, eigene Rolle offenlegen, keine ungefragte Akquise, Seriennachrichten oder verdeckte Werbung, bei Übergriffen Betroffene schützen und die Moderation einschalten. | [community-building](../../community-building/SKILL.md) |
+| G-06 | MUST | Private Ziele geschützt lassen und weder Indexierung noch Platzierung versprechen. | [seo](../../seo/SKILL.md) |
+| G-07 | MUST | Öffentliche Belege und Grenzen je Aussage zuordnen. Zahlen brauchen Bezugsgruppe, Messweg und Zeitraum. Keine erfundenen Quellen, Zitate, Daten, versteckten Anweisungen oder Zitiergarantien. | [geo](../../geo/SKILL.md) |
+| G-08 | MUST | Nur freigegebene öffentliche Eingaben auf erlaubten Wegen verwenden, echte Läufe von Beispielen trennen und fehlenden Zugang als offene Messung ausweisen. | [ai-visibility](../../ai-visibility/SKILL.md) |
+| G-09 | MUST | Nennung, Empfehlung und eigene Quelle getrennt mit Nennern, Ausfällen und Belegprüfung ausweisen, daraus keinen Marktanteil ableiten. | [ai-visibility](../../ai-visibility/SKILL.md) |
+| G-10 | SHOULD | Eine Alltagsszene mit Handlung und beobachtbarem Unterschied ohne Hilfestellung weitererzählen lassen, je Beitrag Frage, Beleg, nächste Handlung und Messung festlegen. | [content-marketing](../../content-marketing/SKILL.md) |
+| G-11 | SHOULD | Eine hochkant und ohne Ton verständliche Szene mit einer Handlung und einem messbaren Ergebnis zeigen. | [social-media](../../social-media/SKILL.md) |
+| G-12 | SHOULD | Eine konkrete Frage beantworten, Zuständigkeit und Rückmeldung klären und das Gelernte mit einer Gegenprobe prüfen. | [community-building](../../community-building/SKILL.md) |
+| G-13 | SHOULD | Der Suchabsicht eine Zielseite zuordnen, Abruf, Indexierbarkeit und kanonische URL prüfen, Impressionen, Klicks und Zielhandlung getrennt auswerten. | [seo](../../seo/SKILL.md) |
+| G-14 | SHOULD | Den Antwortabsatz isoliert mit einer Gegenfrage prüfen und Crawler nach ihrem Zweck unterscheiden. | [geo](../../geo/SKILL.md) |
+| G-15 | SHOULD | Offene Fragen von solchen mit Markennamen trennen und je Dienst, Oberfläche und Suchmodus wiederholen. | [ai-visibility](../../ai-visibility/SKILL.md) |
+| G-16 | COULD | Einen belegten Fall in mehrere Formate übertragen, etwa als animierte Briefmarke oder Variante mit Gutschein. | [content-marketing](../../content-marketing/SKILL.md), [social-media](../../social-media/SKILL.md) |
+| G-17 | COULD | Eine befristete Fragerunde mit sichtbarem Abschluss anbieten. | [community-building](../../community-building/SKILL.md) |
+| G-18 | COULD | Eine unveränderte Vergleichsseite mitbeobachten. | [seo](../../seo/SKILL.md) |
+| G-19 | COULD | Ein Register der geprüften Quellen führen. | [geo](../../geo/SKILL.md) |
+| G-20 | COULD | Messungen mit einem Plattformbericht abgleichen. | [ai-visibility](../../ai-visibility/SKILL.md) |
