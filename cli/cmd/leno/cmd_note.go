@@ -14,12 +14,12 @@ import (
 
 func init() {
 	register(command{name: "note", order: 44, run: runNote, help: []string{
-		"leno note add --kind idee|feedback|fehler --about <ziel> [--from agent] \"Text\"\tIdee oder Feedback im Eingang festhalten, Pfad und nächsten Schritt ausgeben",
+		"leno note add --kind idea|feedback|bug --about <ziel> [--from agent] \"Text\"\tIdee oder Feedback im Eingang festhalten, Pfad und nächsten Schritt ausgeben",
 		"leno note next [--json]\tnächster Schritt für Einträge im Eingang, die noch nicht committet sind",
 	}})
 }
 
-const noteUsage = `note add --kind idee|feedback|fehler --about <ziel> [--from agent] "Text"`
+const noteUsage = `note add --kind idea|feedback|bug --about <ziel> [--from agent] "Text"`
 
 func runNote(dir string, args []string, stdout, stderr io.Writer) int {
 	if len(args) > 0 && args[0] == "next" {

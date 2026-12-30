@@ -572,8 +572,8 @@ export const GOLDEN = {
       "path": "docs/inbox/N-0001-export-schneller.md",
       "line": 10,
       "status": "neu",
-      "kind": "idee",
-      "from": "mensch",
+      "kind": "idea",
+      "from": "human",
       "about": "docs/features/export.md",
       "date": "2026-12-01",
       "text": "Export schneller machen.",
@@ -586,7 +586,7 @@ export const GOLDEN = {
       "path": "docs/inbox/N-0002-ohne-ergebnis.md",
       "line": 10,
       "status": "erledigt",
-      "kind": "fehler",
+      "kind": "bug",
       "from": "agent",
       "about": "leno validate",
       "date": "2026-12-02",
@@ -601,7 +601,7 @@ export const GOLDEN = {
       "line": 10,
       "status": "verworfen",
       "kind": "feedback",
-      "from": "mensch",
+      "from": "human",
       "about": "I-0099",
       "date": "2026-12-03",
       "text": "Export dauert lange.",
@@ -628,8 +628,8 @@ export const GOLDEN = {
       "path": "docs/inbox/N-0006-Gross_Klein.md",
       "line": 10,
       "status": "übernommen",
-      "kind": "idee",
-      "from": "mensch",
+      "kind": "idea",
+      "from": "human",
       "about": "mod",
       "date": "2026-12-04",
       "text": "Den Mod schöner machen.",
@@ -905,13 +905,13 @@ export const GOLDEN = {
       "path": "docs/inbox/N-0004-falsch.md",
       "line": 3,
       "kind": "error",
-      "message": "Art „wunsch“ ist unbekannt; erlaubt: idee, feedback, fehler."
+      "message": "Art „wunsch“ ist unbekannt; erlaubt: idea, feedback, bug."
     },
     {
       "path": "docs/inbox/N-0004-falsch.md",
       "line": 4,
       "kind": "error",
-      "message": "Herkunft „roboter“ ist unbekannt; erlaubt: mensch, agent."
+      "message": "Herkunft „roboter“ ist unbekannt; erlaubt: human, agent."
     },
     {
       "path": "docs/inbox/N-0004-falsch.md",

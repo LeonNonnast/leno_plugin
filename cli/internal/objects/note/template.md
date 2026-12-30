@@ -1,7 +1,7 @@
 ---
 id: {{id}}
-kind: {{kind}}  # idee | feedback | fehler
-from: {{from}}  # mensch | agent
+kind: {{kind}}  # idea | feedback | bug
+from: {{from}}  # human | agent
 about: {{about}}
 status: neu  # neu | übernommen | erledigt | verworfen
 date: {{date}}
