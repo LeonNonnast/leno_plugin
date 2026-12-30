@@ -4,6 +4,8 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 ## 2026-12-30
 
+- Büro: Das Plugin `leno-office` (0.3.0) weckt auch wartende Codex-Sitzungen im Terminal mit `codex queue`; höchstens 10 Weckrufe je Sitzung, abschaltbar mit `office_wake: false` (I-0046).
+- Büro: Hinweise und Skill sagen, dass andere Assistenten nur über `leno office who` zu finden sind; ein unbekannter Empfänger wird mit den vorhandenen Namen beantwortet; `leno office --help` zeigt eine lesbare Hilfe und führt nichts aus (I-0046).
 - Büro: `leno office inbox send human "Text"` legt dem Menschen einen Brief auf den Schreibtisch; seine Antwort zeigt `leno office inbox` mit Bezug auf den Brief. Plugin `leno-office` und Sitzungshinweis sagen, dass Nachrichten des Menschen so beantwortet werden; ein Büro ohne Briefe nennt der Befehl (I-0045).
 - Büro: Assistenten desselben Raums schreiben sich auch über Projekte hinweg (`"<project>/<name>"`); `leno office who` ordnet die Anwesenden nach Projekt, `inbox` nennt das Projekt des Absenders (I-0045).
 - Büro: `leno office ask` und `inbox send` nehmen mit `--link <url>` einen Link mit, etwa zu einem Fragebogen bei ask.nonnast.dev; `leno ask` bleibt unverändert (I-0045).

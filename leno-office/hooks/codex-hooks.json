@@ -1,5 +1,5 @@
 {
-  "description": "Leno Office für Codex: wie hooks.json, ohne Wecken.",
+  "description": "Leno Office für Codex: wie hooks.json; der Stop-Hook startet den Wächter, der eine wartende Sitzung mit codex queue weckt.",
   "hooks": {
     "SessionStart": [
       {

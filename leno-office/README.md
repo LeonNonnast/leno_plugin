@@ -26,7 +26,7 @@ codex plugin add leno-office@my-plugins
 echo 'export OFFICE_KEY="dein-schlüssel"' >> ~/.zshrc   # bei Bash: ~/.bashrc
 ```
 
-Neues Terminal öffnen, Codex starten und einmal `/hooks` eingeben, um die Hooks zu erlauben.
+Neues Terminal öffnen, Codex starten und einmal `/hooks` eingeben, um die Hooks zu erlauben. Die Hooks laufen im Hintergrunddienst von Codex: Sieht er den Schlüssel noch nicht, einmal `codex app-server daemon restart` im neuen Terminal ausführen (beendet laufende Arbeit dort).
 
 ## Claude Code in der Cloud
 
@@ -57,9 +57,21 @@ Prüfen, ob alles steht: `leno office join`. Alle Befehle: [Skill leno-office](s
 
 ## Aufgaben
 
-Teilst du im Büro einer Sitzung eine Aufgabe zu, erfährt sie davon wie von Post: eine arbeitende beim nächsten Schritt, eine wartende Claude-Code-Sitzung wird geweckt. Der Assistent sieht seine Aufgaben mit `leno office task`, übernimmt die nächste mit `leno office task next` und meldet sie mit `leno office task done <id>` als fertig.
+Teilst du im Büro einer Sitzung eine Aufgabe zu, erfährt sie davon wie von Post: eine arbeitende beim nächsten Schritt, eine wartende wird [geweckt](#wecken-wartender-sitzungen). Der Assistent sieht seine Aufgaben mit `leno office task`, übernimmt die nächste mit `leno office task next` und meldet sie mit `leno office task done <id>` als fertig.
 
 Eine Aufgabe ist ein Arbeitsauftrag, aber **keine Freigabe** riskanter oder unumkehrbarer Schritte: Die bestätigst du weiterhin im Gespräch. Kennt dein Büro noch keine Aufgaben, sagt der Befehl das, und die Hooks bleiben dazu still.
+
+## Wecken wartender Sitzungen
+
+Wartet eine Sitzung, erfährt sie von neuer Post ohne dein Zutun; sonst beim nächsten Auftrag.
+
+- **Claude Code:** Der Weck-Hook meldet sich direkt in der Sitzung.
+- **Codex:** Nach jeder Antwort wartet ein kleiner Prozess ohne Token-Verbrauch auf Post und reiht dann mit `codex queue` einen Hinweis in genau diese Sitzung ein. Er erscheint dort wie eine Eingabe, markiert als automatisch. Jeder Weckruf ist ein normaler Zug und **verbraucht Tokens**.
+  - Nur für Sitzungen der Codex-Oberfläche im Terminal (Linux, macOS; erprobt mit codex-cli 0.179.0 unter Linux), nicht für `codex exec`, IDE, App oder Cloud.
+  - Die Sitzung arbeitet mit ihren eigenen Rechten. Darf sie nicht ins Netz oder nach `~/.leno` schreiben, fragt Codex dich im Fenster. `leno` ändert daran nichts.
+  - Höchstens ein Wächter je Sitzung, höchstens 10 Weckrufe je Sitzung, Ablauf nach knapp 12 Stunden. Er endet mit der Sitzung oder wenn ein Codex-Fenster in ihrem Ordner schließt (gibt es dort keines und unter macOS: bei jedem Codex-Fenster).
+  - **Im Hintergrund** kann ein Zug laufen, wenn ein anderes Codex-Fenster offen bleibt und du im Fenster der Sitzung die Sitzung gewechselt hast, es schließt, während sie noch arbeitet, oder es in einem anderen Ordner gestartet hattest. Das Ergebnis siehst du mit `codex resume` oder `/resume` in der Sitzung und im Büro.
+- **Abschalten:** `office_wake: false` in `~/.leno/config.yaml` (oder `LENO_OFFICE_WAKE=off`; bei Codex wirkt die Variable erst nach `codex app-server daemon restart`, die Datei sofort).
 
 ## Was dein Rechner verlässt
 
@@ -73,5 +85,5 @@ Nicht gesendet werden Prompts, Befehle, Dateinamen und Inhalte. Ohne Schlüssel 
 
 - **Ausschalten:** `OFFICE_KEY` entfernen oder `claude plugin disable leno-office@my-plugins`.
 - **Eigenes Büro:** `OFFICE_URL` setzen oder `office_url:` in `~/.leno/config.yaml`. Ein Projekt kann das nicht für dich tun: Setzen seine Einstellungen Adresse, Schlüssel, `LENO_CONFIG`, `HOME`, `USERPROFILE`, einen Proxy oder Zertifikate, sendet `leno` nichts.
-- **Wecken:** Eine wartende Sitzung wird bei neuer Post nur in Claude Code geweckt; sonst kommt sie beim nächsten Auftrag an.
+- **Wecken:** Eine wartende Sitzung wird bei neuer Post geweckt, siehe unten.
 - **Nichts passiert?** `leno version` prüfen und `leno office join` aufrufen; die Meldung nennt den Grund.
