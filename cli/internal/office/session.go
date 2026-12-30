@@ -208,11 +208,25 @@ func (o *Office) Refresh(st *State) error {
 
 // Report meldet die Art der Tätigkeit.
 func (o *Office) Report(st *State, kind string) error {
+	return o.report(st, kind, false)
+}
+
+// ReportPermission meldet, dass die Sitzung im Terminal auf eine Freigabe
+// wartet. Das Büro zeigt nur den Hinweis; freigeben lässt sich dort nichts.
+func (o *Office) ReportPermission(st *State) error {
+	return o.report(st, KindWaiting, true)
+}
+
+func (o *Office) report(st *State, kind string, permission bool) error {
+	body := map[string]string{"kind": kind}
+	if permission {
+		body["waitingFor"] = "permission"
+	}
 	var res Counts
-	if err := o.Call(st, "POST", "/me/events", map[string]string{"kind": kind}, &res); err != nil {
+	if err := o.Call(st, "POST", "/me/events", body, &res); err != nil {
 		return err
 	}
-	change := func(s *State) { s.Kind, s.KindAt = kind, time.Now() }
+	change := func(s *State) { s.Kind, s.KindAt, s.Permission = kind, time.Now(), permission }
 	change(st)
 	o.Store.Update(st.ExternalID, change)
 	return nil
