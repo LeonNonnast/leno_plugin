@@ -1,0 +1,13 @@
+{
+  "name": "leno-office",
+  "version": "0.1.0",
+  "description": "Leno Office: der Assistent meldet sich im eigenen Büro an, stellt dort Rückfragen und bekommt Post. Ohne eingerichtetes Büro stumm; braucht die CLI leno.",
+  "author": {
+    "name": "Leon Nonnast"
+  },
+  "license": "MIT",
+  "keywords": [
+    "leno",
+    "office"
+  ]
+}

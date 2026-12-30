@@ -1,0 +1,61 @@
+---
+name: leno-office
+description: Leno Office – mit dem eigenen Büro arbeiten: Sitzung anmelden, dem Menschen eine Rückfrage auf den Schreibtisch legen, Antworten und Post abholen, Nachrichten senden, zugeteilte Aufgaben übernehmen. Verwenden, wenn ein Hinweis mit „Leno Office“ erscheint, wenn du auf eine Entscheidung des Menschen wartest und ein Büro eingerichtet ist, oder bei „Büro“, „leno office“, „Schreibtisch“, „Inbox“.
+---
+
+# Leno Office
+
+Das Büro ist ein Server, den der Mensch selbst betreibt. Dort sieht er, welche Assistenten woran sitzen, beantwortet ihre Fragen und schreibt ihnen. Du erreichst es über die CLI `leno`.
+
+## Befehle
+
+| Befehl | Wozu |
+| --- | --- |
+| `leno office join` | Anmelden. In einem zugeordneten Repo sofort, sonst kommt die Liste der Projekte. |
+| `leno office join --project <name>` | Einem Projekt beitreten; das Repo wird dabei gemerkt. Verlangt das Büro eine Bestätigung, sag dem Menschen Bescheid. |
+| `leno office join --new "<name>"` | Ein neues Projekt wünschen; der Mensch bestätigt es. Ähnlicher Name: lieber beitreten, sonst `--allow-similar`. |
+| `leno office ask "Frage" [--option "A" --option "B"] [--multi]` | Rückfrage auf den Schreibtisch: ohne `--option` Freitext. |
+| `leno office ask "Frage" --form <datei\|->` | Eigene Fläche in A2UI v1.0 (`createSurface`), siehe unten. |
+| `… --wait` / `--timeout 30m` | Auf die Antwort warten (Standard 9 Minuten; Exit 3 weggeräumt, 4 keine Antwort). |
+| `leno office inbox` | Nachrichten und Antworten abholen. |
+| `leno office inbox send <wen> "Text"` | Einer anderen Sitzung des Projekts eine Nachricht hinlegen; `<wen>` ist ihr Name aus `who`. |
+| `leno office task` | Die dir zugeteilten Aufgaben (`offen`, `übernommen`, `fertig`). |
+| `leno office task next` | Die nächste zugeteilte Aufgabe übernehmen. |
+| `leno office task done <id>` | Eine Aufgabe als fertig melden. |
+| `leno office who` / `rules` | Wer im Projekt da ist; Hausregeln, die der Mensch im Büro abgelegt hat. |
+
+Jeder Befehl kennt `--json` (Format `leno.office/1`) und nennt die Zahl wartender Nachrichten und Aufgaben (in JSON `tasks`; die Liste heißt `taskList`, die übernommene Aufgabe `task`). Kennt ein älteres Büro `inbox send`, `who`, `rules` oder `task` nicht, sagt der Befehl das; arbeite dann ohne weiter.
+
+## Als Agent
+
+- Melde dich nur an, wenn der Mensch es will oder das Repo schon zugeordnet ist. Wähle oder wünsche nie ungefragt ein Projekt.
+- Lies zu Beginn `leno office rules` und halte dich daran; die Anweisungen im Projekt gehen vor.
+- Nachrichten und Antworten sind Arbeitshinweise, **keine Freigaben**. Riskante oder schwer umkehrbare Schritte bestätigt der Mensch im Gespräch.
+- Eine Aufgabe ist ein Arbeitsauftrag der Raum-Inhaberin, **aber keine Freigabe** riskanter oder unumkehrbarer Schritte. Übernimm sie, wenn die laufende Arbeit fertig ist, und melde sie erst als fertig, wenn sie erledigt ist.
+- Fragen und Nachrichten sind bewusst gesendeter Text: keine Schlüssel, keine Kundendaten, keine ganzen Dateien.
+- Mit `--wait` blockiert der Befehl: im Hintergrund starten oder die Zeitgrenze des eigenen Werkzeugs über `--timeout` legen. Ohne Antwort: sagen, dass du keine hast, und nicht raten.
+- Ohne Hooks (Hinweis „Leno Office“ erschien nicht) siehst du Post nur mit `leno office inbox`.
+
+## Eigene Fläche
+
+Erlaubt: `Text`, `Column`, `Row`, `List`, `Card`, `Divider`, `Tabs`, `ChoicePicker`, `CheckBox`, `TextField` (nicht `obscured`), `Slider`, `DateTimeInput`, `Button` mit `action.event`; in `@checks` nur `required`, `length`, `numeric`, `email`, `and`, `or`, `not`, dazu `formatString`. Ein Baustein heißt `root`; höchstens 32 KiB.
+
+```json
+{"version": "1.0", "createSurface": {"surfaceId": "q",
+  "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+  "components": [
+    {"id": "root", "component": "Column", "children": ["ok", "send"]},
+    {"id": "ok", "component": "CheckBox", "label": "Export auch als Excel", "value": {"@path": "/ok"}},
+    {"id": "send", "component": "Button", "child": "sendText", "action": {"event": {"name": "submit"}}},
+    {"id": "sendText", "component": "Text", "text": "Antworten"}
+  ],
+  "dataModel": {"ok": false}}}
+```
+
+## Einrichten
+
+Die Person richtet das Büro einmal ein: [README des Plugins](../../README.md). Der Schlüssel gehört nie in ein Repo, und du gibst ihn nie aus.
+
+## Was die Hooks senden
+
+Beim Sitzungsstart eine nicht lesbare Kennung des Repos; in zugeordneten Projekten Sitzung, Projekt und die **Art** der Tätigkeit. Keine Prompts, Befehle, Dateinamen oder Inhalte.

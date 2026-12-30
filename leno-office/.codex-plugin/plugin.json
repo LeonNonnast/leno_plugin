@@ -1,0 +1,30 @@
+{
+  "name": "leno-office",
+  "version": "0.1.0",
+  "description": "Leno Office: der Assistent meldet sich im eigenen Büro an, stellt dort Rückfragen und bekommt Post. Ohne eingerichtetes Büro stumm; braucht die CLI leno.",
+  "author": {
+    "name": "Leon Nonnast"
+  },
+  "license": "MIT",
+  "keywords": [
+    "leno",
+    "office"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/codex-hooks.json",
+  "interface": {
+    "displayName": "Leno Office",
+    "shortDescription": "Rückfragen und Post im eigenen Büro",
+    "longDescription": "Leno Office: der Assistent meldet sich im eigenen Büro an, stellt dort Rückfragen und bekommt Post. Ohne eingerichtetes Büro stumm; braucht die CLI leno.",
+    "developerName": "Leon Nonnast",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Melde diese Sitzung in meinem Büro an.",
+      "Frag mich über das Büro."
+    ]
+  }
+}

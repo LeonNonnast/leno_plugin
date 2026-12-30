@@ -11,12 +11,13 @@ Stell dir vor, du bekommst einen neuen, sehr fleißigen Helfer für dein Projekt
 - **ordentlich Buch führt:** Jede Information steht genau einmal an ihrem Platz. Du siehst jederzeit, was gerade läuft und warum.
 - **verständlich nachfragt:** Muss er dich etwas fragen, kannst du die Antwort anklicken. Viele Fragen zeigt er als Fragebogen im Browser, eine nach der anderen. Auf Wunsch erklärt er, warum er fragt und was die Begriffe bedeuten.
 
-Dafür gibt es hier drei Teile:
+Dafür gibt es hier diese Teile:
 
 | Teil | Was er tut |
 | --- | --- |
 | **Leno Guide** | Die „Hausordnung“ für den Helfer: wie er vorgeht und welche Fragen er wann stellt. Wird in Claude Code und Codex installiert. |
 | **Projektübersicht** | Eine Übersicht neben dem Chat in Claude Code: was es im Projekt gibt, was gerade läuft, was entschieden ist. |
+| **Leno Office** | Ein Büro im Browser: Du siehst deine Assistenten und beantwortest ihre Fragen. Freiwillig; ohne Schlüssel bleibt es stumm ([Anleitung](leno-office/README.md)). |
 | **`leno`** | Ein kleines Programm für das Terminal. Es prüft, ob alles am richtigen Platz steht, und liefert dem Helfer und der Übersicht verlässliche Angaben. |
 
 Warum es Leno gibt und wohin es gehen soll, steht im [Konzept](CONCEPT.md).
@@ -74,7 +75,7 @@ Du brauchst einmalig ein Terminal – das Fenster, in das man Befehle tippt. Jed
    leno install --yes
    ```
 
-   `leno` richtet den Leno Guide in Claude Code und Codex ein, die Projektübersicht nur in Claude Code. Hast du nur eins von beiden, sagt `leno` das und richtet das andere ein.
+   `leno` richtet den Leno Guide in Claude Code und Codex ein, die Projektübersicht nur in Claude Code, dazu [Leno Office](leno-office/README.md) (stumm, bis du ein Büro einrichtest). Hast du nur eins von beiden, sagt `leno` das und richtet das andere ein.
 
 6. **Claude Code bzw. Codex neu starten.** Erst ein neu gestarteter Assistent kennt die Neuerungen. In Codex einmal `/hooks` eintippen und die Hooks des Leno Guide erlauben – das sind kleine Prüfungen, die Leno von selbst anstößt.
 
@@ -129,6 +130,7 @@ Ein Repo ist ein Projektordner, den git verwaltet. Dieses hier ist so aufgeteilt
 | Ordner | Was drin ist |
 | --- | --- |
 | [`leno-guide/`](leno-guide/README.md) | Der Leno Guide: die „Hausordnung“ für den Assistenten als Skills (Anleitungen) und Abläufe (vorbereitete Aufträge) |
+| [`leno-office/`](leno-office/README.md) | Plugin für das eigene Büro: Rückfragen und Post, mit eigener Kurzanleitung |
 | [`smr/`](smr/README.md) | Die Projektübersicht für Claude Code und eine Ansicht für VS Code |
 | [`cli/`](cli/README.md) | Das Programm `leno` |
 | [`docs/`](docs/) | Die Pläne zu diesem Projekt selbst: Ideen, Features, Vorhaben und Entscheidungen |
@@ -142,7 +144,7 @@ Im Ordner `leno_plugin`:
 
 ```bash
 leno uninstall          # zeigt, was entfernt würde
-leno uninstall --yes    # entfernt Leno Guide, Projektübersicht und Marketplace aus Claude Code und Codex
+leno uninstall --yes    # entfernt Leno Guide, Leno Office, Projektübersicht und Marketplace aus Claude Code und Codex
 rm "$(command -v leno)" # entfernt das Programm leno
 ```
 
@@ -170,6 +172,7 @@ Claude Code:
 claude plugin marketplace add "$PWD"
 claude plugin install leno-guide@my-plugins
 claude plugin install project-overview@my-plugins
+claude plugin install leno-office@my-plugins
 ```
 
 Codex (ohne Projektübersicht):
@@ -177,6 +180,7 @@ Codex (ohne Projektübersicht):
 ```bash
 codex plugin marketplace add "$PWD"
 codex plugin add leno-guide@my-plugins
+codex plugin add leno-office@my-plugins
 ```
 
 ### Sonst
