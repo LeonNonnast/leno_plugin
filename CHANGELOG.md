@@ -41,6 +41,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 ## 2026-12-14
 
 - Technische Skills im Leno Guide: `agent-runtime-copilot-sdk` (Agent-Laufzeit mit dem Copilot SDK einbetten, Regeln für Läufe) und `agent-ui-protocols` (AG-UI und A2UI: wann was, Sicherheitsgrenzen, schrittweise Einführung) (I-0024).
+- Neues Plugin `stripe-hub-integration`: Skill, der eigene Apps an den Abrechnungsdienst `stripe-hub` anbindet – Plan und Coupons in Stripe, Checkout, signierter Callback, Zugangsregel, Kundenportal, Registrierung im Hub (I-0044).
 
 ## 2026-12-11
 

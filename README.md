@@ -20,6 +20,8 @@ Dafür gibt es hier diese Teile:
 | **Leno Office** | Ein Büro im Browser: Du siehst deine Assistenten und beantwortest ihre Fragen. Freiwillig; ohne Schlüssel bleibt es stumm ([Anleitung](leno-office/README.md)). |
 | **`leno`** | Ein kleines Programm für das Terminal. Es prüft, ob alles am richtigen Platz steht, und liefert dem Helfer und der Übersicht verlässliche Angaben. |
 
+Dazu kommt ein Plugin, das nicht zu Leno gehört: die [Stripe-Hub-Anbindung](stripe-hub-integration/README.md). Es hilft, eigene Apps an meinen privaten Abrechnungsdienst anzubinden, und nützt ohne Zugang zu diesem nur als Vorlage. `leno install` richtet es mit ein; es meldet sich nur, wenn ein Repo `stripe-hub` nutzt.
+
 Warum es Leno gibt und wohin es gehen soll, steht im [Konzept](CONCEPT.md).
 
 ## Einrichten
@@ -133,6 +135,7 @@ Ein Repo ist ein Projektordner, den git verwaltet. Dieses hier ist so aufgeteilt
 | [`leno-office/`](leno-office/README.md) | Plugin für das eigene Büro: Rückfragen und Post, mit eigener Kurzanleitung |
 | [`smr/`](smr/README.md) | Die Projektübersicht für Claude Code und eine Ansicht für VS Code |
 | [`cli/`](cli/README.md) | Das Programm `leno` |
+| [`stripe-hub-integration/`](stripe-hub-integration/README.md) | Plugin, um eigene Apps an den Abrechnungsdienst `stripe-hub` anzubinden |
 | [`docs/`](docs/) | Die Pläne zu diesem Projekt selbst: Ideen, Features, Vorhaben und Entscheidungen |
 | [`CONCEPT.md`](CONCEPT.md) | Worum es geht und warum |
 | [`AGENTS.md`](AGENTS.md) | Hinweise für alle, die hier mitbauen – Menschen wie Assistenten |
