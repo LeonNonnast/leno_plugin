@@ -22,12 +22,27 @@ import (
 // Type ist die Typ-ID.
 const Type = "note"
 
-// Werte im Kopf, deutsch wie in der Befehlszeile (Vorschlag, offen).
+// Werte im Kopf wie in der Befehlszeile: Art und Herkunft englisch, der
+// Status noch deutsch (Vorschlag, offen).
 var (
-	Kinds    = []string{"idee", "feedback", "fehler"}
-	Froms    = []string{"mensch", "agent"}
+	Kinds    = []string{"idea", "feedback", "bug"}
+	Froms    = []string{"human", "agent"}
 	Statuses = []string{"neu", "übernommen", "erledigt", "verworfen"}
 )
+
+// Frühere deutsche Werte: Bestandseinträge und alte Aufrufe gelten weiter.
+var (
+	oldKinds = map[string]string{"idee": "idea", "fehler": "bug"}
+	oldFroms = map[string]string{"mensch": "human"}
+)
+
+// current liefert zu einem früheren Wert den heutigen, sonst den Wert selbst.
+func current(old map[string]string, v string) string {
+	if n, ok := old[v]; ok {
+		return n
+	}
+	return v
+}
 
 // Status, die ein Ergebnis brauchen: Verweis bzw. Grund fürs Verwerfen.
 var needsResult = map[string]string{
@@ -136,7 +151,7 @@ func read(_ *objects.Context, f objects.File) (*objects.Object, []objects.Findin
 		}
 		return 1
 	}
-	fields := Fields{Kind: str(fm, "kind"), From: str(fm, "from"), About: str(fm, "about"), Date: str(fm, "date"),
+	fields := Fields{Kind: current(oldKinds, str(fm, "kind")), From: current(oldFroms, str(fm, "from")), About: str(fm, "about"), Date: str(fm, "date"),
 		Result: str(fm, "result"), aboutLine: line("about")}
 	switch hid := str(fm, "id"); {
 	case hid == "":
@@ -151,7 +166,7 @@ func read(_ *objects.Context, f objects.File) (*objects.Object, []objects.Findin
 	}
 	switch {
 	case fields.From == "":
-		add(line("from"), objects.Hint, "Herkunft fehlt (from: mensch oder agent); gilt als mensch.")
+		add(line("from"), objects.Hint, "Herkunft fehlt (from: human oder agent); gilt als human.")
 	case !contains(Froms, fields.From):
 		add(line("from"), objects.Error, fmt.Sprintf("Herkunft „%s“ ist unbekannt; erlaubt: %s.", fields.From, strings.Join(Froms, ", ")))
 	}

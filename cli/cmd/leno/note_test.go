@@ -22,7 +22,7 @@ func TestNoteAdd(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"id: N-0001\n", "kind: idee ", "from: mensch ", "about: 'docs/x.md'\n", "status: neu ", "\nExport schneller\n"} {
+	for _, want := range []string{"id: N-0001\n", "kind: idea ", "from: human ", "about: 'docs/x.md'\n", "status: neu ", "\nExport schneller\n"} {
 		if !strings.Contains(string(raw), want) {
 			t.Errorf("%q fehlt in\n%s", want, raw)
 		}
@@ -243,5 +243,33 @@ func TestNoteNextStepPassesCommitCheck(t *testing.T) {
 	}
 	if code, out, _ = r.leno("note", "next", "--json"); code != 0 || !strings.Contains(out, `"next": null`) {
 		t.Errorf("danach noch offen: %s", out)
+	}
+}
+
+// Alte deutsche Werte gelten weiter; geschrieben werden die englischen.
+func TestNoteAddOldValues(t *testing.T) {
+	dir := t.TempDir()
+	code, _, errOut := call("--root", dir, "note", "add", "--kind", "fehler", "--from", "mensch", "--about", "README.md", "Alt")
+	if code != 0 || errOut != "" {
+		t.Fatalf("code=%d err=%q", code, errOut)
+	}
+	p := filepath.Join(dir, "docs", "inbox", "N-0001-alt.md")
+	raw, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"kind: bug ", "from: human "} {
+		if !strings.Contains(string(raw), want) {
+			t.Errorf("%q fehlt in\n%s", want, raw)
+		}
+	}
+	// Ein Bestandseintrag mit alten Werten bleibt ohne Fehler lesbar.
+	old := strings.NewReplacer("kind: bug ", "kind: idee ", "from: human ", "from: mensch ").Replace(string(raw))
+	if err := os.WriteFile(p, []byte(old), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, _ := call("--root", dir, "objects", "--type", "note", "--json")
+	if code != 0 || !strings.Contains(out, `"kind": "idea"`) || !strings.Contains(out, `"from": "human"`) || strings.Contains(out, "unbekannt") {
+		t.Errorf("code=%d out=%s", code, out)
 	}
 }

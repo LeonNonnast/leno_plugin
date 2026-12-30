@@ -99,11 +99,11 @@ func TestAddInRepo(t *testing.T) {
 		t.Fatalf("Einträge fehlen: %v", got)
 	}
 	f1, f2 := n1.Fields.(note.Fields), n2.Fields.(note.Fields)
-	if n1.Status != "neu" || f1.Kind != "idee" || f1.From != "mensch" || f1.About != "docs/features/x.md" || f1.Date != "2026-12-10" ||
+	if n1.Status != "neu" || f1.Kind != "idea" || f1.From != "human" || f1.About != "docs/features/x.md" || f1.Date != "2026-12-10" ||
 		f1.Text != "Über Größen: Export\nzweite Zeile" || n1.Title != "Über Größen: Export" || n1.Line != 10 {
 		t.Errorf("N-0001: %+v %+v", n1, f1)
 	}
-	if f2.From != "agent" || f2.Kind != "fehler" {
+	if f2.From != "agent" || f2.Kind != "bug" {
 		t.Errorf("N-0002: %+v", f2)
 	}
 	// Ein neuer Eintrag ist gültig bis auf Bezüge, die es nicht gibt (Hinweis).

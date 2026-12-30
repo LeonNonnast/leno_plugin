@@ -14,12 +14,13 @@ const STATUS: { key: string; title: string }[] = [
   { key: 'erledigt', title: 'Erledigt' },
   { key: 'verworfen', title: 'Verworfen' },
 ]
-const KIND: Record<string, string> = { idee: 'Idee', feedback: 'Feedback', fehler: 'Fehler' }
-const FROM: Record<string, string> = { mensch: 'Mensch', agent: 'Agent' }
+// Die deutschen Werte liefert ein älteres leno.
+const KIND: Record<string, string> = { idea: 'Idee', feedback: 'Feedback', bug: 'Fehler', idee: 'Idee', fehler: 'Fehler' }
+const FROM: Record<string, string> = { human: 'Mensch', mensch: 'Mensch', agent: 'Agent' }
 
 /** Leerer Eingang: wie man den ersten Eintrag anlegt. */
 export const INBOX_EMPTY =
-  'Noch keine Einträge. Festhalten mit „leno note add --kind idee --about <ziel> \"Text\"“ (Art: idee, feedback oder fehler; Bezug z. B. ein Pfad, F-0003 oder mod).'
+  'Noch keine Einträge. Festhalten mit „leno note add --kind idea --about <ziel> \"Text\"“ (Art: idea, feedback oder bug; Bezug z. B. ein Pfad, F-0003 oder mod).'
 
 /** Ein leno, das den Eingang noch nicht ausliest. */
 export const INBOX_OLD =

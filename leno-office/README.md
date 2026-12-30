@@ -72,6 +72,7 @@ Wartet eine Sitzung, erfährt sie von neuer Post ohne dein Zutun; sonst beim nä
   - Höchstens ein Wächter je Sitzung, höchstens 10 Weckrufe je Sitzung, Ablauf nach knapp 12 Stunden. Er endet mit der Sitzung oder wenn ein Codex-Fenster in ihrem Ordner schließt (gibt es dort keines und unter macOS: bei jedem Codex-Fenster).
   - **Im Hintergrund** kann ein Zug laufen, wenn ein anderes Codex-Fenster offen bleibt und du im Fenster der Sitzung die Sitzung gewechselt hast, es schließt, während sie noch arbeitet, oder es in einem anderen Ordner gestartet hattest. Das Ergebnis siehst du mit `codex resume` oder `/resume` in der Sitzung und im Büro.
 - **Abschalten:** `office_wake: false` in `~/.leno/config.yaml` (oder `LENO_OFFICE_WAKE=off`; bei Codex wirkt die Variable erst nach `codex app-server daemon restart`, die Datei sofort).
+- **Abmelden (Codex):** Schließt du das Codex-Fenster (`/quit`, zweimal Strg+C oder Terminal zu), bleibt die Sitzung noch etwa eine Minute im Büro: Der Hintergrunddienst von Codex hält sie so lange und meldet sie dann ab. Mit `codex exec` und `codex --no-daemon` geschieht das sofort. Wird der Rechner oder der Hintergrunddienst vorher hart beendet, kann die Abmeldung ausbleiben. Erprobt mit codex-cli 0.179.0 unter Linux.
 
 ## Was dein Rechner verlässt
 

@@ -9,11 +9,11 @@ Als jemand, der beim Arbeiten eine Idee hat oder merkt, dass etwas hakt, halte i
 ## Umfang und Grenzen
 
 ### Erfassen
-`leno note add --kind idee|feedback|fehler --about <ziel> [--from agent] "Text"` legt einen Eintrag `docs/inbox/N-xxxx-<slug>.md` an (anderer Ort: `inbox_dir` in `leno.yaml`). Er enthält:
+`leno note add --kind idea|feedback|bug --about <ziel> [--from agent] "Text"` legt einen Eintrag `docs/inbox/N-xxxx-<slug>.md` an (anderer Ort: `inbox_dir` in `leno.yaml`). Er enthält:
 
 - **Kennung** `N-xxxx` nach dem Muster aus [feature-ids](F-0012-feature-ids.md),
-- **Art:** `idee`, `feedback` oder `fehler`,
-- **Herkunft:** Mensch (Standard) oder Agent (`--from agent`),
+- **Art:** `idea` (Idee), `feedback` oder `bug` (Fehler),
+- **Herkunft:** `human` (Mensch, Standard) oder `agent` (Agent, `--from agent`),
 - **Bezug:** worauf er sich bezieht, z. B. ein Pfad, eine Kennung (`F-0003`, `I-0011`), ein Skill (`leno-intent`), ein Befehl (`leno validate`) oder der Mod,
 - **Status:** `neu`, `übernommen`, `erledigt` oder `verworfen`,
 - Datum, Text und später das **Ergebnis** (Verweis auf Feature, Intent oder Commit bzw. Grund fürs Verwerfen).
@@ -46,7 +46,7 @@ Feedback zum Plugin beschreibt nur das Verhalten des Plugins, nie Inhalte des Pr
 - Der Skill leno-guide weist den Agenten an, Feedback zum Plugin ohne Dateinamen, Pfade, Kunden- oder Projektnamen und ohne Auszüge aus dem Projekt zu formulieren.
 
 ### Der Agent erfasst selbst
-Der Skill [leno-guide](../../leno-guide/skills/leno-guide/) weist den Agenten an: Behindert ihn ein Skill oder `leno` (unklare oder widersprüchliche Anweisung, fehlender Befehl, falsche oder unverständliche Meldung), erfasst er das selbst als `feedback` oder `fehler` mit `--from agent` und nennt es in seiner Abschlussmeldung. Höchstens ein Eintrag je Ursache und Sitzung (Vorschlag, offen). Fehler im Projekt des Nutzers gehören nicht hierher.
+Der Skill [leno-guide](../../leno-guide/skills/leno-guide/) weist den Agenten an: Behindert ihn ein Skill oder `leno` (unklare oder widersprüchliche Anweisung, fehlender Befehl, falsche oder unverständliche Meldung), erfasst er das selbst als `feedback` oder `bug` mit `--from agent` und nennt es in seiner Abschlussmeldung. Höchstens ein Eintrag je Ursache und Sitzung (Vorschlag, offen). Fehler im Projekt des Nutzers gehören nicht hierher.
 
 ### Im Mod
 - Startseite: Kennzahl „Eingang: n neu“; ein Klick öffnet den Reiter „Eingang“.
@@ -64,7 +64,7 @@ Gepusht wird nur, wenn es einen Remote gibt und der Mensch zustimmt.
 Nicht dazu gehören: Einträge aus fremden Systemen (Issues, E-Mails), Abstimmen oder Priorisieren, Korrekturen ohne Zustimmung des Menschen.
 
 ## Akzeptanzkriterien
-- AC-01: `leno note add --kind idee|feedback|fehler --about <ziel> "Text"` legt `docs/inbox/N-xxxx-<slug>.md` mit Kennung, Art, Herkunft Mensch, Bezug, Status „neu“, Datum und Text an und nennt den Pfad.
+- AC-01: `leno note add --kind idea|feedback|bug --about <ziel> "Text"` legt `docs/inbox/N-xxxx-<slug>.md` mit Kennung, Art, Herkunft Mensch, Bezug, Status „neu“, Datum und Text an und nennt den Pfad.
 - AC-02: Mit `--from agent` steht als Herkunft der Agent.
 - AC-03: `leno validate` meldet unbekannte Art oder Status, fehlenden Bezug, einen übernommenen oder erledigten Eintrag ohne Ergebnis, einen verworfenen Eintrag ohne Grund und ein `inbox_dir` außerhalb des Repos, jeweils mit Datei und Zeile; der Slug im Dateinamen besteht nur aus `a-z`, Ziffern und Bindestrichen.
 - AC-04: Bezieht sich ein Eintrag auf einen Skill, `leno` oder den Mod, schreibt `leno` ihn in den Eingang des Marketplace-Repos (Ort aus `marketplace:` in `~/.leno/config.yaml`, Vorschlag, offen), ohne lokalen Klon nach `~/.leno/inbox/`; die Meldung nennt den Ort.
@@ -101,4 +101,5 @@ Nicht dazu gehören: Einträge aus fremden Systemen (Issues, E-Mails), Abstimmen
 - Arbeitsstand: [I-0014](../intents/I-0014-inbox.md); baut auf [workflow-builder](F-0015-workflow-builder.md) (Ablauf „Eingang abarbeiten“) und [feature-ids](F-0012-feature-ids.md) (Kennung) auf.
 - Offen: Den Ort des Marketplace-Repos aus der [Installation](F-0004-installation.md) lesen statt aus `~/.leno/config.yaml`: Eintrag [N-0001](../inbox/N-0001-den-ort-des-marketplace-repos-fuer.md) im Eingang.
 - Beantwortet: Einträge aus `~/.leno/inbox/` übernimmt der Ablauf [Eingang abarbeiten](../../leno-guide/workflows/inbox.md) (Schritt 1) mit neuer Kennung ins Marketplace-Repo (Vorschlag, offen).
-- Offen: Heißen Art und Status im Kopf deutsch (`idee`, `neu`) wie in der Befehlszeile? Vorschlag: ja, wie im Befehl.
+- Beantwortet: Art und Herkunft heißen englisch (`idea`, `feedback`, `bug`; `human`, `agent`), in der Befehlszeile und im Kopf; die früheren Werte `idee`, `fehler`, `mensch` gelten weiter.
+- Offen: Der Status heißt noch deutsch (`neu`, `übernommen`, `erledigt`, `verworfen`).

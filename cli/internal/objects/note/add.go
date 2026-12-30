@@ -108,8 +108,9 @@ func Add(root string, o AddOptions) (*Added, error) {
 	}
 	o.Kind, o.From, o.About = strings.TrimSpace(o.Kind), strings.TrimSpace(o.From), strings.TrimSpace(o.About)
 	if o.From == "" {
-		o.From = "mensch"
+		o.From = "human"
 	}
+	o.Kind, o.From = current(oldKinds, o.Kind), current(oldFroms, o.From)
 	if !contains(Kinds, o.Kind) {
 		return nil, fmt.Errorf("--kind „%s“ ist unbekannt; erlaubt: %s.", o.Kind, strings.Join(Kinds, ", "))
 	}
@@ -125,7 +126,7 @@ func Add(root string, o AddOptions) (*Added, error) {
 	}
 	text := strings.TrimSpace(textsafe.CleanLines(o.Text))
 	if text == "" {
-		return nil, errors.New("Der Text fehlt; z. B. leno note add --kind idee --about mod \"…\".")
+		return nil, errors.New("Der Text fehlt; z. B. leno note add --kind idea --about mod \"…\".")
 	}
 
 	t, err := target(root, o.About, getenv)
