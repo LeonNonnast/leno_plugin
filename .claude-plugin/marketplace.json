@@ -4,7 +4,7 @@
     "name": "Leon Nonnast"
   },
   "metadata": {
-    "description": "Plugins von Leon Nonnast: Leno Guide (Haltung und Vorgehen für Agenten), Projektübersicht (smr), die zeigt, was in einem Repo ansteht, und Leno Office (Rückfragen und Post im eigenen Büro)."
+    "description": "Plugins von Leon Nonnast: Leno Guide (Haltung und Vorgehen für Agenten), Projektübersicht (smr), die zeigt, was in einem Repo ansteht, Leno Office (Rückfragen und Post im eigenen Büro) und die Anbindung eigener Apps an stripe-hub."
   },
   "plugins": [
     {
@@ -21,6 +21,11 @@
       "name": "leno-office",
       "source": "./leno-office",
       "description": "Anmeldung im eigenen Büro: Rückfragen, Post und die Art der Tätigkeit. Ohne eingerichtetes Büro stumm."
+    },
+    {
+      "name": "stripe-hub-integration",
+      "source": "./stripe-hub-integration",
+      "description": "Eigene Apps an den Abrechnungsdienst stripe-hub anbinden: Plan und Coupons in Stripe, Checkout, Callback und Freischaltung, Registrierung im Hub."
     }
   ]
 }
