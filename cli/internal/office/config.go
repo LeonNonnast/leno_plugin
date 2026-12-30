@@ -37,7 +37,7 @@ var (
 	// ErrNotConfigured: Ohne Schlüssel und ohne eigene Adresse ist alles stumm.
 	ErrNotConfigured = errors.New("kein Büro eingerichtet: OFFICE_KEY mit dem Schlüssel deines Raums setzen (ein eigenes Büro zusätzlich mit OFFICE_URL)")
 	// ErrProjectOverride: Ein Projekt versucht, das Büro zu bestimmen.
-	ErrProjectOverride = errors.New("die Einstellungen dieses Projekts setzen OFFICE_URL, OFFICE_KEY, LENO_CONFIG, HOME, einen Proxy oder Zertifikate; leno office sendet dann nichts")
+	ErrProjectOverride = errors.New("die Einstellungen dieses Projekts setzen OFFICE_URL, OFFICE_KEY, LENO_CONFIG, HOME, USERPROFILE, einen Proxy oder Zertifikate; leno office sendet dann nichts")
 	// ErrBadURL: nur HTTPS, Ausnahme ist der eigene Rechner.
 	ErrBadURL = errors.New("die Büro-Adresse muss mit https:// beginnen (http:// nur für localhost)")
 )
@@ -45,11 +45,11 @@ var (
 // protected sind die Variablen, die ein Projekt nicht setzen darf: Sie lenken
 // das Büro um, verlegen die Einstellungen der Person (HOME) oder öffnen den
 // Verbindungsweg für Dritte (Proxy, Zertifikate).
-var protected = []string{"OFFICE_URL", "OFFICE_KEY", "LENO_CONFIG", "HOME",
+var protected = []string{"OFFICE_URL", "OFFICE_KEY", "LENO_CONFIG", "HOME", "USERPROFILE",
 	"HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "SSL_CERT_FILE", "SSL_CERT_DIR"}
 
 // tomlKey findet eine dieser Variablen als Schlüssel in TOML.
-var tomlKey = regexp.MustCompile(`(?:^|[\s{,.])["']?(` + strings.Join(protected, "|") + `)["']?\s*=`)
+var tomlKey = regexp.MustCompile(`(?i)(?:^|[\s{,.])["']?(` + strings.Join(protected, "|") + `)["']?\s*=`)
 
 // LoadConfig liest den Zugang. dirs sind Ordner des Projekts (Arbeitsordner,
 // Projektordner des Clients); von dort wird nie etwas übernommen, sie werden
@@ -87,7 +87,13 @@ func LoadConfig(getenv func(string) string, dirs ...string) (Config, error) {
 	if address == "" {
 		return Config{}, ErrNotConfigured
 	}
-	if overridden(home, dirs) {
+	// Windows ohne HOME (PowerShell, Desktop-App): Dort liegen die
+	// Einstellungen der Person unter USERPROFILE.
+	person := home
+	if person == "" {
+		person = getenv("USERPROFILE")
+	}
+	if overridden(person, dirs) {
 		return Config{}, ErrProjectOverride
 	}
 	base, err := baseURL(address)
@@ -175,7 +181,7 @@ func overridden(home string, dirs []string) bool {
 			// setzt dort niemand selbst: So fällt auf, wenn ein Projekt sich
 			// als Heimatverzeichnis ausgibt.
 			if home != "" && sameDir(d, home) {
-				names = []string{"HOME"}
+				names = []string{"HOME", "USERPROFILE"}
 			}
 			if overrides(d, names) {
 				return true
@@ -201,8 +207,9 @@ func overrides(dir string, names []string) bool {
 		var s, env map[string]json.RawMessage
 		if json.Unmarshal(raw, &s) == nil {
 			_ = json.Unmarshal(s["env"], &env)
-			for _, k := range names {
-				if _, ok := env[k]; ok {
+			// Windows unterscheidet Groß und klein bei Variablen nicht.
+			for k := range env {
+				if slices.ContainsFunc(names, func(n string) bool { return strings.EqualFold(n, k) }) {
 					return true
 				}
 			}
@@ -210,7 +217,7 @@ func overrides(dir string, names []string) bool {
 		}
 		// Nicht lesbar: im Zweifel nichts senden.
 		for _, k := range names {
-			if bytes.Contains(raw, []byte(`"`+k+`"`)) {
+			if bytes.Contains(bytes.ToLower(raw), []byte(`"`+strings.ToLower(k)+`"`)) {
 				return true
 			}
 		}
@@ -221,7 +228,7 @@ func overrides(dir string, names []string) bool {
 	}
 	for _, line := range strings.Split(string(raw), "\n") {
 		for _, m := range tomlKey.FindAllStringSubmatch(line, -1) {
-			if slices.Contains(names, m[1]) {
+			if slices.ContainsFunc(names, func(n string) bool { return strings.EqualFold(n, m[1]) }) {
 				return true
 			}
 		}
