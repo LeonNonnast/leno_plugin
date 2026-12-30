@@ -365,7 +365,7 @@ func TestOfficePeersMailAndRules(t *testing.T) {
 		t.Fatalf("unbekannter Empfänger: %d %s %s", code, out, errOut)
 	}
 	t.Setenv("LENO_OFFICE_SESSION", "session-1")
-	if code, out, _ := e.run(t, "inbox"); code != 0 || !strings.Contains(out, "von CLI 2") || !strings.Contains(out, "hallo") {
+	if code, out, _ := e.run(t, "inbox"); code != 0 || !strings.Contains(out, "von CLI 2 aus Projekt") || !strings.Contains(out, "hallo") {
 		t.Fatalf("inbox: %d %s", code, out)
 	}
 
@@ -394,11 +394,11 @@ func TestOfficePeersMailAndRules(t *testing.T) {
 
 func TestOfficeLetters(t *testing.T) {
 	e := newOffice(t, true)
-	for _, to := range []string{"mensch", "User"} {
+	for _, to := range []string{"human", "Human"} {
 		if code, out, errOut := e.run(t, "inbox", "send", to, "Fertig."); code != 0 || !strings.Contains(out, "Brief an den Menschen") {
 			t.Fatalf("Brief an %s: %d %s %s", to, code, out, errOut)
 		}
-		if body := e.server.Requests[len(e.server.Requests)-1].Body; body != `{"text":"Fertig.","to":"user"}` {
+		if body := e.server.Requests[len(e.server.Requests)-1].Body; body != `{"text":"Fertig.","to":"human"}` {
 			t.Fatalf("Körper: %s", body)
 		}
 	}
@@ -409,15 +409,50 @@ func TestOfficeLetters(t *testing.T) {
 		}
 	})
 	code, out, _ := e.run(t, "inbox")
-	if code != 0 || !strings.Contains(out, "Antwort auf deinen Brief „Fertig.") || !strings.Contains(out, "inbox send mensch") || strings.Contains(out, "\nNachricht vom Menschen") {
+	if code != 0 || !strings.Contains(out, "Antwort auf deinen Brief „Fertig.") || !strings.Contains(out, "inbox send human") || strings.Contains(out, "\nNachricht vom Menschen") {
 		t.Fatalf("inbox: %d %s", code, out)
 	}
 	for _, change := range []func(){func() { e.server.NoLetters = true }, func() { e.server.Old = true }} {
 		e.server.Do(change)
-		code, out, errOut := e.run(t, "inbox", "send", "mensch", "Fertig.", "--json")
+		code, out, errOut := e.run(t, "inbox", "send", "human", "Fertig.", "--json")
 		if code != 1 || !strings.Contains(errOut, "noch keine Briefe") || !strings.Contains(out, `"not_supported"`) {
 			t.Fatalf("älteres Büro: %d %s %s", code, out, errOut)
 		}
+	}
+}
+
+func TestOfficeAcrossProjects(t *testing.T) {
+	e := newOffice(t, true)
+	e.server.AddProject("p_9", "Blog", "")
+	if code, _, errOut := e.run(t, "join"); code != 0 {
+		t.Fatal(errOut)
+	}
+	t.Setenv("LENO_OFFICE_SESSION", "session-2")
+	if code, _, errOut := e.run(t, "join", "--project", "Blog"); code != 0 {
+		t.Fatal(errOut)
+	}
+	code, out, errOut := e.run(t, "who")
+	if code != 0 || !strings.Contains(out, "Blog (dein Projekt):\n  sonst niemand") || !strings.Contains(out, "  CLI 1 – da, arbeitet") {
+		t.Fatalf("who: %d %s %s", code, out, errOut)
+	}
+	if code, out, _ := e.run(t, "who", "--json"); code != 0 || !strings.Contains(out, `"own": true`) || !strings.Contains(out, `"projects"`) {
+		t.Fatalf("who json: %d %s", code, out)
+	}
+	t.Setenv("LENO_OFFICE_SESSION", "session-1")
+	_, out, _ = e.run(t, "who")
+	if !strings.Contains(out, "Blog:\n  CLI 2") {
+		t.Fatalf("who von drüben: %s", out)
+	}
+	if code, out, errOut := e.run(t, "inbox", "send", "Blog/CLI 2", "hallo"); code != 0 || !strings.Contains(out, "hingelegt") {
+		t.Fatalf("send: %d %s %s", code, out, errOut)
+	}
+	t.Setenv("LENO_OFFICE_SESSION", "session-2")
+	if code, out, _ := e.run(t, "inbox"); code != 0 || !strings.Contains(out, "von CLI 1 aus Projekt") || !strings.Contains(out, "antworten an „") {
+		t.Fatalf("inbox: %d %s", code, out)
+	}
+	e.server.Do(func() { e.server.NoProjects = true })
+	if code, out, _ := e.run(t, "who"); code != 0 || !strings.Contains(out, "Andere Projekte nennt dieses Büro noch nicht") {
+		t.Fatalf("who älter: %d %s", code, out)
 	}
 }
 

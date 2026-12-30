@@ -26,11 +26,13 @@ type counted interface{ counts() Counts }
 
 // Project ist ein Projekt im Büro.
 type Project struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	Color    string `json:"color,omitempty"`
-	Status   string `json:"status,omitempty"`
-	Sessions any    `json:"sessions,omitempty"`
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Color  string `json:"color,omitempty"`
+	Status string `json:"status,omitempty"`
+	// Sessions ist je nach Weg die Anzahl (/projects) oder die Liste (who).
+	Sessions any  `json:"sessions,omitempty"`
+	Own      bool `json:"own,omitempty"` // das Projekt der eigenen Sitzung
 }
 
 // SessionRequest ist der Körper von POST /sessions.

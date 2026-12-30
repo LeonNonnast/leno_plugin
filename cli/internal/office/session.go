@@ -223,6 +223,8 @@ type Message struct {
 	From      string `json:"from"`
 	Text      string `json:"text"`
 	CreatedAt string `json:"createdAt"`
+	// Projekt des Absenders, wenn ein Assistent schreibt; setzt das Büro.
+	FromProject string `json:"fromProject,omitempty"`
 	// Nur bei einer Antwort des Menschen auf einen Brief dieser Sitzung.
 	InReplyTo *LetterRef `json:"inReplyTo,omitempty"`
 }
@@ -233,8 +235,8 @@ type LetterRef struct {
 	Text string `json:"text"`
 }
 
-// ToUser ist der Empfänger für einen Brief an den Menschen (docs/api.md des Büros).
-const ToUser = "user"
+// ToHuman ist der Empfänger für einen Brief an den Menschen (docs/api.md des Büros).
+const ToHuman = "human"
 
 // Inbox holt die Nachrichten; das Büro zählt sie damit als gelesen.
 func (o *Office) Inbox(st *State) ([]Message, error) {
@@ -247,6 +249,7 @@ func (o *Office) Inbox(st *State) ([]Message, error) {
 	}
 	for i, m := range res.Messages {
 		res.Messages[i].Text = o.redact(m.Text, st.Token)
+		res.Messages[i].FromProject = o.Config.clean(m.FromProject, st.Token)
 		if m.InReplyTo != nil {
 			res.Messages[i].InReplyTo = &LetterRef{ID: o.Config.clean(m.InReplyTo.ID, st.Token), Text: o.redact(m.InReplyTo.Text, st.Token)}
 		}
@@ -348,29 +351,45 @@ type Rule struct {
 // ErrNotSupported: Das Büro kennt diesen Weg nicht.
 var ErrNotSupported = errors.New("dieses Büro kann das noch nicht")
 
-// Peers listet die anderen Sitzungen des Projekts.
-func (o *Office) Peers(st *State) ([]Peer, error) {
+// Peers listet die anderen Sitzungen: die des eigenen Projekts und, wenn das
+// Büro sie nennt, alle Projekte des Raums mit ihren Sitzungen ([]Peer). Ein
+// älteres Büro nennt keine Projekte.
+func (o *Office) Peers(st *State) ([]Peer, []Project, error) {
 	var res struct {
 		Sessions []Peer `json:"sessions"`
 		Peers    []Peer `json:"peers"`
+		Projects []struct {
+			ID       string `json:"id"`
+			Name     string `json:"name"`
+			Own      bool   `json:"own"`
+			Sessions []Peer `json:"sessions"`
+		} `json:"projects"`
 		Counts
 	}
 	if err := o.optional(st, "GET", "/me/peers", nil, &res); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	var list []Peer
-	for _, p := range append(res.Sessions, res.Peers...) {
-		if p.ID != "" && p.ID == st.SessionID {
-			continue
+	clean := func(peers []Peer) []Peer {
+		list := []Peer{}
+		for _, p := range peers {
+			if p.ID != "" && p.ID == st.SessionID {
+				continue
+			}
+			list = append(list, Peer{ID: o.Config.clean(p.ID, st.Token), Name: o.Config.clean(p.Name, st.Token),
+				Presence: o.Config.clean(p.Presence, st.Token), Activity: o.Config.clean(p.Activity, st.Token)})
 		}
-		list = append(list, Peer{ID: o.Config.clean(p.ID, st.Token), Name: o.Config.clean(p.Name, st.Token),
-			Presence: o.Config.clean(p.Presence, st.Token), Activity: o.Config.clean(p.Activity, st.Token)})
+		return list
 	}
-	return list, nil
+	var projects []Project
+	for _, p := range res.Projects {
+		projects = append(projects, Project{ID: o.Config.clean(p.ID, st.Token), Name: o.Config.clean(p.Name, st.Token),
+			Own: p.Own, Sessions: clean(p.Sessions)})
+	}
+	return clean(append(res.Sessions, res.Peers...)), projects, nil
 }
 
-// Send legt einer anderen Sitzung des Projekts eine Nachricht hin; to ist ihr
-// Name oder ihre Kennung, ToUser der Mensch.
+// Send legt einer anderen Sitzung des Raums eine Nachricht hin; to ist ihr
+// Name, ihre Kennung oder „project/name“, ToHuman der Mensch.
 func (o *Office) Send(st *State, to, text string) error {
 	var res Counts
 	return o.optional(st, "POST", sendPath, map[string]string{"to": to, "text": text}, &res)

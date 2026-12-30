@@ -11,6 +11,11 @@ tasks:
     duties: [test, changelog, "docs:docs/features/F-0019-*.md"]
     covers: [AC-13]
     status: done
+  - id: T2
+    title: Englisches Schlüsselwort human und Post über Projekte hinweg
+    duties: [test, changelog, "docs:leno-office/skills/leno-office/SKILL.md", "docs:docs/features/F-0019-*.md"]
+    covers: [AC-10, AC-13]
+    status: done
 ---
 
 ## Bezug und Änderung

@@ -53,16 +53,17 @@ type Question struct {
 // Server ist das Büro.
 type Server struct {
 	*httptest.Server
-	mu        sync.Mutex
-	Projects  []*Project
-	Mapping   map[string]string // repoKey → Projekt
-	Sessions  map[string]*Session
-	Questions []*Question
-	Requests  []Request
-	Old       bool     // ohne peers, messages, rules und Aufgaben
-	NoLetters bool     // Büro ohne Briefe an den Menschen
-	Letters   []string // Briefe an den Menschen
-	tokens    int
+	mu         sync.Mutex
+	Projects   []*Project
+	Mapping    map[string]string // repoKey → Projekt
+	Sessions   map[string]*Session
+	Questions  []*Question
+	Requests   []Request
+	Old        bool     // ohne peers, messages, rules und Aufgaben
+	NoLetters  bool     // Büro ohne Briefe an den Menschen
+	Letters    []string // Briefe an den Menschen
+	NoProjects bool     // Büro, das nur das eigene Projekt nennt
+	tokens     int
 }
 
 // New startet ein leeres Büro.
@@ -317,16 +318,34 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 				list = append(list, map[string]any{"id": c.ID, "name": c.Name, "presence": "active", "activity": "working"})
 			}
 		}
-		reply(w, 200, with(map[string]any{"sessions": list}))
+		body := map[string]any{"sessions": list}
+		if !s.NoProjects {
+			groups := []map[string]any{}
+			for _, project := range s.Projects {
+				members := []map[string]any{}
+				for _, c := range s.Sessions {
+					if c != x && c.ProjectID == project.ID {
+						members = append(members, map[string]any{"id": c.ID, "name": c.Name, "presence": "active", "activity": "working"})
+					}
+				}
+				groups = append(groups, map[string]any{"id": project.ID, "name": project.Name, "own": project.ID == x.ProjectID, "sessions": members})
+			}
+			body["projects"] = groups
+		}
+		reply(w, 200, with(body))
 	case !s.Old && r.Method == "POST" && path == "/me/messages":
-		if str("to") == "user" && !s.NoLetters {
+		if str("to") == "human" && !s.NoLetters {
 			s.Letters = append(s.Letters, str("text"))
 			reply(w, 201, with(map[string]any{"id": "l_1"}))
 			return
 		}
 		for _, c := range s.Sessions {
-			if c != x && c.ProjectID == x.ProjectID && (c.Name == str("to") || c.ID == str("to")) {
-				c.Messages = append(c.Messages, map[string]any{"id": "m", "from": x.Name, "text": str("text"), "createdAt": "2026-01-01T10:00:00Z"})
+			to, from, own := str("to"), x.Name, s.project(x.ProjectID).Name
+			if c.ProjectID != x.ProjectID {
+				from = own + "/" + x.Name
+			}
+			if c != x && (c.ID == to || c.Name == to && c.ProjectID == x.ProjectID || s.project(c.ProjectID).Name+"/"+c.Name == to) {
+				c.Messages = append(c.Messages, map[string]any{"id": "m", "from": from, "fromProject": own, "text": str("text"), "createdAt": "2026-01-01T10:00:00Z"})
 				reply(w, 201, with(map[string]any{}))
 				return
 			}
