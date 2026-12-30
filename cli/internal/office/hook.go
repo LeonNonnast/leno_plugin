@@ -163,12 +163,14 @@ func (h Hook) Run() (code int) {
 	case "helper-stop":
 		h.helperStop(o, st)
 	case "permission":
-		h.report(o, st, KindWaiting, false)
+		h.permission(o, st)
 	case "notification":
 		switch h.Input.NotificationType {
 		case "idle_prompt":
 			h.report(o, st, restingKind(st), false)
-		case "permission_prompt", "elicitation_dialog", "elicitation_url_dialog", "agent_needs_input":
+		case "permission_prompt":
+			h.permission(o, st)
+		case "elicitation_dialog", "elicitation_url_dialog", "agent_needs_input":
 			h.report(o, st, KindWaiting, false)
 		}
 	case "stop":
@@ -202,6 +204,14 @@ func (h Hook) report(o *Office, st *State, kind string, always bool) {
 		return
 	}
 	h.note(o, o.Report(st, kind))
+}
+
+// permission meldet eine Erlaubnis-Abfrage, auch wenn die Sitzung schon wartet.
+func (h Hook) permission(o *Office, st *State) {
+	if st.Permission && time.Since(st.KindAt) < lifesign {
+		return
+	}
+	h.note(o, o.ReportPermission(st))
 }
 
 func (h Hook) sessionStart(o *Office, who Identity) {

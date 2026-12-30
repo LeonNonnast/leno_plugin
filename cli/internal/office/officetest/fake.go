@@ -27,6 +27,7 @@ type Request struct {
 type Session struct {
 	ID, ExternalID, Token, ProjectID, Agent, Environment, Name string
 	Kinds                                                      []string
+	WaitingFor                                                 string            // zuletzt gemeldeter Grund des Wartens
 	Helpers                                                    map[string]string // Kennung → Art
 	Messages                                                   []map[string]any
 	Tasks                                                      []*Task
@@ -280,6 +281,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		x.Kinds = append(x.Kinds, str("kind"))
+		x.WaitingFor = str("waitingFor")
 		reply(w, 200, with(map[string]any{}))
 	case !s.Old && r.Method == "POST" && path == "/me/helpers":
 		if p.Status == "pending" {
