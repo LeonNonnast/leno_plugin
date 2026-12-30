@@ -28,6 +28,7 @@ Nicht dazu gehört: der Büro-Server und seine Website, Berechtigungsfragen der 
 - AC-14: Der Assistent kann einer Rückfrage oder Nachricht einen Link mitgeben, etwa zu einem Fragebogen bei ask.nonnast.dev; verwirft ihn ein älteres Büro, sagt der Befehl das.
 - AC-15: Der Assistent findet andere nur über das Büro; die Hinweise sagen das, und ein unbekannter Empfängername wird mit den vorhandenen Namen beantwortet.
 - AC-16: `leno office` und `--help` zeigen eine lesbare Hilfe und führen nichts aus.
+- AC-17: Der Assistent kann Rückfrage und Brief alles zum Entscheiden mitgeben (Büro-Katalog), ohne Geheimnisse; zeigt das Büro es nicht oder nimmt das Projekt nur Kurzfassungen, sagt der Befehl das.
 
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |

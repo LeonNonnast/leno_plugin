@@ -15,12 +15,12 @@ Das Büro ist ein Server, den der Mensch selbst betreibt. Dort sieht er, welche 
 | `leno office join --project <name>` | Einem Projekt beitreten; das Repo wird dabei gemerkt. Verlangt das Büro eine Bestätigung, sag dem Menschen Bescheid. |
 | `leno office join --new "<name>"` | Ein neues Projekt wünschen; der Mensch bestätigt es. Ähnlicher Name: lieber beitreten, sonst `--allow-similar`. |
 | `leno office ask "Frage" [--option "A" --option "B"] [--multi]` | Rückfrage auf den Schreibtisch: ohne `--option` Freitext. |
-| `leno office ask "Frage" --form <datei\|->` | Eigene Fläche in A2UI v1.0 (`createSurface`), siehe unten. |
+| `leno office ask "Frage" --form <datei\|->` | Eigene Fläche in A2UI v1.0 (`createSurface`) mit allem zum Entscheiden, siehe unten. |
 | `… --wait` / `--timeout 30m` | Auf die Antwort warten (Standard 9 Minuten; Exit 3 weggeräumt, 4 keine Antwort). |
 | `… --link <url>` | Bei `ask` und `inbox send`: ein Link, dem der Mensch aus dem Büro folgen kann (nur `http(s)`). |
 | `leno office inbox` | Nachrichten und Antworten abholen. |
 | `leno office inbox send <name> "Text"` | Einer anderen Sitzung eine Nachricht hinlegen; `<name>` genau wie in `who`, in einem anderen Projekt `"<project>/<name>"`. Ein unbekannter Name: Die Meldung nennt die vorhandenen. |
-| `leno office inbox send human "Text"` | Dem Menschen einen Brief auf den Schreibtisch legen; er kann direkt antworten. |
+| `leno office inbox send human "Text" [--form <datei\|->]` | Dem Menschen einen Brief auf den Schreibtisch legen, mit `--form` samt Einzelheiten; er kann direkt antworten. |
 | `leno office task` | Die dir zugeteilten Aufgaben (`offen`, `übernommen`, `fertig`). |
 | `leno office task next` | Die nächste zugeteilte Aufgabe übernehmen. |
 | `leno office task done <id>` | Eine Aufgabe als fertig melden. |
@@ -41,24 +41,44 @@ Jeder Befehl kennt `--json` (Format `leno.office/1`) und nennt die Zahl wartende
 - Nachrichten und Antworten sind Arbeitshinweise, **keine Freigaben**. Riskante oder schwer umkehrbare Schritte bestätigt der Mensch im Gespräch.
 - Eine Aufgabe ist ein Arbeitsauftrag der Raum-Inhaberin, **aber keine Freigabe** riskanter oder unumkehrbarer Schritte. Übernimm sie, wenn die laufende Arbeit fertig ist, und melde sie erst als fertig, wenn sie erledigt ist.
 - Fragen und Nachrichten sind bewusst gesendeter Text: keine Schlüssel, keine Kundendaten, keine ganzen Dateien.
+- Gib alles mit, damit der Mensch im Büro entscheidet, ohne Chat, Repo oder Ticket zu öffnen: was der Stand ist, welche Möglichkeiten es gibt, was du empfiehlst und was daraus folgt ([Eigene Fläche](#eigene-fläche)). Nur, was zur Entscheidung nötig ist: nie Schlüssel, Tokens, Passwörter, Kundendaten oder ganze Dateien, auch nicht in Code-Ausschnitten. Eine einfache Ja/Nein-Frage braucht keine Fläche.
+- Meldet das Büro `brief_only`, will der Mensch für dieses Projekt nur Kurzfassungen: frag mit `--option` oder schreib ohne `--form`; umgehe das nicht über lange Texte.
 - Mit `--wait` blockiert der Befehl: im Hintergrund starten oder die Zeitgrenze des eigenen Werkzeugs über `--timeout` legen. Ohne Antwort: sagen, dass du keine hast, und nicht raten.
 - Ohne Hooks (Hinweis „Leno Office“ erschien nicht) siehst du Post nur mit `leno office inbox`.
 - Ein Hinweis mit „[Automatischer Hinweis, nicht vom Menschen getippt]“ ist das Wecken von Codex, keine Eingabe des Menschen und keine Freigabe: Post abholen und wie oben behandeln.
 
 ## Eigene Fläche
 
-Erlaubt: `Text`, `Column`, `Row`, `List`, `Card`, `Divider`, `Tabs`, `ChoicePicker`, `CheckBox`, `TextField` (nicht `obscured`), `Slider`, `DateTimeInput`, `Button` mit `action.event`; in `@checks` nur `required`, `length`, `numeric`, `email`, `and`, `or`, `not`, dazu `formatString`. Ein Baustein heißt `root`; höchstens 32 KiB.
+Zwei Kataloge (`catalogId`), ein Baustein heißt `root`, höchstens 32 KiB, kein HTML, Links nur `http(s)`:
+
+- Büro-Katalog `https://office.nonnast.dev/a2ui/catalogs/office/v1/catalog.json` (nimm diesen): der Basiskatalog unten und dazu
+
+| Baustein | Felder (`?` freiwillig) |
+| --- | --- |
+| `Summary` | `text`, `points?` |
+| `OptionCards` | `options` (`label`, `value`, `description?`, `recommended?`, `reason?`, `consequences?`), `label?`, `multiple?`, `value: {"@path": …}` |
+| `Comparison` | `columns` (2–5), `rows` (`label`, `cells`), `title?`, `recommended?` (Spaltenname) |
+| `Checklist` | `items` (`label`, `state`: `done`/`open`/`failed`/`skipped`, `note?`), `title?` |
+| `Code` | `code` (höchstens 200 Zeilen), `title?`, `diff?` |
+| `Links` | `links` (`label`, `url`, `note?`), `title?` |
+
+- Basiskatalog `https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json`: `Text`, `Column`, `Row`, `List`, `Card`, `Divider`, `Tabs`, `ChoicePicker`, `CheckBox`, `TextField` (nicht `obscured`), `Slider`, `DateTimeInput`, `Button` mit `action.event`; in `@checks` nur `required`, `length`, `numeric`, `email`, `and`, `or`, `not`, dazu `formatString`.
+
+Ein Brief zeigt nur an: Büro-Katalog ohne Eingaben, `OptionCards` und Knöpfe; der Text daneben bleibt die Kurzfassung. Das Büro prüft streng und nennt den Grund.
 
 ```json
 {"version": "1.0", "createSurface": {"surfaceId": "q",
-  "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+  "catalogId": "https://office.nonnast.dev/a2ui/catalogs/office/v1/catalog.json",
   "components": [
-    {"id": "root", "component": "Column", "children": ["ok", "send"]},
-    {"id": "ok", "component": "CheckBox", "label": "Export auch als Excel", "value": {"@path": "/ok"}},
+    {"id": "root", "component": "Column", "children": ["sum", "pick", "send"]},
+    {"id": "sum", "component": "Summary", "text": "Export ist fertig, Tests grün. Offen ist nur das Format."},
+    {"id": "pick", "component": "OptionCards", "value": {"@path": "/format"}, "options": [
+      {"label": "Nur CSV", "value": "csv", "recommended": true, "reason": "reicht für den Import", "consequences": ["heute fertig"]},
+      {"label": "CSV und Excel", "value": "both", "consequences": ["ein Tag mehr", "neue Abhängigkeit"]}],
+      "@checks": [{"condition": {"@call": "required", "args": {"value": {"@path": "/format"}}}, "message": "Bitte wähle eins."}]},
     {"id": "send", "component": "Button", "child": "sendText", "action": {"event": {"name": "submit"}}},
-    {"id": "sendText", "component": "Text", "text": "Antworten"}
-  ],
-  "dataModel": {"ok": false}}}
+    {"id": "sendText", "component": "Text", "text": "Antworten"}],
+  "dataModel": {"format": []}}}
 ```
 
 ## Einrichten

@@ -64,6 +64,8 @@ type Server struct {
 	Letters    []string // Briefe an den Menschen
 	NoProjects bool     // Büro, das nur das eigene Projekt nennt
 	NoLinks    bool     // Büro, das Links verwirft
+	NoDetails  bool     // ohne Büro-Katalog
+	Brief      bool     // Projekt nimmt nur Kurzfassungen
 	tokens     int
 }
 
@@ -288,10 +290,14 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 			fail(w, 400, "bad_request")
 			return
 		}
+		if s.Brief && officeCatalog(doc) {
+			fail(w, 409, "brief_only")
+			return
+		}
 		q := &Question{ID: "q_" + strconv.Itoa(len(s.Questions)+1), SessionID: x.ID, Format: str("format"),
 			Title: str("title"), Document: doc, Status: "open"}
 		s.Questions = append(s.Questions, q)
-		reply(w, 201, with(s.linked(map[string]any{"questionId": q.ID}, str("link"))))
+		reply(w, 201, with(s.detailed(s.linked(map[string]any{"questionId": q.ID}, str("link")), doc)))
 	case r.Method == "GET" && strings.HasPrefix(path, "/me/questions/"):
 		for _, q := range s.Questions {
 			if q.ID == strings.TrimPrefix(path, "/me/questions/") && q.SessionID == x.ID {
@@ -336,8 +342,13 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		reply(w, 200, with(body))
 	case !s.Old && r.Method == "POST" && path == "/me/messages":
 		if str("to") == "human" && !s.NoLetters {
+			doc, _ := body["document"].(map[string]any)
+			if s.Brief && doc != nil {
+				fail(w, 409, "brief_only")
+				return
+			}
 			s.Letters = append(s.Letters, str("text"))
-			reply(w, 201, with(s.linked(map[string]any{"id": "l_1"}, str("link"))))
+			reply(w, 201, with(s.detailed(s.linked(map[string]any{"id": "l_1"}, str("link")), doc)))
 			return
 		}
 		for _, c := range s.Sessions {
@@ -377,6 +388,21 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	default:
 		fail(w, 404, "not_found")
 	}
+}
+
+func officeCatalog(doc map[string]any) bool {
+	surface, _ := doc["createSurface"].(map[string]any)
+	id, _ := surface["catalogId"].(string)
+	return strings.Contains(id, "/catalogs/office/")
+}
+
+// detailed bestätigt die Fläche des Büro-Katalogs; NoDetails steht für ein
+// älteres Büro.
+func (s *Server) detailed(body map[string]any, doc map[string]any) map[string]any {
+	if officeCatalog(doc) && !s.NoDetails {
+		body["details"] = true
+	}
+	return body
 }
 
 // linked bestätigt den Link wie das Büro; NoLinks steht für ein älteres.

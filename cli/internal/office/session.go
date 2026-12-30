@@ -2,6 +2,7 @@ package office
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/url"
 	"strconv"
@@ -288,12 +289,17 @@ type Answer struct {
 // ErrLinkDropped: gesendet, aber ein älteres Büro hat den Link verworfen.
 var ErrLinkDropped = errors.New("dieses Büro nimmt noch keine Links an; der Link fehlt dort")
 
-// Ask legt eine Rückfrage auf den Schreibtisch. ErrLinkDropped kommt zusammen
-// mit der Kennung der angelegten Frage.
+// ErrDetailsDropped: gesendet, aber ein älteres Büro zeigt die Fläche des
+// Büro-Katalogs nicht.
+var ErrDetailsDropped = errors.New("dieses Büro zeigt die Einzelheiten noch nicht; der Mensch sieht nur Frage oder Text")
+
+// Ask legt eine Rückfrage auf den Schreibtisch. ErrLinkDropped und
+// ErrDetailsDropped kommen zusammen mit der Kennung der angelegten Frage.
 func (o *Office) Ask(st *State, q Question) (string, error) {
 	var res struct {
 		QuestionID string `json:"questionId"`
 		Link       string `json:"link"`
+		Details    bool   `json:"details"`
 		Counts
 	}
 	if err := o.Call(st, "POST", "/me/questions", q, &res); err != nil {
@@ -306,10 +312,14 @@ func (o *Office) Ask(st *State, q Question) (string, error) {
 	change := func(s *State) { s.Questions = append(s.Questions, id) }
 	change(st)
 	o.Store.Update(st.ExternalID, change)
+	var err error
 	if q.Link != "" && res.Link == "" {
-		return id, ErrLinkDropped
+		err = ErrLinkDropped
 	}
-	return id, nil
+	if !res.Details && usesOfficeCatalog(q.Document) {
+		err = errors.Join(err, ErrDetailsDropped)
+	}
+	return id, err
 }
 
 // Question fragt nach der Antwort und wartet serverseitig bis zu wait
@@ -398,23 +408,32 @@ func (o *Office) Peers(st *State) ([]Peer, []Project, error) {
 
 // Send legt einer anderen Sitzung des Raums eine Nachricht hin; to ist ihr
 // Name, ihre Kennung oder „project/name“, ToHuman der Mensch.
-// link ist freiwillig; ErrLinkDropped: die Nachricht kam ohne ihn an.
-func (o *Office) Send(st *State, to, text, link string) error {
+// link ist freiwillig; ErrLinkDropped: die Nachricht kam ohne ihn an. document
+// ist die Fläche zu einem Brief; ErrDetailsDropped: nur der Text kam an.
+func (o *Office) Send(st *State, to, text, link string, document json.RawMessage) error {
 	var res struct {
-		Link string `json:"link"`
+		Details bool   `json:"details"`
+		Link    string `json:"link"`
 		Counts
 	}
-	body := map[string]string{"to": to, "text": text}
+	body := map[string]any{"to": to, "text": text}
 	if link != "" {
 		body["link"] = link
+	}
+	if document != nil {
+		body["document"] = document
 	}
 	if err := o.optional(st, "POST", sendPath, body, &res); err != nil {
 		return err
 	}
+	var err error
 	if link != "" && res.Link == "" {
-		return ErrLinkDropped
+		err = ErrLinkDropped
 	}
-	return nil
+	if document != nil && !res.Details {
+		err = errors.Join(err, ErrDetailsDropped)
+	}
+	return err
 }
 
 // Rules liest die für die Sitzung geltenden Hausregeln.
