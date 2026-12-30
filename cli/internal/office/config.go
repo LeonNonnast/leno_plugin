@@ -11,6 +11,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"net/url"
 	"os"
@@ -31,6 +32,9 @@ var DefaultURL = "https://office.nonnast.dev"
 type Config struct {
 	Base string // Adresse samt /api/v1
 	Key  string // leer: ein Proxy setzt den Schlüssel ein
+	// NoWake: Die Person will nicht geweckt werden (office_wake: false in
+	// ihrer Einstellung oder LENO_OFFICE_WAKE=off).
+	NoWake bool
 }
 
 var (
@@ -66,6 +70,7 @@ func LoadConfig(getenv func(string) string, dirs ...string) (Config, error) {
 		}
 	}
 	address := ""
+	noWake := off(getenv("LENO_OFFICE_WAKE"))
 	if p := userconfig.Path(getenv); p != "" && filepath.IsAbs(p) && !inside(p, roots) {
 		if raw, err := os.ReadFile(p); err == nil {
 			if data, err := yamlsubset.Parse(string(raw)); err == nil {
@@ -73,6 +78,7 @@ func LoadConfig(getenv func(string) string, dirs ...string) (Config, error) {
 					if s, ok := m.Get("office_url").(string); ok {
 						address = strings.TrimSpace(s)
 					}
+					noWake = noWake || off(fmt.Sprint(m.Get("office_wake")))
 				}
 			}
 		}
@@ -100,7 +106,12 @@ func LoadConfig(getenv func(string) string, dirs ...string) (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
-	return Config{Base: base, Key: key}, nil
+	return Config{Base: base, Key: key, NoWake: noWake}, nil
+}
+
+func off(v string) bool {
+	v = strings.ToLower(strings.TrimSpace(v))
+	return v == "off" || v == "false" || v == "0" || v == "no"
 }
 
 func baseURL(address string) (string, error) {

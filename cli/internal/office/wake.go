@@ -15,6 +15,12 @@ type WatchOptions struct {
 	MaxLife time.Duration // unter der Zeitgrenze im Hook (43200 s)
 	Appear  time.Duration // auf die Anmeldung beim Sitzungsstart warten
 	Pause   time.Duration // zwischen zwei Nachfragen ohne Neues
+
+	// Nur für Codex und nur in Tests ersetzt: Prozessliste, Start des
+	// losgelösten Wächters, Nachricht in die Sitzung einreihen.
+	Processes func() ([]Process, error)
+	Spawn     func(HookInput) error
+	Queue     func(thread, text string) error
 }
 
 func (w WatchOptions) withDefaults() WatchOptions {
@@ -32,9 +38,28 @@ func (w WatchOptions) withDefaults() WatchOptions {
 
 const longPoll = 50 // Sekunden
 
-// wake wartet im Hintergrund, bis Neues da ist. Es gilt immer nur der zuletzt
-// gestartete Weck-Hook; die übrigen beenden sich.
+// wake ist der Weck-Hook für Claude Code: Er wartet im Hintergrund, bis Neues
+// da ist, und meldet es mit ExitWake.
 func (h Hook) wake(o *Office, id string) int {
+	if o.Config.NoWake {
+		return 0
+	}
+	client, _ := strconv.Atoi(h.Getenv("CLAUDE_PID"))
+	parent := os.Getppid()
+	connected := func() bool { return os.Getppid() == parent && (client <= 0 || alive(client)) }
+	code := 0
+	h.watch(o, id, connected, func(text string) {
+		o.Store.setWatch(id, "woken")
+		fmt.Fprintln(h.Stderr, text)
+		code = ExitWake
+	})
+	return code
+}
+
+// watch wartet, bis Neues da ist, und übergibt den Hinweis einmal an deliver.
+// Es gilt immer nur der zuletzt gestartete Wächter einer Sitzung; die übrigen
+// beenden sich, ebenso jeder, dessen Sitzung nicht mehr da ist.
+func (h Hook) watch(o *Office, id string, connected func() bool, deliver func(text string)) {
 	opt := h.Watch.withDefaults()
 	raw := make([]byte, 8)
 	_, _ = rand.Read(raw)
@@ -42,11 +67,8 @@ func (h Hook) wake(o *Office, id string) int {
 	o.Store.setWatch(id, nonce)
 
 	start := time.Now()
-	client, _ := strconv.Atoi(h.Getenv("CLAUDE_PID"))
-	parent := os.Getppid()
 	current := func() bool {
-		return o.Store.watching(id, nonce) && os.Getppid() == parent && (client <= 0 || alive(client)) &&
-			time.Since(start) < opt.MaxLife
+		return o.Store.watching(id, nonce) && connected() && time.Since(start) < opt.MaxLife
 	}
 	st, ok := o.Load(id)
 	for !ok && current() && time.Since(start) < opt.Appear {
@@ -54,7 +76,7 @@ func (h Hook) wake(o *Office, id string) int {
 		st, ok = o.Load(id)
 	}
 	if !ok {
-		return 0
+		return
 	}
 	failures := 0
 	for current() {
@@ -64,7 +86,7 @@ func (h Hook) wake(o *Office, id string) int {
 		err := o.Config.request(ctx, "GET", "/me?wait="+strconv.Itoa(longPoll), st.Token, nil, &res)
 		cancel()
 		if !current() {
-			return 0
+			return
 		}
 		if err != nil {
 			if isStatus(err, 401) {
@@ -77,10 +99,10 @@ func (h Hook) wake(o *Office, id string) int {
 				if o.Refresh(st) == nil {
 					continue
 				}
-				return 0
+				return
 			}
 			if isStatus(err, 404) || isStatus(err, 409) {
-				return 0
+				return
 			}
 			failures++
 			time.Sleep(min(time.Duration(failures)*3*opt.Pause, 30*opt.Pause))
@@ -96,17 +118,15 @@ func (h Hook) wake(o *Office, id string) int {
 			}
 		})
 		if !ok {
-			return 0
+			return
 		}
 		if text != "" {
-			o.Store.setWatch(id, "woken")
-			fmt.Fprintln(h.Stderr, text)
-			return ExitWake
+			deliver(text)
+			return
 		}
 		// Schon Gemeldetes lässt das Büro sofort antworten: nicht kreiseln.
 		if time.Since(asked) < opt.Pause {
 			time.Sleep(opt.Pause)
 		}
 	}
-	return 0
 }

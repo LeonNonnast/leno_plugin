@@ -36,6 +36,7 @@ type State struct {
 	Kind        string    `json:"kind,omitempty"`
 	KindAt      time.Time `json:"kindAt"`
 	Questions   []string  `json:"questions,omitempty"` // offene Rückfragen
+	Wakes       int       `json:"wakes,omitempty"`     // Weckrufe an Codex
 }
 
 // news: Es wartet mehr, als schon gemeldet wurde.

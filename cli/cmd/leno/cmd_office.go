@@ -19,14 +19,52 @@ import (
 )
 
 func init() {
-	register(command{name: "office", order: 50, run: runOffice, help: []string{
-		"leno office join [--project <name>|--new <name>] [--json]\tSitzung im Büro anmelden, Projekt wählen oder wünschen",
-		"leno office ask \"Frage\" [--option <text>]… [--link <url>] [--wait] [--json]\tdem Menschen eine Rückfrage ins Büro legen",
-		"leno office inbox [send <name|project/name|human> \"Text\" [--link <url>]] [--json]\tPost und Antworten abholen, Nachricht oder Brief senden",
-		"leno office task [next|done <id>] [--json]\tzugeteilte Aufgaben ansehen, übernehmen, fertig melden",
-		"leno office who|rules [--json]\twer in welchem Projekt da ist; Hausregeln",
-		"leno office hook <ereignis>\tfür die Hooks des Plugins leno-office",
-	}})
+	register(command{name: "office", order: 50, run: runOffice, help: officeHelp})
+}
+
+// officeHelp: ein Befehl je Zeile, Befehl und Erklärung durch Tab getrennt.
+var officeHelp = []string{
+	"leno office join [--project <name>|--new <name>] [--json]\tSitzung im Büro anmelden, Projekt wählen oder wünschen",
+	"leno office ask <question> [--option <text>]… [--form <file|->] [--link <url>] [--wait] [--json]\tdem Menschen eine Rückfrage ins Büro legen",
+	"leno office inbox [--json]\tPost und Antworten abholen",
+	"leno office inbox send <name|project/name|human> <text> [--link <url>]\tNachricht an einen Assistenten oder Brief an den Menschen",
+	"leno office task [next|done <id>] [--json]\tzugeteilte Aufgaben ansehen, übernehmen, fertig melden",
+	"leno office who [--json]\twer in welchem Projekt da ist, mit den Namen zum Schreiben",
+	"leno office rules [--json]\tHausregeln",
+	"leno office hook <event>\tfür die Hooks des Plugins leno-office",
+}
+
+func officeUsageText() string {
+	var b strings.Builder
+	b.WriteString("Aufruf:\n")
+	for _, line := range officeHelp {
+		call, about, _ := strings.Cut(line, "\t")
+		fmt.Fprintf(&b, "  %s\n      %s\n", call, about)
+	}
+	return b.String()
+}
+
+// officeWantsHelp: nichts ausführen, nur die Hilfe zeigen. Was hinter „--“
+// steht, ist Text.
+func officeWantsHelp(args []string) bool {
+	if len(args) == 0 || args[0] == "help" {
+		return true
+	}
+	for _, a := range args {
+		switch a {
+		case "--":
+			return false
+		case "--help", "-h":
+			return true
+		}
+	}
+	return false
+}
+
+// officeUsageError nennt den Fehler und nur die Hilfe zu leno office.
+func officeUsageError(stderr io.Writer, msg string) int {
+	fmt.Fprintf(stderr, "leno office: %s\n\n%s", msg, officeUsageText())
+	return 2
 }
 
 // officeFormat ist die Kennung der JSON-Ausgaben von `leno office`.
@@ -37,11 +75,6 @@ const (
 	exitOfficeDismissed = 3
 	exitOfficeTimeout   = 4
 )
-
-const officeUsage = `office join [--project <name|id> | --new <name> [--allow-similar]] | ` +
-	`office ask "Frage" [--option <text>]… [--multi] [--form <datei|->] [--link <url>] [--wait] [--timeout 9m] | ` +
-	`office inbox | office inbox send <name|project/name|human> "Text" [--link <url>] | office task [next|done <id>] | ` +
-	`office who | office rules; überall --json`
 
 var (
 	officeStdin io.Reader = os.Stdin
@@ -103,7 +136,11 @@ type officeRun struct {
 var errNotJoined = errors.New("diese Sitzung ist nicht angemeldet; anmelden mit leno office join")
 
 func runOffice(dir string, args []string, stdout, stderr io.Writer) int {
-	if len(args) > 0 && args[0] == "hook" {
+	if officeWantsHelp(args) {
+		fmt.Fprint(stdout, officeUsageText())
+		return 0
+	}
+	if args[0] == "hook" {
 		return runOfficeHook(args[1:], stdout, stderr)
 	}
 	r := &officeRun{dir: dir, stdout: stdout, stderr: stderr, out: officeOut{Format: officeFormat}}
@@ -120,7 +157,7 @@ func runOffice(dir string, args []string, stdout, stderr io.Writer) int {
 		rest = append(rest, args[i])
 	}
 	if len(rest) == 0 {
-		return usageError(stderr, "office braucht einen Befehl: "+officeUsage)
+		return officeUsageError(stderr, "es fehlt ein Befehl")
 	}
 	if abs, err := filepath.Abs(dir); err == nil {
 		r.dir = abs
@@ -136,21 +173,21 @@ func runOffice(dir string, args []string, stdout, stderr io.Writer) int {
 			return r.send(rest[2:])
 		}
 		if len(rest) > 1 {
-			return usageError(stderr, "office inbox: "+officeUsage)
+			return officeUsageError(stderr, "unbekannte Angabe zu inbox")
 		}
 		return r.inbox()
 	case "task":
 		return r.task(rest[1:])
 	case "who", "rules":
 		if len(rest) > 1 {
-			return usageError(stderr, "office "+rest[0]+" kennt keine weiteren Angaben")
+			return officeUsageError(stderr, rest[0]+" kennt keine weiteren Angaben")
 		}
 		if rest[0] == "who" {
 			return r.peers()
 		}
 		return r.rules()
 	}
-	return usageError(stderr, fmt.Sprintf("unbekannter Befehl office %q: %s", rest[0], officeUsage))
+	return officeUsageError(stderr, fmt.Sprintf("unbekannter Befehl %q", rest[0]))
 }
 
 func runOfficeHook(args []string, stdout, stderr io.Writer) int {
@@ -298,7 +335,7 @@ func (r *officeRun) join(args []string) int {
 				newName = val
 			}
 		default:
-			return usageError(r.stderr, "office join: "+officeUsage)
+			return officeUsageError(r.stderr, "unbekannte Angabe zu join")
 		}
 	}
 	if project != "" && newName != "" {
@@ -455,13 +492,13 @@ func (r *officeRun) ask(args []string) int {
 			}
 			timeout, wait = d, true
 		case strings.HasPrefix(a, "--"):
-			return usageError(r.stderr, fmt.Sprintf("unbekannte Option %q: %s", a, officeUsage))
+			return officeUsageError(r.stderr, fmt.Sprintf("unbekannte Option %q", a))
 		default:
 			texts = append(texts, a)
 		}
 	}
 	if len(texts) != 1 {
-		return usageError(r.stderr, `office ask erwartet genau eine Frage in Anführungszeichen: `+officeUsage)
+		return officeUsageError(r.stderr, "ask erwartet genau eine Frage in Anführungszeichen")
 	}
 	var q office.Question
 	var err error
@@ -630,6 +667,9 @@ func (r *officeRun) inbox() int {
 	if slices.ContainsFunc(messages, func(m office.Message) bool { return m.From == "user" }) {
 		r.say(`Dem Menschen antworten: leno office inbox send human "Text"`)
 	}
+	if len(messages) > 0 {
+		r.say("%s", office.PeerRule("leno"))
+	}
 	for _, id := range append([]string(nil), st.Questions...) {
 		a, err := r.office.Question(st, id, 0)
 		if err != nil {
@@ -676,7 +716,7 @@ func (r *officeRun) send(args []string) int {
 	}
 	args = rest
 	if len(args) != 2 || strings.TrimSpace(args[0]) == "" || strings.TrimSpace(args[1]) == "" {
-		return usageError(r.stderr, `office inbox send <name|project/name|human> "Text" [--link <url>]`)
+		return officeUsageError(r.stderr, "inbox send braucht <name> und <text>")
 	}
 	if len([]rune(args[1])) > 2000 {
 		return usageError(r.stderr, "eine Nachricht hat höchstens 2000 Zeichen")
@@ -707,6 +747,9 @@ func (r *officeRun) send(args []string) int {
 			if strings.Contains(to, "/") {
 				api.Message += " (ein älteres Büro erreicht nur das eigene Projekt)"
 			}
+			if names := r.peerNames(st); len(names) > 0 {
+				api.Message += "\nDa sind: " + strings.Join(names, ", ")
+			}
 			r.out.Error = &officeError{Code: api.Code, Message: api.Message}
 			fmt.Fprintf(r.stderr, "leno office: %s\n", api.Message)
 			return r.done(st, 1)
@@ -719,6 +762,33 @@ func (r *officeRun) send(args []string) int {
 		r.say("Nachricht an %s hingelegt.", textsafe.Clean(to))
 	}
 	return r.done(st, 0)
+}
+
+// peerNames sind die Adressen, unter denen andere erreichbar sind; fremde
+// Projekte als „project/name“.
+func (r *officeRun) peerNames(st *office.State) []string {
+	peers, projects, err := r.office.Peers(st)
+	if err != nil {
+		return nil
+	}
+	var names []string
+	add := func(prefix string, list []office.Peer) {
+		for _, p := range list {
+			names = append(names, "„"+prefix+p.Name+"“")
+		}
+	}
+	if projects == nil {
+		add("", peers)
+	}
+	for _, p := range projects {
+		prefix := ""
+		if !p.Own {
+			prefix = p.Name + "/"
+		}
+		list, _ := p.Sessions.([]office.Peer)
+		add(prefix, list)
+	}
+	return names
 }
 
 func webLink(v string) bool {
@@ -736,7 +806,7 @@ func (r *officeRun) task(args []string) int {
 	case len(args) == 2 && args[0] == "done" && strings.Trim(args[1], " .") != "":
 		sub, id = "done", strings.TrimSpace(args[1])
 	default:
-		return usageError(r.stderr, "office task [next|done <id>]")
+		return officeUsageError(r.stderr, "task kennt nur next und done <id>")
 	}
 	if sub != "" {
 		r.out.Command = "task " + sub
@@ -867,7 +937,7 @@ func (r *officeRun) peers() int {
 			r.say("  sonst niemand")
 		}
 	}
-	r.say(`Schreiben: leno office inbox send "<name>" "Text", in ein anderes Projekt "<project>/<name>".`)
+	r.say(`Schreiben: leno office inbox send "<name>" "Text" (Name genau wie oben), in ein anderes Projekt "<project>/<name>".`)
 	return r.done(st, 0)
 }
 
