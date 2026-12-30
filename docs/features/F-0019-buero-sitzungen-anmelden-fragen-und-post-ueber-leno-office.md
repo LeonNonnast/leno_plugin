@@ -24,6 +24,7 @@ Nicht dazu gehört: der Büro-Server und seine Website, Berechtigungsfragen der 
 - AC-10: Der Assistent kann sehen, wer in seinem Projekt da ist, und ihm eine Nachricht hinlegen.
 - AC-11: Der Assistent kann seine zugeteilten Aufgaben sehen, die nächste übernehmen und als fertig melden.
 - AC-12: Von einer wartenden Aufgabe erfährt die Sitzung wie von Post, ohne wiederholtes Wecken und mit dem Hinweis, dass sie keine Freigabe riskanter oder unumkehrbarer Schritte ist.
+- AC-13: Der Assistent kann dem Menschen einen Brief schreiben und erfährt, wie er eine Nachricht des Menschen beantwortet; kennt das Büro keine Briefe, sagt der Befehl das.
 
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |

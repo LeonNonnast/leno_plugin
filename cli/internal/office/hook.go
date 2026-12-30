@@ -247,8 +247,8 @@ func hint(s *State) string {
 
 func (h Hook) welcome(o *Office, st *State) {
 	cmd := Command()
-	text := fmt.Sprintf("Leno Office: Diese Sitzung ist als „%s“ im Projekt „%s“ angemeldet. %s. Rückfragen an den Menschen: `%s office ask`; Post lesen: `%s office inbox`; Hausregeln: `%s office rules`. %s",
-		st.Name, st.Project.Name, Waiting(st.Inbox, st.Answers, st.Tasks), cmd, cmd, cmd, notApproval)
+	text := fmt.Sprintf("Leno Office: Diese Sitzung ist als „%s“ im Projekt „%s“ angemeldet. %s. Rückfragen an den Menschen: `%s office ask`; ihm berichten oder antworten: `%s office inbox send mensch \"Text\"`; Post lesen: `%s office inbox`; Hausregeln: `%s office rules`. %s",
+		st.Name, st.Project.Name, Waiting(st.Inbox, st.Answers, st.Tasks), cmd, cmd, cmd, cmd, notApproval)
 	if st.Tasks > 0 {
 		text += " " + taskHint(cmd)
 	}

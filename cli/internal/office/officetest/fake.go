@@ -59,7 +59,9 @@ type Server struct {
 	Sessions  map[string]*Session
 	Questions []*Question
 	Requests  []Request
-	Old       bool // ohne peers, messages, rules und Aufgaben
+	Old       bool     // ohne peers, messages, rules und Aufgaben
+	NoLetters bool     // Büro ohne Briefe an den Menschen
+	Letters   []string // Briefe an den Menschen
 	tokens    int
 }
 
@@ -317,6 +319,11 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		reply(w, 200, with(map[string]any{"sessions": list}))
 	case !s.Old && r.Method == "POST" && path == "/me/messages":
+		if str("to") == "user" && !s.NoLetters {
+			s.Letters = append(s.Letters, str("text"))
+			reply(w, 201, with(map[string]any{"id": "l_1"}))
+			return
+		}
 		for _, c := range s.Sessions {
 			if c != x && c.ProjectID == x.ProjectID && (c.Name == str("to") || c.ID == str("to")) {
 				c.Messages = append(c.Messages, map[string]any{"id": "m", "from": x.Name, "text": str("text"), "createdAt": "2026-01-01T10:00:00Z"})

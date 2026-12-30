@@ -22,7 +22,7 @@ func init() {
 	register(command{name: "office", order: 50, run: runOffice, help: []string{
 		"leno office join [--project <name>|--new <name>] [--json]\tSitzung im Büro anmelden, Projekt wählen oder wünschen",
 		"leno office ask \"Frage\" [--option <text>]… [--wait] [--json]\tdem Menschen eine Rückfrage ins Büro legen",
-		"leno office inbox [send <wen> \"Text\"] [--json]\tPost und Antworten abholen oder Nachricht senden",
+		"leno office inbox [send <wen|mensch> \"Text\"] [--json]\tPost und Antworten abholen, Nachricht oder Brief senden",
 		"leno office task [next|done <id>] [--json]\tzugeteilte Aufgaben ansehen, übernehmen, fertig melden",
 		"leno office who|rules [--json]\twer im Projekt da ist; Hausregeln",
 		"leno office hook <ereignis>\tfür die Hooks des Plugins leno-office",
@@ -599,12 +599,18 @@ func (r *officeRun) inbox() int {
 		if m.From == "user" {
 			from = "vom Menschen"
 		}
+		if m.InReplyTo != nil {
+			from += fmt.Sprintf(", Antwort auf deinen Brief „%s“", textsafe.Clean(m.InReplyTo.Text))
+		}
 		// Jede Zeile eingerückt: Der Text kann keine Kopfzeile vortäuschen,
 		// etwa eine Nachricht „vom Menschen“.
 		r.say("Nachricht %s (%s):\n  | %s", from, m.CreatedAt, strings.ReplaceAll(textsafe.CleanLines(m.Text), "\n", "\n  | "))
 	}
 	if len(messages) == 0 {
 		r.say("Keine neuen Nachrichten.")
+	}
+	if slices.ContainsFunc(messages, func(m office.Message) bool { return m.From == "user" }) {
+		r.say(`Dem Menschen antworten: leno office inbox send mensch "Text"`)
 	}
 	for _, id := range append([]string(nil), st.Questions...) {
 		a, err := r.office.Question(st, id, 0)
@@ -639,12 +645,21 @@ func (r *officeRun) send(args []string) int {
 		return usageError(r.stderr, "eine Nachricht hat höchstens 2000 Zeichen")
 	}
 	r.out.Command = "inbox send"
+	to := strings.TrimSpace(args[0])
+	letter := strings.EqualFold(to, "mensch") || strings.EqualFold(to, office.ToUser)
+	if letter {
+		to = office.ToUser
+	}
 	st, err := r.session()
 	if err != nil {
 		return r.fail(nil, err)
 	}
-	if err := r.office.Send(st, strings.TrimSpace(args[0]), args[1]); err != nil {
+	if err := r.office.Send(st, to, args[1]); err != nil {
 		var api *office.APIError
+		// Ein Büro ohne Briefe hält „user“ für einen unbekannten Namen.
+		if letter && (errors.Is(err, office.ErrNotSupported) || errors.As(err, &api) && api.Code == "unknown_recipient") {
+			return r.fail(st, fmt.Errorf("%w: Es nimmt noch keine Briefe an den Menschen an; frag ihn mit leno office ask", office.ErrNotSupported))
+		}
 		if errors.As(err, &api) && (api.Code == "unknown_recipient" || api.Code == "session_ended") {
 			api.Message = fmt.Sprintf("„%s“ ist in deinem Projekt nicht (mehr) angemeldet, die Nachricht wurde nicht hingelegt; wer da ist, zeigt leno office who", textsafe.Clean(args[0]))
 			r.out.Error = &officeError{Code: api.Code, Message: api.Message}
@@ -653,7 +668,11 @@ func (r *officeRun) send(args []string) int {
 		}
 		return r.fail(st, err)
 	}
-	r.say("Nachricht an %s hingelegt.", textsafe.Clean(args[0]))
+	if letter {
+		r.say("Brief an den Menschen hingelegt.")
+	} else {
+		r.say("Nachricht an %s hingelegt.", textsafe.Clean(to))
+	}
 	return r.done(st, 0)
 }
 

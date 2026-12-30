@@ -223,7 +223,18 @@ type Message struct {
 	From      string `json:"from"`
 	Text      string `json:"text"`
 	CreatedAt string `json:"createdAt"`
+	// Nur bei einer Antwort des Menschen auf einen Brief dieser Sitzung.
+	InReplyTo *LetterRef `json:"inReplyTo,omitempty"`
 }
+
+// LetterRef nennt den beantworteten Brief mit seinem Anfang.
+type LetterRef struct {
+	ID   string `json:"id"`
+	Text string `json:"text"`
+}
+
+// ToUser ist der Empfänger für einen Brief an den Menschen (docs/api.md des Büros).
+const ToUser = "user"
 
 // Inbox holt die Nachrichten; das Büro zählt sie damit als gelesen.
 func (o *Office) Inbox(st *State) ([]Message, error) {
@@ -235,18 +246,25 @@ func (o *Office) Inbox(st *State) ([]Message, error) {
 		return nil, err
 	}
 	for i, m := range res.Messages {
-		text := m.Text
-		for _, secret := range []string{o.Config.Key, st.Token} {
-			if secret != "" {
-				text = strings.ReplaceAll(text, secret, "***")
-			}
+		res.Messages[i].Text = o.redact(m.Text, st.Token)
+		if m.InReplyTo != nil {
+			res.Messages[i].InReplyTo = &LetterRef{ID: o.Config.clean(m.InReplyTo.ID, st.Token), Text: o.redact(m.InReplyTo.Text, st.Token)}
 		}
-		res.Messages[i].Text = text
 		res.Messages[i].From = o.Config.clean(m.From, st.Token)
 		res.Messages[i].ID = o.Config.clean(m.ID, st.Token)
 		res.Messages[i].CreatedAt = o.Config.clean(m.CreatedAt, st.Token)
 	}
 	return res.Messages, nil
+}
+
+// redact nimmt Schlüssel und Sitzungs-Token aus einem Text.
+func (o *Office) redact(text, token string) string {
+	for _, secret := range []string{o.Config.Key, token} {
+		if secret != "" {
+			text = strings.ReplaceAll(text, secret, "***")
+		}
+	}
+	return text
 }
 
 // Result ist die Antwort auf eine Rückfrage: Fläche mit Daten oder nur Text.
@@ -352,7 +370,7 @@ func (o *Office) Peers(st *State) ([]Peer, error) {
 }
 
 // Send legt einer anderen Sitzung des Projekts eine Nachricht hin; to ist ihr
-// Name oder ihre Kennung.
+// Name oder ihre Kennung, ToUser der Mensch.
 func (o *Office) Send(st *State, to, text string) error {
 	var res Counts
 	return o.optional(st, "POST", sendPath, map[string]string{"to": to, "text": text}, &res)

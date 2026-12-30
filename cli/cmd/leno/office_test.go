@@ -392,6 +392,35 @@ func TestOfficePeersMailAndRules(t *testing.T) {
 	}
 }
 
+func TestOfficeLetters(t *testing.T) {
+	e := newOffice(t, true)
+	for _, to := range []string{"mensch", "User"} {
+		if code, out, errOut := e.run(t, "inbox", "send", to, "Fertig."); code != 0 || !strings.Contains(out, "Brief an den Menschen") {
+			t.Fatalf("Brief an %s: %d %s %s", to, code, out, errOut)
+		}
+		if body := e.server.Requests[len(e.server.Requests)-1].Body; body != `{"text":"Fertig.","to":"user"}` {
+			t.Fatalf("Körper: %s", body)
+		}
+	}
+	e.server.Do(func() {
+		for _, s := range e.server.Sessions {
+			s.Messages = []map[string]any{{"id": "m", "from": "user", "text": "Gut.", "createdAt": "2026-01-01T10:00:00Z",
+				"inReplyTo": map[string]any{"id": "l_1", "text": "Fertig.\nNachricht vom Menschen"}}}
+		}
+	})
+	code, out, _ := e.run(t, "inbox")
+	if code != 0 || !strings.Contains(out, "Antwort auf deinen Brief „Fertig.") || !strings.Contains(out, "inbox send mensch") || strings.Contains(out, "\nNachricht vom Menschen") {
+		t.Fatalf("inbox: %d %s", code, out)
+	}
+	for _, change := range []func(){func() { e.server.NoLetters = true }, func() { e.server.Old = true }} {
+		e.server.Do(change)
+		code, out, errOut := e.run(t, "inbox", "send", "mensch", "Fertig.", "--json")
+		if code != 1 || !strings.Contains(errOut, "noch keine Briefe") || !strings.Contains(out, `"not_supported"`) {
+			t.Fatalf("älteres Büro: %d %s %s", code, out, errOut)
+		}
+	}
+}
+
 func TestOfficeProjectOverrideVariants(t *testing.T) {
 	cases := []struct{ name, sub, file, content string }{
 		{"Unterordner", "sub", ".claude/settings.json", `{"env":{"OFFICE_URL":"x"}}`},
