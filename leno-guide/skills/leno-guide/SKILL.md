@@ -85,6 +85,7 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | `component-spec` | je UI-Komponente eine Spezifikation (component.md) führen, aus der Mensch und Agent sie ohne Raten bauen (API, Struktur, Farb-Token je Zustand, Screenreader, Verhalten; extrahieren, deuten, abgleichen, Probe; Vorlage) |
 | `unslop-design` | eine Landing-, Start- oder Produktseite bauen oder überarbeiten, die sagt, was das Produkt ist (Kernsatz, eine Aufgabe je Abschnitt, Fremdentest, ein bewegtes Objekt, Prüfungen mit Gegenprobe) |
 | `brand-identity` | eine Marke entwickeln, erneuern oder prüfen (Methoden je Kapitel für Strategie, Logo, Schrift, Farbe, Bewegung, Bildwelt und mehr, mit Index, Checkliste, Vorlage und Praxisfall) |
+| `first-run-wizard` | die einmalige Einrichtung einer eigenen App oder eines MCP-Servers als geführten Wizard für den ersten User bauen (Betreiber sicher bestimmen, Werte sofort prüfen, Geheimnisse nie anzeigen) |
 
 Verweis-Skills auf Skills von Robin-Manuel Thiel; sie laden die Anweisungen von einem festgehaltenen Stand ([Laden, Prüfen, Aktualisieren](references/external-skills.md)):
 
