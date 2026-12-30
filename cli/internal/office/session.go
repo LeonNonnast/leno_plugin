@@ -226,7 +226,12 @@ func (o *Office) report(st *State, kind string, permission bool) error {
 	if err := o.Call(st, "POST", "/me/events", body, &res); err != nil {
 		return err
 	}
-	change := func(s *State) { s.Kind, s.KindAt, s.Permission = kind, time.Now(), permission }
+	change := func(s *State) {
+		if s.Permission && !permission {
+			s.Asker = "" // beantwortet
+		}
+		s.Kind, s.KindAt, s.Permission = kind, time.Now(), permission
+	}
 	change(st)
 	o.Store.Update(st.ExternalID, change)
 	return nil

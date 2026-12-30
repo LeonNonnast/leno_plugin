@@ -175,13 +175,14 @@ func (h Hook) rest(o *Office, st *State, resting bool) {
 }
 
 // lifesignOnly: Werkzeuge eines Helfers ändern nicht, was die Sitzung selbst
-// tut. Nur eine erledigte Rückfrage nach Erlaubnis endet damit.
+// tut. Nur eine beantwortete Abfrage nach Erlaubnis endet damit.
 func (h Hook) lifesignOnly(o *Office, st *State) {
 	kind := st.Kind
+	answered := kind == KindWaiting && (h.Name == "tool-done" || st.Permission && !h.stillAsking(st))
 	switch {
-	case kind == KindWaiting && h.Name == "tool-done" && st.Resting:
+	case answered && st.Resting:
 		kind = restingKind(st)
-	case kind == "" || kind == KindWaiting && h.Name == "tool-done":
+	case kind == "" || answered:
 		kind = KindWorking
 	}
 	h.report(o, st, kind, false)
