@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/LeonNonnast/leno_plugin/cli/internal/textsafe"
 )
 
 // Office verbindet Zugang und gespeicherte Sitzungen.
@@ -371,12 +373,77 @@ func (o *Office) Rules(st *State) ([]Rule, error) {
 	return res.Rules, nil
 }
 
+// Task ist eine zugeteilte Aufgabe: open, taken oder done.
+type Task struct {
+	ID     string `json:"id"`
+	Title  string `json:"title"`
+	Text   string `json:"text"`
+	Status string `json:"status,omitempty"`
+}
+
+// Tasks listet die der Sitzung zugeteilten Aufgaben.
+func (o *Office) Tasks(st *State) ([]Task, error) {
+	var res struct {
+		Tasks []Task `json:"tasks"` // hier die Liste, nicht die Zahl
+		Counts
+	}
+	if err := o.optional(st, "GET", "/me/tasks", nil, &res); err != nil {
+		return nil, err
+	}
+	open := 0
+	for i, t := range res.Tasks {
+		res.Tasks[i] = o.cleanTask(st, t)
+		if res.Tasks[i].Status == "open" {
+			open++
+		}
+	}
+	change := func(s *State) { s.apply(Counts{Tasks: &open}) }
+	change(st)
+	o.Store.Update(st.ExternalID, change)
+	return res.Tasks, nil
+}
+
+// NextTask übernimmt die nächste zugeteilte Aufgabe; nil, wenn keine wartet.
+func (o *Office) NextTask(st *State) (*Task, error) {
+	var res struct {
+		Task *Task `json:"task"`
+		Counts
+	}
+	if err := o.optional(st, "POST", "/me/tasks/next", nil, &res); err != nil {
+		return nil, err
+	}
+	if res.Task == nil {
+		return nil, nil
+	}
+	task := o.cleanTask(st, *res.Task)
+	return &task, nil
+}
+
+// TaskDone meldet eine Aufgabe als fertig.
+func (o *Office) TaskDone(st *State, id string) error {
+	var res Counts
+	return o.optional(st, "POST", "/me/tasks/"+url.PathEscape(id)+"/done", nil, &res)
+}
+
+// cleanTask: Der Text darf Zeilen haben, alles andere ist eine Zeile.
+func (o *Office) cleanTask(st *State, t Task) Task {
+	text := t.Text
+	for _, secret := range []string{o.Config.Key, st.Token} {
+		if secret != "" {
+			text = strings.ReplaceAll(text, secret, "***")
+		}
+	}
+	return Task{ID: o.Config.clean(t.ID, st.Token), Title: o.Config.clean(t.Title, st.Token),
+		Text: textsafe.CleanLines(text), Status: o.Config.clean(t.Status, st.Token)}
+}
+
 // optional ruft einen Weg auf, den ein älteres Büro noch nicht kennt.
 func (o *Office) optional(st *State, method, path string, body, out any) error {
 	err := o.Call(st, method, path, body, out)
 	var a *APIError
-	// Ein unbekannter Empfänger ist ein eigener Code; sonst fehlt der Weg.
-	if errors.As(err, &a) && a.Status == 404 && a.Code != "unknown_recipient" {
+	// Unbekannter Empfänger und unbekannte Aufgabe sind eigene Codes; sonst
+	// fehlt der Weg.
+	if errors.As(err, &a) && a.Status == 404 && a.Code != "unknown_recipient" && a.Code != "unknown_task" {
 		return ErrNotSupported
 	}
 	if errors.As(err, &a) && a.Status == 405 {

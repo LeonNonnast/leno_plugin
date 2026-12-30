@@ -22,6 +22,8 @@ Nicht dazu gehört: der Büro-Server und seine Website, Berechtigungsfragen der 
 - AC-08: Ein Projekt kann nicht bestimmen, an welches Büro gemeldet wird, und der Schlüssel erscheint in keiner Ausgabe.
 - AC-09: Der Assistent kann die für ihn geltenden Hausregeln lesen.
 - AC-10: Der Assistent kann sehen, wer in seinem Projekt da ist, und ihm eine Nachricht hinlegen.
+- AC-11: Der Assistent kann seine zugeteilten Aufgaben sehen, die nächste übernehmen und als fertig melden.
+- AC-12: Von einer wartenden Aufgabe erfährt die Sitzung wie von Post, ohne wiederholtes Wecken und mit dem Hinweis, dass sie keine Freigabe riskanter oder unumkehrbarer Schritte ist.
 
 ## Grenzfälle und Fehlerfälle
 | Situation | Erwartetes Verhalten |
@@ -30,7 +32,7 @@ Nicht dazu gehört: der Büro-Server und seine Website, Berechtigungsfragen der 
 | Niemand antwortet | Der Assistent bricht nach der Zeitgrenze ab, sagt das und kann die Antwort später holen. |
 | Umgebung ohne Hooks | Der Assistent meldet sich selbst per Befehl an. |
 | Der Empfänger einer Nachricht ist nicht (mehr) da | Der Absender erfährt das; er bleibt selbst angemeldet. |
-| Das Büro kennt einen Befehl noch nicht | Der Befehl sagt das verständlich. |
+| Das Büro kennt einen Befehl noch nicht | Der Befehl sagt das verständlich; die Hooks bleiben still. |
 
 ## Verweise und offene Fachfragen
 [ADR-0011](../adr/ADR-0011-office-client.md), Intent [I-0043](../intents/I-0043-leno-office-und-plugin-leno-office.md), Bedienung im Skill [leno-office](../../leno-office/skills/leno-office/SKILL.md).

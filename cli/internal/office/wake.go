@@ -91,8 +91,8 @@ func (h Hook) wake(o *Office, id string) int {
 		st, ok = o.Store.Update(id, func(s *State) {
 			s.apply(res.Counts)
 			if s.news() {
-				text = fmt.Sprintf("Leno Office: %s. Abholen mit `%s office inbox`. %s", Waiting(s.Inbox, s.Answers), Command(), notApproval)
-				s.SeenInbox, s.SeenAnswers = s.Inbox, s.Answers
+				text = hint(s)
+				s.seen()
 			}
 		})
 		if !ok {

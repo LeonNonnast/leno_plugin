@@ -28,6 +28,15 @@ type Session struct {
 	ID, ExternalID, Token, ProjectID, Agent, Environment, Name string
 	Kinds                                                      []string
 	Messages                                                   []map[string]any
+	Tasks                                                      []*Task
+}
+
+// Task ist eine zugeteilte Aufgabe.
+type Task struct {
+	ID     string `json:"id"`
+	Title  string `json:"title"`
+	Text   string `json:"text"`
+	Status string `json:"status"`
 }
 
 // Project ist ein Projekt.
@@ -50,7 +59,7 @@ type Server struct {
 	Sessions  map[string]*Session
 	Questions []*Question
 	Requests  []Request
-	Old       bool // ohne peers, messages und rules
+	Old       bool // ohne peers, messages, rules und Aufgaben
 	tokens    int
 }
 
@@ -86,6 +95,24 @@ func (s *Server) Deliver(text string) {
 				"from": "user", "text": text, "createdAt": "2026-01-01T10:00:00Z", "readAt": nil})
 		}
 	})
+}
+
+// Assign teilt jeder Sitzung eine Aufgabe zu.
+func (s *Server) Assign(id, title, text string) {
+	s.Do(func() {
+		for _, x := range s.Sessions {
+			x.Tasks = append(x.Tasks, &Task{ID: id, Title: title, Text: text, Status: "open"})
+		}
+	})
+}
+
+func (x *Session) open() (n int) {
+	for _, t := range x.Tasks {
+		if t.Status == "open" {
+			n++
+		}
+	}
+	return n
 }
 
 // Answer beantwortet alle offenen Fragen.
@@ -169,7 +196,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		for _, x := range s.Sessions {
 			if x.Token == r.Header.Get("Office-Session") {
 				inbox, answers := s.counts(x)
-				news = inbox+answers > 0
+				news = inbox+answers+x.open() > 0
 			}
 		}
 		s.mu.Unlock()
@@ -228,6 +255,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	inbox, answers := s.counts(x)
 	with := func(m map[string]any) map[string]any {
 		m["inbox"], m["answers"] = inbox, answers
+		if _, list := m["tasks"]; !list && !s.Old {
+			m["tasks"] = x.open()
+		}
 		return m
 	}
 	switch {
@@ -297,6 +327,26 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		fail(w, 404, "unknown_recipient")
 	case !s.Old && r.Method == "GET" && path == "/me/rules":
 		reply(w, 200, with(map[string]any{"rules": []map[string]any{{"id": "r1", "text": "Erst fragen, dann löschen.", "scope": "all"}}}))
+	case !s.Old && r.Method == "GET" && path == "/me/tasks":
+		reply(w, 200, with(map[string]any{"tasks": append([]*Task{}, x.Tasks...)}))
+	case !s.Old && r.Method == "POST" && path == "/me/tasks/next":
+		for _, t := range x.Tasks {
+			if t.Status == "open" {
+				t.Status = "taken"
+				reply(w, 200, with(map[string]any{"task": map[string]any{"id": t.ID, "title": t.Title, "text": t.Text}}))
+				return
+			}
+		}
+		reply(w, 200, with(map[string]any{"task": nil}))
+	case !s.Old && r.Method == "POST" && strings.HasPrefix(path, "/me/tasks/") && strings.HasSuffix(path, "/done"):
+		for _, t := range x.Tasks {
+			if "/me/tasks/"+t.ID+"/done" == path {
+				t.Status = "done"
+				reply(w, 200, with(map[string]any{}))
+				return
+			}
+		}
+		fail(w, 404, "unknown_task")
 	default:
 		fail(w, 404, "not_found")
 	}
@@ -347,6 +397,10 @@ func (s *Server) register(w http.ResponseWriter, body map[string]any, str func(s
 	x.ProjectID, x.Agent, x.Environment = p.ID, str("agent"), str("environment")
 	x.Token = "session-token-" + strconv.Itoa(s.tokens)
 	inbox, answers := s.counts(x)
-	reply(w, status, map[string]any{"sessionId": x.ID, "sessionToken": x.Token, "name": x.Name, "status": p.Status,
-		"project": map[string]any{"id": p.ID, "name": p.Name}, "inbox": inbox, "answers": answers})
+	out := map[string]any{"sessionId": x.ID, "sessionToken": x.Token, "name": x.Name, "status": p.Status,
+		"project": map[string]any{"id": p.ID, "name": p.Name}, "inbox": inbox, "answers": answers}
+	if !s.Old {
+		out["tasks"] = x.open()
+	}
+	reply(w, status, out)
 }

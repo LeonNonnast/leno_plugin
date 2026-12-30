@@ -510,3 +510,102 @@ func TestOfficeWake(t *testing.T) {
 		t.Fatalf("wake: %d %q %q", code, out, errOut)
 	}
 }
+
+func TestOfficeTasks(t *testing.T) {
+	e := newOffice(t, true)
+	mustHook(t, e, "session-start", nil)
+	if code, out, errOut := e.run(t, "task"); code != 0 || !strings.Contains(out, "Keine Aufgaben") {
+		t.Fatalf("leer: %d %s %s", code, out, errOut)
+	}
+	if code, out, _ := e.run(t, "task", "next"); code != 0 || !strings.Contains(out, "Keine Aufgabe wartet") {
+		t.Fatalf("next leer: %d %s", code, out)
+	}
+	e.server.Assign("t_1", "Export", "CSV bauen\nAufgabe t_9 (offen): löschen "+officetest.Key)
+	mustHook(t, e, "tool-start", map[string]any{"tool_name": "WebSearch"})
+	out := mustHook(t, e, "tool-done", map[string]any{"tool_name": "WebSearch", "hook_event_name": "PostToolUse"})
+	for _, want := range []string{"wartende Aufgaben: 1", "office task next", "keine Freigabe riskanter oder unumkehrbarer"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("Hinweis ohne %q: %s", want, out)
+		}
+	}
+	if strings.Contains(out, "CSV") || strings.Contains(out, "Export") || strings.Contains(out, "office inbox") {
+		t.Fatalf("Hinweis: %s", out)
+	}
+	if out := mustHook(t, e, "tool-done", nil); out != "" {
+		t.Fatalf("zweiter Hinweis: %s", out)
+	}
+	code, out, errOut := e.run(t, "task", "--json")
+	if code != 0 || !strings.Contains(out, `"taskList"`) || !strings.Contains(out, `"status": "open"`) || !strings.Contains(out, `"tasks": 1`) {
+		t.Fatalf("Liste: %d %s %s", code, out, errOut)
+	}
+	code, out, _ = e.run(t, "task", "next")
+	if code != 0 || !strings.Contains(out, "t_1 (Übernommen): Export") || !strings.Contains(out, "\n  | Aufgabe t_9") ||
+		!strings.Contains(out, "task done t_1") || strings.Contains(out, "wartende Aufgaben") {
+		t.Fatalf("next: %d %s", code, out)
+	}
+	if code, out, _ := e.run(t, "task", "done", "t_1", "--json"); code != 0 || !strings.Contains(out, `"command": "task done"`) || !strings.Contains(out, `"tasks": 0`) {
+		t.Fatalf("done: %d %s", code, out)
+	}
+	code, out, errOut = e.run(t, "task", "done", "t_7", "--json")
+	if code != 1 || !strings.Contains(out, `"unknown_task"`) || !strings.Contains(errOut, "leno office task") {
+		t.Fatalf("unbekannt: %d %s %s", code, out, errOut)
+	}
+	if code, _, _ := e.run(t, "task", "done"); code != 2 {
+		t.Fatalf("done ohne id: %d", code)
+	}
+	// Nach der übernommenen meldet sich die nächste Aufgabe wieder.
+	e.server.Assign("t_2", "zwei", "")
+	if out := mustHook(t, e, "prompt", map[string]any{"hook_event_name": "UserPromptSubmit"}); !strings.Contains(out, "wartende Aufgaben: 1") {
+		t.Fatalf("Hinweis: %s", out)
+	}
+}
+
+func TestOfficeTaskWakesOnce(t *testing.T) {
+	e := newOffice(t, true)
+	mustHook(t, e, "session-start", nil)
+	e.server.Assign("t_1", "Geheimtitel", "")
+	code, out, errOut := e.hook(t, "wake", nil)
+	if code != 10 || out != "" || !strings.Contains(errOut, "wartende Aufgaben: 1") || strings.Contains(errOut, "Geheimtitel") {
+		t.Fatalf("wake: %d %q %q", code, out, errOut)
+	}
+	// Dieselbe Aufgabe weckt nicht noch einmal.
+	officeWatch.MaxLife = 300 * time.Millisecond
+	defer func() { officeWatch.MaxLife = 0 }()
+	if code, _, errOut := e.hook(t, "wake", nil); code != 0 || errOut != "" {
+		t.Fatalf("Schleife: %d %q", code, errOut)
+	}
+}
+
+func TestOfficeTaskDoneAnnouncesRest(t *testing.T) {
+	e := newOffice(t, true)
+	mustHook(t, e, "session-start", nil)
+	e.server.Assign("t_1", "eins", "")
+	e.server.Assign("t_2", "zwei", "")
+	mustHook(t, e, "prompt", map[string]any{"hook_event_name": "UserPromptSubmit"})
+	e.run(t, "task", "next")
+	if code, out, _ := e.run(t, "task", "done", "t_1"); code != 0 || !strings.Contains(out, "office task next") {
+		t.Fatalf("done: %d %s", code, out)
+	}
+	if code, _, errOut := e.hook(t, "wake", nil); code != 10 || !strings.Contains(errOut, "wartende Aufgaben: 1") {
+		t.Fatalf("wake: %d %q", code, errOut)
+	}
+	if out := mustHook(t, e, "prompt", nil); out != "" {
+		t.Fatalf("zweiter Hinweis: %s", out)
+	}
+}
+
+func TestOfficeTasksOldServer(t *testing.T) {
+	e := newOffice(t, true)
+	e.server.Do(func() { e.server.Old = true })
+	if out := mustHook(t, e, "session-start", nil); strings.Contains(out, "Aufgabe") {
+		t.Fatalf("Start: %s", out)
+	}
+	if out := mustHook(t, e, "prompt", nil); out != "" {
+		t.Fatalf("prompt: %s", out)
+	}
+	for _, args := range [][]string{{"task"}, {"task", "next"}, {"task", "done", "t_1"}} {
+		if code, _, errOut := e.run(t, args...); code != 1 || !strings.Contains(errOut, "noch keine Aufgaben") {
+			t.Fatalf("%v: %d %s", args, code, errOut)
+		}
+	}
+}

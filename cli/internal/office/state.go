@@ -31,13 +31,23 @@ type State struct {
 	Answers     int       `json:"answers"`
 	SeenInbox   int       `json:"seenInbox"`   // schon gemeldet
 	SeenAnswers int       `json:"seenAnswers"` // schon gemeldet
+	Tasks       int       `json:"tasks,omitempty"`
+	SeenTasks   int       `json:"seenTasks,omitempty"` // schon gemeldet
 	Kind        string    `json:"kind,omitempty"`
 	KindAt      time.Time `json:"kindAt"`
 	Questions   []string  `json:"questions,omitempty"` // offene Rückfragen
 }
 
 // news: Es wartet mehr, als schon gemeldet wurde.
-func (s *State) news() bool { return s.Inbox > s.SeenInbox || s.Answers > s.SeenAnswers }
+func (s *State) news() bool {
+	return s.Inbox > s.SeenInbox || s.Answers > s.SeenAnswers || s.Tasks > s.SeenTasks
+}
+
+// seen: Der Stand ist gemeldet.
+func (s *State) seen() { s.SeenInbox, s.SeenAnswers, s.SeenTasks = s.Inbox, s.Answers, s.Tasks }
+
+// Seen merkt den Stand als gemeldet.
+func (s Store) Seen(id string) { s.Update(id, (*State).seen) }
 
 func (s *State) apply(c Counts) {
 	if c.Inbox != nil {
@@ -47,6 +57,10 @@ func (s *State) apply(c Counts) {
 	if c.Answers != nil {
 		s.Answers = *c.Answers
 		s.SeenAnswers = min(s.SeenAnswers, s.Answers)
+	}
+	if c.Tasks != nil {
+		s.Tasks = *c.Tasks
+		s.SeenTasks = min(s.SeenTasks, s.Tasks)
 	}
 }
 

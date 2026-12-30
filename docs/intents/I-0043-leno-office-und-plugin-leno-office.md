@@ -31,6 +31,11 @@ tasks:
     duties: [test]
     covers: [AC-09, AC-10]
     status: done
+  - id: T6
+    title: Zugeteilte Aufgaben ansehen, übernehmen, fertig melden und ankündigen
+    duties: [test, changelog, "docs:leno-office/README.md"]
+    covers: [AC-11, AC-12]
+    status: done
 ---
 
 ## Bezug und Änderung

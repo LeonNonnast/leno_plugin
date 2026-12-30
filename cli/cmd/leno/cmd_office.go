@@ -23,6 +23,7 @@ func init() {
 		"leno office join [--project <name>|--new <name>] [--json]\tSitzung im Büro anmelden, Projekt wählen oder wünschen",
 		"leno office ask \"Frage\" [--option <text>]… [--wait] [--json]\tdem Menschen eine Rückfrage ins Büro legen",
 		"leno office inbox [send <wen> \"Text\"] [--json]\tPost und Antworten abholen oder Nachricht senden",
+		"leno office task [next|done <id>] [--json]\tzugeteilte Aufgaben ansehen, übernehmen, fertig melden",
 		"leno office who|rules [--json]\twer im Projekt da ist; Hausregeln",
 		"leno office hook <ereignis>\tfür die Hooks des Plugins leno-office",
 	}})
@@ -39,7 +40,8 @@ const (
 
 const officeUsage = `office join [--project <name|id> | --new <name> [--allow-similar]] | ` +
 	`office ask "Frage" [--option <text>]… [--multi] [--form <datei|->] [--wait] [--timeout 9m] | ` +
-	`office inbox | office inbox send <wen> "Text" | office who | office rules; überall --json`
+	`office inbox | office inbox send <wen> "Text" | office task [next|done <id>] | ` +
+	`office who | office rules; überall --json`
 
 var (
 	officeStdin io.Reader = os.Stdin
@@ -77,6 +79,9 @@ type officeOut struct {
 	Session   *officeSession   `json:"session,omitempty"`
 	Inbox     *int             `json:"inbox,omitempty"`
 	Answers   *int             `json:"answers,omitempty"`
+	Tasks     *int             `json:"tasks,omitempty"` // Zahl offener Aufgaben
+	TaskList  []office.Task    `json:"taskList,omitempty"`
+	Task      *office.Task     `json:"task,omitempty"`
 	Projects  []office.Project `json:"projects,omitempty"`
 	Messages  []office.Message `json:"messages,omitempty"`
 	Questions []officeQuestion `json:"questions,omitempty"`
@@ -134,6 +139,8 @@ func runOffice(dir string, args []string, stdout, stderr io.Writer) int {
 			return usageError(stderr, "office inbox: "+officeUsage)
 		}
 		return r.inbox()
+	case "task":
+		return r.task(rest[1:])
 	case "who", "rules":
 		if len(rest) > 1 {
 			return usageError(stderr, "office "+rest[0]+" kennt keine weiteren Angaben")
@@ -173,12 +180,12 @@ func (r *officeRun) say(format string, a ...any) {
 // done schließt ab: Jede Ausgabe nennt die Zahl wartender Nachrichten.
 func (r *officeRun) done(st *office.State, code int) int {
 	if st != nil {
-		inbox, answers := st.Inbox, st.Answers
-		r.out.Inbox, r.out.Answers = &inbox, &answers
+		inbox, answers, tasks := st.Inbox, st.Answers, st.Tasks
+		r.out.Inbox, r.out.Answers, r.out.Tasks = &inbox, &answers, &tasks
 		r.out.Session = &officeSession{ID: st.SessionID, Name: st.Name, Status: st.Status, Project: st.Project.Name}
-		r.say("%s.", office.Waiting(inbox, answers))
+		r.say("%s.", office.Waiting(inbox, answers, tasks))
 		// Was hier steht, muss kein Hook noch einmal melden.
-		r.office.Store.Update(st.ExternalID, func(s *office.State) { s.SeenInbox, s.SeenAnswers = s.Inbox, s.Answers })
+		r.office.Store.Seen(st.ExternalID)
 	}
 	r.out.OK = code == 0
 	if r.json {
@@ -648,6 +655,91 @@ func (r *officeRun) send(args []string) int {
 	}
 	r.say("Nachricht an %s hingelegt.", textsafe.Clean(args[0]))
 	return r.done(st, 0)
+}
+
+// --- task ---
+
+func (r *officeRun) task(args []string) int {
+	var sub, id string
+	switch {
+	case len(args) == 0:
+	case len(args) == 1 && args[0] == "next":
+		sub = "next"
+	case len(args) == 2 && args[0] == "done" && strings.Trim(args[1], " .") != "":
+		sub, id = "done", strings.TrimSpace(args[1])
+	default:
+		return usageError(r.stderr, "office task [next|done <id>]")
+	}
+	if sub != "" {
+		r.out.Command = "task " + sub
+	}
+	st, err := r.session()
+	if err != nil {
+		return r.fail(nil, err)
+	}
+	switch sub {
+	case "next":
+		var t *office.Task
+		if t, err = r.office.NextTask(st); err == nil {
+			if t == nil {
+				r.say("Keine Aufgabe wartet.")
+			} else {
+				r.out.Task = t
+				r.printTask("Übernommen", *t)
+				r.say("Fertig melden mit: leno office task done %s", t.ID)
+				r.say("%s", office.TaskNotice)
+			}
+		}
+	case "done":
+		if err = r.office.TaskDone(st, id); err == nil {
+			r.say("Aufgabe %s als fertig gemeldet.", textsafe.Clean(id))
+			if st.Tasks > 0 {
+				r.say("Nächste Aufgabe übernehmen: leno office task next")
+			}
+		}
+	default:
+		var list []office.Task
+		if list, err = r.office.Tasks(st); err == nil {
+			r.out.TaskList = list
+			for _, t := range list {
+				state := map[string]string{"open": "offen", "taken": "übernommen", "done": "fertig"}[t.Status]
+				if state == "" {
+					state = t.Status
+				}
+				r.printTask(state, t)
+			}
+			if len(list) == 0 {
+				r.say("Keine Aufgaben zugeteilt.")
+			} else {
+				r.say("%s", office.TaskNotice)
+			}
+		}
+	}
+	if err != nil {
+		var api *office.APIError
+		switch {
+		case errors.Is(err, office.ErrNotSupported):
+			err = fmt.Errorf("%w: Es kennt noch keine Aufgaben", err)
+		case errors.As(err, &api) && api.Code == "unknown_task":
+			api.Message = fmt.Sprintf("die Aufgabe „%s“ ist dieser Sitzung nicht (mehr) zugeteilt; die eigenen zeigt leno office task", textsafe.Clean(id))
+		}
+		return r.fail(st, err)
+	}
+	code := r.done(st, 0)
+	// Nach „done“ kündigt das Plugin die übrigen Aufgaben noch einmal an und
+	// weckt dafür; je erledigter Aufgabe höchstens einmal.
+	if sub == "done" {
+		r.office.Store.Update(st.ExternalID, func(s *office.State) { s.SeenTasks = 0 })
+	}
+	return code
+}
+
+// printTask rückt den Text ein: Er kann keine Zeile von leno vortäuschen.
+func (r *officeRun) printTask(state string, t office.Task) {
+	r.say("Aufgabe %s (%s): %s", t.ID, state, t.Title)
+	if t.Text != "" {
+		r.say("  | %s", strings.ReplaceAll(t.Text, "\n", "\n  | "))
+	}
 }
 
 // --- who, rules ---

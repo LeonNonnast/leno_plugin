@@ -1,6 +1,6 @@
 # Leno Office
 
-Dein Büro für Claude Code und Codex: Du siehst, welcher Assistent woran sitzt, beantwortest seine Rückfragen – auch am Telefon – und schreibst ihm. Der Dienst ist kostenlos: [office.nonnast.dev](https://office.nonnast.dev).
+Dein Büro für Claude Code und Codex: Du siehst, welcher Assistent woran sitzt, beantwortest seine Rückfragen – auch am Telefon – und schreibst ihm oder teilst ihm Aufgaben zu. Der Dienst ist kostenlos: [office.nonnast.dev](https://office.nonnast.dev).
 
 Du brauchst zwei Dinge: das Programm `leno` (gebaut mit [Go](https://go.dev/dl/) ab 1.23) und das Plugin `leno-office`.
 
@@ -54,6 +54,12 @@ Hier laufen Plugin und Hooks möglicherweise nicht. Sag deinem Assistenten dann:
 In einem Repo sagst du dem Assistenten einmal: **„Melde dich in meinem Büro an.“** Er zeigt dir deine Projekte; du wählst eines oder nennst ein neues. Ein neues Projekt oder Repo bestätigst du im Büro. Danach meldet sich jede Sitzung in diesem Repo von selbst. In allen anderen Repos passiert nichts.
 
 Prüfen, ob alles steht: `leno office join`. Alle Befehle: [Skill leno-office](skills/leno-office/SKILL.md).
+
+## Aufgaben
+
+Teilst du im Büro einer Sitzung eine Aufgabe zu, erfährt sie davon wie von Post: eine arbeitende beim nächsten Schritt, eine wartende Claude-Code-Sitzung wird geweckt. Der Assistent sieht seine Aufgaben mit `leno office task`, übernimmt die nächste mit `leno office task next` und meldet sie mit `leno office task done <id>` als fertig.
+
+Eine Aufgabe ist ein Arbeitsauftrag, aber **keine Freigabe** riskanter oder unumkehrbarer Schritte: Die bestätigst du weiterhin im Gespräch. Kennt dein Büro noch keine Aufgaben, sagt der Befehl das, und die Hooks bleiben dazu still.
 
 ## Was dein Rechner verlässt
 

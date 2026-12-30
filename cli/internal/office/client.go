@@ -17,6 +17,7 @@ import (
 type Counts struct {
 	Inbox   *int `json:"inbox,omitempty"`
 	Answers *int `json:"answers,omitempty"`
+	Tasks   *int `json:"tasks,omitempty"` // offene zugeteilte Aufgaben
 }
 
 func (c Counts) counts() Counts { return c }
