@@ -63,6 +63,7 @@ type Server struct {
 	NoLetters  bool     // Büro ohne Briefe an den Menschen
 	Letters    []string // Briefe an den Menschen
 	NoProjects bool     // Büro, das nur das eigene Projekt nennt
+	NoLinks    bool     // Büro, das Links verwirft
 	tokens     int
 }
 
@@ -290,7 +291,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		q := &Question{ID: "q_" + strconv.Itoa(len(s.Questions)+1), SessionID: x.ID, Format: str("format"),
 			Title: str("title"), Document: doc, Status: "open"}
 		s.Questions = append(s.Questions, q)
-		reply(w, 201, with(map[string]any{"questionId": q.ID}))
+		reply(w, 201, with(s.linked(map[string]any{"questionId": q.ID}, str("link"))))
 	case r.Method == "GET" && strings.HasPrefix(path, "/me/questions/"):
 		for _, q := range s.Questions {
 			if q.ID == strings.TrimPrefix(path, "/me/questions/") && q.SessionID == x.ID {
@@ -336,7 +337,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	case !s.Old && r.Method == "POST" && path == "/me/messages":
 		if str("to") == "human" && !s.NoLetters {
 			s.Letters = append(s.Letters, str("text"))
-			reply(w, 201, with(map[string]any{"id": "l_1"}))
+			reply(w, 201, with(s.linked(map[string]any{"id": "l_1"}, str("link"))))
 			return
 		}
 		for _, c := range s.Sessions {
@@ -346,7 +347,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 			}
 			if c != x && (c.ID == to || c.Name == to && c.ProjectID == x.ProjectID || s.project(c.ProjectID).Name+"/"+c.Name == to) {
 				c.Messages = append(c.Messages, map[string]any{"id": "m", "from": from, "fromProject": own, "text": str("text"), "createdAt": "2026-01-01T10:00:00Z"})
-				reply(w, 201, with(map[string]any{}))
+				reply(w, 201, with(s.linked(map[string]any{}, str("link"))))
 				return
 			}
 		}
@@ -376,6 +377,14 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	default:
 		fail(w, 404, "not_found")
 	}
+}
+
+// linked bestätigt den Link wie das Büro; NoLinks steht für ein älteres.
+func (s *Server) linked(body map[string]any, link string) map[string]any {
+	if link != "" && !s.NoLinks {
+		body["link"] = link
+	}
+	return body
 }
 
 func (s *Server) register(w http.ResponseWriter, body map[string]any, str func(string) string) {

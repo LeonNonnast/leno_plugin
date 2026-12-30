@@ -285,10 +285,15 @@ type Answer struct {
 	Counts
 }
 
-// Ask legt eine Rückfrage auf den Schreibtisch.
+// ErrLinkDropped: gesendet, aber ein älteres Büro hat den Link verworfen.
+var ErrLinkDropped = errors.New("dieses Büro nimmt noch keine Links an; der Link fehlt dort")
+
+// Ask legt eine Rückfrage auf den Schreibtisch. ErrLinkDropped kommt zusammen
+// mit der Kennung der angelegten Frage.
 func (o *Office) Ask(st *State, q Question) (string, error) {
 	var res struct {
 		QuestionID string `json:"questionId"`
+		Link       string `json:"link"`
 		Counts
 	}
 	if err := o.Call(st, "POST", "/me/questions", q, &res); err != nil {
@@ -301,6 +306,9 @@ func (o *Office) Ask(st *State, q Question) (string, error) {
 	change := func(s *State) { s.Questions = append(s.Questions, id) }
 	change(st)
 	o.Store.Update(st.ExternalID, change)
+	if q.Link != "" && res.Link == "" {
+		return id, ErrLinkDropped
+	}
 	return id, nil
 }
 
@@ -390,9 +398,23 @@ func (o *Office) Peers(st *State) ([]Peer, []Project, error) {
 
 // Send legt einer anderen Sitzung des Raums eine Nachricht hin; to ist ihr
 // Name, ihre Kennung oder „project/name“, ToHuman der Mensch.
-func (o *Office) Send(st *State, to, text string) error {
-	var res Counts
-	return o.optional(st, "POST", sendPath, map[string]string{"to": to, "text": text}, &res)
+// link ist freiwillig; ErrLinkDropped: die Nachricht kam ohne ihn an.
+func (o *Office) Send(st *State, to, text, link string) error {
+	var res struct {
+		Link string `json:"link"`
+		Counts
+	}
+	body := map[string]string{"to": to, "text": text}
+	if link != "" {
+		body["link"] = link
+	}
+	if err := o.optional(st, "POST", sendPath, body, &res); err != nil {
+		return err
+	}
+	if link != "" && res.Link == "" {
+		return ErrLinkDropped
+	}
+	return nil
 }
 
 // Rules liest die für die Sitzung geltenden Hausregeln.

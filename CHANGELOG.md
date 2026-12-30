@@ -6,6 +6,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 - Büro: `leno office inbox send human "Text"` legt dem Menschen einen Brief auf den Schreibtisch; seine Antwort zeigt `leno office inbox` mit Bezug auf den Brief. Plugin `leno-office` und Sitzungshinweis sagen, dass Nachrichten des Menschen so beantwortet werden; ein Büro ohne Briefe nennt der Befehl (I-0045).
 - Büro: Assistenten desselben Raums schreiben sich auch über Projekte hinweg (`"<project>/<name>"`); `leno office who` ordnet die Anwesenden nach Projekt, `inbox` nennt das Projekt des Absenders (I-0045).
+- Büro: `leno office ask` und `inbox send` nehmen mit `--link <url>` einen Link mit, etwa zu einem Fragebogen bei ask.nonnast.dev; `leno ask` bleibt unverändert (I-0045).
 - Büro: neuer Befehl `leno office` (anmelden, fragen mit A2UI, Post und Antworten, Nachrichten an andere Sitzungen, wer da ist, Hausregeln) und neues Plugin `leno-office` für Claude Code und Codex mit Hooks, die nur die Art der Tätigkeit melden, nie blockieren und eine wartende Sitzung von Claude Code bei Post wecken. Standard ist der öffentliche Dienst, sobald `OFFICE_KEY` gesetzt ist; ohne Schlüssel und eigene Adresse bleibt alles stumm (I-0043).
 - Büro: `leno office task` zeigt zugeteilte Aufgaben, `task next` übernimmt die nächste, `task done <id>` meldet sie fertig. Wartende Aufgaben kündigt das Plugin wie Post an und weckt damit eine wartende Sitzung von Claude Code; ältere Büros ohne Aufgaben bleiben nutzbar (I-0043).
 

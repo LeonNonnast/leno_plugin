@@ -31,6 +31,8 @@ type Question struct {
 	Format   string          `json:"format"`
 	Title    string          `json:"title"`
 	Document json.RawMessage `json:"document"`
+	// Link ist ein freiwilliger Verweis, etwa zu einem Fragebogen bei ask.nonnast.dev.
+	Link string `json:"link,omitempty"`
 }
 
 type obj = map[string]any

@@ -17,7 +17,7 @@ Angenommen ist **A** (2026-12-29, entschieden durch den Menschen). Verteilt wird
 - Ein Projekt darf das Büro nicht bestimmen: Die Nutzereinstellung geht der Umgebung vor; setzt ein Projekt `OFFICE_URL`, `OFFICE_KEY`, `LENO_CONFIG`, `HOME`, einen Proxy oder Zertifikate in seinen Einstellungen für Claude Code oder Codex (in einem Ordner vom Arbeitsordner aufwärts), sendet `leno office` nichts; Weiterleitungen folgt `leno` nicht (Vorschlag, offen).
 - Hooks blockieren nie und schlagen nie sichtbar fehl; nur der Weck-Hook meldet sich (Exit 2 an Claude Code).
 - Hooks senden nur Sitzung, Projekt und Art der Tätigkeit, nie Prompts, Befehle, Dateinamen oder Inhalte.
-- Fragen ans Büro nutzen A2UI, dasselbe Format wie die Umstellung von `leno ask`.
+- `leno office ask` und `leno office inbox` sind nur der A2UI-Weg vom Assistenten zur Oberfläche des Büros. `leno ask` und ask.nonnast.dev bleiben, wie sie sind, und werden weder umgestellt noch ersetzt (Klarstellung 2026-12-30); ein Fragebogen dort lässt sich im Büro verlinken (`--link`).
 
 ## Folgen und Neubewertung
 - Codex bekommt eigene Hooks ohne Wecken (`hooks/codex-hooks.json`): Wecken ist nur für das lokale Claude Code zugesagt, und ein dort unbekanntes `asyncRewake` dürfte nicht blockieren.

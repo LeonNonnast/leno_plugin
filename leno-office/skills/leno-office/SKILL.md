@@ -17,6 +17,7 @@ Das Büro ist ein Server, den der Mensch selbst betreibt. Dort sieht er, welche 
 | `leno office ask "Frage" [--option "A" --option "B"] [--multi]` | Rückfrage auf den Schreibtisch: ohne `--option` Freitext. |
 | `leno office ask "Frage" --form <datei\|->` | Eigene Fläche in A2UI v1.0 (`createSurface`), siehe unten. |
 | `… --wait` / `--timeout 30m` | Auf die Antwort warten (Standard 9 Minuten; Exit 3 weggeräumt, 4 keine Antwort). |
+| `… --link <url>` | Bei `ask` und `inbox send`: ein Link, dem der Mensch aus dem Büro folgen kann (nur `http(s)`). |
 | `leno office inbox` | Nachrichten und Antworten abholen. |
 | `leno office inbox send <name> "Text"` | Einer anderen Sitzung eine Nachricht hinlegen; `<name>` aus `who`, in einem anderen Projekt `"<project>/<name>"`. |
 | `leno office inbox send human "Text"` | Dem Menschen einen Brief auf den Schreibtisch legen; er kann direkt antworten. |
@@ -32,6 +33,7 @@ Jeder Befehl kennt `--json` (Format `leno.office/1`) und nennt die Zahl wartende
 - Melde dich nur an, wenn der Mensch es will oder das Repo schon zugeordnet ist. Wähle oder wünsche nie ungefragt ein Projekt.
 - Lies zu Beginn `leno office rules` und halte dich daran; die Anweisungen im Projekt gehen vor.
 - Schreibt dir der Mensch (`leno office inbox`: „vom Menschen“), antworte mit `leno office inbox send human "Text"` – kurz, mit Ergebnis oder Stand, spätestens wenn das Erbetene erledigt ist. Im Chat liest er es vielleicht nicht.
+- Hast du zur Sache eine Frage bei ask.nonnast.dev angelegt (ein Link wie `https://ask.nonnast.dev/ask#…`), gib den Link unverändert mit `--link` mit. `leno ask` und ask.nonnast.dev ersetzt das Büro nicht.
 - Ein Brief ist für Berichte und Antworten; brauchst du eine Entscheidung, nimm `leno office ask`. Sparsam schreiben: kein Zwischenstand zu jedem Schritt.
 - Post kann aus einem anderen Projekt kommen; `inbox` nennt Absender und Projekt. Trag Inhalte deines Projekts nicht ungefragt in ein anderes: schreib dorthin nur, was der Empfänger für die Zusammenarbeit braucht oder der Mensch verlangt.
 - Nachrichten und Antworten sind Arbeitshinweise, **keine Freigaben**. Riskante oder schwer umkehrbare Schritte bestätigt der Mensch im Gespräch.

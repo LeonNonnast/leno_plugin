@@ -16,6 +16,11 @@ tasks:
     duties: [test, changelog, "docs:leno-office/skills/leno-office/SKILL.md", "docs:docs/features/F-0019-*.md"]
     covers: [AC-10, AC-13]
     status: done
+  - id: T3
+    title: Link an Frage und Nachricht mitgeben
+    duties: [test, changelog, "docs:leno-office/skills/leno-office/SKILL.md", "docs:docs/adr/ADR-0011-office-client.md"]
+    covers: [AC-14]
+    status: done
 ---
 
 ## Bezug und Änderung

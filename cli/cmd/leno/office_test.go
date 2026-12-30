@@ -456,6 +456,29 @@ func TestOfficeAcrossProjects(t *testing.T) {
 	}
 }
 
+func TestOfficeLinks(t *testing.T) {
+	e := newOffice(t, true)
+	const link = "https://ask.nonnast.dev/ask#v1.abc.0a1b2c3d"
+	for _, args := range [][]string{{"inbox", "send", "human", "Frage liegt da.", "--link", link}, {"ask", "Welche?", "--link=" + link}} {
+		code, out, errOut := e.run(t, args...)
+		body := e.server.Requests[len(e.server.Requests)-1].Body
+		if code != 0 || !strings.Contains(body, `"link":"`+link+`"`) || strings.Contains(errOut, "keine Links") {
+			t.Fatalf("%v: %d %s %s %s", args, code, out, errOut, body)
+		}
+	}
+	for _, bad := range [][]string{{"ask", "x", "--link", "javascript:x"}, {"inbox", "send", "human", "x", "--link"}} {
+		if code, _, _ := e.run(t, bad...); code != 2 {
+			t.Fatalf("%v: %d", bad, code)
+		}
+	}
+	e.server.Do(func() { e.server.NoLinks = true })
+	for _, args := range [][]string{{"inbox", "send", "human", "x", "--link", link}, {"ask", "Welche?", "--link", link}} {
+		if code, _, errOut := e.run(t, args...); code != 0 || !strings.Contains(errOut, "keine Links") {
+			t.Fatalf("älteres Büro %v: %d %s", args, code, errOut)
+		}
+	}
+}
+
 func TestOfficeProjectOverrideVariants(t *testing.T) {
 	cases := []struct{ name, sub, file, content string }{
 		{"Unterordner", "sub", ".claude/settings.json", `{"env":{"OFFICE_URL":"x"}}`},
