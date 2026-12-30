@@ -86,6 +86,7 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | `unslop-design` | eine Landing-, Start- oder Produktseite bauen oder überarbeiten, die sagt, was das Produkt ist (Kernsatz, eine Aufgabe je Abschnitt, Fremdentest, ein bewegtes Objekt, Prüfungen mit Gegenprobe) |
 | `brand-identity` | eine Marke entwickeln, erneuern oder prüfen (Methoden je Kapitel für Strategie, Logo, Schrift, Farbe, Bewegung, Bildwelt und mehr, mit Index, Checkliste, Vorlage und Praxisfall) |
 | `first-run-wizard` | die einmalige Einrichtung einer eigenen App oder eines MCP-Servers als geführten Wizard für den ersten User bauen (Betreiber sicher bestimmen, Werte sofort prüfen, Geheimnisse nie anzeigen) |
+| `payment-integration` | Zahlungen und Abos an eine eigene App anbinden: Muster wählen (Stripe direkt, Merchant of Record, zentraler Abrechnungsdienst), Zugang je Abo-Status, Webhooks, Coupons, Kundenportal, Tests |
 
 Verweis-Skills auf Skills von Robin-Manuel Thiel; sie laden die Anweisungen von einem festgehaltenen Stand ([Laden, Prüfen, Aktualisieren](references/external-skills.md)):
 

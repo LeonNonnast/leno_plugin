@@ -4,6 +4,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 ## 2026-12-30
 
+- Technischer Skill `payment-integration` im Leno Guide: Zahlungen und Abos an eine eigene Web-App oder einen MCP-Server anbinden, mit Entscheidungshilfe zwischen drei Mustern (Stripe direkt, Merchant of Record mit Paddle oder Stripe Managed Payments, zentraler Abrechnungsdienst für mehrere Apps), Gebührenvergleich, Zugangsregel je Status, sicherem Empfang von Webhooks und Tests. Checkliste um Abschnitt Z – Zahlungen und Abos ergänzt (I-0044).
 - Büro: neuer Befehl `leno office` (anmelden, fragen mit A2UI, Post und Antworten, Nachrichten an andere Sitzungen, wer da ist, Hausregeln) und neues Plugin `leno-office` für Claude Code und Codex mit Hooks, die nur die Art der Tätigkeit melden, nie blockieren und eine wartende Sitzung von Claude Code bei Post wecken. Standard ist der öffentliche Dienst, sobald `OFFICE_KEY` gesetzt ist; ohne Schlüssel und eigene Adresse bleibt alles stumm (I-0043).
 - Büro: `leno office task` zeigt zugeteilte Aufgaben, `task next` übernimmt die nächste, `task done <id>` meldet sie fertig. Wartende Aufgaben kündigt das Plugin wie Post an und weckt damit eine wartende Sitzung von Claude Code; ältere Büros ohne Aufgaben bleiben nutzbar (I-0043).
 
@@ -41,7 +42,6 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 ## 2026-12-14
 
 - Technische Skills im Leno Guide: `agent-runtime-copilot-sdk` (Agent-Laufzeit mit dem Copilot SDK einbetten, Regeln für Läufe) und `agent-ui-protocols` (AG-UI und A2UI: wann was, Sicherheitsgrenzen, schrittweise Einführung) (I-0024).
-- Neues Plugin `stripe-hub-integration`: Skill, der eigene Apps an den Abrechnungsdienst `stripe-hub` anbindet – Plan und Coupons in Stripe, Checkout, signierter Callback, Zugangsregel, Kundenportal, Registrierung im Hub (I-0044).
 
 ## 2026-12-11
 

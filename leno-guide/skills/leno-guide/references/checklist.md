@@ -237,3 +237,25 @@ Gilt, wenn eine eigene Web-App oder ein MCP-Server eine einmalige Einrichtung du
 | W-07 | SHOULD | Je Schritt sagen: wozu, wer, wo man den Wert findet, was nicht hineingehört. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
 | W-08 | SHOULD | Jeden Wert sofort prüfen; ein Fehler nennt den nächsten Schritt. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
 | W-09 | SHOULD | Nur als Umgebungsvariable verlangen, was die App nicht selbst erzeugen oder verschlüsselt speichern kann, sowie Werte, ohne die sie nicht startet oder niemanden anmelden kann. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+
+## Z – Zahlungen und Abos
+
+Gilt, wenn eine eigene App Geld einnimmt oder Zugang von einer Zahlung abhängt.
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| Z-01 | MUST | Zugang nur nach geprüfter Meldung oder Abruf vom Server beim Anbieter freischalten, nie durch die Erfolgsseite; ein unbekannter Status heißt kein Zugang. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-02 | MUST | Signatur jeder Meldung über den unveränderten Body prüfen; eine ungültige ändert nichts. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-03 | MUST | Doppelte Meldungen und falsche Reihenfolge ergeben denselben, richtigen Stand. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-04 | MUST | Welches Konto bezahlt, setzt der Server aus der Anmeldung, nie ein Wert aus dem Browser. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-05 | MUST | Schlüssel und Webhook-Geheimnisse nie in Repo, Log oder Chat; Test- und Livebetrieb getrennt. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-06 | MUST | Änderungen im Livebetrieb (Preise, Webhooks, Schlüssel, Erstattungen) nur mit Zustimmung des Menschen; Steuer- und Rechtsfragen ihm vorlegen, nicht verbindlich beantworten. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-07 | MUST | Jede Nutzeraktion prüft den Zugang gegen die eigene Tabelle, nie live beim Anbieter. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-13 | MUST | Kein zweites Abo: vor jedem Checkout auf ein nicht beendetes Abo und einen offenen Checkout prüfen, auch bei gesperrtem Zugang. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-14 | MUST | Links zu Checkout und Kundenportal nur an den angemeldeten Nutzer des Kontos; bei mehreren Apps je App eigene Geheimnisse und nur die eigenen Abos sichtbar. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-15 | MUST | Eine Sperre nimmt nur bezahlte Funktionen weg; Daten der Nutzer bleiben unangetastet. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-08 | SHOULD | Muster vor dem Bauen wählen und mit Grund festhalten; einen zentralen Abrechnungsdienst erst ab mehreren Apps. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-09 | SHOULD | Meldungen speichern, schnell mit 2xx bestätigen und danach verarbeiten. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-10 | SHOULD | Bei fehlgeschlagener Zahlung Kulanz mit fester Frist und Hinweis mit Link ins Kundenportal. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-11 | SHOULD | Beträge stehen beim Anbieter; die App kennt nur eine Kennung des Preises. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-12 | SHOULD | Ausbleibende oder gescheiterte Meldungen fallen auf: Alarm oder täglicher Abgleich. | [payment-integration](../../payment-integration/SKILL.md) |
