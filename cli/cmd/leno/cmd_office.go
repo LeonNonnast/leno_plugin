@@ -21,10 +21,10 @@ import (
 func init() {
 	register(command{name: "office", order: 50, run: runOffice, help: []string{
 		"leno office join [--project <name>|--new <name>] [--json]\tSitzung im Büro anmelden, Projekt wählen oder wünschen",
-		"leno office ask \"Frage\" [--option <text>]… [--wait] [--json]\tdem Menschen eine Rückfrage ins Büro legen",
-		"leno office inbox [send <wen> \"Text\"] [--json]\tPost und Antworten abholen oder Nachricht senden",
+		"leno office ask \"Frage\" [--option <text>]… [--link <url>] [--wait] [--json]\tdem Menschen eine Rückfrage ins Büro legen",
+		"leno office inbox [send <name|project/name|human> \"Text\" [--link <url>]] [--json]\tPost und Antworten abholen, Nachricht oder Brief senden",
 		"leno office task [next|done <id>] [--json]\tzugeteilte Aufgaben ansehen, übernehmen, fertig melden",
-		"leno office who|rules [--json]\twer im Projekt da ist; Hausregeln",
+		"leno office who|rules [--json]\twer in welchem Projekt da ist; Hausregeln",
 		"leno office hook <ereignis>\tfür die Hooks des Plugins leno-office",
 	}})
 }
@@ -39,8 +39,8 @@ const (
 )
 
 const officeUsage = `office join [--project <name|id> | --new <name> [--allow-similar]] | ` +
-	`office ask "Frage" [--option <text>]… [--multi] [--form <datei|->] [--wait] [--timeout 9m] | ` +
-	`office inbox | office inbox send <wen> "Text" | office task [next|done <id>] | ` +
+	`office ask "Frage" [--option <text>]… [--multi] [--form <datei|->] [--link <url>] [--wait] [--timeout 9m] | ` +
+	`office inbox | office inbox send <name|project/name|human> "Text" [--link <url>] | office task [next|done <id>] | ` +
 	`office who | office rules; überall --json`
 
 var (
@@ -405,6 +405,7 @@ func (r *officeRun) ask(args []string) int {
 		multi, wait bool
 		form        string
 		timeout     = 9 * time.Minute // unter der Zeitgrenze eines Werkzeugaufrufs
+		link        string
 	)
 	for i := 0; i < len(args); i++ {
 		a := args[i]
@@ -434,6 +435,11 @@ func (r *officeRun) ask(args []string) int {
 				return usageError(r.stderr, "--option braucht einen Text")
 			}
 			options = append(options, val)
+		case name == "--link" && strings.HasPrefix(a, "--"):
+			if !value() || !webLink(val) {
+				return usageError(r.stderr, "--link braucht eine Adresse mit http:// oder https://")
+			}
+			link = val
 		case name == "--form" && strings.HasPrefix(a, "--"):
 			if !value() || val == "" {
 				return usageError(r.stderr, "--form braucht eine Datei (oder - für stdin)")
@@ -488,8 +494,11 @@ func (r *officeRun) ask(args []string) int {
 			return r.fail(st, err)
 		}
 	}
+	q.Link = link
 	id, err := r.office.Ask(st, q)
-	if err != nil {
+	if errors.Is(err, office.ErrLinkDropped) {
+		fmt.Fprintf(r.stderr, "leno office: %v\n", err)
+	} else if err != nil {
 		return r.fail(st, err)
 	}
 	if !wait {
@@ -596,8 +605,20 @@ func (r *officeRun) inbox() int {
 	r.out.Messages = messages
 	for _, m := range messages {
 		from := "von " + m.From
-		if m.From == "user" {
+		switch {
+		case m.From == "user":
 			from = "vom Menschen"
+		case m.FromProject != "":
+			// Aus einem anderen Projekt ist from die Adresse „project/name“.
+			project := textsafe.Clean(m.FromProject)
+			name := strings.TrimPrefix(m.From, m.FromProject+"/")
+			from = fmt.Sprintf("von %s aus Projekt „%s“", name, project)
+			if name != m.From {
+				from += fmt.Sprintf(" (antworten an „%s“)", textsafe.Clean(m.From))
+			}
+		}
+		if m.InReplyTo != nil {
+			from += fmt.Sprintf(", Antwort auf deinen Brief „%s“", textsafe.Clean(m.InReplyTo.Text))
 		}
 		// Jede Zeile eingerückt: Der Text kann keine Kopfzeile vortäuschen,
 		// etwa eine Nachricht „vom Menschen“.
@@ -605,6 +626,9 @@ func (r *officeRun) inbox() int {
 	}
 	if len(messages) == 0 {
 		r.say("Keine neuen Nachrichten.")
+	}
+	if slices.ContainsFunc(messages, func(m office.Message) bool { return m.From == "user" }) {
+		r.say(`Dem Menschen antworten: leno office inbox send human "Text"`)
 	}
 	for _, id := range append([]string(nil), st.Questions...) {
 		a, err := r.office.Question(st, id, 0)
@@ -629,32 +653,76 @@ func (r *officeRun) inbox() int {
 }
 
 func (r *officeRun) send(args []string) int {
-	if len(args) > 0 && args[0] == "--" {
-		args = args[1:]
+	var rest []string
+	var link string
+	for i := 0; i < len(args); i++ {
+		if args[i] == "--" {
+			rest = append(rest, args[i+1:]...)
+			break
+		}
+		name, val, hasVal := strings.Cut(args[i], "=")
+		if name != "--link" {
+			rest = append(rest, args[i])
+			continue
+		}
+		if !hasVal && i+1 < len(args) {
+			i++
+			val = args[i]
+		}
+		if !webLink(val) {
+			return usageError(r.stderr, "--link braucht eine Adresse mit http:// oder https://")
+		}
+		link = val
 	}
+	args = rest
 	if len(args) != 2 || strings.TrimSpace(args[0]) == "" || strings.TrimSpace(args[1]) == "" {
-		return usageError(r.stderr, `office inbox send <wen> "Text"`)
+		return usageError(r.stderr, `office inbox send <name|project/name|human> "Text" [--link <url>]`)
 	}
 	if len([]rune(args[1])) > 2000 {
 		return usageError(r.stderr, "eine Nachricht hat höchstens 2000 Zeichen")
 	}
 	r.out.Command = "inbox send"
+	to := strings.TrimSpace(args[0])
+	letter := strings.EqualFold(to, office.ToHuman)
+	if letter {
+		to = office.ToHuman
+	}
 	st, err := r.session()
 	if err != nil {
 		return r.fail(nil, err)
 	}
-	if err := r.office.Send(st, strings.TrimSpace(args[0]), args[1]); err != nil {
+	err = r.office.Send(st, to, args[1], link)
+	if errors.Is(err, office.ErrLinkDropped) {
+		fmt.Fprintf(r.stderr, "leno office: %v\n", err)
+		err = nil
+	}
+	if err != nil {
 		var api *office.APIError
+		// Ein Büro ohne Briefe hält „human“ für einen unbekannten Namen.
+		if letter && (errors.Is(err, office.ErrNotSupported) || errors.As(err, &api) && api.Code == "unknown_recipient") {
+			return r.fail(st, fmt.Errorf("%w: Es nimmt noch keine Briefe an den Menschen an; frag ihn mit leno office ask", office.ErrNotSupported))
+		}
 		if errors.As(err, &api) && (api.Code == "unknown_recipient" || api.Code == "session_ended") {
-			api.Message = fmt.Sprintf("„%s“ ist in deinem Projekt nicht (mehr) angemeldet, die Nachricht wurde nicht hingelegt; wer da ist, zeigt leno office who", textsafe.Clean(args[0]))
+			api.Message = fmt.Sprintf("„%s“ ist nicht (mehr) angemeldet, die Nachricht wurde nicht hingelegt; wer da ist, zeigt leno office who", textsafe.Clean(to))
+			if strings.Contains(to, "/") {
+				api.Message += " (ein älteres Büro erreicht nur das eigene Projekt)"
+			}
 			r.out.Error = &officeError{Code: api.Code, Message: api.Message}
 			fmt.Fprintf(r.stderr, "leno office: %s\n", api.Message)
 			return r.done(st, 1)
 		}
 		return r.fail(st, err)
 	}
-	r.say("Nachricht an %s hingelegt.", textsafe.Clean(args[0]))
+	if letter {
+		r.say("Brief an den Menschen hingelegt.")
+	} else {
+		r.say("Nachricht an %s hingelegt.", textsafe.Clean(to))
+	}
 	return r.done(st, 0)
+}
+
+func webLink(v string) bool {
+	return strings.HasPrefix(v, "http://") || strings.HasPrefix(v, "https://")
 }
 
 // --- task ---
@@ -749,7 +817,7 @@ func (r *officeRun) peers() int {
 	if err != nil {
 		return r.fail(nil, err)
 	}
-	peers, err := r.office.Peers(st)
+	peers, projects, err := r.office.Peers(st)
 	if errors.Is(err, office.ErrNotSupported) {
 		if err := r.office.Refresh(st); err != nil {
 			return r.fail(st, err)
@@ -771,13 +839,35 @@ func (r *officeRun) peers() int {
 	if err != nil {
 		return r.fail(st, err)
 	}
-	r.out.Sessions = peers
-	for _, p := range peers {
-		r.say("%s – %s", p.Name, strings.Join(slices.DeleteFunc([]string{german(p.Presence), german(p.Activity)}, func(s string) bool { return s == "" }), ", "))
+	r.out.Sessions, r.out.Projects = peers, projects
+	line := func(indent string, p office.Peer) {
+		r.say("%s%s – %s", indent, p.Name, strings.Join(slices.DeleteFunc([]string{german(p.Presence), german(p.Activity)}, func(s string) bool { return s == "" }), ", "))
 	}
-	if len(peers) == 0 {
-		r.say("Sonst ist niemand im Projekt angemeldet.")
+	if projects == nil {
+		for _, p := range peers {
+			line("", p)
+		}
+		if len(peers) == 0 {
+			r.say("Sonst ist niemand im Projekt angemeldet.")
+		}
+		r.say("Andere Projekte nennt dieses Büro noch nicht.")
+		return r.done(st, 0)
 	}
+	for _, project := range projects {
+		own := ""
+		if project.Own {
+			own = " (dein Projekt)"
+		}
+		r.say("%s%s:", project.Name, own)
+		list, _ := project.Sessions.([]office.Peer)
+		for _, p := range list {
+			line("  ", p)
+		}
+		if len(list) == 0 {
+			r.say("  sonst niemand")
+		}
+	}
+	r.say(`Schreiben: leno office inbox send "<name>" "Text", in ein anderes Projekt "<project>/<name>".`)
 	return r.done(st, 0)
 }
 

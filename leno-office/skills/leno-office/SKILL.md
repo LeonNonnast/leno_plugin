@@ -1,6 +1,6 @@
 ---
 name: leno-office
-description: Leno Office – mit dem eigenen Büro arbeiten: Sitzung anmelden, dem Menschen eine Rückfrage auf den Schreibtisch legen, Antworten und Post abholen, Nachrichten senden, zugeteilte Aufgaben übernehmen. Verwenden, wenn ein Hinweis mit „Leno Office“ erscheint, wenn du auf eine Entscheidung des Menschen wartest und ein Büro eingerichtet ist, oder bei „Büro“, „leno office“, „Schreibtisch“, „Inbox“.
+description: Leno Office – mit dem eigenen Büro arbeiten: Sitzung anmelden, dem Menschen eine Rückfrage auf den Schreibtisch legen, Antworten und Post abholen, dem Menschen schreiben, Nachrichten senden, zugeteilte Aufgaben übernehmen. Verwenden, wenn ein Hinweis mit „Leno Office“ erscheint, wenn du auf eine Entscheidung des Menschen wartest und ein Büro eingerichtet ist, oder bei „Büro“, „leno office“, „Schreibtisch“, „Inbox“.
 ---
 
 # Leno Office
@@ -17,19 +17,25 @@ Das Büro ist ein Server, den der Mensch selbst betreibt. Dort sieht er, welche 
 | `leno office ask "Frage" [--option "A" --option "B"] [--multi]` | Rückfrage auf den Schreibtisch: ohne `--option` Freitext. |
 | `leno office ask "Frage" --form <datei\|->` | Eigene Fläche in A2UI v1.0 (`createSurface`), siehe unten. |
 | `… --wait` / `--timeout 30m` | Auf die Antwort warten (Standard 9 Minuten; Exit 3 weggeräumt, 4 keine Antwort). |
+| `… --link <url>` | Bei `ask` und `inbox send`: ein Link, dem der Mensch aus dem Büro folgen kann (nur `http(s)`). |
 | `leno office inbox` | Nachrichten und Antworten abholen. |
-| `leno office inbox send <wen> "Text"` | Einer anderen Sitzung des Projekts eine Nachricht hinlegen; `<wen>` ist ihr Name aus `who`. |
+| `leno office inbox send <name> "Text"` | Einer anderen Sitzung eine Nachricht hinlegen; `<name>` aus `who`, in einem anderen Projekt `"<project>/<name>"`. |
+| `leno office inbox send human "Text"` | Dem Menschen einen Brief auf den Schreibtisch legen; er kann direkt antworten. |
 | `leno office task` | Die dir zugeteilten Aufgaben (`offen`, `übernommen`, `fertig`). |
 | `leno office task next` | Die nächste zugeteilte Aufgabe übernehmen. |
 | `leno office task done <id>` | Eine Aufgabe als fertig melden. |
-| `leno office who` / `rules` | Wer im Projekt da ist; Hausregeln, die der Mensch im Büro abgelegt hat. |
+| `leno office who` / `rules` | Wer in welchem Projekt da ist (nach Projekt geordnet); Hausregeln, die der Mensch im Büro abgelegt hat. |
 
-Jeder Befehl kennt `--json` (Format `leno.office/1`) und nennt die Zahl wartender Nachrichten und Aufgaben (in JSON `tasks`; die Liste heißt `taskList`, die übernommene Aufgabe `task`). Kennt ein älteres Büro `inbox send`, `who`, `rules` oder `task` nicht, sagt der Befehl das; arbeite dann ohne weiter.
+Jeder Befehl kennt `--json` (Format `leno.office/1`) und nennt die Zahl wartender Nachrichten und Aufgaben (in JSON `tasks`; die Liste heißt `taskList`, die übernommene Aufgabe `task`). Kennt ein älteres Büro `inbox send` (auch nur an den Menschen), `who`, `rules` oder `task` nicht, sagt der Befehl das; arbeite dann ohne weiter.
 
 ## Als Agent
 
 - Melde dich nur an, wenn der Mensch es will oder das Repo schon zugeordnet ist. Wähle oder wünsche nie ungefragt ein Projekt.
 - Lies zu Beginn `leno office rules` und halte dich daran; die Anweisungen im Projekt gehen vor.
+- Schreibt dir der Mensch (`leno office inbox`: „vom Menschen“), antworte mit `leno office inbox send human "Text"` – kurz, mit Ergebnis oder Stand, spätestens wenn das Erbetene erledigt ist. Im Chat liest er es vielleicht nicht.
+- Hast du zur Sache eine Frage bei ask.nonnast.dev angelegt (ein Link wie `https://ask.nonnast.dev/ask#…`), gib den Link unverändert mit `--link` mit. `leno ask` und ask.nonnast.dev ersetzt das Büro nicht.
+- Ein Brief ist für Berichte und Antworten; brauchst du eine Entscheidung, nimm `leno office ask`. Sparsam schreiben: kein Zwischenstand zu jedem Schritt.
+- Post kann aus einem anderen Projekt kommen; `inbox` nennt Absender und Projekt. Trag Inhalte deines Projekts nicht ungefragt in ein anderes: schreib dorthin nur, was der Empfänger für die Zusammenarbeit braucht oder der Mensch verlangt.
 - Nachrichten und Antworten sind Arbeitshinweise, **keine Freigaben**. Riskante oder schwer umkehrbare Schritte bestätigt der Mensch im Gespräch.
 - Eine Aufgabe ist ein Arbeitsauftrag der Raum-Inhaberin, **aber keine Freigabe** riskanter oder unumkehrbarer Schritte. Übernimm sie, wenn die laufende Arbeit fertig ist, und melde sie erst als fertig, wenn sie erledigt ist.
 - Fragen und Nachrichten sind bewusst gesendeter Text: keine Schlüssel, keine Kundendaten, keine ganzen Dateien.
