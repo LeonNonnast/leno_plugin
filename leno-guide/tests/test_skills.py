@@ -65,6 +65,17 @@ class Skills(unittest.TestCase):
             with self.subTest(skill=name):
                 self.assertIn(ROOT / 'skills' / name / 'SKILL.md', destinations)
 
+    def test_campaign_template_reachable_from_index_and_both_skills(self):
+        # Die drei Einstiege führen zur selben kopierbaren Vorlage im installierten Plugin.
+        skills = ROOT / 'skills'
+        campaign = skills / 'social-media' / 'references' / 'campaign.md'
+        for start in (skills / 'leno-guide' / 'references' / 'marketing.md',
+                      skills / 'content-marketing' / 'SKILL.md', skills / 'social-media' / 'SKILL.md'):
+            with self.subTest(entry=start.relative_to(ROOT)):
+                self.assertIn(campaign, {(start.parent / ref).resolve() for ref in relative_links(start)})
+        blocks = re.findall(r'^```text\n(.*?)^```$', campaign.read_text(encoding='utf-8'), re.M | re.S)
+        self.assertTrue(any(block.strip() for block in blocks), 'Kein kopierbarer Startprompt')
+
     def test_external_skills_pin_one_commit(self):
         # Jeder Verweis-Skill lädt seinen gleichnamigen Upstream-Skill nur von dem Commit, der in
         # references/external-skills.md für sein Repo steht, nennt Quellen mit Prüfdatum und verlinkt die Regeln.

@@ -4,6 +4,8 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 ## 2026-12-30
 
+- Leno Guide 0.28.0 zeigt, wie aus einer kurzfristigen Planänderung eine mobile Kampagne entsteht. Die [Anleitung](leno-guide/skills/social-media/references/campaign.md) enthält einen kopierbaren Auftrag, eine Ablage für Entwürfe, ein Storyboard und Tests für Verständnis und Zielhandlung (I-0053).
+
 - Leno Guide 0.27.0 erweitert das Konzept um die erste Erfahrung und die Landingpage um einen Willkommensbereich. Sechs [Marketing-Skills](leno-guide/skills/leno-guide/references/marketing.md) helfen beim Erklären einer App, bei mobilen QR-Flyern, beim Community-Aufbau und bei der Prüfung von Suchergebnissen und KI-Antworten. Mit Studien, realen Vorbildern und eigenen Praxisbeispielen (I-0052).
 
 - Büro: Der Hinweis „Freigabe nötig“ bleibt stehen, bis das erlaubte Werkzeug fertig ist, auch wenn nebenher Helfer arbeiten; bisher ging er mit deren Lebenszeichen verloren. Plugin `leno-office` 0.5.2, dafür auch `leno` neu installieren (I-0051).

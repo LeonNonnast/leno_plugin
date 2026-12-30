@@ -1,6 +1,6 @@
 ---
 name: social-media
-description: Mobile Beiträge entwerfen und prüfen, besonders kleine Flyer für den WhatsApp-Status, Instagram Stories und Reels, Hochkantclips, animierte Briefmarken mit QR-Code und optionale Gutscheine. Auch für Einstieg, Begleittext, Kanalwahl und Auswertung eines Posts.
+description: Mobile Beiträge entwerfen und prüfen, besonders kleine Flyer für den WhatsApp-Status, Instagram Stories und Reels, Hochkantclips, animierte Briefmarken mit QR-Code und optionale Gutscheine. Auch für Kampagnen aus einem App-Repository, Storyboards und mehrwöchige Tests.
 ---
 
 # Eine App in einer Szene zeigen
@@ -17,12 +17,19 @@ Wenn jemand eine App im Status, in einer Story oder in einem Reel zeigen möchte
 4. **Prüfen und übergeben.** Motiv, Begleittext, Linkweg, geprüfte und offene Punkte sowie Freigabestatus zusammen liefern. Ungeprüfte Fassungen als Entwurf markieren. Bei einem reinen Textauftrag reicht das Manuskript mit dem geplanten Test.
 5. **Nach dem Einsatz lernen.** Ein vorab gewähltes Ergebnis auswerten. Hat jemand die Probe gemacht? Bei vielen Aufrufen ohne Versuch zuerst den Weg vom eigenen Handy nachstellen. Bei vielen Versuchen ohne Abschluss die Probe prüfen. [Beispiele und Versuchsplan](references/evidence.md) helfen bei der nächsten Variante.
 
+## Eine Kampagne aus dem Projekt entwickeln
+
+Für eine Serie den [Startauftrag mit Ablage, Storyboard und Wochenplan](references/campaign.md) nutzen. Die vorhandene Kampagnenablage verwenden, sonst dem Vorschlag in der Vorlage folgen.
+
+Eine späte Änderung im selben Vorgang eignet sich besonders, wenn sie den Nutzen sichtbar macht. Passt das zur App? Sonst eine überraschende Folge oder einen Vorher-Nachher-Unterschied zeigen. Die Auflösung in der App belegen und über mehrere Wochen prüfen, was Menschen verstehen und selbst ausprobieren. Dieselbe Szene lässt sich manchmal privat und beruflich erzählen.
+
 ## Lokale Probe
 
 Die [animierte Briefmarke „Brotzeit“](assets/stamp.html) im Browser öffnen und über den Link die [Willkommensseite](../unslop-design/assets/hi.html) ausprobieren. Das fiktive Motiv verwendet einen Muster-QR mit `https://example.org/hi`. Die Adresse ist kein Produktziel. Für den Einsatz Code und Kurzadresse ersetzen, den Weg am selben Handy im jeweiligen Kanal einrichten und die empfangene Fassung neu prüfen.
 
 ## Vor der Freigabe
 
+- Bei Vorführungen Rollen und Rechte prüfen. Echte App mit Testdaten, Nachstellung und Vision sichtbar unterscheiden. Keine realen Aktionen auslösen.
 - Für QR-Flyer und QR-Clips sind ein ruhiger, kontrastreicher Code mit mindestens vier freien Modulen ringsum, eine lesbare Kurzadresse und ein funktionierender Weg auf demselben Handy Pflicht. Ziel und tatsächlich empfangene Fassung vor Freigabe prüfen.
 - Ein öffentlicher QR-Code darf keine privaten Listenlinks, Zugangsdaten oder persönlichen Gutscheinwerte enthalten.
 - Nur freigegebene, belegte Aussagen und freigegebene Medien verwenden. Gutscheine brauchen bestätigte Bedingungen und eine geprüfte Einlösung. Veröffentlichen und versenden nur mit Freigabe für Publikum und Fassung.

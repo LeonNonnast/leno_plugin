@@ -13,6 +13,7 @@ Wenn der Nutzen in einer Funktionsliste verschwindet, jemand beim Erzählen ins 
 | --- | --- | --- |
 | „Wie sage ich das beim Abendessen?“ | Sprechbarer Satz, eine Szene und eine Antwort auf „Wozu brauche ich das?“ | [Erklärhilfe und echte Vorbilder](references/explain.md) |
 | „Was sollen wir diese Woche zeigen?“ | Belegter Beitrag, passend zum Vorwissen des Publikums | [Redaktionsvorlage](references/editorial.md) |
+| „Wie machen wir aus unserer App eine kleine Kampagne?“ | Eine Alltagsszene mit sichtbarer Folge und mehrwöchiger Probe | [Startauftrag und Beispielserie](../social-media/references/campaign.md) |
 | „Wie wird daraus ein erster Besuch?“ | Eine kleine Handlung, die den Unterschied zeigt | [Willkommen auf der Seite](../unslop-design/references/welcome.md) |
 
 ## Ablauf
@@ -23,6 +24,8 @@ Wenn der Nutzen in einer Funktionsliste verschwindet, jemand beim Erzählen ins 
 4. **Bei einem Beitrag** zuerst die Frage beantworten. Dann den Beleg zeigen und eine nächste Handlung anbieten. Wähle eine passende Messung. Bei mehreren Formaten kann derselbe belegte Fall [kurz erzählt oder vorgeführt](../social-media/SKILL.md) werden.
 
 **Beispiel aus einer fiktiven Einkaufslisten-App.** „Wir haben beide denselben Einkaufszettel auf dem Handy. Wenn ich Brot abhake, siehst du das bei dir und kannst an der Bäckerei vorbeigehen.“ Die zweite Person macht die Besonderheit gegenüber einem Foto des Zettels sichtbar.
+
+**Für eine Serie.** Zeigt eine späte Änderung, was die App besonders macht? Dann erzähle am selben Vorgang, wer etwas ändern darf und was die andere Person danach in der App sieht. Andernfalls zeige eine belegte überraschende Folge oder vergleiche vorher und nachher. Prüfe über mehrere Wochen, was Menschen verstehen und selbst ausprobieren. Eine zweite Erzählweise kann den gleichen Fall ins Berufsleben übertragen, etwa vom Familienessen zum Teamabend.
 
 ## Grenzen
 

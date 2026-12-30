@@ -2,6 +2,8 @@
 
 **„Hast du schon Brot?“** An dieser Frage lässt sich die fiktive App Brotzeit erklären. Zwei Menschen kaufen an verschiedenen Orten ein. Wenn du im Supermarkt Brot abhakst, sieht Sam den Haken beim Bäcker. Das Foto eines Zettels von heute Morgen könnte das nicht zeigen.
 
+**Eine eigene Kampagne starten?** Der [Startprompt für mobile Kampagnen](../../social-media/references/campaign.md) führt vom ersten Entwurf über die Ablage und das Storyboard bis zum Test. Beim gemeinsamen Planen hilft die Frage „Was ändert sich, nachdem alle schon Bescheid wissen?“ Für eine App, die man allein nutzt, kann ein Vorher-Nachher-Vergleich die Idee zeigen. Bei einer fiktiven Scan-App wird etwa aus einem schräg fotografierten Bon ein gerade ausgerichteter Beleg.
+
 ## Selbst ausprobieren
 
 1. Im [Konzept](../../leno-problem-value/SKILL.md#erstes-erlebnis-im-konzept) steht, welchen Unterschied die beiden Menschen erleben sollen. Die [Erklärhilfe](../../content-marketing/references/explain.md) macht daraus einen gesprochenen Satz.
