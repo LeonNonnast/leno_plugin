@@ -5,6 +5,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 ## 2027-01-01
 
 - Technischer Skill `chat-voice-patterns` im Leno Guide (0.32.0): 25 Muster mit Pseudocode für einen Chat mit KI-Personen – Gruppenchat (wer antwortet, Übergabe, Kollegen fragen, Runde untereinander), vier Kontextmodelle für Threads und ihre Anzeige, Diktat mit und ohne Live-Anzeige, Live-Gespräch, Sprecherwechsel, Unterbrechen und der Wechsel zwischen Anruf und Schreiben; dazu die Abbildung auf OpenAI und eine Fehlerliste mit Testfällen. Checkliste um Abschnitt C – Chat und Sprache ergänzt (I-0056).
+- Technischer Skill `interactive-calculator` im Leno Guide: interaktive Was-wäre-wenn-Rechner (Kosten, Gewinn, Preise), die man ohne Vorwissen versteht, mit typischen Fragen vor dem Bau und einer lauffähigen Vorlage; Checkliste um Abschnitt R – Interaktive Rechner ergänzt. Plugin `leno-guide` 0.31.0 (I-0057).
 - Skill-Set für mobile PWAs im Leno Guide (0.30.0): `mobile-pwa` (Grundgerüst, untere Leiste, Zurück, Installation, Prüfung am Gerät), `mobile-pwa-gestures` (Wischen, langes Drücken, Textauswahl), `mobile-pwa-layers` (Ebenen), `mobile-pwa-keyboard` (Bildschirmtastatur) und `mobile-pwa-push` (Benachrichtigungen, Zahl am Symbol). Lernfunktion: Learnings-Log mit Nachweis und Stand, Vorlage für das Log im Projekt und ein Weg zurück ins Plugin. Checkliste um Abschnitt P – Mobile PWA ergänzt (I-0055).
 
 ## 2026-12-30
