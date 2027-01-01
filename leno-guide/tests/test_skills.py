@@ -15,7 +15,7 @@ MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-set
 TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connector-listing', 'alexa-plus-mcp', 'claude-widgets',
              'mcp-public-docs', 'admin-view', 'healthz-live-commit', 'clean-code', 'docs-as-skills',
              'llm-evals', 'llm-judge', 'component-spec', 'unslop-design', 'brand-identity',
-             'first-run-wizard'}
+             'first-run-wizard', 'interactive-calculator'}
 # Verweis-Skills (I-0032): keine eigenen Anweisungen, laden einen fremden Skill von einem festgehaltenen Commit.
 REFERENCE_SKILLS = {'ci-optimization': 'robinmanuelthiel/agent-skills', 'setup-agent-environment': 'robinmanuelthiel/agent-skills',
             'youtube-transcript-downloader': 'robinmanuelthiel/agent-skills'}
@@ -121,6 +121,17 @@ class Skills(unittest.TestCase):
                 self.assertEqual(levels, sorted(levels, key=order.get), 'Zeilen nach Stufe einsortieren')
         self.assertEqual({p.parent.name for p in SKILLS} - cited, set(), 'Skill ohne Zeile in der Checkliste')
         self.assertIn('references/checklist.md', (ROOT / 'skills' / 'leno-guide' / 'SKILL.md').read_text(encoding='utf-8'))
+
+    def test_calculator_template_is_self_contained(self):
+        # interactive-calculator (I-0055): Die Vorlage lädt nichts nach und gibt erfundene Zahlen nicht als echte aus.
+        text = (ROOT / 'skills' / 'interactive-calculator' / 'references' / 'template.html').read_text(encoding='utf-8')
+        self.assertNotRegex(text, r'https?://|\bsrc=|<link\b|@import|url\(|\bfetch\(|\bimport\b')
+        self.assertIn('const EXAMPLE=true;', text)
+        self.assertIn('Beispielzahlen', text)
+        facts = re.search(r'const FACTS=\{(.+?)\};', text, re.S).group(1)
+        self.assertEqual(facts.count('value:'), facts.count("source:'Beispiel"))
+        shares = re.findall(r'\bshare:(\d+)', re.search(r'const PLANS=\[(.+?)\];', text, re.S).group(1))
+        self.assertEqual(sum(map(int, shares)), 100)
 
     def test_brand_methods_consistent(self):
         # brand-identity (I-0038): jede Methode hat eine eindeutige ID und alle fünf Felder, der erzeugte

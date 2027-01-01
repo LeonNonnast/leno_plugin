@@ -237,3 +237,22 @@ Gilt, wenn eine eigene Web-App oder ein MCP-Server eine einmalige Einrichtung du
 | W-07 | SHOULD | Je Schritt sagen: wozu, wer, wo man den Wert findet, was nicht hineingehört. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
 | W-08 | SHOULD | Jeden Wert sofort prüfen; ein Fehler nennt den nächsten Schritt. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
 | W-09 | SHOULD | Nur als Umgebungsvariable verlangen, was die App nicht selbst erzeugen oder verschlüsselt speichern kann, sowie Werte, ohne die sie nicht startet oder niemanden anmelden kann. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+
+## R – Interaktive Rechner
+
+Gilt, wenn ein Was-wäre-wenn-Rechner mit Schiebereglern entsteht oder überarbeitet wird.
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| R-01 | MUST | Belegte Werte mit Quelle und Datum, Annahmen mit Grund und das nicht Enthaltene stehen getrennt auf der Seite; erfundene Beispielzahlen sind gekennzeichnet. | [interactive-calculator](../../interactive-calculator/SKILL.md) |
+| R-02 | MUST | Einen Fall unabhängig gegenrechnen, dazu einen sehr kleinen und einen sehr großen. | [interactive-calculator](../../interactive-calculator/SKILL.md) |
+| R-03 | MUST | Anteile ergeben immer 100 %. | [interactive-calculator](../../interactive-calculator/SKILL.md) |
+| R-04 | MUST | Farbe nie als einziges Merkmal, Grafikfarben mit mindestens 3:1 Kontrast. | [interactive-calculator](../../interactive-calculator/SKILL.md) |
+| R-05 | MUST | Der Rechner bleibt privat; teilen oder veröffentlichen entscheidet der Mensch. | [interactive-calculator](../../interactive-calculator/SKILL.md) |
+| R-12 | MUST | Nur selbst geschriebene Werte als HTML in die Seite einsetzen, fremde Daten vorher maskieren. | [interactive-calculator](../../interactive-calculator/SKILL.md) |
+| R-06 | SHOULD | Zahlen selbst nachschlagen, höchstens drei Fragen stellen, den Rest als sichtbare Annahme bauen. | [interactive-calculator](../../interactive-calculator/SKILL.md) |
+| R-07 | SHOULD | Die Antwort steht als eine große Zahl oben und bleibt beim Scrollen sichtbar. | [interactive-calculator](../../interactive-calculator/SKILL.md) |
+| R-08 | SHOULD | Diagramm mit einer Frage als Überschrift, zwei Linien, beschrifteter Fläche dazwischen, Legende als Satz und „Du bist hier“. | [interactive-calculator](../../interactive-calculator/SKILL.md) |
+| R-09 | SHOULD | Jeder Prozentwert auch absolut; die Zusammensetzung direkt am Regler, mit Link zur Einstellung. | [interactive-calculator](../../interactive-calculator/SKILL.md) |
+| R-10 | SHOULD | Den Weg von der Einnahme zum Ergebnis in Schritten zeigen und nennen, was bleibt, wenn alle ihr Limit ausreizen. | [interactive-calculator](../../interactive-calculator/SKILL.md) |
+| R-11 | SHOULD | Zuerst fürs Handy bauen und in 390 px und breit, hell und dunkel prüfen. | [interactive-calculator](../../interactive-calculator/SKILL.md) |

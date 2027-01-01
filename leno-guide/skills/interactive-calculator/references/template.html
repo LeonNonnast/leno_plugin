@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beispiel-Rechner</title>
+<meta name="claude:search" content="Interaktiver Was-wäre-wenn-Rechner mit Schiebereglern für eine erfundene Abo-App. Zeigt den Gewinn im Monat als große Zahl, ein Diagramm aus Einnahmen und Kosten, wohin das Geld geht und was je Plan übrig bleibt. Auch: Kostenrechner, Gewinnrechner, Break-even, Preiskalkulation.">
+<!-- Vorlage aus dem Skill interactive-calculator.
+     Anpassen: <title>, claude:search, die Einleitungstexte im HTML und im Skript alles zwischen
+     ANPASSEN und AB HIER ALLGEMEIN. Farben stehen in :root.
+     Alle Zahlen sind erfunden. EXAMPLE erst auf false setzen, wenn jede ersetzt ist. -->
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f4f2,#141413);--card:light-dark(#fff,#1f1f1d);--soft:light-dark(#e6e6e2,#343431);--ink:light-dark(#1a1a19,#f2f2ef);--ink2:light-dark(#55554f,#b9b9b2);--line:light-dark(#1a1a1924,#f2f2ef24);
+--accent:light-dark(#1a1a19,#f2f2ef);--bad:light-dark(#b3261e,#ff8a80);
+/* Rollen: Einnahmen, Kosten, Abzüge, Server, Gewinn- und Verlustfläche */
+--in:light-dark(#257de0,#338ced);--cost:light-dark(#d9560f,#e76624);--tax:light-dark(#85857e,#85857e);--server:light-dark(#008f74,#00a888);--win:light-dark(#257de022,#338ced33);--loss:light-dark(#b3261e33,#ff8a8040);
+/* Je Plan eine feste Farbe, in der Reihenfolge von PLANS */
+--p0:light-dark(#008a17,#0aac23);--p1:light-dark(#6a4ce2,#9887ef);--p2:light-dark(#d9487f,#e24d8b);--p3:light-dark(#a87400,#c08a10);--p4:light-dark(#0083ad,#2a9cc8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html{scroll-padding-top:100px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:1180px;margin:auto;padding:24px 16px 48px}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:700}
+h1{font-size:clamp(28px,4.5vw,40px)}h2{font-size:25px;margin:44px 0 6px}h3{font-size:20px}
+p{margin:6px 0;max-width:68ch;color:var(--ink2)}
+a{color:inherit}
+.neg{color:var(--bad)}
+#example{background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;margin:12px 0 0;max-width:none}
+#answer{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-top:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;border-bottom:1px solid var(--line)}
+#big{font-weight:700;font-size:clamp(34px,7vw,52px);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#sub{color:var(--ink2)}
+.card{background:var(--card);border-radius:16px;padding:16px}
+.top,.plans{display:grid;gap:16px;margin-top:16px}
+@media(min-width:900px){.top{align-items:start;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.plans{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}}
+/* Diagramm */
+.plot{position:relative}
+svg{display:block;width:100%;touch-action:pan-y}
+svg text{fill:var(--ink2);font-size:13px}svg .n{fill:var(--ink);font-weight:700;font-size:14px}
+.tip{position:absolute;top:4px;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.45;white-space:nowrap}
+.tip[hidden]{display:none}
+#say b{color:var(--ink)}
+.dot,.key{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:3px}.dot{border-radius:50%}
+.seg{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:14px;line-height:1.2;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);font-weight:600}
+/* Schieberegler: 44 px hoch, damit sie auf dem Handy treffbar sind */
+.s{display:block;padding:8px 0}
+.s span{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.s output{flex:none;font-weight:700;white-space:nowrap;font-size:17px;font-variant-numeric:tabular-nums}
+.s small{display:block;color:var(--ink2);font-size:13px;line-height:1.4}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;touch-action:pan-y;cursor:pointer}
+input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c,var(--accent)) var(--p,0%),var(--soft) var(--p,0%))}
+input::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c,var(--accent)) var(--p,0%),var(--soft) var(--p,0%))}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--c,var(--accent));border:3px solid var(--card);box-shadow:0 1px 4px #0006}
+input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--c,var(--accent));border:3px solid var(--card);box-shadow:0 1px 4px #0006}
+:focus-visible{outline:2px solid var(--in);outline-offset:2px;border-radius:8px}
+/* Balken, Schritte, Tabellen */
+.bar{display:flex;gap:2px;height:30px;border-radius:8px;overflow:hidden;margin:10px 0 4px}
+#split{font-size:14px;padding-bottom:10px}#split a{display:inline-block;padding:10px 0}
+.step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0}.step b{white-space:nowrap}
+.step div{grid-column:1/-1;height:16px;background:var(--soft);border-radius:4px}.step i{display:block;height:100%;border-radius:4px}
+.plans h3{display:flex;justify-content:space-between;gap:8px}.plans h3 span{font-weight:400;font-size:15px;color:var(--ink2)}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+th,td{text-align:right;padding:8px 3px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}td{white-space:nowrap}
+th{font-weight:600;color:var(--ink2);vertical-align:bottom}th:first-child,td:first-child{text-align:left}
+.wrap td:first-child{white-space:normal}.sum td,.last td:last-child{font-weight:700}tr.on{background:var(--soft)}
+ul{padding-left:20px;margin:6px 0;max-width:75ch}li{margin:5px 0;color:var(--ink2)}li b{color:var(--ink)}
+#reset{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;margin-top:12px}
+</style></head><body><main>
+<h1>Was die Beispiel-App im Monat übrig lässt</h1>
+<p id="example" hidden><b>Beispielzahlen:</b> Alle Werte auf dieser Seite sind erfunden.</p>
+<div id="answer" role="status"><span id="big"></span><span id="sub"></span></div>
+<div class="top">
+<section class="card" aria-label="Diagramm"><h3 id="question"></h3><p id="say"></p>
+<div class="plot"><svg id="chart" height="300" role="img" aria-labelledby="question say"></svg><div class="tip" hidden></div></div>
+<p>Was soll steigen?</p><div class="seg" id="axes" role="group" aria-label="Was soll steigen?"></div></section>
+<section class="card" id="main" aria-label="Wichtigste Schieberegler"></section>
+</div>
+<h2>Wohin das Geld im Monat geht</h2>
+<div class="card"><div id="flow"></div><p id="worst"></p></div>
+<!-- PLÄNE: bis einschließlich id="plans" -->
+<h2 id="plans-title">Pro Plan</h2>
+<p>Die Anteile ergeben zusammen immer 100 % der zahlenden Nutzer. Ziehst du einen, passen sich die anderen an. Der Balken zeigt, was von einem Monatsbeitrag übrig bleibt, bevor der Server bezahlt ist.</p>
+<div class="plans" id="plans"></div>
+<h2>Alle Stufen mit deinen Einstellungen</h2>
+<p>Pro Monat, Einnahmen nach Mehrwertsteuer und Zahlungsgebühr.</p>
+<table class="last"><thead><tr><th scope="col">Nutzer<th scope="col">Einnahmen<th scope="col">Kosten<th scope="col">Gewinn</thead><tbody id="tiers"></tbody></table>
+<h2>Weitere Annahmen</h2>
+<div class="card more" id="more"></div>
+<button id="reset">Alles zurücksetzen</button>
+<h2>Was belegt ist</h2><ul id="facts"></ul>
+<h2>Was angenommen ist</h2><ul id="assumptions"></ul>
+<h2>Was nicht enthalten ist</h2><ul id="missing"></ul>
+</main>
+<script>{
+const num=(v,d=0)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const exact=(v,unit)=>v.toLocaleString('de-DE',{minimumFractionDigits:unit==='€'&&v%1?2:0,maximumFractionDigits:12})+' '+unit; // belegte Werte nie runden
+const eur=v=>{const a=Math.abs(v);if(a<.005)v=0;return num(a>=99.5?Math.round(v):v,a>=99.5?0:2)+' €'};
+const count=v=>v<10?(Math.round(v*100)/100).toLocaleString('de-DE'):num(v);
+const pct=v=>num(v,v%1?1:0)+' %';
+
+/* ========== ANPASSEN ==========
+   Jede Zahl steht genau einmal hier. Die Listen unten auf der Seite entstehen daraus. */
+const EXAMPLE=true;
+
+// Belegt: nachgelesen oder gemessen. Ohne Quelle und Datum gehört ein Wert zu den Annahmen.
+const FACTS={
+ vat:{name:'Mehrwertsteuer',value:19,unit:'%',source:'Beispiel: Steuersatz nachlesen',date:'JJJJ-MM-TT'},
+ feeShare:{name:'Zahlungsgebühr, Anteil',value:2,unit:'%',source:'Beispiel: Preisliste des Zahlungsanbieters',date:'JJJJ-MM-TT'},
+ feeFixed:{name:'Zahlungsgebühr je Zahlung',value:.3,unit:'€',source:'Beispiel: Preisliste des Zahlungsanbieters',date:'JJJJ-MM-TT'},
+ unitCost:{name:'Kosten je KI-Anfrage',value:.01,unit:'€',source:'Beispiel: Preisliste des KI-Anbieters',date:'JJJJ-MM-TT'}};
+
+// PLÄNE: bis SHARE_WHY. Preis ist belegt; Anteil (zusammen 100) und Limit sind Startwerte für Regler.
+// Farben gibt es für fünf Pläne (--p0 bis --p4). Bei mehr: kleine zu „Übrige“ zusammenfassen, keine weitere Farbe erfinden.
+const PLANS=[
+ {id:'small',name:'Klein',price:5,share:60,limit:50},
+ {id:'medium',name:'Mittel',price:12,share:30,limit:200},
+ {id:'large',name:'Groß',price:25,share:10,limit:500}];
+const PRICE_SOURCE={source:'Beispiel: Preisseite der App',date:'JJJJ-MM-TT'};
+const LIMIT={name:'KI-Anfragen im Plan',max:1000,step:10,unit:'Anfragen',why:'deine Entscheidung, hier zum Ausprobieren'};
+const SHARE_WHY='noch kein Messwert';
+
+// Annahmen: je Regler Startwert und Grund. box 'main' steht neben dem Diagramm, 'more' weiter unten.
+// steps statt min/max/step: feste Stufen für Werte, die über Größenordnungen gehen.
+// hint(s,r) übersetzt den Wert in etwas Greifbares: ein Anteil immer auch als absolute Zahl.
+const SLIDERS=[
+ {id:'users',box:'main',name:'Nutzer im Monat',start:5000,steps:[100,250,500,1000,2500,5000,10000,25000,50000,100000],show:num,hint:()=>'alle, auch im Gratisplan',why:'frei gewählter Startwert'},
+ {id:'paying',box:'main',name:'Anteil zahlender Nutzer',start:4,min:0,max:20,step:.5,show:pct,hint:(s,r)=>count(r.customers)+' zahlende Kunden',why:'noch kein Messwert'},
+ {id:'usage',box:'main',name:'Genutzter Teil des Limits',start:50,min:0,max:100,step:5,show:pct,hint:(s,r)=>`im Schnitt ${num(r.units)} Anfragen je Kunde. 100 % heißt: alle reizen ihr Limit aus`,why:'noch kein Messwert'},
+ {id:'freeUnits',box:'more',name:'KI-Anfragen je Gratisnutzer',start:2,min:0,max:50,step:1,show:num,hint:(s,r)=>eur(r.freeCost)+' für '+count(s.users-r.customers)+' Gratisnutzer im Monat',why:'noch kein Messwert'},
+ {id:'serverBase',box:'more',name:'Server, Grundkosten',start:40,min:0,max:500,step:10,show:eur,hint:()=>'im Monat, auch ohne Nutzer',why:'grob geschätzt'},
+ {id:'serverPer1000',box:'more',name:'Server je 1.000 Nutzer',start:8,min:0,max:100,step:1,show:eur,hint:(s,r)=>eur(r.server)+' Serverkosten zusammen',why:'grob geschätzt, kein Lasttest'},
+ {id:'other',box:'more',name:'Weitere Kosten',start:0,min:0,max:10000,step:50,show:eur,hint:()=>'im Monat, zum Beispiel Werbung',why:'nicht bekannt, deshalb 0'}];
+const MISSING=['Einkommensteuer','deine Arbeitszeit','Erstattungen und Zahlungsausfälle'];
+
+// Das Diagramm zeigt je Regler eine Frage. Der rechte Rand kommt aus dem Regler: sein max, bei steps die nächste Stufe.
+const AXES={
+ users:{button:'Nutzer',question:'Was passiert, wenn mehr Leute kommen?',unit:'Nutzer im Monat',show:v=>num(v)+' Nutzer'},
+ paying:{button:'Zahlende',question:'Was passiert, wenn mehr Leute zahlen?',unit:'zahlende Nutzer in %',show:v=>num(v,1)+' % zahlen'},
+ usage:{button:'Nutzung',question:'Was passiert, wenn Kunden mehr nutzen?',unit:'genutzter Teil des Limits in %',show:v=>num(v)+' % genutzt'}};
+const TIERS=[100,500,1000,5000,10000,50000,100000];
+
+// Rechnung: reine Funktionen, hängen nur von s und den belegten Werten ab.
+// PLÄNE: netPrice und unitsOf gelten je Plan; compute mittelt mit mean() über die Anteile. Ohne Pläne direkt rechnen.
+const fact=id=>FACTS[id].value;
+const netPrice=p=>p.price/(1+fact('vat')/100)-p.price*fact('feeShare')/100-fact('feeFixed');
+const unitsOf=(s,p,usage=s.usage)=>s.limit[p.id]*usage/100;
+function compute(s){
+ const customers=s.users*s.paying/100,mean=f=>PLANS.reduce((a,p)=>a+s.share[p.id]/100*f(p),0);
+ const units=mean(p=>unitsOf(s,p)),gross=customers*mean(p=>p.price),income=customers*mean(netPrice);
+ const usageCost=customers*units*fact('unitCost'),freeCost=(s.users-customers)*s.freeUnits*fact('unitCost'),server=s.serverBase+s.users/1000*s.serverPer1000;
+ const cost=usageCost+freeCost+server+s.other;
+ return{customers,units,gross,income,usageCost,freeCost,server,cost,profit:income-cost}}
+// Schritte von dem, was Kunden zahlen, bis zu dem, was bleibt. Zusammen ergeben sie den Gewinn.
+const flow=(s,r)=>[['Kunden zahlen',r.gross,'--in'],['Mehrwertsteuer und Zahlungsgebühr',r.gross-r.income,'--tax'],['KI-Anfragen der Kunden',r.usageCost,'--cost'],['KI-Anfragen der Gratisnutzer',r.freeCost,'--cost'],['Server',r.server,'--server'],...(s.other?[['Weitere Kosten',s.other,'--tax']]:[])];
+const KEY='beispiel-rechner-1'; // je Rechner eigener Name. Neue Nummer, wenn sich der Aufbau von S ändert
+// oder neue Startwerte für alle gelten sollen: Gespeicherte Einstellungen gehen sonst den Startwerten vor.
+
+/* ========== AB HIER ALLGEMEIN ========== */
+const $=id=>document.getElementById(id),color=i=>`var(--p${i})`;
+// PLÄNE: share und limit in start
+const start=()=>({axis:Object.keys(AXES)[0],share:Object.fromEntries(PLANS.map(p=>[p.id,p.share])),limit:Object.fromEntries(PLANS.map(p=>[p.id,p.limit])),...Object.fromEntries(SLIDERS.map(r=>[r.id,r.start]))});
+let S=start();
+
+// PLÄNE: Anteile bleiben ganze Zahlen mit Summe 100: Rest im Verhältnis der anderen verteilen, größte Reste zuerst aufrunden.
+// Das Verhältnis wird gemerkt, solange nur dieser eine Regler bewegt wird (Maus wie Tastatur). Hin und zurück ergibt so wieder dasselbe.
+let base=null;
+function setShare(id,v){
+ if(base?.id!==id)base={id,share:{...S.share}};
+ const rest=100-v,others=PLANS.filter(p=>p.id!==id),total=w=>others.reduce((a,p)=>a+w(p),0);
+ const weight=[p=>base.share[p.id],p=>p.share,()=>1].find(total),sum=total(weight);
+ const raw=others.map(p=>({id:p.id,v:rest*weight(p)/sum}));
+ let left=rest-raw.reduce((a,x)=>a+Math.floor(x.v),0);
+ raw.sort((a,b)=>b.v%1-a.v%1).forEach(x=>S.share[x.id]=Math.floor(x.v)+(left-->0?1:0));
+ S.share[id]=others.length?v:100}
+
+const closest=(steps,v)=>steps.reduce((b,x,i)=>Math.abs(x-v)<Math.abs(steps[b]-v)?i:b,0);
+const CONTROLS=[
+ ...SLIDERS.map(r=>({...r,...(r.steps?{min:0,max:r.steps.length-1,step:1}:{}),pos:()=>r.steps?closest(r.steps,S[r.id]):S[r.id],set:v=>{S[r.id]=r.steps?r.steps[v]:v;if(AXES[r.id])S.axis=r.id},text:()=>r.show(S[r.id]),note:c=>r.hint(S,c)})),
+ // PLÄNE
+ ...PLANS.flatMap(p=>[
+ {id:'share-'+p.id,box:'plan-'+p.id,name:'Anteil der zahlenden Nutzer',min:0,max:100,step:1,pos:()=>S.share[p.id],set:v=>setShare(p.id,v),text:()=>S.share[p.id]+' %',note:c=>count(c.customers*S.share[p.id]/100)+' Kunden'},
+ {id:'limit-'+p.id,box:'plan-'+p.id,name:LIMIT.name,min:0,max:LIMIT.max,step:LIMIT.step,pos:()=>S.limit[p.id],set:v=>S.limit[p.id]=v,text:()=>num(S.limit[p.id]),note:()=>`im Monat, davon genutzt: ${num(unitsOf(S,p))}`}])];
+
+$('example').hidden=!EXAMPLE;
+$('axes').innerHTML=Object.entries(AXES).map(([k,a])=>`<button data-axis="${k}">${a.button}</button>`).join('');
+// PLÄNE
+$('plans').innerHTML=PLANS.map((p,i)=>`<section class="card" style="--c:${color(i)}"><h3>${p.name}<span>${eur(p.price)} im Monat</span></h3><div id="plan-${p.id}"></div><div id="result-${p.id}"></div></section>`).join('');
+for(const c of CONTROLS)$(c.box).insertAdjacentHTML('beforeend',`<label class="s" for="r-${c.id}"><span>${c.name}<output id="o-${c.id}" aria-live="off"></output></span><input type="range" id="r-${c.id}" min="${c.min}" max="${c.max}" step="${c.step}"><small id="h-${c.id}"></small></label>`);
+// PLÄNE: Zusammensetzung direkt unter dem Regler, bei dem die Frage entsteht
+$('r-paying')?.closest('label').insertAdjacentHTML('afterend','<div id="split"></div>');
+// PLÄNE: Preise, Verteilung und Limit in den beiden Listen
+$('facts').innerHTML=[...PLANS.map(p=>({name:'Preis '+p.name,value:p.price,unit:'€',...PRICE_SOURCE})),...Object.values(FACTS)].map(f=>`<li><b>${f.name}: ${exact(f.value,f.unit)}</b>. ${f.source}, Stand ${f.date}`).join('');
+$('assumptions').innerHTML=[...SLIDERS.map(r=>[r.name,r.show(r.start),r.why]),['Verteilung auf die Pläne',PLANS.map(p=>`${p.name} ${p.share} %`).join(', '),SHARE_WHY],[LIMIT.name,PLANS.map(p=>`${p.name} ${num(p.limit)}`).join(', '),LIMIT.why]].map(([n,v,w])=>`<li><b>${n}: ${v}</b> als Startwert, ${w}`).join('');
+$('missing').innerHTML=MISSING.map(m=>`<li>${m}`).join('');
+
+const ticks=hi=>{const r=hi||1,e=10**Math.floor(Math.log10(r/4)),s=[1,2,2.5,5,10].map(k=>k*e).find(k=>r/k<=5),t=[];for(let i=0;i<=Math.ceil(r/s-1e-9);i++)t.push(i*s);return t};
+
+const axisMax=id=>{const r=SLIDERS.find(r=>r.id===id);return r.steps?r.steps.find(v=>v>S[id])??r.steps.at(-1):r.max};
+
+// Zwei Linien, die Fläche dazwischen ist das Ergebnis.
+function chart(){
+ const a=AXES[S.axis],svg=$('chart'),W=svg.clientWidth,H=300,max=axisMax(S.axis),N=80;if(!W)return;
+ const at=v=>compute({...S,[S.axis]:v}),xs=Array.from({length:N+1},(_,i)=>max*i/N),R=xs.map(at);
+ const T=ticks(Math.max(...R.map(r=>Math.max(r.income,r.cost)))),hi=T[T.length-1],labels=T.map(t=>num(t,T[1]%1?1:0)+' €');
+ const L=Math.max(...labels.map(l=>l.length))*7.4+6,right=W-12,bottom=H-48;
+ const X=v=>L+v/max*(right-L),Y=v=>28+(hi-v)/hi*(bottom-28),line=k=>'M'+R.map((r,i)=>X(xs[i]).toFixed(1)+' '+Y(r[k]).toFixed(1)).join('L');
+ const area=R.slice(1).map((r,i)=>{const q=R[i];return`<path d="M${X(xs[i])} ${Y(q.income)}L${X(xs[i+1])} ${Y(r.income)}V${Y(r.cost)}L${X(xs[i])} ${Y(q.cost)}Z" shape-rendering="crispEdges" fill="var(${q.profit+r.profit>=0?'--win':'--loss'})"/>`}).join('');
+ const j=Math.round(N*.65),gap=Math.abs(Y(R[j].income)-Y(R[j].cost)),now=at(S[S.axis]),x0=X(S[S.axis]);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=T.map((t,i)=>`<line x1="${L}" x2="${right}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(t)+4}" text-anchor="end">${labels[i]}</text>`).join('')
+ +[0,.5,1].map((k,i)=>`<text x="${X(max*k)}" y="${H-28}" text-anchor="${['start','middle','end'][i]}">${num(max*k)}</text>`).join('')+`<text x="${right}" y="${H-8}" text-anchor="end">${a.unit} →</text>`+area
+ +`<path d="${line('income')}" fill="none" stroke="var(--in)" stroke-width="3"/><path d="${line('cost')}" fill="none" stroke="var(--cost)" stroke-width="3"/>`
+ +(gap>26?`<text class="n" x="${X(xs[j])}" y="${(Y(R[j].income)+Y(R[j].cost))/2+5}" text-anchor="middle">${R[j].profit>=0?'Gewinn':'Verlust'}</text>`:'')
+ +`<line x1="${x0}" x2="${x0}" y1="22" y2="${bottom}" stroke="var(--ink)" stroke-dasharray="4 3"/><text class="n" x="${x0}" y="14" text-anchor="${x0>W-60?'end':x0<L+40?'start':'middle'}">Du bist hier</text>`
+ +[['income','--in'],['cost','--cost']].map(([k,c])=>`<circle cx="${x0}" cy="${Y(now[k])}" r="6" fill="var(${c})" stroke="var(--card)" stroke-width="2"/>`).join('')
+ +`<line class="hover" y1="22" y2="${bottom}" stroke="var(--ink2)" visibility="hidden"/>`;
+ const tip=svg.nextElementSibling,hover=svg.querySelector('.hover');
+ svg.onpointermove=svg.onpointerdown=e=>{
+  const v=Math.min(max,Math.max(0,(e.clientX-svg.getBoundingClientRect().left-L)/(right-L)*max)),r=at(v),x=X(v);
+  hover.setAttribute('x1',x);hover.setAttribute('x2',x);hover.setAttribute('visibility','visible');tip.hidden=false;
+  tip.innerHTML=`${a.show(v)}<br>Einnahmen ${eur(r.income)}<br>Kosten ${eur(r.cost)}<br><b>${r.profit<0?'Verlust':'Gewinn'} ${eur(Math.abs(r.profit))}</b>`;
+  tip.style.left=(x>W/2?Math.max(0,x-tip.offsetWidth-10):Math.min(W-tip.offsetWidth,x+10))+'px'};
+ svg.onpointerleave=svg.onpointercancel=()=>{tip.hidden=true;hover.setAttribute('visibility','hidden')}}
+
+const bar=parts=>`<div class="bar" aria-hidden="true">${parts.map(([v,c])=>`<i style="flex:${Math.max(0,v)} 0 0;background:${c}"></i>`).join('')}</div>`;
+const row=(name,v,c)=>`<tr><td>${c?`<i class="key" style="background:${c}"></i>`:''}${name}<td class="${v<0?'neg':''}">${eur(v)}`;
+function draw(){
+ const r=compute(S),loss=r.profit<0,worst=compute({...S,usage:100}).profit;
+ $('big').textContent=eur(r.profit);$('big').className=loss?'neg':'';$('sub').textContent=(loss?'Verlust':'Gewinn')+' im Monat';
+ $('question').textContent=AXES[S.axis].question;
+ $('say').innerHTML=`<i class="dot" style="background:var(--in)"></i><b>Einnahmen nach Steuer und Gebühr ${eur(r.income)}</b> und <i class="dot" style="background:var(--cost)"></i><b>Kosten ${eur(r.cost)}</b>: Die Fläche dazwischen ist dein ${loss?'Verlust':'Gewinn'}.`;
+ for(const c of CONTROLS){const el=$('r-'+c.id);el.value=c.pos();el.style.setProperty('--p',(el.value-c.min)/(c.max-c.min)*100+'%');el.setAttribute('aria-valuetext',c.text());$('o-'+c.id).textContent=c.text();$('h-'+c.id).textContent=c.note(r)}
+ // PLÄNE
+ if($('split'))$('split').innerHTML=`<p>So setzen sich die ${pct(S.paying)} zusammen:</p>${bar(PLANS.map((p,i)=>[S.share[p.id],color(i)]))}<table class="wrap"><thead><tr><th scope="col">Plan<th scope="col">Anteil<th scope="col">Kunden<th scope="col">Zahlen im Monat</thead><tbody>${PLANS.map((p,i)=>{const n=r.customers*S.share[p.id]/100;return`<tr><td><i class="key" style="background:${color(i)}"></i>${p.name}<td>${S.share[p.id]} %<td>${count(n)}<td>${eur(n*p.price)}`}).join('')}<tr class="sum"><td>Zusammen<td>${PLANS.reduce((a,p)=>a+S.share[p.id],0)} %<td>${count(r.customers)}<td>${eur(r.gross)}</tbody></table><a href="#plans-title">Verteilung unter „Pro Plan“ einstellen</a>`;
+ const steps=[...flow(S,r),[loss?'Dir fehlen':'Dir bleiben',Math.abs(r.profit),loss?'--bad':'--ink']],top=Math.max(...steps.map(f=>f[1]))||1;
+ $('flow').innerHTML=steps.map(([n,v,c],i)=>`<div class="step"><span>${i?i<steps.length-1?'− ':'= ':''}${n}</span><b>${eur(v)}</b><div><i style="width:${v/top*100}%;background:var(${c})"></i></div></div>`).join('');
+ $('worst').innerHTML=`Wenn alle Kunden ihr Limit ausreizen: <b class="${worst<0?'neg':''}">${eur(worst)}</b> im Monat.`;
+ // PLÄNE. „Bleibt“ ist neutral gefärbt: Planfarben neben der Kostenfarbe sind bei Farbfehlsichtigkeit schwer zu trennen.
+ PLANS.forEach(p=>{
+  const net=netPrice(p),use=unitsOf(S,p)*fact('unitCost'),left=net-use,full=net-unitsOf(S,p,100)*fact('unitCost');
+  $('result-'+p.id).innerHTML=`<p>Ein Kunde zahlt ${eur(p.price)}:</p>${bar([[p.price-net,'var(--tax)'],[use,'var(--cost)'],[left,'var(--ink)']])}<table class="wrap"><tbody>${row('Steuer und Gebühr',p.price-net,'var(--tax)')}${row('KI-Anfragen',use,'var(--cost)')}${row('Bleibt je Kunde',left,'var(--ink)')}${row('Bleibt, wenn er alles nutzt',full)}${row('Bleibt von allen zusammen',r.customers*S.share[p.id]/100*left)}</tbody></table>`});
+ $('tiers').innerHTML=TIERS.map(u=>{const t=compute({...S,users:u});return`<tr class="${u===S.users?'on':''}"><td>${num(u)}<td>${eur(t.income)}<td>${eur(t.cost)}<td class="${t.profit<0?'neg':''}">${eur(t.profit)}`}).join('');
+ for(const b of $('axes').children)b.setAttribute('aria-pressed',b.dataset.axis===S.axis);
+ chart()}
+
+// Einstellungen überleben Neuladen (localStorage) und eine neue Fassung des Artefakts (claude.hot). Beides darf fehlen.
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+for(const c of CONTROLS)$('r-'+c.id).addEventListener('input',e=>{c.set(+e.target.value);draw();save()});
+$('axes').onclick=e=>{const b=e.target.closest('button');if(b){S.axis=b.dataset.axis;draw();save()}};
+$('reset').onclick=()=>{S=start();base=null;draw();save()};
+const resize=new ResizeObserver(chart);
+// Gespeichertes mit den Startwerten ergänzen und nur nehmen, wenn alles passt; sonst null.
+const between=(v,lo,hi)=>Number.isFinite(v)&&v>=lo&&v<=hi;
+function restore(o){
+ if(!o||typeof o!=='object'||!('axis'in o))return null;
+ const s={...start(),...o},ids=PLANS.map(p=>p.id);
+ const ok=Object.hasOwn(AXES,s.axis)&&SLIDERS.every(r=>r.steps?r.steps.includes(s[r.id]):between(s[r.id],r.min,r.max))
+  // PLÄNE
+  &&ids.every(id=>between(s.share[id],0,100)&&between(s.limit?.[id],0,LIMIT.max))&&Object.keys(s.share).length===ids.length&&ids.reduce((a,id)=>a+s.share[id],0)===100;
+ return ok?s:null}
+function boot(saved){
+ let s=restore(saved);
+ if(!s)try{s=restore(JSON.parse(localStorage.getItem(KEY)))}catch{}
+ S=s??start();
+ draw();resize.observe($('chart'))}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>
