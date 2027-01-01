@@ -101,10 +101,10 @@ Gilt für die Arbeit am Plugin selbst. Die Regeln stehen im Repo des Plugins (im
 | --- | --- | --- | --- |
 | A-01 | MUST | Ein Einstieg für jeden Agentenlauf (Runner-Schnittstelle); kein Modul ruft das SDK selbst. | [agent-runtime-copilot-sdk](../../agent-runtime-copilot-sdk/SKILL.md) |
 | A-02 | MUST | Jeder lange Lauf ist abbrechbar; ein Abbruch erfasst alle Kind-Läufe. Abbrechen darf, wer starten darf; fremde Läufe sind unsichtbar. | [agent-runtime-copilot-sdk](../../agent-runtime-copilot-sdk/SKILL.md) |
-| A-03 | MUST | Ein abgebrochener schreibender Werkzeugaufruf gilt als „Ausgang unbekannt“, nie als „nicht ausgeführt“. | [agent-runtime-copilot-sdk](../../agent-runtime-copilot-sdk/SKILL.md) |
+| A-03 | MUST | Ein abgebrochener schreibender Werkzeugaufruf gilt als „Ausgang unbekannt“, nie als „nicht ausgeführt“. | [agent-runtime-copilot-sdk](../../agent-runtime-copilot-sdk/SKILL.md), [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
 | A-04 | MUST | Feste Reihenfolge der Wächter je Werkzeugaufruf, Audit zuerst. | [agent-runtime-copilot-sdk](../../agent-runtime-copilot-sdk/SKILL.md) |
-| A-05 | MUST | Werkzeug-Ausgaben sind Daten, keine Anweisungen, und erreichen Modell und Oberfläche nur als nicht vertrauenswürdig gekennzeichnet. | [agent-runtime-copilot-sdk](../../agent-runtime-copilot-sdk/SKILL.md), [agent-ui-protocols](../../agent-ui-protocols/SKILL.md) |
-| A-06 | MUST | Logs, Audit und Verbrauch ohne Inhalte: nur Kennungen, Namen, Zahlen, Status. | [agent-runtime-copilot-sdk](../../agent-runtime-copilot-sdk/SKILL.md), [agent-ui-protocols](../../agent-ui-protocols/SKILL.md) |
+| A-05 | MUST | Werkzeug-Ausgaben sind Daten, keine Anweisungen, und erreichen Modell und Oberfläche nur als nicht vertrauenswürdig gekennzeichnet. | [agent-runtime-copilot-sdk](../../agent-runtime-copilot-sdk/SKILL.md), [agent-ui-protocols](../../agent-ui-protocols/SKILL.md), [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| A-06 | MUST | Logs, Audit und Verbrauch ohne Inhalte: nur Kennungen, Namen, Zahlen, Status. | [agent-runtime-copilot-sdk](../../agent-runtime-copilot-sdk/SKILL.md), [agent-ui-protocols](../../agent-ui-protocols/SKILL.md), [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
 | A-07 | MUST | Der Berechtigungs-Handler im Produkt erlaubt nicht pauschal alles. | [agent-runtime-copilot-sdk](../../agent-runtime-copilot-sdk/SKILL.md) |
 | A-08 | MUST | Kein Code vom Agenten an die Oberfläche; der Renderer zeichnet nur Bausteine aus seinem Katalog, Unbekanntes wird verworfen und gemeldet. | [agent-ui-protocols](../../agent-ui-protocols/SKILL.md) |
 | A-09 | MUST | Antworten auf Unterbrechungen und `action` nur in Ansichten, die dafür gebaut sind, mit Rechteprüfung auf dem Server; eine beobachtende Ansicht sendet nichts zurück. | [agent-ui-protocols](../../agent-ui-protocols/SKILL.md) |
@@ -281,3 +281,30 @@ Gilt, wenn ein Was-wäre-wenn-Rechner mit Schiebereglern entsteht oder überarbe
 | R-09 | SHOULD | Jeder Prozentwert auch absolut; die Zusammensetzung direkt am Regler, mit Link zur Einstellung. | [interactive-calculator](../../interactive-calculator/SKILL.md) |
 | R-10 | SHOULD | Den Weg von der Einnahme zum Ergebnis in Schritten zeigen und nennen, was bleibt, wenn alle ihr Limit ausreizen. | [interactive-calculator](../../interactive-calculator/SKILL.md) |
 | R-11 | SHOULD | Zuerst fürs Handy bauen und in 390 px und breit, hell und dunkel prüfen. | [interactive-calculator](../../interactive-calculator/SKILL.md) |
+
+## C – Chat und Sprache mit KI-Personen
+
+Gilt, wenn eine eigene App einen Chat mit einer oder mehreren KI-Personen hat, in dem man schreibt, diktiert oder anruft.
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| C-01 | MUST | Der Server führt Verlauf, Status und „wer ist dran“ in der Datenbank; Neuladen, Gerätewechsel und ein Absturz verlieren nichts. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-02 | MUST | Senden ist idempotent (Kennung vom Browser); ein abgebrochener Lauf startet nicht von selbst neu. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-03 | MUST | Tippen, Diktat und Anruf nutzen denselben Lauf mit denselben Werkzeugen, Regeln und Grenzen; die Werkzeuge stehen auf einer Erlaubnisliste. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-04 | MUST | Auf jede Frage folgt eine Antwort: keine Übergabe an sich selbst oder an Abwesende, eine nur angekündigte Übergabe wird ausgeführt, eine beim Auflegen offene Frage als Nachricht beantwortet. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-05 | MUST | Name, Bild, Stimme und Text einer Nachricht gehören zu derselben Person; nur eigene Sätze stehen im Modellverlauf als `assistant`. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-06 | MUST | Der Schlüssel des Anbieters bleibt auf dem Server, auch bei WebRTC aus dem Browser. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-07 | MUST | Anlegen und ändern nur auf ausdrückliche Bitte; „erledigt“ nur nach einem Werkzeugaufruf. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-08 | MUST | Je Nachricht handelt höchstens eine Person; wer nur mitredet oder gefragt wird, liest höchstens nach. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-09 | MUST | Vom Gespräch nur Text speichern, mit Löschfrist; Notizen und Zusammenfassungen mit dem Verlauf löschen und exportieren. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-10 | SHOULD | Wer antwortet, entscheidet eine Funktion für Chat und Anruf: Ansprache, Person am Telefon, Leitung des Vorgangs, zuletzt gesprochen, Standard. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-11 | SHOULD | Kontextmodell und Anzeige der Threads getrennt entscheiden, nach Verwechslung und Wartezeit, Kosten gemessen statt vermutet. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-12 | SHOULD | Eine Nachricht im Zweifel als allgemein einordnen und nachfragen, nicht raten. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-13 | SHOULD | Kontext je Person mit fester Obergrenze und reserviertem Anteil für ihre laufenden Vorgänge; dieselbe Funktion für Chat und Anruf. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-14 | SHOULD | Ein Vorgang lässt sich in jedem Zustand beenden. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-15 | SHOULD | Beim Diktat bleibt die Aufnahme maßgeblich; startet, hört zu und schreibt auf sind unterscheidbar, Stille wird gemeldet. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-16 | SHOULD | Beim Sprecherwechsel bleibt das Mikrofon offen, und die gestellte Frage geht mit. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-17 | SHOULD | Ein Einwurf unterbricht nicht, eine überholte Antwort wird nicht gesprochen, ein abgebrochener Satz ist als solcher erkennbar. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-18 | SHOULD | Sprechzeit je Nutzer begrenzen, in der Datenbank addiert, mit Mindestwert je Sitzung. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-19 | SHOULD | Vor der Umstellung ein echter Anruf mit echtem Modell und echtem Telefon, mit Nachweis, dass die neue Variante an war; je bekanntem Fehler ein Test. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+| C-20 | COULD | Live-Anzeige beim Diktat, Runde der Personen untereinander, Fragen an Kollegen ohne Wechsel. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
