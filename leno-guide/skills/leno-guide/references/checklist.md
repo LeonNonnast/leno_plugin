@@ -237,3 +237,28 @@ Gilt, wenn eine eigene Web-App oder ein MCP-Server eine einmalige Einrichtung du
 | W-07 | SHOULD | Je Schritt sagen: wozu, wer, wo man den Wert findet, was nicht hineingehört. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
 | W-08 | SHOULD | Jeden Wert sofort prüfen; ein Fehler nennt den nächsten Schritt. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
 | W-09 | SHOULD | Nur als Umgebungsvariable verlangen, was die App nicht selbst erzeugen oder verschlüsselt speichern kann, sowie Werte, ohne die sie nicht startet oder niemanden anmelden kann. | [first-run-wizard](../../first-run-wizard/SKILL.md) |
+
+## P – Mobile PWA: Web-App, die sich am Handy wie eine App bedient
+
+Gilt, wenn eine eigene Web-App am Handy benutzt oder installiert werden soll.
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| P-01 | MUST | Vor der Arbeit Learnings-Log und `docs/mobile-pwa.md` des Projekts lesen, danach neue Erkenntnisse mit Gerät, Nachweis und Stand zurückschreiben, ohne Projektdaten im Skill-Set. | [mobile-pwa](../../mobile-pwa/SKILL.md) |
+| P-02 | MUST | Jede Aktion einer Geste auch sichtbar, ohne Geste und mit Tastatur anbieten. | [mobile-pwa-gestures](../../mobile-pwa-gestures/SKILL.md) |
+| P-03 | MUST | Wischen löst erst beim Loslassen jenseits einer sichtbaren Schwelle aus; zurück unter die Schwelle oder Abbruch bewirkt nichts; senkrechtes Scrollen bleibt beim Browser. | [mobile-pwa-gestures](../../mobile-pwa-gestures/SKILL.md) |
+| P-04 | MUST | Das Loslassen nach langem Drücken wählt nichts und schließt das Menü nicht; iOS und Android öffnen dasselbe Menü genau einmal. | [mobile-pwa-gestures](../../mobile-pwa-gestures/SKILL.md) |
+| P-05 | MUST | Wird die Textauswahl gesperrt, bleiben Eingaben, lange Texte, Code und Fehlermeldungen markierbar. | [mobile-pwa-gestures](../../mobile-pwa-gestures/SKILL.md) |
+| P-06 | MUST | Tippen neben eine Ebene schließt nur; Zurück schließt die oberste Ebene, statt die App zu verlassen; nie zwei bearbeitbare Ebenen übereinander. | [mobile-pwa-layers](../../mobile-pwa-layers/SKILL.md) |
+| P-07 | MUST | Kein Abstand aus dem sichtbaren Bereich, solange die Tastatur zu ist; Fokus allein gilt nicht als offene Tastatur. | [mobile-pwa-keyboard](../../mobile-pwa-keyboard/SKILL.md) |
+| P-08 | MUST | Zoom nicht sperren; Eingabefelder mit mindestens 16 px Schrift. | [mobile-pwa-keyboard](../../mobile-pwa-keyboard/SKILL.md) |
+| P-09 | MUST | Push nur auf Wunsch aus einer Berührung einschalten, beim Abmelden oder Personenwechsel beenden und nur Nötiges auf den Sperrbildschirm schreiben. | [mobile-pwa-push](../../mobile-pwa-push/SKILL.md) |
+| P-10 | MUST | Der Server sendet nur per `https` an bekannte Push-Dienste und prüft Rechte direkt vor dem Senden; der private VAPID-Schlüssel ist ein Geheimnis. | [mobile-pwa-push](../../mobile-pwa-push/SKILL.md) |
+| P-11 | MUST | Jeder Push zeigt eine Meldung; Antippen öffnet nur erlaubte Pfade der eigenen App. | [mobile-pwa-push](../../mobile-pwa-push/SKILL.md) |
+| P-12 | MUST | Ungespeichertes geht nie ohne Rückfrage verloren, auch nicht durch Zurück oder eine angetippte Meldung. | [mobile-pwa](../../mobile-pwa/SKILL.md) |
+| P-13 | SHOULD | Tastatur, Textauswahl, Zurück-Geste und Push an einem echten iPhone und Android in der installierten App prüfen; nur Emuliertes so benennen. | [mobile-pwa](../../mobile-pwa/SKILL.md) |
+| P-14 | SHOULD | Ist langes Drücken eine Geste, die Textauswahl auf Touch-Geräten von außen nach innen sperren; den Preis (Listentitel nicht kopierbar) vorher nennen. | [mobile-pwa-gestures](../../mobile-pwa-gestures/SKILL.md) |
+| P-15 | SHOULD | Untere Leiste im Fluss, eigene Seiten statt Fenster von unten, sobald man darin liest oder tippt. | [mobile-pwa](../../mobile-pwa/SKILL.md) |
+| P-16 | SHOULD | Feste, benannte Stufen für Ebenen an einem Ort statt einzelner `z-index`-Werte. | [mobile-pwa-layers](../../mobile-pwa-layers/SKILL.md) |
+| P-17 | SHOULD | Ohne Offline-Bedarf keinen Cache im Service Worker. | [mobile-pwa-push](../../mobile-pwa-push/SKILL.md) |
+| P-18 | COULD | Zahl am App-Symbol als Zugabe, vom Server gezählt. | [mobile-pwa-push](../../mobile-pwa-push/SKILL.md) |

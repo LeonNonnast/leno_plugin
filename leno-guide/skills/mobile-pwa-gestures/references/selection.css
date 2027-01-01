@@ -1,0 +1,31 @@
+/* Langes Drücken ist eine Geste, keine Textauswahl. .app ist die Wurzel der Oberfläche. */
+@media (pointer: coarse) {
+  /* Von außen nach innen: erfasst auch Flächen, die erst unter dem Finger entstehen. */
+  .app {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* Was jemand kopieren oder bearbeiten will, bleibt markierbar. */
+  .app :where(input, textarea, [contenteditable]:not([contenteditable='false']), pre, code, [role='alert'], .selectable) {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+  /* Bedienelemente innerhalb markierbarer Inhalte nicht. */
+  .app .selectable :where(button, [role='button'], [role='tab'], [role='menu'], nav, summary) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* Links behalten das Menü des Browsers. */
+  .app a[href] {
+    -webkit-touch-callout: default;
+  }
+  /* Während ein Finger hält (row-gestures.js) oder das Menü offen ist (data-gesture-menu am Menü),
+     auch Inhalte daneben nicht. Felder bleiben ausgenommen. */
+  .app:has([data-holding], [data-gesture-menu]) :where(.selectable, pre, code, [role='alert']) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}

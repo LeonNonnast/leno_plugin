@@ -2,6 +2,10 @@
 
 Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt den Intent, aus dem die Änderung stammt; was noch fehlt, zeigt der Reiter „Changelog“ in der Projektübersicht.
 
+## 2027-01-01
+
+- Skill-Set für mobile PWAs im Leno Guide (0.30.0): `mobile-pwa` (Grundgerüst, untere Leiste, Zurück, Installation, Prüfung am Gerät), `mobile-pwa-gestures` (Wischen, langes Drücken, Textauswahl), `mobile-pwa-layers` (Ebenen), `mobile-pwa-keyboard` (Bildschirmtastatur) und `mobile-pwa-push` (Benachrichtigungen, Zahl am Symbol). Lernfunktion: Learnings-Log mit Nachweis und Stand, Vorlage für das Log im Projekt und ein Weg zurück ins Plugin. Checkliste um Abschnitt P – Mobile PWA ergänzt (I-0055).
+
 ## 2026-12-30
 
 - Büro: Der Hinweis „Freigabe nötig“ bleibt stehen, bis das erlaubte Werkzeug fertig ist, auch wenn nebenher Helfer arbeiten; bisher ging er mit deren Lebenszeichen verloren. Plugin `leno-office` 0.5.2, dafür auch `leno` neu installieren (I-0051).
