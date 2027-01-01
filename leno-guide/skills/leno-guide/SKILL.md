@@ -91,6 +91,7 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | `mobile-pwa-layers` | Leisten, Menüs, Dialoge und Meldungen am Handy richtig übereinanderlegen und schließen |
 | `mobile-pwa-keyboard` | verhindern, dass die Bildschirmtastatur Felder, Vorschläge oder Leisten verdeckt oder verschiebt, mit Code |
 | `mobile-pwa-push` | Push-Benachrichtigungen und Zahl am App-Symbol für eine eigene Web-App bauen |
+| `interactive-calculator` | einen Was-wäre-wenn-Rechner mit Schiebereglern und Diagramm bauen, den man ohne Vorwissen versteht (Fragenkatalog, Vorlage, belegte Zahlen getrennt von Annahmen, Gegenrechnung) |
 
 Verweis-Skills auf Skills von Robin-Manuel Thiel; sie laden die Anweisungen von einem festgehaltenen Stand ([Laden, Prüfen, Aktualisieren](references/external-skills.md)):
 
