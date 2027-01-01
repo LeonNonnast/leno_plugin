@@ -19,7 +19,7 @@ Neuer technischer Skill `chat-voice-patterns` nach [add-skill](../../.agents/ski
 - Ein Skill mit vier Referenzen statt mehrerer Skills, weil die Muster aufeinander verweisen.
 - Weil das Repo öffentlich ist, ohne Namen der App und ihrer Figuren; Beispielgruppe Ada, Ben, Cem.
 - „Ohne Anzeige“ ist doppelt gelesen: Diktat ohne Live-Wörter und Anruf, ohne hinzusehen. Das zweite ist abgeleitet, nicht gebaut.
-- Version 0.31.0, weil 0.27.0 bis 0.30.0 auf offenen Branches vergeben oder vorgesehen sind; Abschnitt C, weil G, U und Z belegt sind.
+- Version 0.32.0, weil 0.30.0 (I-0055) und 0.31.0 (I-0057) vergeben sind; Abschnitt C, weil G, P, R, U und Z belegt sind.
 
 ## Offene Arbeitsfragen
 - Die Muster für den Anruf sind mit dem echten Modell nur zum Teil bestätigt; Erkenntnisse daraus gehen in die Fehlerliste zurück.

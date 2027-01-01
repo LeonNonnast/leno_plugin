@@ -23,16 +23,7 @@ Was in der Praxis schiefging. Die IDs F1 bis F17 stehen für beobachtete oder im
 | F10 | iPhone: Senden braucht zwei Tipps, Eingabe hängt mitten im Bild | erster Tipp schließt nur die Tastatur; Seite bleibt danach verschoben | siehe unten | Tastatur auf und zu, scrollen, App wechseln, dann ein Tipp |
 | F11 | Vorgang lässt sich nicht beenden | Server erlaubte es nur im Zustand „aktiv“ | T4 | beenden in jedem Zustand, per Knopf und Chat |
 
-**F10, Lösung in Pseudocode:**
-
-```text
-knopf: mousedown → preventDefault            # Fokus bleibt im Feld
-       touchend  → preventDefault, wenn innerhalb: aktion()
-seite: auf dem Handy steht die Seite, nur die Nachrichten scrollen
-       bei visualViewport resize/scroll, und 100/350/800 ms später:
-         oben = visualViewport.pageTop
-         höhe = Feld hat Fokus ? visualViewport.height : aus CSS
-```
+**F10, Lösung:** Der Knopf nimmt dem Feld den Fokus nicht (`preventDefault` bei `mousedown`) und löst schon bei `touchend` aus, wenn der Finger noch darauf liegt. Auf dem Handy steht die Seite, nur die Nachrichten scrollen. Alles Weitere zur Tastatur, mit Code: [mobile-pwa-keyboard](../../mobile-pwa-keyboard/SKILL.md).
 
 ## Wechsel zwischen Anruf und Chat
 

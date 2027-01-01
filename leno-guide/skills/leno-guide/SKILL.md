@@ -86,6 +86,11 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | `unslop-design` | eine Landing-, Start- oder Produktseite bauen oder überarbeiten, die sagt, was das Produkt ist (Kernsatz, eine Aufgabe je Abschnitt, Fremdentest, ein bewegtes Objekt, Prüfungen mit Gegenprobe) |
 | `brand-identity` | eine Marke entwickeln, erneuern oder prüfen (Methoden je Kapitel für Strategie, Logo, Schrift, Farbe, Bewegung, Bildwelt und mehr, mit Index, Checkliste, Vorlage und Praxisfall) |
 | `first-run-wizard` | die einmalige Einrichtung einer eigenen App oder eines MCP-Servers als geführten Wizard für den ersten User bauen (Betreiber sicher bestimmen, Werte sofort prüfen, Geheimnisse nie anzeigen) |
+| `mobile-pwa` | eine eigene Web-App am Handy wie eine App bedienbar und installierbar machen: untere Leiste, Seiten, Zurück, Manifest, Prüfung am Gerät; Einstieg ins Set mit Learnings-Log und Lernschleife |
+| `mobile-pwa-gestures` | Wischen, langes Drücken („Deep Press“) und ungewollte Textauswahl in einer mobilen Web-App lösen, mit Code |
+| `mobile-pwa-layers` | Leisten, Menüs, Dialoge und Meldungen am Handy richtig übereinanderlegen und schließen |
+| `mobile-pwa-keyboard` | verhindern, dass die Bildschirmtastatur Felder, Vorschläge oder Leisten verdeckt oder verschiebt, mit Code |
+| `mobile-pwa-push` | Push-Benachrichtigungen und Zahl am App-Symbol für eine eigene Web-App bauen |
 | `chat-voice-patterns` | einen Chat mit einer oder mehreren KI-Personen bauen oder reparieren, in dem man schreibt, diktiert und anruft (wer antwortet, Übergabe, Kontext je Thread, Sprecherwechsel, Unterbrechen, Wechsel zwischen Anruf und Schreiben; Pseudocode, Abbildung auf OpenAI, Fehlerliste mit Testfällen) |
 
 Verweis-Skills auf Skills von Robin-Manuel Thiel; sie laden die Anweisungen von einem festgehaltenen Stand ([Laden, Prüfen, Aktualisieren](references/external-skills.md)):

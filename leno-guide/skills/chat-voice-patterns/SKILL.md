@@ -11,7 +11,7 @@ description: Technischer Skill – Muster mit Pseudocode für einen Chat mit ein
 - Zu einem Chat kommen Threads, Diktat oder Live-Gespräche dazu.
 - Ein vorhandener Chat verliert Nachrichten, es antwortet der Falsche, oder nach einem Anruf weiß niemand mehr, worum es ging.
 
-Nicht hier: wie ein einzelner Agentenlauf gesteuert und abgesichert wird ([agent-runtime-copilot-sdk](../agent-runtime-copilot-sdk/SKILL.md)), Ereignisprotokolle zur Oberfläche ([agent-ui-protocols](../agent-ui-protocols/SKILL.md)), wie man die Güte der Antworten misst ([llm-evals](../llm-evals/SKILL.md)).
+Nicht hier: wie ein einzelner Agentenlauf gesteuert und abgesichert wird ([agent-runtime-copilot-sdk](../agent-runtime-copilot-sdk/SKILL.md)), Ereignisprotokolle zur Oberfläche ([agent-ui-protocols](../agent-ui-protocols/SKILL.md)), Bedienung am Handy und Bildschirmtastatur ([mobile-pwa](../mobile-pwa/SKILL.md)), wie man die Güte der Antworten misst ([llm-evals](../llm-evals/SKILL.md)).
 
 ## Begriffe
 
@@ -116,6 +116,4 @@ Stand 2027-01-01, aus einer Anwendung im Betrieb:
 
 ## Quellen
 
-Geprüft am 2027-01-01. Muster, Zahlen und Fehlerliste sind Erfahrungswissen aus einer Anwendung; Schwellen (Sekunden, Zeichen, Anzahl) sind deren Startwerte, keine Normen. Belegt sind die Aussagen zu OpenAI in [openai.md](references/openai.md), dort je Aussage mit Seite, und:
-
-- iOS lässt den sichtbaren Bereich nach dem Schließen der Tastatur verschoben: <https://bugs.webkit.org/show_bug.cgi?id=297779> (in der Anwendung als wahrscheinliche Ursache angenommen, nur nachgestellt)
+Geprüft am 2027-01-01. Muster, Zahlen und Fehlerliste sind Erfahrungswissen aus einer Anwendung; Schwellen (Sekunden, Zeichen, Anzahl) sind deren Startwerte, keine Normen. Belegt sind die Aussagen zu OpenAI in [openai.md](references/openai.md), dort je Abschnitt mit Seite.
