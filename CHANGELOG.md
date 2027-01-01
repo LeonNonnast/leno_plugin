@@ -2,6 +2,10 @@
 
 Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt den Intent, aus dem die Änderung stammt; was noch fehlt, zeigt der Reiter „Changelog“ in der Projektübersicht.
 
+## 2027-01-01
+
+- Technischer Skill `chat-voice-patterns` im Leno Guide: 25 Muster mit Pseudocode für einen Chat mit KI-Personen – Gruppenchat (wer antwortet, Übergabe, Kollegen fragen, Runde untereinander), vier Kontextmodelle für Threads und ihre Anzeige, Diktat mit und ohne Live-Anzeige, Live-Gespräch, Sprecherwechsel, Unterbrechen und der Wechsel zwischen Anruf und Schreiben; dazu die Abbildung auf OpenAI und eine Fehlerliste mit Testfällen. Checkliste um Abschnitt C – Chat und Sprache ergänzt (I-0056).
+
 ## 2026-12-30
 
 - Büro: Der Hinweis „Freigabe nötig“ bleibt stehen, bis das erlaubte Werkzeug fertig ist, auch wenn nebenher Helfer arbeiten; bisher ging er mit deren Lebenszeichen verloren. Plugin `leno-office` 0.5.2, dafür auch `leno` neu installieren (I-0051).
