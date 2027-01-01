@@ -2,6 +2,10 @@
 
 Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt den Intent, aus dem die Änderung stammt; was noch fehlt, zeigt der Reiter „Changelog“ in der Projektübersicht.
 
+## 2027-01-01
+
+- Technischer Skill `interactive-calculator` im Leno Guide: interaktive Was-wäre-wenn-Rechner (Kosten, Gewinn, Preise), die man ohne Vorwissen versteht, mit typischen Fragen vor dem Bau und einer lauffähigen Vorlage; Checkliste um Abschnitt R – Interaktive Rechner ergänzt. Plugin `leno-guide` 0.30.0 (I-0055).
+
 ## 2026-12-30
 
 - Büro: Der Hinweis „Freigabe nötig“ bleibt stehen, bis das erlaubte Werkzeug fertig ist, auch wenn nebenher Helfer arbeiten; bisher ging er mit deren Lebenszeichen verloren. Plugin `leno-office` 0.5.2, dafür auch `leno` neu installieren (I-0051).
