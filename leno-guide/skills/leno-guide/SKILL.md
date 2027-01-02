@@ -141,6 +141,20 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen, nach Themen:
 | `apple-design-system` | entscheiden, ob Widget, Live-Aktivität, Siri, Kurzbefehl, Haptik oder Mitteilung passt, und sie nach Apples Grenzwerten gestalten |
 | `apple-design-craft` | Schrift, Farbe, Liquid Glass, Bewegung, Barrierefreiheit und Zustände einer Apple-App ausarbeiten und abnehmen |
 
+**Marketing und Community**
+
+Für [Marketing in der Praxis](references/marketing.md) führt der Einstieg von einer Alltagsszene über die mobile Einladung zur ersten eigenen Erfahrung und zur Auswertung.
+
+| Skill | Wann |
+| --- | --- |
+| `content-marketing` | eine App in Alltagssprache erklären, ihren Unterschied zeigen und aus echten Fragen Beiträge entwickeln |
+| `marketing` | im aktuellen Projekt eine mobile Kampagne starten oder den Auftrag eingrenzen, etwa auf drei Ideen für Familien |
+| `social-media` | einen WhatsApp-Flyer, Status oder ein Reel mit QR-Code und optionalem Coupon gestalten, eine [mobile Kampagne planen und prüfen](../social-media/references/campaign.md) |
+| `community-building` | in einer Community hilfreiche Antworten geben und Rückmeldungen ins Produkt einbringen |
+| `seo` | Suchabsicht, öffentliche Zielseite, Indexierung und Weg zur ersten Handlung prüfen |
+| `geo` | Produktangaben für generative Suchdienste überprüfbar machen und Missverständnisse vermeiden |
+| `ai-visibility` | prüfen, wann KI-Antworten ein Produkt nennen, empfehlen oder als Quelle verlinken |
+
 Verweis-Skills auf Skills von Robin-Manuel Thiel; sie laden die Anweisungen von einem festgehaltenen Stand ([Laden, Prüfen, Aktualisieren](references/external-skills.md)):
 
 | Skill | Wann |

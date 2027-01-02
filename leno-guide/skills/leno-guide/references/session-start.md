@@ -9,8 +9,8 @@ Kläre jede Frage an genau einer maßgeblichen Stelle. Prüfe zuerst vorhandene 
 | Ort | Welche Frage gehört hierher? |
 |---|---|
 | Erkundung (`docs/discovery/`) | Was haben wir beim Erkunden gefunden, das noch kein Konzept ist: Frage, Beobachtungen, Referenzen mit Quelle, Annahmen, offene Fragen? |
-| CONCEPT | Welches übergreifende Problem, welche Richtung und Grenzen gelten? Nur Überblick; Details verlinken. |
-| Feature oder vorhandene Spezifikation | Welches beobachtbare Verhalten wird erwartet, einschließlich fachlicher Akzeptanzkriterien und Grenzfälle? |
+| CONCEPT | Welches übergreifende Problem, welche Richtung und Grenzen gelten? Bei Produkten ggf. das [erste Erlebnis unter Nutzen](../../leno-problem-value/SKILL.md#erstes-erlebnis-im-konzept) beschreiben. Details verlinken. |
+| Feature oder vorhandene Spezifikation | Welches beobachtbare Verhalten wird erwartet, einschließlich fachlicher Akzeptanzkriterien und Grenzfälle? Für den ersten Besuch etwa Einstiegsweg, Probe, Übergänge und zugängliche Alternative. |
 | Intent | Welche Änderung bearbeiten wir, in welchen Tasks mit welchen Pflichten und welchem Status? Die Spezifikation verlinken. |
 | ARCHITECTURE | Welche Leitideen und Qualitätsziele prägen die Lösung? Keine Komponenten (die leitet `leno` ab), Entscheidungen nur als Verweis auf ADRs. |
 | ADR | Welche wesentliche Entscheidung wurde warum getroffen, welche Alternativen und Folgen wurden abgewogen? Nach Annahme unveränderlich. |

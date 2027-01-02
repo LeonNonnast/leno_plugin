@@ -14,10 +14,18 @@ Das Konzept beschreibt das Warum und Was auf Funktionsebene, nicht das Wie:
 - **Mission:** wie dieses Vorhaben dazu beiträgt.
 - **Problem und Ziel:** was heute fehlt und welche Veränderung erreicht sein soll.
 - **Lösungsansatz:** welche Funktionen bereitgestellt werden – nicht Technik, Komponenten, Dateien oder Werkzeuge.
-- **Nutzen:** was die Betroffenen gewinnen.
+- **Nutzen:** was die Betroffenen gewinnen. Bei Produkten kann das erste Erlebnis den Gewinn greifbar machen.
 - **Strategie:** die Leitlinien des Vorgehens.
 
 Daraus entstehen Ausbaustufen, Anforderungen, Aufgaben und Entscheidungen; sie stehen an ihrem eigenen Ort. Neue Erkenntnisse wirken auf das Konzept zurück. Die Zuordnung steht in `../leno-guide/references/session-start.md`.
+
+## Erstes Erlebnis im Konzept
+
+Wenn das erste Ausprobieren zum Nutzen gehört, beschreibe unter **Nutzen und Mehrwert** in Alltagssprache, was jemand verstehen, selbst tun und weitererzählen kann. Eine Szene reicht. Kennzeichne Unbestätigtes als „(Vorschlag, offen)“.
+
+> **Fiktives Konzept für eine Einkaufsliste (Vorschlag, offen).** Zwei Menschen kaufen an verschiedenen Orten ein. Wenn einer Brot abhakt, sieht der andere es auf seinem Zettel. Er kann an der Bäckerei vorbeigehen, ohne noch einmal anzurufen.
+
+Die gewünschte Erfahrung bleibt auch dann gültig, wenn sich der Zugangsweg ändert. Eine [Erklärung zum Weitererzählen](../content-marketing/references/explain.md) lässt sich daraus ableiten. Welche [Probe auf der Seite](../unslop-design/references/welcome.md) das zeigt, wie die Abschnitte ineinandergreifen und wie die Probe per Tastatur funktioniert, konkretisiert das Feature.
 
 ## Als Maßstab
 
@@ -64,3 +72,4 @@ Ein Konzept entsteht aus der Vorlage über `leno`, auch für ein Vorhaben in ein
 - [leno-core-function](../leno-core-function/SKILL.md): aus dem Nutzen den Kern und ein Feature schneiden
 - [leno-discover](../leno-discover/SKILL.md): das Problem ist noch nicht verstanden
 - [leno-define](../leno-define/SKILL.md): das Konzept als Phase eines Vorhabens schreiben
+- [content-marketing](../content-marketing/SKILL.md): den Nutzen so erklären, dass man ihn weitererzählt

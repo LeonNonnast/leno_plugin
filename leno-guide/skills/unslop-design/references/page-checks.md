@@ -13,6 +13,7 @@ Technische Prüfungen für eine Landing- oder Produktseite, nach dem [Fremdentes
 | Lesbar ohne Animation | Text steht im HTML, auch ohne laufende Skripte (ohne Skripte: Ergänzung) | Inhalt, den nur die Animation erzeugt |
 | Auffindbar | Titel, Beschreibung, Sitemap; indexierbar (Ergänzung) | Seite fehlt in Suche oder erscheint ohne Beschreibung |
 | Barrierefreiheit (Ergänzung) | Kontrast, Tastaturbedienung, Textalternativen | Seite für einen Teil der Menschen nicht nutzbar |
+| [Welcome-Probe](welcome.md) | Einladung öffnen, per Tastatur ausprobieren, Folge mit Screenreader prüfen, zurücksetzen, Probe überspringen | falscher Einstieg, stumme Statusänderung, Sackgasse oder eine unerwartete echte Aktion |
 
 `llms.txt` ist höchstens ein Zusatz für andere Dienste: Die Google-Suche nutzt die Datei laut eigener Doku nicht, auch nicht für ihre KI-Funktionen, und verlangt kein besonderes Markup für KI.
 

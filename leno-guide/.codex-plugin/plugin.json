@@ -1,7 +1,7 @@
 {
   "name": "leno-guide",
-  "version": "0.34.0",
-  "description": "Leno Guide: Haltung und Vorgehen für Agenten (Konzept → Feature → Intent → Task), Befehle von leno und Hooks, die vor Änderungen ohne aktiven Intent warnen oder sperren; dazu technische Skills (Agent-Laufzeit, AG-UI/A2UI, Connector im Claude-Verzeichnis einreichen, MCP-Server an Alexa+ anbinden, MCP-Server für Claude-Widgets vorbereiten, öffentliche Seiten eines MCP-Servers, Admin-Sicht, /healthz mit Live-Commit, Clean Code und Refactoring, Architektur als Skills dokumentieren, Evals für KI-Funktionen, LLM als Prüfer, UI-Komponenten spezifizieren, Landing- und Produktseiten ohne AI-Slop, Marke entwickeln, Ersteinrichtung als Wizard, Zahlungen und Abos anbinden, mobile PWA mit Gesten, Ebenen, Tastatur, Push und Lernschleife, native Apple-Apps nach Apples Designprinzipien mit Navigation, Deep Links, Systemfunktionen und Handwerk, interaktive Was-wäre-wenn-Rechner, Chat und Sprache mit KI-Personen), Guides, die Skills zu einem Vorhaben ordnen (Agent Loop, Connector, Payment, Mobile, Design-Awards), eine Checkliste MUST/SHOULD/COULD aus allen Skills und Verweise auf die Skills von Robin-Manuel Thiel (CI optimieren, Umgebung eines Cloud-Agenten einrichten, YouTube-Transkripte).",
+  "version": "0.35.0",
+  "description": "Leno Guide: Haltung und Vorgehen für Agenten (Konzept → Feature → Intent → Task), Befehle von leno und Hooks, die vor Änderungen ohne aktiven Intent warnen oder sperren; dazu technische Skills (Agent-Laufzeit, AG-UI/A2UI, Connector im Claude-Verzeichnis einreichen, MCP-Server an Alexa+ anbinden, MCP-Server für Claude-Widgets vorbereiten, öffentliche Seiten eines MCP-Servers, Admin-Sicht, /healthz mit Live-Commit, Clean Code und Refactoring, Architektur als Skills dokumentieren, Evals für KI-Funktionen, LLM als Prüfer, UI-Komponenten spezifizieren, Landing- und Produktseiten ohne AI-Slop, Marke entwickeln, Ersteinrichtung als Wizard, Zahlungen und Abos anbinden, mobile PWA mit Gesten, Ebenen, Tastatur, Push und Lernschleife, native Apple-Apps nach Apples Designprinzipien mit Navigation, Deep Links, Systemfunktionen und Handwerk, interaktive Was-wäre-wenn-Rechner, Chat und Sprache mit KI-Personen, mobile Kampagnen per Kurzbefehl starten, Content-Marketing, Social Media mit QR-Flyern, Community-Aufbau, SEO, GEO und Messung der KI-Sichtbarkeit), Guides, die Skills zu einem Vorhaben ordnen (Agent Loop, Connector, Payment, Mobile, Design-Awards), eine Checkliste MUST/SHOULD/COULD aus allen Skills und Verweise auf die Skills von Robin-Manuel Thiel (CI optimieren, Umgebung eines Cloud-Agenten einrichten, YouTube-Transkripte).",
   "author": {
     "name": "Leon Nonnast"
   },
@@ -11,7 +11,7 @@
   "interface": {
     "displayName": "Leno Guide",
     "shortDescription": "Erst verstehen, dann umsetzen",
-    "longDescription": "Der Leno Guide bringt Haltung und Vorgehen in die Arbeit mit Agenten: Konzept, Feature, Intent und Task, jede Information an genau einem Ort. Befehle liefert die CLI leno.",
+    "longDescription": "Der Leno Guide bringt Haltung und Vorgehen in die Arbeit mit Agenten: Konzept, Feature, Intent und Task, jede Information an genau einem Ort. Er hilft auch, eine App einfach zu erklären, zum Ausprobieren einzuladen und die Sichtbarkeit in Suchmaschinen und KI-Antworten zu prüfen. Befehle liefert die CLI leno.",
     "developerName": "Leon Nonnast",
     "category": "Productivity",
     "capabilities": ["Read", "Write"],
