@@ -73,7 +73,7 @@ Guides: Sammlungen von Skills zu einem Vorhaben, mit Reihenfolge und Abkürzunge
 | `guide-agent-loop` | eine Agentenschleife in der eigenen Anwendung umsetzen, zeigen und prüfen |
 | `guide-agent-connector` | einen eigenen Remote-MCP-Server als Connector für Agenten bauen und bis ins Verzeichnis bringen |
 | `guide-payment` | mit einer eigenen App Geld einnehmen, vom Preis bis zur Auswertung |
-| `guide-mobile-dev` | eine eigene Web-App am Handy so bedienbar machen wie eine App |
+| `guide-mobile-dev` | eine eigene App fürs Handy bauen, als Web-App oder nativ für Apple-Geräte |
 | `guide-design-awards` | ein Produkt gestalterisch auf das Niveau eines Design-Awards bringen |
 
 Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen, nach Themen:

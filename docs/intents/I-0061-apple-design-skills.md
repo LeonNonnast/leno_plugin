@@ -2,7 +2,7 @@
 id: I-0061
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Skill-Set für Apples Designrichtlinien'
-status: in_progress     # planned | in_progress | review | done | cancelled
+status: done            # planned | in_progress | review | done | cancelled
 feature:           # optional: Kennung des Features, das der Intent umsetzt (z. B. F-0003)
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -15,7 +15,7 @@ tasks:
     title: Set in guide-mobile-dev (Web-App oder nativ) und guide-design-awards aufnehmen, deren Lücken berichtigen
     duties: [test, changelog]
     covers: []
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung
