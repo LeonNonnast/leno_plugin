@@ -28,6 +28,7 @@ Wenn Menschen ein gemeinsames Problem lösen, einander helfen oder Erfahrungen t
 - [social-media](../social-media/SKILL.md): eine Ankündigung verteilen
 - [leno-core-function](../leno-core-function/SKILL.md): aus einer Rückmeldung ein Feature schneiden
 - [admin-view](../admin-view/SKILL.md): Feedback in der eigenen App sammeln und bearbeiten
+- [guide-community](../guide-community/SKILL.md): die Community als ganzes Vorhaben angehen
 
 ## Quellen
 

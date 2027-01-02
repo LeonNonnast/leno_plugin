@@ -75,6 +75,8 @@ Guides: Sammlungen von Skills zu einem Vorhaben, mit Reihenfolge und Abkürzunge
 | `guide-payment` | mit einer eigenen App Geld einnehmen, vom Preis bis zur Auswertung |
 | `guide-mobile-dev` | eine eigene App fürs Handy bauen, als Web-App oder nativ für Apple-Geräte |
 | `guide-design-awards` | ein Produkt gestalterisch auf das Niveau eines Design-Awards bringen |
+| `guide-sales-marketing` | ein eigenes Produkt bekannt machen, vom Nutzen bis zur Kampagne; ohne den Verkauf selbst |
+| `guide-community` | rund um ein eigenes Produkt eine Community aufbauen und betreuen |
 
 Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen, nach Themen:
 

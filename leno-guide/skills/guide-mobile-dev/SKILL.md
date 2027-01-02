@@ -75,3 +75,4 @@ Dazu gibt es hier keinen Skill:
 - [guide-design-awards](../guide-design-awards/SKILL.md): die App soll gestalterisch herausragen
 - [guide-agent-loop](../guide-agent-loop/SKILL.md): hinter der App arbeitet ein Agent
 - [guide-payment](../guide-payment/SKILL.md): die App soll Geld einnehmen
+- [guide-sales-marketing](../guide-sales-marketing/SKILL.md): die App ist fertig, aber kaum jemand kennt sie

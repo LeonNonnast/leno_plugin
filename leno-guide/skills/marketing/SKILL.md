@@ -23,6 +23,7 @@ Die Sicherheitsregeln des Startauftrags gelten immer. Nichts versenden oder ver√
 - [social-media](../social-media/SKILL.md): nur ein einzelner Flyer, Status oder Clip
 - [unslop-design](../unslop-design/SKILL.md): die Seite, auf der die Kampagne ankommt
 - [community-building](../community-building/SKILL.md): Gespr√§che und Gruppen statt einer Kampagne
+- [guide-sales-marketing](../guide-sales-marketing/SKILL.md): mehr als eine Kampagne steht an
 
 ## Quellen
 

@@ -2,7 +2,7 @@
 id: I-0060
 type: feature           # feature | bugfix | refactoring | docs | patch
 title: 'Marketing-Skills zusammenführen, Guides für Marketing und Community'
-status: in_progress         # planned | in_progress | review | done | cancelled
+status: done         # planned | in_progress | review | done | cancelled
 feature: F-0020           # optional: Kennung des Features, das der Intent umsetzt (z. B. F-0003)
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -15,7 +15,7 @@ tasks:
     title: guide-sales-marketing und guide-community nach der Vorlage, in allen Listen
     duties: [test, changelog, 'file:leno-guide/skills/guide-sales-marketing/SKILL.md', 'file:leno-guide/skills/guide-community/SKILL.md']
     covers: []
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung

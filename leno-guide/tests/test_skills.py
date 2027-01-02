@@ -19,9 +19,9 @@ TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connecto
              'first-run-wizard', 'payment-integration', 'mobile-pwa', 'mobile-pwa-gestures', 'mobile-pwa-layers', 'mobile-pwa-keyboard',
              'mobile-pwa-push', 'interactive-calculator', 'chat-voice-patterns',
              'apple-design', 'apple-design-navigation', 'apple-design-system', 'apple-design-craft'} | MARKETING
-# Guides (I-0058): sammeln Skills zu einem Vorhaben, Vorlage docs-as-skills/references/guide-template.md.
+# Guides (I-0058, I-0060): sammeln Skills zu einem Vorhaben, Vorlage docs-as-skills/references/guide-template.md.
 GUIDES = {'guide-agent-loop', 'guide-agent-connector', 'guide-payment',
-          'guide-mobile-dev', 'guide-design-awards'}
+          'guide-mobile-dev', 'guide-design-awards', 'guide-sales-marketing', 'guide-community'}
 # Form eines Verweises auf einen Skill: im selben Ordner als relativer Link, sonst als URL oder als Name mit Ort.
 SIBLING = r'\[(?P<label>[\w-]+)\]\(\.\./(?P<name>[\w-]+)/SKILL\.md\)'
 ELSEWHERE = r'(?:\[[^\]]+\]\(https://[^)\s]+\)|`[\w:-]+` \([^)]+\))'

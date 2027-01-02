@@ -4,6 +4,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 ## 2027-01-02
 
+- Zwei weitere Guides: `guide-sales-marketing` (Produkt bekannt machen) und `guide-community` (Community aufbauen). Beide nennen, wozu es noch keinen Skill gibt, etwa den Verkauf selbst. Die Marketing-Skills stehen in der Übersicht als eigenes Thema und verlinken verwandte Skills. Plugin `leno-guide` 0.35.0 (I-0060).
 - Mit Leno Guide 0.35.0 startet der Skill [marketing](leno-guide/skills/marketing/SKILL.md) eine mobile Kampagne direkt im aktuellen Projekt. Ein Zusatz wie „nur drei Ideen für Familien“ grenzt den Auftrag ein (I-0054).
 - Leno Guide 0.35.0 zeigt, wie aus einer kurzfristigen Planänderung eine mobile Kampagne entsteht. Die [Anleitung](leno-guide/skills/social-media/references/campaign.md) enthält einen kopierbaren Auftrag, eine Ablage für Entwürfe, ein Storyboard und Tests für Verständnis und Zielhandlung (I-0053).
 - Leno Guide 0.35.0 erweitert das Konzept um die erste Erfahrung und die Landingpage um einen Willkommensbereich. Sechs [Marketing-Skills](leno-guide/skills/leno-guide/references/marketing.md) helfen beim Erklären einer App, bei mobilen QR-Flyern, beim Community-Aufbau und bei der Prüfung von Suchergebnissen und KI-Antworten. Mit Studien, realen Vorbildern und eigenen Praxisbeispielen (I-0052).
