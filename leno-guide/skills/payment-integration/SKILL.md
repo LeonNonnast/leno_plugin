@@ -107,6 +107,13 @@ Paddle empfiehlt, bei `past_due` den vollen Zugang zu lassen; die feste Frist is
 - Ein zentraler Dienst für eine einzige App.
 - Neue Anbindung an Lemon Squeezy: Der Dienst nimmt keine Anmeldungen mehr an und schließt am 31. März 2027 ([Umzug](references/merchant-of-record.md#lemon-squeezy)).
 
+## Verwandte Skills
+
+- [admin-view](../admin-view/SKILL.md): zahlende Nutzer und Umsatz in der Admin-Sicht
+- [first-run-wizard](../first-run-wizard/SKILL.md): Schlüssel des Zahlungsanbieters bei der Ersteinrichtung abfragen
+- [interactive-calculator](../interactive-calculator/SKILL.md): Preise und Gebühren durchrechnen
+- [mcp-public-docs](../mcp-public-docs/SKILL.md): Nutzungsbedingungen und Datenschutzerklärung
+
 ## Quellen
 
 Geprüft am 2026-12-30. Einteilung der Muster, Empfehlung und Kulanzfrist sind Vorschläge dieses Skills; belegt sind:

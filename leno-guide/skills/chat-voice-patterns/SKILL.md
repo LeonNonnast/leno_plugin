@@ -114,6 +114,14 @@ Stand 2027-01-01, aus einer Anwendung im Betrieb:
 - Auf einem echten iPhone ist nur ein Teil geprüft; der Wechsel auf ein Bluetooth-Mikrofon nicht.
 - S4, die Kontextmodelle B und C und alles, was als „nicht erprobt“ gekennzeichnet ist, ist abgeleitet, nicht gebaut.
 
+## Verwandte Skills
+
+- [agent-runtime-copilot-sdk](../agent-runtime-copilot-sdk/SKILL.md): Läufe der KI-Personen starten, abbrechen und begrenzen
+- [agent-ui-protocols](../agent-ui-protocols/SKILL.md): Ereignisse und Oberflächen von Agenten übertragen
+- [mobile-pwa](../mobile-pwa/SKILL.md): der Chat soll sich am Handy wie eine App bedienen
+- [mobile-pwa-keyboard](../mobile-pwa-keyboard/SKILL.md): die Bildschirmtastatur verdeckt das Eingabefeld
+- [llm-evals](../llm-evals/SKILL.md): messen, ob die Personen richtig antworten
+
 ## Quellen
 
 Geprüft am 2027-01-01. Muster, Zahlen und Fehlerliste sind Erfahrungswissen aus einer Anwendung; Schwellen (Sekunden, Zeichen, Anzahl) sind deren Startwerte, keine Normen. Belegt sind die Aussagen zu OpenAI in [openai.md](references/openai.md), dort je Abschnitt mit Seite.

@@ -53,6 +53,13 @@ Befehle und Aufrufe nur in [leno-cli](../leno-cli/SKILL.md):
 
 Prototype setzt einen aktiven Intent voraus (Branch nennt ihn, Status `in_progress` oder `review`). Ändert sich unterwegs Verhalten oder Entscheidung, nicht still anpassen, sondern zurück zu Define bzw. Ideate.
 
+## Verwandte Skills
+
+- [leno-intent](../leno-intent/SKILL.md): Regeln für Intent, Tasks und Commits
+- [clean-code](../clean-code/SKILL.md): beim Umsetzen und Refactoring
+- [leno-ideate](../leno-ideate/SKILL.md): Phase davor
+- [leno-test](../leno-test/SKILL.md): Phase danach
+
 ## Übergabe
 
 Endet immer mit einem Vorschlag, den der Mensch entscheidet, samt Begründung. Den Vorschlag stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-guide/SKILL.md#fragen-stellen). Zur Wahl stehen:

@@ -18,6 +18,11 @@ Dieser Skill hat keine eigenen Anweisungen. Er verweist auf den Skill `youtube-t
 
 **Voraussetzungen:** `yt-dlp` und Python 3; für die optionale Transkription des Audios `ffmpeg` und die Whisper-CLI, nur mit Zustimmung der Person installiert.
 
+## Verwandte Skills
+
+- [leno-discover](../leno-discover/SKILL.md): das Video dient als Referenz für eine Erkundung
+- [docs-as-skills](../docs-as-skills/SKILL.md): aus dem Gelernten einen Skill fürs Repo machen
+
 ## Quellen
 
 - Skill: https://github.com/robinmanuelthiel/agent-skills/tree/54c1c2bffb56617e16fbbd408107e35957c0d48c/skills/youtube-transcript-downloader

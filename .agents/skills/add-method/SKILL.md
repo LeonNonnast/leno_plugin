@@ -76,3 +76,9 @@ Wie jede Änderung: Intent (Skill [leno-intent](../../../leno-guide/skills/leno-
 - Ein neues Ergebnis ohne festen Ort oder ein gespeicherter Stand, der sich ableiten ließe.
 - Eine Methode ohne Quelle oder ohne Angabe, wann sie passt.
 - Eine Methode wird zum eigenen Prompt, obwohl sie nur ein Werkzeug einer Phase ist.
+
+## Verwandte Skills
+
+- [add-skill](../add-skill/SKILL.md): den Skill eintragen und die Checkliste nachziehen
+- [add-object-type](../add-object-type/SKILL.md): das Ergebnis der Methode soll in der Projektübersicht sichtbar werden
+- [leno-guide](../../../leno-guide/skills/leno-guide/SKILL.md): die sieben Prinzipien, nach denen gerahmt wird

@@ -90,3 +90,9 @@ Eine eigene Vorlage je Typ und eigene Werte für `{{name}}` stehen in `leno.yaml
 ## Grenze
 
 `leno` prüft, ob Angaben auslesbar und Bezüge vorhanden sind. Ob ein Feature fachlich trägt oder ein Kriterium gut formuliert ist, bleibt Aufgabe der Blickwinkel-Skills und des Reviews.
+
+## Verwandte Skills
+
+- [leno-guide](../leno-guide/SKILL.md): Haltung und Vorgehen hinter den Befehlen
+- [leno-intent](../leno-intent/SKILL.md): Regeln für Intent, Task und Commit, die die Befehle prüfen
+- [leno-setup](../leno-setup/SKILL.md): die Prüfung in einem Repo einrichten

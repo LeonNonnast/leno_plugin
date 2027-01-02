@@ -53,6 +53,13 @@ Befehle und Aufrufe nur in [leno-cli](../leno-cli/SKILL.md):
 
 Define ändert nur Planungsdateien (Konzept, Feature, Erkundung); keine Entscheidung über die Lösung, kein Code. Lösungen entstehen erst in Ideate.
 
+## Verwandte Skills
+
+- [leno-problem-value](../leno-problem-value/SKILL.md): Maßstab für das Konzept
+- [leno-core-function](../leno-core-function/SKILL.md): Maßstab für Feature und Akzeptanzkriterien
+- [leno-discover](../leno-discover/SKILL.md): Phase davor
+- [leno-ideate](../leno-ideate/SKILL.md): Phase danach
+
 ## Übergabe
 
 Endet immer mit einem Vorschlag, den der Mensch entscheidet, samt Begründung. Den Vorschlag stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-guide/SKILL.md#fragen-stellen). Zur Wahl stehen:

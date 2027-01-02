@@ -88,3 +88,8 @@ Die Person richtet das Büro einmal ein: [README des Plugins](../../README.md). 
 ## Was die Hooks senden
 
 Beim Sitzungsstart eine nicht lesbare Kennung des Repos; in zugeordneten Projekten Sitzung, Projekt und die **Art** der Tätigkeit. Keine Prompts, Befehle, Dateinamen oder Inhalte.
+
+## Verwandte Skills
+
+- `leno-guide` (eigenes Plugin `leno-guide`): Haltung und Vorgehen, auch wie man Fragen an den Menschen stellt
+- `leno-cli` (Plugin `leno-guide`): alle übrigen Befehle von `leno`

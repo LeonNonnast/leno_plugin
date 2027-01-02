@@ -129,3 +129,9 @@ Behindert dich ein Leno-Skill, `leno` oder der Mod – eine unklare oder widersp
 4. **In der Abschlussmeldung nennen:** welche Einträge du erfasst hast und wo sie liegen (leno nennt den Ort).
 
 Fehler im Projekt des Nutzers gehören nicht in den Eingang des Plugins, sondern in die Arbeit am Projekt selbst. Eigene Ideen zum Projekt hält der Mensch fest oder du nach Rücksprache, mit einem Bezug im Projekt (Pfad oder Kennung).
+
+## Verwandte Skills
+
+- [leno-cli](../leno-cli/SKILL.md): welcher Befehl wofür
+- [leno-setup](../leno-setup/SKILL.md): ein Repo zum ersten Mal einrichten
+- [leno-intent](../leno-intent/SKILL.md): eine Änderung beginnen und abschließen

@@ -45,6 +45,27 @@ class Skills(unittest.TestCase):
                 self.assertIn('\n## Quellen\n', text)
                 self.assertRegex(text.split('\n## Quellen\n', 1)[1], r'Geprüft am \d{4}-\d{2}-\d{2}')
 
+    def test_related_skills(self):
+        # Jeder Skill nennt im Abschnitt „Verwandte Skills“ ein bis fünf andere Skills des Plugins (I-0058),
+        # je Zeile Link und Halbsatz; der Abschnitt steht vor den Quellen bzw. der Übergabe.
+        names = {p.parent.name for p in SKILLS}
+        for path in SKILLS:
+            with self.subTest(skill=path.parent.name):
+                text = path.read_text(encoding='utf-8')
+                self.assertEqual(text.count('\n## Verwandte Skills\n'), 1)
+                body, _, rest = text.split('\n## Verwandte Skills\n', 1)[1].partition('\n## ')
+                lines = body.strip().split('\n')
+                found = []
+                for line in lines:
+                    match = re.fullmatch(r'- \[([\w-]+)\]\(\.\./([\w-]+)/SKILL\.md\): \S.*', line)
+                    self.assertIsNotNone(match, line)
+                    self.assertEqual(match[1], match[2])
+                    found.append(match[1])
+                self.assertTrue(1 <= len(found) <= 5)
+                self.assertEqual(len(found), len(set(found)))
+                self.assertLessEqual(set(found), names - {path.parent.name})
+                self.assertIn(rest.split('\n', 1)[0], ('', 'Quellen', 'Übergabe'))
+
     def test_external_skills_pin_one_commit(self):
         # Jeder Verweis-Skill lädt seinen gleichnamigen Upstream-Skill nur von dem Commit, der in
         # references/external-skills.md für sein Repo steht, nennt Quellen mit Prüfdatum und verlinkt die Regeln.

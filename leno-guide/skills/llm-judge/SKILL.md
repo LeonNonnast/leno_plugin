@@ -109,6 +109,10 @@ Mit Vertrauensintervall berichten (Bootstrap über die Urteile aus Test); bei kl
 - Ein Judge ist für nachgelagerte Prüfung gedacht. Soll er Antworten vor der Auslieferung sperren, kommen Antwortzeit und die Folgen falscher Sperren dazu.
 - Ob Urteile und Traces an einen externen Anbieter gehen dürfen, regelt [llm-evals](../llm-evals/SKILL.md), Abschnitt „Traces enthalten Inhalte“.
 
+## Verwandte Skills
+
+- [llm-evals](../llm-evals/SKILL.md): zuerst: Fehleranalyse und die Frage, ob es einen Judge braucht
+
 ## Quellen
 
 Geprüft am 2026-12-29.

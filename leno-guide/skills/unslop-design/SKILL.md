@@ -72,6 +72,12 @@ Bei einer vorhandenen Seite mit dem Fremdentest anfangen: Er zeigt, ob der Text 
 - Barrierefreiheit behandelt die Quelle nur bei Bewegung. Kontrast, Tastatur und Screenreader sind zusätzlich zu prüfen (Ergänzung).
 - Typische Optik von KI-Seiten (Verläufe, Kartenraster, Standardschriften) ist nicht Thema der Quelle; dieser Skill setzt beim Inhalt an.
 
+## Verwandte Skills
+
+- [brand-identity](../brand-identity/SKILL.md): es fehlt eine Marke, auf der die Seite aufbaut
+- [component-spec](../component-spec/SKILL.md): einzelne Komponenten der Seite festhalten
+- [mobile-pwa](../mobile-pwa/SKILL.md): eine App am Handy statt einer Seite
+
 ## Quellen
 
 Geprüft am 2026-12-29. Den Artikel konnte der Agent nur über einen zusammenfassenden Abruf lesen. Mit „Ergänzung“ markierte Punkte stammen nicht aus den Quellen; Warnsignale und Maßstab sind daraus abgeleitet.

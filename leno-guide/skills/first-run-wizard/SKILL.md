@@ -50,6 +50,12 @@ Nicht „wer zuerst kommt“ ohne Nachweis: Sonst übernimmt die App, wer sie vo
 - **Rückrufe eines Anbieters** (z. B. der Code aus dem Manifest-Ablauf) nur für den angemeldeten Betreiber und nur mit passendem, an seine Sitzung gebundenem, einmaligem `state` annehmen; die Formulare des Wizards gegen CSRF schützen. Sonst schiebt ein Angreifer dem Betreiber fremde Zugangsdaten unter.
 - **Prüfung auf dem Server** bei jedem Schritt; ein ausgeblendeter Menüpunkt ist kein Schutz.
 
+## Verwandte Skills
+
+- [admin-view](../admin-view/SKILL.md): was der Betreiber nach der Einrichtung sieht
+- [payment-integration](../payment-integration/SKILL.md): Schlüssel und Webhooks des Zahlungsanbieters, die der Wizard abfragt
+- [healthz-live-commit](../healthz-live-commit/SKILL.md): prüfen, ob der Dienst läuft und in welchem Stand
+
 ## Quellen
 
 Geprüft am 2026-12-25. Ablauf, Trennung der Ebenen und Bestimmung des Betreibers sind Erfahrungswissen; belegt werden nur:

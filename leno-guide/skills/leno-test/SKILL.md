@@ -51,6 +51,12 @@ Befehle und Aufrufe nur in [leno-cli](../leno-cli/SKILL.md); Prüfbefehle des Re
 
 Test ändert keinen Code, keine Tests und keine Spezifikation; es hält nur Ergebnis und Erkenntnisse fest. Ein nicht erfülltes Kriterium wird nicht nachgebessert, sondern übergeben.
 
+## Verwandte Skills
+
+- [leno-core-function](../leno-core-function/SKILL.md): wie prüfbare Akzeptanzkriterien aussehen
+- [llm-evals](../llm-evals/SKILL.md): das Ergebnis stammt von einem LLM und schwankt
+- [leno-prototype](../leno-prototype/SKILL.md): Phase davor
+
 ## Übergabe
 
 Endet immer mit einem Vorschlag, den der Mensch entscheidet, samt Begründung je nicht erfülltem Kriterium. Den Vorschlag stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-guide/SKILL.md#fragen-stellen). Zur Wahl stehen:

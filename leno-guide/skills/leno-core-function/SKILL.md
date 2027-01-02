@@ -40,3 +40,10 @@ Das Feature ist der maßgebliche Ort für fachliches Verhalten und Akzeptanzkrit
 - Quellen: [references/sources.md](references/sources.md)
 - Projektüberschreibungen: `../leno-guide/references/file-tools.md`; Aufrufe und Optionen: [leno-cli](../leno-cli/SKILL.md)
 - Inhaltszuordnung: `../leno-guide/references/session-start.md`
+
+## Verwandte Skills
+
+- [leno-problem-value](../leno-problem-value/SKILL.md): erst Problem und Nutzen klären
+- [leno-define](../leno-define/SKILL.md): das Feature als Phase eines Vorhabens schreiben
+- [leno-intent](../leno-intent/SKILL.md): das Feature in Tasks umsetzen
+- [leno-test](../leno-test/SKILL.md): die Akzeptanzkriterien prüfen

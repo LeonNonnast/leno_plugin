@@ -129,3 +129,10 @@ Die Prüfung belegt Zuordnung, Lebenszyklus und erfüllte Pflichten. Ob ein TRD 
 ## Dateien anlegen
 
 Intents entstehen samt Branch aus der Vorlage über `leno`; Aufruf, nächste freie ID, Stand des Branches und Prüfung im Skill [leno-cli](../leno-cli/SKILL.md). Sperre vor dem Schreiben und Sitzungshinweis: Skill [leno-setup](../leno-setup/SKILL.md), Abschnitt „Agenten-Hooks“.
+
+## Verwandte Skills
+
+- [leno-cli](../leno-cli/SKILL.md): Aufrufe und Optionen
+- [leno-setup](../leno-setup/SKILL.md): Hook und CI-Prüfung einrichten
+- [leno-prototype](../leno-prototype/SKILL.md): den Intent als Phase eines Features umsetzen
+- [leno-core-function](../leno-core-function/SKILL.md): Akzeptanzkriterien, auf die Tasks verweisen

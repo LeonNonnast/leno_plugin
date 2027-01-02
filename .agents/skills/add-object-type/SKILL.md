@@ -46,3 +46,9 @@ Der Reihe nach abhaken:
 - **Prüfen:** Todo ohne Text wird gemeldet.
 - **Erzeugen:** entfällt, Todos entstehen im Code.
 - **Darstellen:** Anzahl je Ordner und Markierung; ein Klick legt einen Verweis ins Eingabefeld.
+
+## Verwandte Skills
+
+- [add-method](../add-method/SKILL.md): der Typ gehört zu einer neuen Methode
+- [leno-cli](../../../leno-guide/skills/leno-cli/SKILL.md): Befehle, die Objekte anlegen, prüfen und zeigen
+- [leno-core-function](../../../leno-guide/skills/leno-core-function/SKILL.md): das Feature zum neuen Typ schreiben

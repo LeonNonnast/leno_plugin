@@ -64,6 +64,11 @@ Teil des Skill-Sets [mobile-pwa](../mobile-pwa/SKILL.md). Vorher das [Learnings-
 - [ ] Erlaubnis entzogen, abgemeldet, andere Person angemeldet: nichts kommt mehr an.
 - [ ] Sperrbildschirm zeigt nur, was dort stehen darf.
 
+## Verwandte Skills
+
+- [mobile-pwa](../mobile-pwa/SKILL.md): Einstieg ins Set, Installation und Lernschleife
+- [mcp-public-docs](../mcp-public-docs/SKILL.md): die Datenschutzerklärung um Benachrichtigungen ergänzen
+
 ## Quellen
 
 Geprüft am 2027-01-01. Umgang mit Gerät und Person, Obergrenzen und die 500 ms sind Erfahrungswissen; neue Befunde gehen über die [Lernschleife](../mobile-pwa/SKILL.md#lernschleife) zurück.

@@ -55,6 +55,12 @@ Abhängigkeiten zeigen von außen nach innen: <Rand> → <Kern>; der Kern import
 
 - <Frage> (offen, <Datum oder Verweis>)
 
+## Verwandte Skills
+
+- <Link auf `../<name>/SKILL.md`>: <wann man dorthin geht, ein Halbsatz>
+- <Skill an anderer Stelle im Repo, relativer Link auf seine `SKILL.md`>: <wann>
+- <Skill außerhalb des Repos: URL, oder Name und Plugin als Text>: <wann>
+
 ## Belege
 
 - Tests: `<pfad/zu/tests>`

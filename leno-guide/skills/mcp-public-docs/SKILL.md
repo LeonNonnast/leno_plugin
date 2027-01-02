@@ -65,6 +65,12 @@ Vier Seiten als Markdown im Repo des Servers, z. B. unter `docs/public/` (eine b
 - Inhalte für Sonderfälle (Gesundheit, Finanzen, Zahlungen, Kinder, sensible Daten) deckt er nicht ab; dafür die Regeln der Plattform direkt lesen (Links in `references/requirements.md`). Einzige Ausnahme: Für Daten über Kinder, die Nutzer eintragen, nennt die Vorlage der Datenschutzerklärung den Hinweis, den das Claude-Review verlangt hat.
 - Rückmeldungen aus einem Review zu den Seiten gehen nach [review-feedback.md](../leno-guide/references/review-feedback.md) in diesen Skill zurück.
 
+## Verwandte Skills
+
+- [claude-connector-listing](../claude-connector-listing/SKILL.md): den Server im Claude-Verzeichnis einreichen
+- [alexa-plus-mcp](../alexa-plus-mcp/SKILL.md): den Server an Alexa+ anbinden
+- [healthz-live-commit](../healthz-live-commit/SKILL.md): den laufenden Stand auf der Vertrauensseite zeigen
+
 ## Quellen
 
 Geprüft am 2026-12-16.

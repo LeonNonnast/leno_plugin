@@ -4,6 +4,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 ## 2027-01-02
 
+- Skills verlinken sich untereinander: neuer Abschnitt „Verwandte Skills“ in der Vorlage für Architektur-Skills (`docs-as-skills`), im Repo-Skill `add-skill` und in allen Skills, je Link mit einem Halbsatz, wann man dorthin geht; Checkliste S-15, ein Test prüft Abschnitt und Ziele (I-0058).
 - Technischer Skill `payment-integration` im Leno Guide: Zahlungen und Abos an eine eigene Web-App oder einen MCP-Server anbinden, mit Entscheidungshilfe zwischen drei Mustern (Stripe direkt, Merchant of Record mit Paddle oder Stripe Managed Payments, zentraler Abrechnungsdienst für mehrere Apps), Gebührenvergleich, Zugangsregel je Status, sicherem Empfang von Webhooks und Tests. Checkliste um Abschnitt Z – Zahlungen und Abos ergänzt (I-0044).
 
 ## 2027-01-01

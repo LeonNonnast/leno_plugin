@@ -72,6 +72,11 @@ Alles, was eine Geste tut, geht auch sichtbar, ohne Geste und mit Tastatur, etwa
 
 Den Code hat Chromium mit Touch-Emulation durchlaufen (Wischen, Abbruch, Scrollen, Halten, Loslassen). Lupe und Textauswahl von iOS zeigt nur ein echtes Gerät.
 
+## Verwandte Skills
+
+- [mobile-pwa](../mobile-pwa/SKILL.md): Einstieg ins Set, Prüfung am Gerät und Lernschleife
+- [mobile-pwa-layers](../mobile-pwa-layers/SKILL.md): das Menü nach langem Drücken richtig öffnen und schließen
+
 ## Quellen
 
 Geprüft am 2027-01-01. Schwellen und Zeiten sind erprobte Startwerte, keine Norm. Was sich am Gerät zeigt, geht über die [Lernschleife](../mobile-pwa/SKILL.md#lernschleife) zurück.

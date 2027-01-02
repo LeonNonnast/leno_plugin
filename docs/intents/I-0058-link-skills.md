@@ -15,7 +15,7 @@ tasks:
     title: Abschnitt „Verwandte Skills“ in der Skill-Vorlage, in docs-as-skills, add-skill und allen Skills, Zeile S-15 in der Checkliste, Test
     duties: [test, changelog, 'file:leno-guide/skills/docs-as-skills/references/template.md', 'file:.agents/skills/add-skill/SKILL.md']
     covers: []
-    status: open
+    status: done
   - id: T3
     title: Technische Skills im Leno Guide nach Themen geordnet, Index der Marken-Methoden vollständig, Test für die Skill-Listen
     duties: [test, changelog, 'file:leno-guide/skills/brand-identity/references/index.md']

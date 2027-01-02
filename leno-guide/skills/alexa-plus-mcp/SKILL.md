@@ -76,6 +76,12 @@ Stand 2026-12-16, beim ersten echten Durchlauf klären und festhalten:
 - Was Amazon in der Zertifizierung entscheidet, sagt der Skill nicht voraus.
 - Verwandt: Denselben Server im Claude-Verzeichnis einreichen beschreibt der Skill [claude-connector-listing](../claude-connector-listing/SKILL.md). Claude erwartet bei 401 den Header `WWW-Authenticate` mit `resource_metadata` und unterstützt Dynamic Client Registration; Alexa+ verlangt 401 ohne diesen Header und einen vorab angelegten OAuth-Client.
 
+## Verwandte Skills
+
+- [claude-connector-listing](../claude-connector-listing/SKILL.md): denselben Server im Claude-Verzeichnis einreichen
+- [mcp-public-docs](../mcp-public-docs/SKILL.md): Datenschutzerklärung, Nutzungsbedingungen und Support-Seite dafür schreiben
+- [healthz-live-commit](../healthz-live-commit/SKILL.md): zeigen, welcher Stand des Servers läuft
+
 ## Quellen
 
 Geprüft am 2026-12-16.
