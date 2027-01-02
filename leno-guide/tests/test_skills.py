@@ -11,12 +11,13 @@ COMMON = ROOT / 'skills' / 'leno-guide' / 'scripts' / 'leno_common.py'
 # Skills, die bereits in dieses Plugin übernommen sind. Bei jeder Übernahme ergänzen.
 MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli', 'leno-guide',
             'leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test'}
-# Technische Skills (I-0024 bis I-0028, I-0031, I-0033, I-0034, I-0036, I-0037, I-0038, I-0039, I-0040, I-0044, I-0055, I-0056, I-0057): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
+# Technische Skills (I-0024 bis I-0028, I-0031, I-0033, I-0034, I-0036, I-0037, I-0038, I-0039, I-0040, I-0044, I-0055, I-0056, I-0057, I-0061): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
 TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connector-listing', 'alexa-plus-mcp', 'claude-widgets',
              'mcp-public-docs', 'admin-view', 'healthz-live-commit', 'clean-code', 'docs-as-skills',
              'llm-evals', 'llm-judge', 'component-spec', 'unslop-design', 'brand-identity',
              'first-run-wizard', 'payment-integration', 'mobile-pwa', 'mobile-pwa-gestures', 'mobile-pwa-layers', 'mobile-pwa-keyboard',
-             'mobile-pwa-push', 'interactive-calculator', 'chat-voice-patterns'}
+             'mobile-pwa-push', 'interactive-calculator', 'chat-voice-patterns',
+             'apple-design', 'apple-design-navigation', 'apple-design-system', 'apple-design-craft'}
 # Guides (I-0058): sammeln Skills zu einem Vorhaben, Vorlage docs-as-skills/references/guide-template.md.
 GUIDES = {'guide-agent-loop', 'guide-agent-connector', 'guide-payment',
           'guide-mobile-dev', 'guide-design-awards'}
@@ -141,34 +142,35 @@ class Skills(unittest.TestCase):
                 self.assertRegex(text.split('\n## Quellen\n', 1)[1], r'Geprüft am \d{4}-\d{2}-\d{2}')
                 self.assertIn(f'`{name}`', table)
 
-    def test_mobile_pwa_learnings(self):
-        # Lernfunktion (I-0055): Jeder Skill des Sets liest das Log und führt zur Lernschleife; jeder Eintrag
-        # hat Datum, die vier Zeilen in fester Form und verweist auf einen Skill des Sets. Neueste zuerst.
-        skills = {n for n in TECHNICAL if n == 'mobile-pwa' or n.startswith('mobile-pwa-')}
-        for name in sorted(skills):
-            with self.subTest(skill=name):
-                text = (ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8')
-                self.assertIn('references/learnings.md)', text)
-                self.assertIn('\n## Lernschleife\n' if name == 'mobile-pwa' else '../mobile-pwa/SKILL.md#lernschleife', text)
-        log = (ROOT / 'skills' / 'mobile-pwa' / 'references' / 'learnings.md').read_text(encoding='utf-8')
-        entries = re.split(r'^### ', log.split('\n## Einträge\n', 1)[1], flags=re.M)[1:]
-        self.assertTrue(entries)
-        dates = []
-        for entry in entries:
-            head, body = entry.split('\n', 1)
-            with self.subTest(entry=head):
-                self.assertRegex(head, r'^\d{4}-\d{2}-\d{2} – \S')
-                dates.append(head[:10])
-                lines = body.strip().split('\n')
-                self.assertEqual(len(lines), 4)
-                self.assertRegex(lines[0], r'^- \*\*Gezeigt:\*\* \S')
-                rule = re.fullmatch(r'- \*\*Regel:\*\* \S.* → \[([\w-]+)\]\((\S+)\)', lines[1])
-                self.assertIsNotNone(rule)
-                self.assertIn(rule[1], skills)
-                self.assertEqual(rule[2], '../SKILL.md' if rule[1] == 'mobile-pwa' else f'../../{rule[1]}/SKILL.md')
-                self.assertRegex(lines[2], r'^- \*\*Nachweis:\*\* (Gerät|Emulation|Doku|Bericht) – \S')
-                self.assertRegex(lines[3], r'^- \*\*Stand:\*\* (gültig$|(zu prüfen|überholt) – \S)')
-        self.assertEqual(dates, sorted(dates, reverse=True))
+    def test_skill_set_learnings(self):
+        # Lernfunktion der Skill-Sets (I-0055, I-0061): Jeder Skill des Sets liest das Log und führt zur
+        # Lernschleife; jeder Eintrag hat Datum, die vier Zeilen in fester Form und verweist auf einen Skill des Sets. Neueste zuerst.
+        for base in ('mobile-pwa', 'apple-design'):
+            skills = {n for n in TECHNICAL if n == base or n.startswith(base + '-')}
+            for name in sorted(skills):
+                with self.subTest(skill=name):
+                    text = (ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8')
+                    self.assertIn('references/learnings.md)', text)
+                    self.assertIn('\n## Lernschleife\n' if name == base else f'../{base}/SKILL.md#lernschleife', text)
+            log = (ROOT / 'skills' / base / 'references' / 'learnings.md').read_text(encoding='utf-8')
+            entries = re.split(r'^### ', log.split('\n## Einträge\n', 1)[1], flags=re.M)[1:]
+            self.assertTrue(entries)
+            dates = []
+            for entry in entries:
+                head, body = entry.split('\n', 1)
+                with self.subTest(entry=head):
+                    self.assertRegex(head, r'^\d{4}-\d{2}-\d{2} – \S')
+                    dates.append(head[:10])
+                    lines = body.strip().split('\n')
+                    self.assertEqual(len(lines), 4)
+                    self.assertRegex(lines[0], r'^- \*\*Gezeigt:\*\* \S')
+                    rule = re.fullmatch(r'- \*\*Regel:\*\* \S.* → \[([\w-]+)\]\((\S+)\)', lines[1])
+                    self.assertIsNotNone(rule)
+                    self.assertIn(rule[1], skills)
+                    self.assertEqual(rule[2], '../SKILL.md' if rule[1] == base else f'../../{rule[1]}/SKILL.md')
+                    self.assertRegex(lines[2], r'^- \*\*Nachweis:\*\* (Gerät|Emulation|Doku|Bericht) – \S')
+                    self.assertRegex(lines[3], r'^- \*\*Stand:\*\* (gültig$|(zu prüfen|überholt) – \S)')
+            self.assertEqual(dates, sorted(dates, reverse=True))
 
     def test_review_skills_link_feedback_rule(self):
         # Skills, die zu einem Review führen, verlinken den plattformneutralen Grundsatz (I-0030),
