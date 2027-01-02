@@ -58,7 +58,7 @@ Gründe sinngemäß nach Apple. **Fett** = Preisträger.
 | eigene Sprache aus Farbe, Schrift oder Illustration | etwa 7 |
 | SwiftUI | 5 |
 | Ton | 5 |
-| KI-Modelle auf dem Gerät (nur 2026) | 4 |
+| Foundation Models, Apples Modelle auf dem Gerät (nur 2026) | 4 |
 | Haptik | 4 |
 | Animation und Übergänge | 4 |
 | Barrierefreiheit als Hauptgrund | 4 |

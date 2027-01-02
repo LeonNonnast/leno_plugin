@@ -33,13 +33,13 @@ Nach Apples HIG, sofern nicht anders gesagt:
 - **Suche** als eigener Tab mit `Tab(role: .search)`; das System setzt ihn ans Ende.
 - **Jeder Tab behält seinen Stand.** Wer wechselt und zurückkommt, steht, wo er war.
 
-**Unterschied zur PWA:** [mobile-pwa](../mobile-pwa/SKILL.md) setzt die wichtigste Aktion in die Mitte der unteren Leiste und öffnet einen Eintrag immer am Anfang. Das sind bewusste Regeln für das Web. In einer nativen App gelten die Regeln hier.
+Web-Apps weichen hier bewusst ab: [mobile-pwa](../mobile-pwa/SKILL.md#nach-apples-prinzipien).
 
 ## Stapel und modale Ansichten
 
 - **Hierarchie schieben, Abstecher modal zeigen.** Details öffnen im Stapel mit „Zurück“. Ein Blatt (Sheet) ist für eine kurze, abgegrenzte Aufgabe.
 - **Modal nur mit klarem Nutzen:** Titel nennt die Aufgabe, der Ausgang ist sichtbar, zusätzlich zur Wischgeste. Keine App in der App.
-- **Nie zwei Blätter übereinander.** Erst schließen, dann das nächste öffnen.
+- **Zwei Blätter übereinander vermeiden.** Erst schließen, dann das nächste öffnen.
 - **Eingaben schützen:** Geht beim Schließen etwas verloren, vorher fragen und Sichern anbieten.
 - **Zurück-Geste nicht überschreiben;** eigene Wischgesten bekommen immer auch einen sichtbaren Weg.
 - **Werte statt Ansichten schieben:** `NavigationStack(path:)` mit `navigationDestination(for:)`. Links mit fester Zielansicht kann die App nicht programmatisch wiederherstellen. Im Pfad stehen leichte Kennungen, keine Datenmodelle.
@@ -59,9 +59,13 @@ Nach Apples HIG, sofern nicht anders gesagt:
 - **Ungespeichertes geht vor:** Ein Link verwirft keine offene Eingabe ohne Rückfrage.
 - **Live-Aktivität:** Beide Hälften der kompakten Ansicht führen zum selben Ziel (`widgetURL(_:)`).
 
-Skizze, hier nicht kompiliert:
+Skizze ab iOS 16, hier nicht kompiliert:
 
 ```swift
+import Foundation
+
+enum AppTab: Hashable, Codable { case items, profile }
+
 enum Route: Hashable, Codable {
     case item(id: UUID)
     case step(itemID: UUID, number: Int)
@@ -79,6 +83,14 @@ enum Route: Hashable, Codable {
         self = .step(itemID: id, number: number)
     }
 
+    /// Bereich, in dem das Ziel liegt.
+    var tab: AppTab {
+        switch self {
+        case .item, .step: return .items
+        case .settings: return .profile
+        }
+    }
+
     /// Weg bis zum Ziel, damit „Zurück“ zur Elternseite führt.
     var path: [Route] {
         switch self {
@@ -89,13 +101,22 @@ enum Route: Hashable, Codable {
 }
 ```
 
-Apples Seite zeigt den Empfang über `NSUserActivity` im App- oder Scene-Delegate, getrennt für kalten Start (`scene(_:willConnectTo:options:)`) und laufende App (`scene(_:continue:)`). Beide Wege müssen bei derselben Route enden; den Weg in reinem SwiftUI beim Bauen nachschlagen.
+**Empfang:** Alle Wege enden bei derselben Route, auch beim kalten Start.
+
+| Eingang | SwiftUI | UIKit mit Scenes |
+| --- | --- | --- |
+| Universal Link | `onOpenURL` | kalt `scene(_:willConnectTo:options:)` mit `userActivities`, sonst `scene(_:continue:)` |
+| eigenes Schema, `widgetURL`, `Link` | `onOpenURL` | kalt `scene(_:willConnectTo:options:)` mit `urlContexts`, sonst `scene(_:openURLContexts:)` |
+| Live-Aktivität ohne Adresse | `onContinueUserActivity` mit `NSUserActivityTypeLiveActivity` | als `NSUserActivity` |
+
+Für `widgetURL`, `Link` und die Live-Aktivität ohne Adresse nennt Apple in UIKit nur die Methoden des App-Delegates; der Scene-Weg ist hier unsere Übertragung und am Gerät zu prüfen. Je Widget-Ansicht nur ein `widgetURL`, mehrere haben ein undefiniertes Ergebnis.
 
 ## Zustand und Bildschirm
 
 - **Wiederherstellen:** Tab und Pfad sichern (`Codable`) und beim nächsten Start laden. Ein eingehender Link gewinnt gegen den gesicherten Stand (eigene Regel).
 - **Nicht auf ein Gerät zeichnen:** Größenklassen und sichere Ränder statt fester Breiten. Auf iPad kann die Tableiste zur Seitenleiste werden (`sidebarAdaptable`).
-- **iPhone Duo** (faltbar, zwei Bildschirme): Fenster ändern im Betrieb ihre Größe. Systemleisten wandern von selbst zur Seite; Einträge der Werkzeugleiste brauchen dafür Titel und Symbol.
+- **iPhone Duo** (faltbar, zwei Bildschirme): Fenster ändern im Betrieb ihre Größe. Systemleisten wandern von selbst zur Seite; Ausnahme ist der innere Bildschirm im Hochformat, dort bleiben sie waagerecht. Einträge der Werkzeugleiste brauchen Titel und Symbol; reine Texteinträge bleiben in der waagerechten Leiste.
+- **Auf- und zugeklappt dasselbe:** gleiche Funktionen, gleicher Stand, innen höchstens eine Ebene mehr. Eigene Layouts halten Wichtiges vom Falz fern (`ReservedRegion`) und ordnen beim Falten wenig um.
 
 ## Prüfen
 
@@ -124,5 +145,7 @@ Geprüft am 2027-01-02, teils als gespeicherte Kopie; neue Befunde gehen über d
 - Universal Links: <https://developer.apple.com/documentation/xcode/allowing-apps-and-websites-to-link-to-your-content.md>, Empfang und Sicherheit: <https://developer.apple.com/documentation/xcode/supporting-universal-links-in-your-app.md>
 - URL-Schema: <https://developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app.md>
 - Stapel, Pfad, Wiederherstellen: <https://developer.apple.com/documentation/swiftui/understanding-the-navigation-stack.md>
+- Empfang in SwiftUI: <https://developer.apple.com/documentation/swiftui/view/onopenurl(perform:).md>
+- Widget öffnet die App: <https://developer.apple.com/documentation/widgetkit/linking-to-specific-app-scenes-from-your-widget-or-live-activity.md>
 - Live-Aktivität öffnet die App: <https://developer.apple.com/documentation/activitykit/launching-your-app-from-a-live-activity.md>
 - iPhone Duo: <https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo.md>

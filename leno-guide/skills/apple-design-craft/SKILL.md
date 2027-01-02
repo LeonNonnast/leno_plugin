@@ -38,7 +38,7 @@ Teil des Skill-Sets [apple-design](../apple-design/SKILL.md). Vorher das [Learni
 Das Material der Bedienebene seit iOS 26: Leisten und Knöpfe schweben über dem Inhalt.
 
 - **Geschenkt nehmen:** Standardkomponenten tragen es von selbst. Eigene Hintergründe hinter Leisten, Blättern und Popovers entfernen.
-- **Sparsam bei eigenen Elementen,** nur für die wichtigsten; nie Glas auf Glas. Mehrere über `GlassEffectContainer` zusammenfassen.
+- **Sparsam bei eigenen Elementen,** nur für die wichtigsten; Glas auf Glas vermeiden. Mehrere über `GlassEffectContainer` zusammenfassen.
 - **Inhalt bleibt Inhalt:** Karten, Listen und Text nicht aus Glas bauen (eigene Folgerung aus der Trennung in zwei Ebenen).
 - **Lesbar beim Scrollen:** eigene Leisten mit `safeAreaBar`, damit der Kanteneffekt des Systems wirkt.
 - **Rundungen konzentrisch** zum Behälter (`ConcentricRectangle`) statt fester Radien.
@@ -61,10 +61,10 @@ Von Anfang an, nicht am Ende. 2026 gewann eine App genau damit ([Design Awards](
 
 - **Ziele 44 × 44 pt.** Apples Untergrenze ist 28 × 28 pt; sie ist die Ausnahme, nicht das Maß.
 - **Abstand:** etwa 12 pt um Elemente mit Rahmen, 24 pt um solche ohne.
-- **Schrift mindestens auf 200 %** vergrößerbar.
+- **Schrift möglichst auf 200 %** oder mehr vergrößerbar.
 - **VoiceOver:** Jedes Symbol hat eine Beschriftung, Zusammengehöriges wird gemeinsam gelesen, die Reihenfolge folgt dem Sinn.
 - **Jede Geste hat einen sichtbaren Weg.** Keine eigenen Mehrfingergesten für Häufiges.
-- **Nichts verschwindet nach Zeit,** was man lesen oder antippen muss.
+- **Möglichst nichts verschwindet nach Zeit,** was man lesen oder antippen muss; besser schließt man es selbst.
 - **Sprachsteuerung, Schaltersteuerung, Tastatur** kommen durch den Kernablauf.
 
 ## Zustände und Wortlaut

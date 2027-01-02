@@ -271,20 +271,21 @@ Gilt, wenn eine native App für iPhone oder andere Apple-Geräte entworfen, geba
 | ID | Stufe | Anforderung | Quelle |
 | --- | --- | --- | --- |
 | N-01 | MUST | Vor der Arbeit Learnings-Log und `docs/apple-design.md` des Projekts lesen, danach neue Erkenntnisse mit Nachweis und Stand zurückschreiben, ohne Projektdaten im Skill-Set. | [apple-design](../../apple-design/SKILL.md) |
-| N-02 | MUST | Store-Pflichten erfüllen: mehr als eine verpackte Website, Kontolöschung in der App, Zustimmung vor Weitergabe persönlicher Daten an Dritte und KI-Anbieter, Mitteilungen nie als Voraussetzung. | [apple-design](../../apple-design/SKILL.md) |
-| N-03 | MUST | Eingehende Links vollständig prüfen; kein Link löscht, kauft, sendet oder gibt Persönliches preis. | [apple-design-navigation](../../apple-design-navigation/SKILL.md) |
+| N-02 | MUST | Store-Pflichten erfüllen: mehr als eine verpackte Website, Kontolöschung in der App, Zustimmung vor Weitergabe persönlicher Daten an Dritte und KI-Anbieter, Mitteilungen nie als Voraussetzung, Werbung darin nur nach ausdrücklicher Zustimmung und abschaltbar. | [apple-design](../../apple-design/SKILL.md) |
+| N-03 | MUST | Eingehende Links vollständig prüfen; kein Link löscht, kauft, sendet oder gibt Persönliches preis; nichts Geheimes über eigene URL-Schemas; Berechtigung prüft der Server. | [apple-design-navigation](../../apple-design-navigation/SKILL.md) |
 | N-04 | MUST | Ungespeichertes geht weder beim Schließen noch durch einen Link ohne Rückfrage verloren. | [apple-design-navigation](../../apple-design-navigation/SKILL.md) |
-| N-05 | MUST | Auf Sperrbildschirm, Live-Aktivität und Mitteilung nichts Persönliches und keine Werbung. | [apple-design-system](../../apple-design-system/SKILL.md) |
-| N-06 | MUST | Abgelehnte Berechtigungen lassen die App nutzbar und bieten einen anderen Weg. | [apple-design-system](../../apple-design-system/SKILL.md) |
+| N-05 | MUST | Auf Sperrbildschirm, in Live-Aktivität und Mitteilung nichts Vertrauliches, höchstens eine harmlose Zusammenfassung; in Live-Aktivitäten keine Werbung. | [apple-design-system](../../apple-design-system/SKILL.md) |
+| N-06 | MUST | Zu keiner Berechtigung drängen; nach einem Nein, wo möglich, ein anderer Weg, sonst eine Erklärung. | [apple-design-system](../../apple-design-system/SKILL.md) |
 | N-07 | MUST | Der Kernablauf geht mit größter Schrift und nur mit VoiceOver; Farbe, Ton, Haptik oder Geste sind nie der einzige Weg. | [apple-design-craft](../../apple-design-craft/SKILL.md) |
+| N-19 | MUST | Keine Anmeldung ohne nennenswerte Kontofunktionen; neben Anmeldung über Dritte ein gleichwertiger datensparsamer Dienst (Ausnahmen in 4.8); Datenschutzerklärung in der App erreichbar, Zustimmung widerrufbar. | [apple-design](../../apple-design/SKILL.md) |
 | N-08 | SHOULD | Hauptaufgabe in einem Satz festlegen und jede Ansicht gegen Apples acht Prinzipien prüfen. | [apple-design](../../apple-design/SKILL.md) |
 | N-09 | SHOULD | Am echten iPhone prüfen; nur im Entwurf oder Simulator Geprüftes so benennen. | [apple-design](../../apple-design/SKILL.md) |
-| N-10 | SHOULD | Tableiste nur zum Navigieren, immer sichtbar, jeder Tab behält seinen Stand; Aktionen in die Werkzeugleiste. | [apple-design-navigation](../../apple-design-navigation/SKILL.md) |
+| N-10 | SHOULD | Tableiste nur zum Navigieren, immer sichtbar, jeder Tab behält seinen Stand; Aktionen in die Werkzeugleiste; zwei Blätter übereinander vermeiden. | [apple-design-navigation](../../apple-design-navigation/SKILL.md) |
 | N-11 | SHOULD | Eine Routentabelle für alle Eingänge; Universal Links vor eigenem URL-Schema; Öffnen mit Weg zurück. | [apple-design-navigation](../../apple-design-navigation/SKILL.md) |
 | N-12 | SHOULD | Jede Systemfunktion nur mit benanntem Moment; Tippen öffnet genau das Gezeigte. | [apple-design-system](../../apple-design-system/SKILL.md) |
-| N-13 | SHOULD | Live-Aktivität in Apples Grenzen: 8 Stunden, 160 Punkte, 4 KB, höchstens ein Bedienelement, mehrere Vorgänge in einer. | [apple-design-system](../../apple-design-system/SKILL.md) |
+| N-13 | SHOULD | Live-Aktivität in Apples Grenzen (8 Stunden, 160 Punkte Höhe, 4 KB) und nach Apples Empfehlung: möglichst ein Bedienelement, mehrere Vorgänge in einer. | [apple-design-system](../../apple-design-system/SKILL.md) |
 | N-14 | SHOULD | Textstile und semantische Farben des Systems, Ziele 44 × 44 pt, Kontrast 4,5:1 (groß oder fett 3:1). | [apple-design-craft](../../apple-design-craft/SKILL.md) |
-| N-15 | SHOULD | Liquid Glass über Systemkomponenten, bei eigenen Elementen sparsam, nie Glas auf Glas. | [apple-design-craft](../../apple-design-craft/SKILL.md) |
+| N-15 | SHOULD | Liquid Glass über Systemkomponenten, bei eigenen Elementen sparsam, Glas auf Glas vermeiden. | [apple-design-craft](../../apple-design-craft/SKILL.md) |
 | N-16 | SHOULD | Leer, lädt, Fehler, offline und erledigt je Ansicht gestalten. | [apple-design-craft](../../apple-design-craft/SKILL.md) |
 | N-17 | COULD | Häufige Aufgaben als App Shortcuts anbieten, höchstens 10, mit kurzen, sprechbaren Sätzen. | [apple-design-system](../../apple-design-system/SKILL.md) |
 | N-18 | COULD | Selbsteinschätzung nach den sechs Kategorien der Apple Design Awards. | [apple-design](../../apple-design/SKILL.md) |

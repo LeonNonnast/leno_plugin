@@ -33,12 +33,12 @@ Je Erkenntnis ein Abschnitt mit genau diesen vier Zeilen, ohne Namen, Adressen o
 - **Nachweis:** Doku – HIG Live Activities, am Entwurf abgeglichen
 - **Stand:** zu prüfen – Lesbarkeit mit mehreren Vorgängen am echten Gerät
 
-### 2027-01-02 – Das neue Aussehen lässt sich bald nicht mehr abwählen
+### 2027-01-02 – Mit dem iOS-27-SDK lässt sich das neue Aussehen nicht mehr abwählen
 
-- **Gezeigt:** Mit dem iOS-27-SDK, ab April 2027 Pflicht für Uploads, soll der Schlüssel zum Beibehalten des alten Aussehens wirkungslos sein.
+- **Gezeigt:** Das System ignoriert den Schlüssel für das alte Aussehen, sobald mit dem iOS-27-SDK gebaut wird; ab April 2027 ist dieses SDK Pflicht für Uploads.
 - **Regel:** Von Beginn an mit Systemkomponenten und Liquid Glass planen → [apple-design-craft](../../apple-design-craft/SKILL.md)
-- **Nachweis:** Bericht – Apple-Ingenieur im Entwicklerforum; Apples Anleitung nennt die Einschränkung nicht
-- **Stand:** zu prüfen – mit dem iOS-27-SDK bauen
+- **Nachweis:** Doku – Apples Seite zu `UIDesignRequiresCompatibility`
+- **Stand:** gültig
 
 ### 2027-01-02 – Deep Links werden nirgends gelobt und trotzdem überall vorausgesetzt
 

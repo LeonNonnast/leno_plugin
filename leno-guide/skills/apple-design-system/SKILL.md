@@ -1,6 +1,6 @@
 ---
 name: apple-design-system
-description: Technischer Skill – native Funktionen von iPhone und Apple Watch passend zum Moment auswählen und gestalten. Widgets, Live-Aktivitäten auf Sperrbildschirm und in der Dynamic Island, App Intents mit Kurzbefehlen, Siri und Spotlight, Haptik, Mitteilungen, Einführung und Berechtigungen, mit Apples Grenzwerten und einer Tabelle, wann welche Funktion nicht passt. Verwenden bei „Widget“, „Live Activity“, „Live-Aktivität“, „Dynamic Island“, „Sperrbildschirm“, „Standby“, „Siri“, „App Intents“, „Kurzbefehle“, „Haptik“, „Onboarding“, „Berechtigung fragen“, „native Funktionen“. Teil des Skill-Sets apple-design.
+description: Technischer Skill – native Funktionen von iPhone und Apple Watch passend zum Moment auswählen und gestalten. Widgets, Steuerelemente für Kontrollzentrum und Aktionstaste, Live-Aktivitäten auf Sperrbildschirm und in der Dynamic Island, KI auf dem Gerät, App Intents mit Kurzbefehlen, Siri und Spotlight, Haptik, Mitteilungen, Einführung und Berechtigungen, mit Apples Grenzwerten und einer Tabelle, wann welche Funktion nicht passt. Verwenden bei „Widget“, „Live Activity“, „Live-Aktivität“, „Dynamic Island“, „Sperrbildschirm“, „Standby“, „Siri“, „App Intents“, „Kurzbefehle“, „Haptik“, „Onboarding“, „Berechtigung fragen“, „native Funktionen“. Teil des Skill-Sets apple-design.
 ---
 
 # Native Funktionen: im richtigen Moment statt vollzählig
@@ -24,6 +24,8 @@ Teil des Skill-Sets [apple-design](../apple-design/SKILL.md). Vorher das [Learni
 | läuft jetzt, hat Anfang und Ende, man schaut immer wieder nach | Live-Aktivität | es dauert länger als 8 Stunden oder hat kein Ende |
 | ein Wert interessiert mehrmals am Tag | Widget | es ändert sich nie oder muss sekundengenau sein |
 | häufige, kurze Aufgabe, Hände belegt | App Intent mit Kurzbefehl | die Aufgabe braucht viele Angaben |
+| ein Handgriff, ohne die App zu öffnen | Steuerelement für Kontrollzentrum, Sperrbildschirm, Aktionstaste | das Symbol allein nicht sagt, was passiert |
+| Text verstehen, zusammenfassen, umformen | Modell auf dem Gerät (Foundation Models) | ein erfundenes Detail schaden könnte oder es keinen klaren Nutzen hat |
 | eigene Inhalte über die Systemsuche finden | Objekte für Spotlight | nur Belangloses zu finden wäre |
 | etwas Wichtiges ist passiert, die App ist zu | Mitteilung | eine Live-Aktivität es schon zeigt |
 | eine Handlung soll spürbar bestätigt werden | Haptik | sie ständig käme |
@@ -38,10 +40,11 @@ Zahlen und Empfehlungen von Apple:
 - **Alle Darstellungen liefern:** kompakt, minimal, erweitert, Sperrbildschirm. Minimal zeigt möglichst den aktuellen Wert, nicht nur ein Logo.
 - **Auf einen Blick:** das Wichtigste groß, Schrift mindestens mittlere Stärke.
 - **Ein Bedienelement**, wenn überhaupt, und nur für das Wesentliche. Ob es bei gesperrtem Gerät wie gedacht wirkt, am Gerät prüfen.
-- **Mehrere Vorgänge in einer Aktivität** statt mehrerer nebeneinander; vorn steht, was als Nächstes ansteht (die Reihenfolge ist unsere Regel).
-- **Öffentlich sichtbar:** Persönliches durch eine harmlose Zusammenfassung ersetzen. Keine Werbung.
+- **Mehrere Vorgänge in einer Aktivität** statt mehrerer nebeneinander; vorn steht, was als Nächstes ansteht (die Reihenfolge ist unsere Regel). Gibt es doch mehrere, ordnet `relevanceScore` sie.
+- **Auch von außen startbar:** einen App Shortcut anbieten, der die Live-Aktivität startet, etwa für die Aktionstaste.
+- **Öffentlich sichtbar:** Vertrauliches durch eine harmlose Zusammenfassung ersetzen. Keine Werbung.
 - **Melden nur bei Wichtigem,** nicht zusätzlich als Mitteilung. In der App abschaltbar.
-- **Auch dort prüfen:** Standby (doppelt so groß, nachts rot), Always-On, hell und dunkel, schmale Dynamic Island, Apple Watch.
+- **Auch dort prüfen:** Standby (zuerst minimal, nach dem Antippen die Sperrbildschirm-Ansicht doppelt so groß, nachts rot), Always-On, hell und dunkel, schmale Dynamic Island, Apple Watch.
 
 ## Widget
 
@@ -52,6 +55,12 @@ Zahlen und Empfehlungen von Apple:
 - **Farbe ist nicht sicher:** Widgets erscheinen auch getönt oder einfarbig. Bedeutung zusätzlich über Text oder Form.
 - **Tippen öffnet genau das Gezeigte.**
 
+## Steuerelement
+
+- **Symbol spricht für sich:** Auf dem Sperrbildschirm fehlen Titel und Wert. Schalter haben ein Symbol je Zustand.
+- **Stand stimmt immer,** auch während eine Aktion läuft.
+- **Gesperrt:** Persönliches schwärzen; für sicherheitsrelevante Aktionen Entsperren verlangen.
+
 ## App Intents, Kurzbefehle, Siri
 
 - **Zuerst die Aktionen als App Intents beschreiben.** Darauf bauen Kurzbefehle, Siri, Spotlight und Knöpfe in Widgets auf.
@@ -61,6 +70,12 @@ Zahlen und Empfehlungen von Apple:
 - **Antwort auch ohne Bildschirm verständlich,** für Kopfhörer und Lautsprecher. Kurz, kein Humor, keine Werbung. Fehler nennen den Grund.
 - **In der App darauf hinweisen,** wenn jemand die Aufgabe gerade von Hand erledigt.
 - **Verfügbarkeit prüfen:** Siri AI gibt es nur auf unterstützten Geräten, der Stand je Region und Sprache ändert sich. Die App muss ohne sie vollständig sein. Vor einem Versprechen am Zielgerät und bei Apple nachsehen.
+
+## Generative KI
+
+- **Kenntlich und umkehrbar:** sagen, wo KI arbeitet; Ergebnisse lassen sich ändern, wiederholen und zurücknehmen. Vor schwer Umkehrbarem fragen.
+- **Gerät vor Server,** wenn das Modell genügt: Daten bleiben dort, es geht offline. Sonst sagen, was übertragen wird, und Zustimmung einholen ([Store-Pflichten](../apple-design/SKILL.md#store-pflichten-die-die-gestaltung-betreffen)).
+- **Geht, wo möglich, auch ohne:** Foundation Models braucht ein passendes Gerät mit eingeschalteter Apple Intelligence. Wartezeit mit konkretem Text füllen („Fasse Notizen zusammen“).
 
 ## Haptik
 
@@ -73,9 +88,9 @@ Zahlen und Empfehlungen von Apple:
 
 - **Am besten keine Einführung:** gute Voreinstellungen, sofort etwas tun können. Sonst kurz, zum Ausprobieren und überspringbar. Hinweise dort zeigen, wo sie gebraucht werden (TipKit).
 - **Erlaubnis im Moment des Bedarfs** fragen, mit dem Nutzen in einem Satz. In der Einführung nur, wenn die App sonst nicht funktioniert.
-- **Ein Nein ist ein Ergebnis:** Die App bleibt nutzbar und bietet einen anderen Weg.
+- **Ein Nein ist ein Ergebnis:** Die App bietet, wo möglich, einen anderen Weg. Geht es ohne den Zugriff nicht, erklärt sie das, ohne zu drängen.
 - **Bewertung und Kauf** erst, nachdem jemand den Nutzen erlebt hat.
-- **Mitteilungen** sind freiwillig; Inhalt und Auswahl wie in [mobile-pwa-push](../mobile-pwa-push/SKILL.md#inhalt-und-versand): wenig, wählbar, nichts Persönliches auf dem Sperrbildschirm.
+- **Mitteilungen** sind freiwillig; Inhalt und Auswahl wie in [mobile-pwa-push](../mobile-pwa-push/SKILL.md#inhalt-und-versand): wenig, wählbar, nichts Vertrauliches. Werbung nur nach ausdrücklicher Zustimmung und abschaltbar.
 
 ## Prüfen
 
@@ -99,6 +114,8 @@ Geprüft am 2027-01-02, teils als gespeicherte Kopie; neue Befunde gehen über d
 
 - Live-Aktivitäten, Gestaltung und Maße: <https://developer.apple.com/design/human-interface-guidelines/live-activities.md>, Technik und Grenzen: <https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities.md>
 - Widgets: <https://developer.apple.com/design/human-interface-guidelines/widgets.md>
+- Steuerelemente: <https://developer.apple.com/design/human-interface-guidelines/controls.md>
+- Generative KI: <https://developer.apple.com/design/human-interface-guidelines/generative-ai.md>
 - App Shortcuts: <https://developer.apple.com/design/human-interface-guidelines/app-shortcuts.md>
 - Siri: <https://developer.apple.com/design/human-interface-guidelines/siri.md>
 - Haptik: <https://developer.apple.com/design/human-interface-guidelines/playing-haptics.md>

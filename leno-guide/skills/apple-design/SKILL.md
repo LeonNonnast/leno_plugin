@@ -34,7 +34,7 @@ description: Technischer Skill – Einstieg in das Skill-Set für native Apple-A
 
 ## Maßstab: Apples acht Prinzipien
 
-Apple hat sie am 8. Juni 2026 neu in die Human Interface Guidelines (HIG) aufgenommen. Die Fragen sind unsere Übersetzung; jede Ansicht muss sie bestehen:
+Apple hat sie am 8. Juni 2026 wieder in die Human Interface Guidelines (HIG) aufgenommen. Die Fragen sind unsere Übersetzung; jede Ansicht muss sie bestehen:
 
 | Prinzip | Prüffrage |
 | --- | --- |
@@ -90,11 +90,14 @@ Auszug aus den App Review Guidelines, vor der Einreichung dort vollständig lese
 - **4.2:** mehr als eine verpackte Website. Eine PWA in einer Hülle genügt nicht.
 - **5.1.1(v):** ohne nennenswerte Kontofunktionen keine Anmeldung verlangen. Wer Konten anlegen lässt, bietet das Löschen in der App an.
 - **5.1.2(i):** Vor der Weitergabe persönlicher Daten an Dritte, ausdrücklich auch an KI-Anbieter, offenlegen und Zustimmung einholen.
-- **5.1.1:** Datenschutzerklärung in der App leicht erreichbar, Zustimmung widerrufbar, nur nötige Zugriffe; ohne Zugriff einen anderen Weg anbieten.
+- **5.1.1:** Datenschutzerklärung in der App leicht erreichbar, Zustimmung widerrufbar, nur nötige Zugriffe; zu keiner Erlaubnis drängen und ohne Zugriff, wo möglich, einen anderen Weg anbieten.
 - **4.8:** Mit Anmeldung über Google, Facebook und Ähnliche für das Hauptkonto auch einen gleichwertigen, datensparsamen Dienst anbieten (Ausnahmen dort).
-- **4.5.4:** Mitteilungen nie zur Voraussetzung machen; Werbung nur nach ausdrücklicher Zustimmung und abschaltbar.
+- **4.5.4:** Mitteilungen nie zur Voraussetzung machen und nichts Vertrauliches darin senden; Werbung nur nach ausdrücklicher Zustimmung und abschaltbar.
 
-**Fristen:** Uploads brauchen seit 28. April 2026 Xcode 26 und ein iOS-26-SDK, ab April 2027 das iOS-27-SDK mit Mindestziel iOS 15 (Tag nicht genannt). Mit dem iOS-27-SDK wirkt `UIDesignRequiresCompatibility` laut einem Apple-Ingenieur im Forum nicht mehr: Das neue Aussehen lässt sich dann nicht abwählen. Vor dem Planen nachsehen.
+**Fristen:** Uploads brauchen seit 28. April 2026 Xcode 26 und ein iOS-26-SDK, ab April 2027 das iOS-27-SDK mit Mindestziel iOS 15 (Tag nicht genannt). Vor dem Planen nachsehen. Zwei Folgen des iOS-27-SDK, unabhängig vom Mindestziel:
+
+- **Das neue Aussehen lässt sich nicht mehr abwählen:** Das System ignoriert `UIDesignRequiresCompatibility`.
+- **UIKit-Apps ohne Scene-Lebenszyklus starten nicht.** Apple schreibt „next major release following iOS 26“. Auch Apps aus einem Framework wie React Native darauf prüfen: Steht `UIApplicationSceneManifest` in der `Info.plist`, oder liefert der App-Delegate die Konfiguration?
 
 Nach einer Ablehnung gilt [review-feedback.md](../leno-guide/references/review-feedback.md).
 
@@ -138,6 +141,7 @@ Geprüft am 2027-01-02. Apples Seiten wurden über einen Abrufdienst gelesen, te
 - Designprinzipien: <https://developer.apple.com/design/human-interface-guidelines/design-principles.md>
 - App Review Guidelines: <https://developer.apple.com/app-store/review/guidelines/>
 - SDK-Pflichten: <https://developer.apple.com/news/upcoming-requirements/?id=04282026a>, <https://developer.apple.com/app-store/submissions/>
-- `UIDesignRequiresCompatibility` (Forum, nur Aussage eines Apple-Ingenieurs; Apples Anleitung nennt den Schlüssel noch ohne Einschränkung): <https://developer.apple.com/forums/thread/832543>
+- `UIDesignRequiresCompatibility`: <https://developer.apple.com/documentation/bundleresources/information-property-list/uidesignrequirescompatibility.md>; dass das verwendete SDK zählt, nicht das Mindestziel, stellt ein Apple-Ingenieur im Forum klar: <https://developer.apple.com/forums/thread/832543>
+- Scene-Lebenszyklus: <https://developer.apple.com/documentation/technotes/tn3187-migrating-to-the-uikit-scene-based-life-cycle.md>
 - Dieter Rams, zehn Thesen: <https://www.vitsoe.com/gb/about/good-design>
 - Design Awards: Quellen in [design-awards.md](references/design-awards.md#quellen)

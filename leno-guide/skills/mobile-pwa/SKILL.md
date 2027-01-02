@@ -32,9 +32,9 @@ description: Technischer Skill – Einstieg in das Skill-Set für eigene Web-App
 
 ## Grundgerüst und Navigation
 
-- **Häufige Wege unten.** Drei bis fünf Einträge in einer unteren Leiste, die wichtigste Aktion in der Mitte (bewusst anders als bei Apple, [siehe unten](#nach-apples-prinzipien)). Oben liegt nur, was man selten braucht.
+- **Häufige Wege unten.** Drei bis fünf Einträge in einer unteren Leiste, die wichtigste Aktion in der Mitte (außer neben einer nativen App, [siehe unten](#nach-apples-prinzipien)). Oben liegt nur, was man selten braucht.
 - **Die Leiste ist Teil der Spalte**, keine schwebende Schicht: Sie braucht dann in keiner Ansicht Platzhalter und verdeckt nichts.
-- **Ein Eintrag zeigt immer den Anfang seines Bereichs**, nie die zuletzt offene Unterseite.
+- **Ein Eintrag zeigt immer den Anfang seines Bereichs**, nie die zuletzt offene Unterseite (außer neben einer nativen App, [siehe unten](#nach-apples-prinzipien)).
 - **Seiten statt Fenster von unten**, sobald man darin liest, tippt oder ändert. Ein Fenster von unten (Bottom Sheet) und die Tastatur streiten um denselben Platz. Kurze Rückfragen bleiben Dialoge.
 - **Zurück ist immer da und geht einen Schritt.** In der installierten App fehlt die Leiste des Browsers, deshalb trägt jede Seite einen eigenen Knopf. Seiten und Menüs bekommen einen Verlaufseintrag, damit Zurück-Taste und Zurück-Geste sie schließen statt die App zu verlassen. Bei einem Direkteinstieg führt Zurück zur logischen Elternseite, nicht aus der App. Ein zweites Auslösen, bevor das erste angekommen ist, ändert nichts.
 - **Zustand überlebt:** Filter und Scrollposition der Liste bleiben nach Zurück, Eingaben nach Drehen und Größenwechsel. Ungespeichertes geht nie ohne Rückfrage verloren.
@@ -45,7 +45,7 @@ description: Technischer Skill – Einstieg in das Skill-Set für eigene Web-App
 
 Eine PWA darf denselben Maßstab haben wie eine native App. Zuerst die Prinzipien und die Gegenprobe aus [apple-design](../apple-design/SKILL.md#maßstab-apples-acht-prinzipien) anwenden, dann die Bauweise aus diesem Set.
 
-**Gilt auch hier:** Schriftgrößen, Kontrast, Zustände, Wortlaut und reduzierte Bewegung aus [apple-design-craft](../apple-design-craft/SKILL.md) (Punkte als CSS-Pixel lesen) und die Regeln für eingehende Links aus [apple-design-navigation](../apple-design-navigation/SKILL.md#deep-links).
+**Gilt auch hier:** Schriftgrößen, Kontrast, Zustände, Wortlaut und reduzierte Bewegung aus [apple-design-craft](../apple-design-craft/SKILL.md) (Punkte als CSS-Pixel lesen; Eingabefelder bleiben bei mindestens 16 px, siehe [mobile-pwa-keyboard](../mobile-pwa-keyboard/SKILL.md)) und die Regeln für eingehende Links aus [apple-design-navigation](../apple-design-navigation/SKILL.md#deep-links).
 
 **Jede Ansicht hat eine Adresse.** So öffnen geteilte Links, Meldungen und Neuladen dieselbe Stelle, und dieselben Adressen dienen später als Universal Links einer nativen App.
 
