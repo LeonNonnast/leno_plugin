@@ -26,4 +26,4 @@ Eine einzelne Antwort wirkt überzeugend oder besorgniserregend. Wie oft taucht 
 
 ## Quellen
 
-Geprüft am 2026-12-30. [Liu, Zhang und Liang, Findings of EMNLP 2023](https://doi.org/10.18653/v1/2023.findings-emnlp.467) prüfen, welche Aussagen durch ihre Quellen gedeckt sind. [Huang et al., Findings of EMNLP 2026](https://doi.org/10.18653/2026.findings-emnlp.8) vergleichen die Quellenauswahl mehrerer Systeme. [Bing Webmaster Tools](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/) dokumentiert aggregierte Zitate. [Praxisfälle und Grenzen](references/practice.md).
+Geprüft am 2026-12-30. [Liu, Zhang und Liang, Findings of EMNLP 2023](https://doi.org/10.18653/v1/2023.findings-emnlp.467) prüfen, welche Aussagen durch ihre Quellen gedeckt sind. [Huang et al., Findings of EMNLP 2026](https://aclanthology.org/2026.findings-emnlp.8/) vergleichen die Quellenauswahl mehrerer Systeme. [Bing Webmaster Tools](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/) dokumentiert aggregierte Zitate. [Praxisfälle und Grenzen](references/practice.md).
