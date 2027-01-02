@@ -2,6 +2,10 @@
 
 Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt den Intent, aus dem die Änderung stammt; was noch fehlt, zeigt der Reiter „Changelog“ in der Projektübersicht.
 
+## 2027-01-02
+
+- Technischer Skill `payment-integration` im Leno Guide: Zahlungen und Abos an eine eigene Web-App oder einen MCP-Server anbinden, mit Entscheidungshilfe zwischen drei Mustern (Stripe direkt, Merchant of Record mit Paddle oder Stripe Managed Payments, zentraler Abrechnungsdienst für mehrere Apps), Gebührenvergleich, Zugangsregel je Status, sicherem Empfang von Webhooks und Tests. Checkliste um Abschnitt Z – Zahlungen und Abos ergänzt (I-0044).
+
 ## 2027-01-01
 
 - Technischer Skill `chat-voice-patterns` im Leno Guide (0.32.0): 25 Muster mit Pseudocode für einen Chat mit KI-Personen – Gruppenchat (wer antwortet, Übergabe, Kollegen fragen, Runde untereinander), vier Kontextmodelle für Threads und ihre Anzeige, Diktat mit und ohne Live-Anzeige, Live-Gespräch, Sprecherwechsel, Unterbrechen und der Wechsel zwischen Anruf und Schreiben; dazu die Abbildung auf OpenAI und eine Fehlerliste mit Testfällen. Checkliste um Abschnitt C – Chat und Sprache ergänzt (I-0056).
@@ -58,7 +62,6 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 ## 2026-12-14
 
 - Technische Skills im Leno Guide: `agent-runtime-copilot-sdk` (Agent-Laufzeit mit dem Copilot SDK einbetten, Regeln für Läufe) und `agent-ui-protocols` (AG-UI und A2UI: wann was, Sicherheitsgrenzen, schrittweise Einführung) (I-0024).
-- Neues Plugin `stripe-hub-integration`: Skill, der eigene Apps an den Abrechnungsdienst `stripe-hub` anbindet – Plan und Coupons in Stripe, Checkout, signierter Callback, Zugangsregel, Kundenportal, Registrierung im Hub (I-0044).
 
 ## 2026-12-11
 

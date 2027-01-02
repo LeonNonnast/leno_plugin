@@ -93,6 +93,7 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | `mobile-pwa-push` | Push-Benachrichtigungen und Zahl am App-Symbol für eine eigene Web-App bauen |
 | `interactive-calculator` | einen Was-wäre-wenn-Rechner mit Schiebereglern und Diagramm bauen, den man ohne Vorwissen versteht (Fragenkatalog, Vorlage, belegte Zahlen getrennt von Annahmen, Gegenrechnung) |
 | `chat-voice-patterns` | einen Chat mit einer oder mehreren KI-Personen bauen oder reparieren, in dem man schreibt, diktiert und anruft (wer antwortet, Übergabe, Kontext je Thread, Sprecherwechsel, Unterbrechen, Wechsel zwischen Anruf und Schreiben; Pseudocode, Abbildung auf OpenAI, Fehlerliste mit Testfällen) |
+| `payment-integration` | Zahlungen und Abos an eine eigene App anbinden: Muster wählen (Stripe direkt, Merchant of Record, zentraler Abrechnungsdienst), Zugang je Abo-Status, Webhooks, Coupons, Kundenportal, Tests |
 
 Verweis-Skills auf Skills von Robin-Manuel Thiel; sie laden die Anweisungen von einem festgehaltenen Stand ([Laden, Prüfen, Aktualisieren](references/external-skills.md)):
 
