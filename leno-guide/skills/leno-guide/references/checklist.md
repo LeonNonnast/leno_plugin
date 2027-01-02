@@ -67,6 +67,7 @@ Gilt für die Arbeit am Plugin selbst. Die Regeln stehen im Repo des Plugins (im
 | S-12 | SHOULD | Was nur der Mensch tut (Einreichen, Secrets, Freigaben), ausdrücklich nennen; der Skill tut es nicht selbst. | [claude-connector-listing](../../claude-connector-listing/SKILL.md), [alexa-plus-mcp](../../alexa-plus-mcp/SKILL.md) |
 | S-13 | SHOULD | Lange Kataloge und Vorlagen in `references/`, die `SKILL.md` fasst zusammen und verlinkt. | [admin-view](../../admin-view/SKILL.md), [mcp-public-docs](../../mcp-public-docs/SKILL.md) |
 | S-15 | SHOULD | Abschnitt „Verwandte Skills“ mit ein bis fünf Links auf andere Skills (im selben Ordner oder anderswo), je mit einem Halbsatz, wann man dorthin geht. | [docs-as-skills](../../docs-as-skills/SKILL.md); im Repo my-plugins: `.agents/skills/add-skill/SKILL.md` |
+| S-16 | SHOULD | Eine Sammlung von Skills ist ein Guide `guide-<thema>` nach der Vorlage: mindestens drei Skills in begründeter Reihenfolge, Abkürzungen, Links auf die Pflichten und Lücken, ohne Regeln der Skills zu wiederholen. | [docs-as-skills](../../docs-as-skills/SKILL.md), [guide-mcp-server](../../guide-mcp-server/SKILL.md), [guide-ai-app](../../guide-ai-app/SKILL.md) |
 | S-14 | COULD | Maschinell prüfbare Anforderungen als Prüfskript in `scripts/` (Python-Standardbibliothek ab 3.9), mit Test. | [claude-connector-listing](../../claude-connector-listing/SKILL.md), [alexa-plus-mcp](../../alexa-plus-mcp/SKILL.md), [mcp-public-docs](../../mcp-public-docs/SKILL.md) |
 
 ## M – Eigene Web-App oder Remote-MCP-Server betreiben und einreichen

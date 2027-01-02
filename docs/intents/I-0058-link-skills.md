@@ -21,6 +21,11 @@ tasks:
     duties: [test, changelog, 'file:leno-guide/skills/brand-identity/references/index.md']
     covers: []
     status: done
+  - id: T4
+    title: Guides als Sammlungen von Skills, Vorlage in docs-as-skills, Vorgabe in AGENTS.md, guide-mcp-server und guide-ai-app, Checkliste S-16, Test
+    duties: [test, changelog, 'file:leno-guide/skills/docs-as-skills/references/guide-template.md', 'docs:AGENTS.md']
+    covers: []
+    status: done
 ---
 
 ## Bezug und Änderung
@@ -29,5 +34,6 @@ Kleine Änderung ohne Feature, Ablauf nach dem Repo-Skill [add-skill](../../.age
 - **Ordner bleiben flach:** `skills/<name>/` ist der Ort, an dem Claude Code und Codex Skills finden. Geordnet wird deshalb die Übersicht in [leno-guide](../../leno-guide/skills/leno-guide/SKILL.md), nach Themen.
 - **Verwandte Skills** stehen in jedem Skill an einer Stelle, mit einem Halbsatz, wann man dorthin geht. Links im Fließtext bleiben, wo sie gebraucht werden.
 - **Kein zweiter Index der Skills:** Die Übersicht in leno-guide ist er; ein Test prüft, dass dort, im README des Plugins und in AGENTS.md kein Skill fehlt.
+- **Guides** (Wunsch von Leon am selben Tag): Sammlungen von Skills aus verschiedenen Ordnern sind selbst Skills (`guide-<thema>`), damit Claude Code und Codex sie ohne neuen Mechanismus finden. Sie ordnen und verlinken nur.
 
 Prüfung: `leno-guide/tests/test_skills.py`, `leno validate`, Tests der CLI, Review durch einen Subagenten, der nicht geschrieben hat.

@@ -4,6 +4,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 ## 2027-01-02
 
+- Guides: Skills `guide-<thema>`, die Skills aus verschiedenen Ordnern zu einem Vorhaben in eine Reihenfolge bringen. Die ersten sind `guide-mcp-server` und `guide-ai-app`; Vorlage in `docs-as-skills`, Vorgabe in `AGENTS.md`, Checkliste S-16 (I-0058).
 - Übersicht im Leno Guide: technische Skills nach Themen geordnet, ein Test prüft, dass in Übersicht, README des Plugins und AGENTS.md kein Skill fehlt. Der Index von `brand-identity` verlinkt jetzt auch die Vorlage für das Markendokument. Plugin `leno-guide` 0.33.0 (I-0058).
 - Skills verlinken sich untereinander: neuer Abschnitt „Verwandte Skills“ in der Vorlage für Architektur-Skills (`docs-as-skills`), im Repo-Skill `add-skill` und in allen Skills, je Link mit einem Halbsatz, wann man dorthin geht; Checkliste S-15, ein Test prüft Abschnitt und Ziele (I-0058).
 - Technischer Skill `payment-integration` im Leno Guide: Zahlungen und Abos an eine eigene Web-App oder einen MCP-Server anbinden, mit Entscheidungshilfe zwischen drei Mustern (Stripe direkt, Merchant of Record mit Paddle oder Stripe Managed Payments, zentraler Abrechnungsdienst für mehrere Apps), Gebührenvergleich, Zugangsregel je Status, sicherem Empfang von Webhooks und Tests. Checkliste um Abschnitt Z – Zahlungen und Abos ergänzt (I-0044).

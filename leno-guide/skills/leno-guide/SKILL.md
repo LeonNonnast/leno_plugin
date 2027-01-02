@@ -66,6 +66,13 @@ Je Schritt die ein bis zwei Blickwinkel aus der Tabelle heranziehen, die jetzt a
 | `leno-prototype` | Phase Prototype: kleinsten Stand im Intent umsetzen |
 | `leno-test` | Phase Test: Ergebnis gegen die Akzeptanzkriterien prüfen |
 
+Guides: Sammlungen von Skills zu einem Vorhaben, mit Reihenfolge und Abkürzungen ([Vorlage](../docs-as-skills/references/guide-template.md)):
+
+| Guide | Wann |
+| --- | --- |
+| `guide-mcp-server` | einen eigenen Remote-MCP-Server vom laufenden Dienst bis ins Verzeichnis bringen |
+| `guide-ai-app` | eine eigene Anwendung mit Agenten oder KI-Personen bauen, prüfen und betreiben |
+
 Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen, nach Themen:
 
 **Code, Doku und Betrieb**

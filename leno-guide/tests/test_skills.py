@@ -17,6 +17,8 @@ TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connecto
              'llm-evals', 'llm-judge', 'component-spec', 'unslop-design', 'brand-identity',
              'first-run-wizard', 'payment-integration', 'mobile-pwa', 'mobile-pwa-gestures', 'mobile-pwa-layers', 'mobile-pwa-keyboard',
              'mobile-pwa-push', 'interactive-calculator', 'chat-voice-patterns'}
+# Guides (I-0058): sammeln Skills zu einem Vorhaben, Vorlage docs-as-skills/references/guide-template.md.
+GUIDES = {'guide-mcp-server', 'guide-ai-app'}
 # Verweis-Skills (I-0032): keine eigenen Anweisungen, laden einen fremden Skill von einem festgehaltenen Commit.
 REFERENCE_SKILLS = {'ci-optimization': 'robinmanuelthiel/agent-skills', 'setup-agent-environment': 'robinmanuelthiel/agent-skills',
             'youtube-transcript-downloader': 'robinmanuelthiel/agent-skills'}
@@ -35,7 +37,7 @@ EXTERNAL_LINKS = {
 
 class Skills(unittest.TestCase):
     def test_expected_skills_present(self):
-        self.assertEqual({p.parent.name for p in SKILLS}, MIGRATED | TECHNICAL | set(REFERENCE_SKILLS))
+        self.assertEqual({p.parent.name for p in SKILLS}, MIGRATED | TECHNICAL | GUIDES | set(REFERENCE_SKILLS))
 
     def test_technical_skills_name_sources(self):
         # Technische Skills nennen ihre Quellen mit Prüfdatum, damit exakte Namen nachprüfbar bleiben.
@@ -68,15 +70,37 @@ class Skills(unittest.TestCase):
 
     def test_lists_contain_every_skill(self):
         # Die Übersicht in leno-guide ist der Index der Skills (I-0058): jeder Skill steht dort in genau einer
-        # Tabellenzeile; README des Plugins und AGENTS.md nennen jeden technischen und jeden Verweis-Skill.
+        # Tabellenzeile; README des Plugins und AGENTS.md nennen jeden technischen Skill, Guide und Verweis-Skill.
         guide = (ROOT / 'skills' / 'leno-guide' / 'SKILL.md').read_text(encoding='utf-8')
         self.assertEqual(sorted(re.findall(r'^\| `([\w-]+)` \|', guide, re.M)),
                          sorted({p.parent.name for p in SKILLS} - {'leno-guide'}))
         for path in (ROOT / 'README.md', ROOT.parent / 'AGENTS.md'):
             text = path.read_text(encoding='utf-8')
-            for name in sorted(TECHNICAL | set(REFERENCE_SKILLS)):
+            for name in sorted(TECHNICAL | GUIDES | set(REFERENCE_SKILLS)):
                 with self.subTest(file=path.name, skill=name):
                     self.assertIn(f'`{name}`', text)
+
+    def test_guides_follow_template(self):
+        # Guides (I-0058) haben die Abschnitte der Vorlage und ordnen mindestens drei vorhandene Skills,
+        # je Schritt genau einen, fortlaufend nummeriert; das Präfix guide- tragen nur sie.
+        names = {p.parent.name for p in SKILLS}
+        self.assertEqual({n for n in names if n.startswith('guide-')}, GUIDES)
+        template = (ROOT / 'skills' / 'docs-as-skills' / 'references' / 'guide-template.md').read_text(encoding='utf-8')
+        block = re.search(r'^```markdown\n(.*?)^```$', template, re.M | re.S).group(1)
+        wanted = re.findall(r'^## (.+)$', block, re.M)
+        self.assertIn('Reihenfolge', wanted)
+        for name in sorted(GUIDES):
+            with self.subTest(guide=name):
+                text = (ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8')
+                self.assertEqual(re.findall(r'^## (.+)$', text, re.M), wanted)
+                order = text.split('\n## Reihenfolge\n', 1)[1].split('\n## ', 1)[0]
+                steps = re.findall(r'^\| (\d+) \| \[([\w-]+)\]\(\.\./([\w-]+)/SKILL\.md\) \| \S', order, re.M)
+                self.assertEqual([int(n) for n, _, _ in steps], list(range(1, len(re.findall(r'^\| \d+ \|', order, re.M)) + 1)))
+                linked = [target for _, label, target in steps if label == target]
+                self.assertEqual(len(linked), len(steps))
+                self.assertEqual(len(linked), len(set(linked)))
+                self.assertGreaterEqual(len(linked), 3)
+                self.assertLessEqual(set(linked), names - GUIDES)
 
     def test_external_skills_pin_one_commit(self):
         # Jeder Verweis-Skill lädt seinen gleichnamigen Upstream-Skill nur von dem Commit, der in
