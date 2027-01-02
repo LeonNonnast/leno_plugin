@@ -4,7 +4,7 @@ Vorlage zum Skill [docs-as-skills](../SKILL.md). Ein Guide ist ein Skill, der Sk
 
 - **Keine Regeln wiederholen.** Der Guide sagt, welcher Skill wann dran ist und warum; was zu tun ist, steht nur im Skill.
 - **Mindestens drei Skills.** Bei weniger genügt der Abschnitt „Verwandte Skills“ im jeweiligen Skill.
-- **Links:** Skill im selben Ordner `../<name>/SKILL.md`, an anderer Stelle im Repo ein relativer Link, in einem anderen Plugin oder Repo eine URL oder Name und Ort als Text. Ein Guide, der mit einem Plugin ausgeliefert wird, verlinkt relativ nur innerhalb dieses Plugins.
+- **Links:** Skill im selben Ordner `../<name>/SKILL.md`, an anderer Stelle im Repo ein relativer Link, in einem anderen Plugin oder Repo eine URL als Link oder Name und Ort als Text, z. B. `name` (Plugin x). Ein Guide, der mit einem Plugin ausgeliefert wird, verlinkt relativ nur innerhalb dieses Plugins.
 
 ```markdown
 ---

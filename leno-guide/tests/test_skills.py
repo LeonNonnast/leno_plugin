@@ -18,7 +18,11 @@ TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connecto
              'first-run-wizard', 'payment-integration', 'mobile-pwa', 'mobile-pwa-gestures', 'mobile-pwa-layers', 'mobile-pwa-keyboard',
              'mobile-pwa-push', 'interactive-calculator', 'chat-voice-patterns'}
 # Guides (I-0058): sammeln Skills zu einem Vorhaben, Vorlage docs-as-skills/references/guide-template.md.
-GUIDES = {'guide-mcp-server', 'guide-ai-app'}
+GUIDES = {'guide-agent-loop', 'guide-agent-connector', 'guide-payment',
+          'guide-mobile-dev', 'guide-design-awards'}
+# Form eines Verweises auf einen Skill: im selben Ordner als relativer Link, sonst als URL oder als Name mit Ort.
+SIBLING = r'\[(?P<label>[\w-]+)\]\(\.\./(?P<name>[\w-]+)/SKILL\.md\)'
+ELSEWHERE = r'(?:\[[^\]]+\]\(https://[^)\s]+\)|`[\w:-]+` \([^)]+\))'
 # Verweis-Skills (I-0032): keine eigenen Anweisungen, laden einen fremden Skill von einem festgehaltenen Commit.
 REFERENCE_SKILLS = {'ci-optimization': 'robinmanuelthiel/agent-skills', 'setup-agent-environment': 'robinmanuelthiel/agent-skills',
             'youtube-transcript-downloader': 'robinmanuelthiel/agent-skills'}
@@ -48,24 +52,35 @@ class Skills(unittest.TestCase):
                 self.assertRegex(text.split('\n## Quellen\n', 1)[1], r'Geprüft am \d{4}-\d{2}-\d{2}')
 
     def test_related_skills(self):
-        # Jeder Skill nennt im Abschnitt „Verwandte Skills“ ein bis fünf andere Skills des Plugins (I-0058),
-        # je Zeile Link und Halbsatz; der Abschnitt steht vor den Quellen bzw. der Übergabe.
-        names = {p.parent.name for p in SKILLS}
-        for path in SKILLS:
-            with self.subTest(skill=path.parent.name):
+        # Jeder Skill nennt im Abschnitt „Verwandte Skills“ ein bis fünf andere Skills (I-0058), je Zeile Verweis
+        # und Halbsatz; im Leno Guide mindestens einer aus dem Plugin. Der Abschnitt steht vor den Quellen bzw. der
+        # Übergabe, sonst am Ende. Gilt auch für die Skills des Repos und von leno-office.
+        repo = ROOT.parent
+        others = sorted((repo / '.agents' / 'skills').glob('*/SKILL.md')) + sorted((repo / 'leno-office' / 'skills').glob('*/SKILL.md'))
+        self.assertGreaterEqual(len(others), 4)
+        in_repo = r'\[(?P<label>[\w-]+)\]\((?P<path>(?:\.\./)+[\w./-]+/SKILL\.md)\)'
+        for path in SKILLS + others:
+            own = path in SKILLS
+            with self.subTest(skill=str(path.relative_to(repo))):
                 text = path.read_text(encoding='utf-8')
                 self.assertEqual(text.count('\n## Verwandte Skills\n'), 1)
                 body, _, rest = text.split('\n## Verwandte Skills\n', 1)[1].partition('\n## ')
                 lines = body.strip().split('\n')
+                self.assertTrue(1 <= len(lines) <= 5)
                 found = []
                 for line in lines:
-                    match = re.fullmatch(r'- \[([\w-]+)\]\(\.\./([\w-]+)/SKILL\.md\): \S.*', line)
-                    self.assertIsNotNone(match, line)
-                    self.assertEqual(match[1], match[2])
-                    found.append(match[1])
-                self.assertTrue(1 <= len(found) <= 5)
+                    match = re.fullmatch(r'- ' + (SIBLING if own else in_repo) + r': \S.*', line)
+                    if match is None:
+                        self.assertRegex(line, r'^- ' + ELSEWHERE + r': \S')
+                        continue
+                    target = (path.parent / (f"../{match['name']}/SKILL.md" if own else match['path'])).resolve()
+                    self.assertTrue(target.is_file(), line)
+                    self.assertEqual(match['label'], target.parent.name)
+                    self.assertNotEqual(target, path.resolve())
+                    found.append(target)
                 self.assertEqual(len(found), len(set(found)))
-                self.assertLessEqual(set(found), names - {path.parent.name})
+                if own:
+                    self.assertTrue(found, 'kein Skill aus dem Plugin')
                 self.assertIn(rest.split('\n', 1)[0], ('', 'Quellen', 'Übergabe'))
 
     def test_lists_contain_every_skill(self):
@@ -94,10 +109,17 @@ class Skills(unittest.TestCase):
                 text = (ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8')
                 self.assertEqual(re.findall(r'^## (.+)$', text, re.M), wanted)
                 order = text.split('\n## Reihenfolge\n', 1)[1].split('\n## ', 1)[0]
-                steps = re.findall(r'^\| (\d+) \| \[([\w-]+)\]\(\.\./([\w-]+)/SKILL\.md\) \| \S', order, re.M)
-                self.assertEqual([int(n) for n, _, _ in steps], list(range(1, len(re.findall(r'^\| \d+ \|', order, re.M)) + 1)))
-                linked = [target for _, label, target in steps if label == target]
-                self.assertEqual(len(linked), len(steps))
+                steps = re.findall(r'^\| (\d+) \| (.+?) \| \S', order, re.M)
+                self.assertEqual([int(n) for n, _ in steps], list(range(1, len(steps) + 1)))
+                linked = []
+                for _, skill in steps:
+                    match = re.fullmatch(SIBLING, skill)
+                    if match is None:
+                        # Skill aus einem anderen Plugin oder Repo: URL oder Name mit Ort.
+                        self.assertRegex(skill, '^' + ELSEWHERE + '$')
+                        continue
+                    self.assertEqual(match['label'], match['name'])
+                    linked.append(match['name'])
                 self.assertEqual(len(linked), len(set(linked)))
                 self.assertGreaterEqual(len(linked), 3)
                 self.assertLessEqual(set(linked), names - GUIDES)

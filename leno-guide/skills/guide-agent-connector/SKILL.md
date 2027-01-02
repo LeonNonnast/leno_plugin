@@ -1,13 +1,13 @@
 ---
-name: guide-mcp-server
-description: Guide – Sammlung und Reihenfolge der Skills, mit denen ein eigener Remote-MCP-Server vom laufenden Dienst bis ins Verzeichnis kommt – Live-Stand, Ersteinrichtung, Zahlungen, Admin-Sicht, Widgets, öffentliche Seiten, Einreichung bei Claude und Alexa+. Sagt je Schritt, welcher Skill dran ist, warum jetzt und was man überspringt; die Regeln stehen in den Skills. Verwenden bei „MCP-Server veröffentlichen“, „MCP-Server von Anfang bis Ende“, „was fehlt noch bis zum Listing“, „welche Skills brauche ich für meinen MCP-Server“, „Connector live bringen“, oder wenn mehrere dieser Themen auf einmal anstehen. Für ein einzelnes Thema direkt dessen Skill nehmen.
+name: guide-agent-connector
+description: Guide – Sammlung und Reihenfolge der Skills, mit denen ein eigener Remote-MCP-Server als Connector für eine Agentenschleife (Agent Loop) entsteht und bis ins Verzeichnis kommt – Live-Stand, Ersteinrichtung, Zahlungen, Admin-Sicht, Widgets, öffentliche Seiten, Einreichung bei Claude und Alexa+. Sagt je Schritt, welcher Skill dran ist, warum jetzt und was man überspringt; die Regeln stehen in den Skills. Verwenden bei „Connector für Agent Loop“, „MCP-Server veröffentlichen“, „MCP-Server von Anfang bis Ende“, „was fehlt noch bis zum Listing“, „Connector live bringen“, oder wenn mehrere dieser Themen auf einmal anstehen. Für ein einzelnes Thema direkt dessen Skill nehmen.
 ---
 
-# Guide: eigener MCP-Server bis zum Listing
+# Guide: Connector für Agenten, vom MCP-Server bis zum Listing
 
 ## Wann
 
-- Ein eigener Remote-MCP-Server läuft oder entsteht gerade und soll von anderen genutzt werden, mit oder ohne Eintrag in einem Verzeichnis.
+- Ein eigener Remote-MCP-Server gibt Agenten Werkzeuge und Daten, im eigenen Agent Loop oder in fremden Clients wie Claude. Er läuft oder entsteht gerade und soll von anderen genutzt werden, mit oder ohne Eintrag in einem Verzeichnis.
 - Mehrere Themen stehen an, und die Reihenfolge ist unklar.
 - Nicht, wenn nur ein Thema offen ist: dann direkt dessen Skill.
 
@@ -35,11 +35,11 @@ Den Skill eines Schritts erst laden, wenn der Schritt dran ist.
 | Kostenlos und ohne Abo | Schritt 3 |
 | Kein Nutzen auf einen Blick | Schritt 5 |
 | Nur ein Verzeichnis | Schritt 7 oder 8 |
-| Alexa+ ist das Ziel | Schritt 8 vor dem Festlegen der Anmeldung lesen |
+| Alexa+ ist ein Ziel, auch neben Claude | Schritt 8 vor dem Festlegen der Anmeldung lesen |
 
 ## Pflichten
 
-Was ohne Ausnahme gilt, steht in der Checkliste, Abschnitte [M – Web-App oder MCP-Server](../leno-guide/references/checklist.md#m--eigene-web-app-oder-remote-mcp-server-betreiben-und-einreichen), [W – Ersteinrichtung](../leno-guide/references/checklist.md#w--ersteinrichtung-wizard-für-den-ersten-user) und [Z – Zahlungen](../leno-guide/references/checklist.md#z--zahlungen-und-abos). Vor Schritt 7 die Zeilen mit MUST der zutreffenden Abschnitte durchgehen.
+Was ohne Ausnahme gilt, steht in der Checkliste, Abschnitte [M – Web-App oder MCP-Server](../leno-guide/references/checklist.md#m--eigene-web-app-oder-remote-mcp-server-betreiben-und-einreichen), [W – Ersteinrichtung](../leno-guide/references/checklist.md#w--ersteinrichtung-wizard-für-den-ersten-user) und [Z – Zahlungen](../leno-guide/references/checklist.md#z--zahlungen-und-abos). Vor Schritt 7 die Zeilen mit MUST der zutreffenden Abschnitte durchgehen. Befunde aus dem Review gehen nach [review-feedback.md](../leno-guide/references/review-feedback.md) in die Skills zurück.
 
 ## Lücken
 
@@ -50,6 +50,7 @@ Dazu gibt es hier keinen Skill:
 
 ## Verwandte Skills
 
-- [guide-ai-app](../guide-ai-app/SKILL.md): die Anwendung führt selbst Agenten aus, statt Tools anzubieten
+- [guide-agent-loop](../guide-agent-loop/SKILL.md): die Schleife selbst bauen, die den Connector nutzt
+- [guide-payment](../guide-payment/SKILL.md): Schritt 3 ausführlich, von den Preisen bis zur Auswertung
 - [clean-code](../clean-code/SKILL.md): den Server umbauen, ohne sein Verhalten zu ändern
 - [leno-guide](../leno-guide/SKILL.md): Nutzen, Kern und kleinsten Stand klären, bevor gebaut wird

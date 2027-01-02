@@ -29,7 +29,7 @@ Vorher mit `leno skills` und einer Suche in `leno-guide/skills/` prüfen, ob es 
 - Ordner `leno-guide/skills/<name>/`, Ordnername gleich `name` im Frontmatter, englisch; Inhalt deutsch.
 - `description`: was der Skill tut und wann er gilt, mit typischen Auslösern in den Worten der Person.
 - Gliederung wie die vorhandenen Skills derselben Art (Checkliste, S-10). Lange Kataloge und Vorlagen in `references/`, Prüfskripte in `scripts/` mit Test in `leno-guide/tests/`.
-- Abschnitt `## Verwandte Skills` mit ein bis fünf Skills, vor `## Quellen`, bei Phasen-Skills vor `## Übergabe`, sonst am Ende. Je Zeile ein Link und ein Halbsatz, wann man dorthin geht, z. B. `- [clean-code](../clean-code/SKILL.md): beim Umsetzen und Refactoring`. Liegt der Skill in einem anderen Plugin oder Repo: URL oder Name und Plugin als Text. Passt die Gegenrichtung, den neuen Skill auch dort eintragen; beim Entfernen alle Links auf ihn mitnehmen.
+- Abschnitt `## Verwandte Skills` mit ein bis fünf Skills, vor `## Quellen`, bei Phasen-Skills vor `## Übergabe`, sonst am Ende. Je Zeile ein Link und ein Halbsatz, wann man dorthin geht, z. B. `- [clean-code](../clean-code/SKILL.md): beim Umsetzen und Refactoring`. Liegt der Skill in einem anderen Plugin oder Repo: URL als Link oder Name und Plugin als Text, z. B. `name` (Plugin x). Passt die Gegenrichtung, den neuen Skill auch dort eintragen; beim Entfernen alle Links auf ihn mitnehmen.
 - `leno`-Aufrufe nur verlinken ([leno-cli](../../../leno-guide/skills/leno-cli/SKILL.md)); Links bleiben im Plugin.
 - Führt der Skill zu einer Prüfung durch Dritte (Verzeichnis, Store, Zertifizierung), verlinkt er [review-feedback.md](../../../leno-guide/skills/leno-guide/references/review-feedback.md).
 

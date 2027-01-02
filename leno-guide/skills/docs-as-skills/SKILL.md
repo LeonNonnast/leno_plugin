@@ -39,7 +39,7 @@ Ein Architektur-Skill folgt dieser Gliederung (Vorlage: [template.md](references
 | Erweitern | Rezept Schritt für Schritt je Erweiterungsfall („neuen Anbieter hinzufügen“): welche Dateien, welcher Eintrag in Registry oder Konfiguration, welcher Test, wie man es prüft. |
 | Fehlersuche | Tabelle Symptom → wahrscheinliche Ursache → Prüfung (Befehl, Log, Test). |
 | Offene Fragen | als „(offen)“ gekennzeichnet, mit Datum oder Verweis; Abschnitt entfällt, wenn es keine gibt. |
-| Verwandte Skills | Ein bis fünf Skills, zu denen man von hier aus geht, je mit Link und einem Halbsatz, wann: im selben Ordner `../<name>/SKILL.md`, an anderer Stelle im Repo ein relativer Link, außerhalb eine URL oder Name und Plugin als Text. |
+| Verwandte Skills | Ein bis fünf Skills, zu denen man von hier aus geht, je mit Link und einem Halbsatz, wann: im selben Ordner `../<name>/SKILL.md`, an anderer Stelle im Repo ein relativer Link, außerhalb eine URL oder Name und Plugin als Text, z. B. `name` (Plugin x). |
 | Belege | Tests, die das Verhalten absichern, und Quellen (ADR, Feature, externe Doku). |
 
 ### Pflege

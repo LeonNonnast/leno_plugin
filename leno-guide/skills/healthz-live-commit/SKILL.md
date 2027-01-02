@@ -137,7 +137,7 @@ Dockerfile für Railway: `ARG RAILWAY_GIT_COMMIT_SHA=` vor dem Build-Schritt und
 
 ## Verwandte Skills
 
-- [mcp-public-docs](../mcp-public-docs/SKILL.md): die Vertrauens- und Doku-Seiten, auf denen der Stand erscheint
+- [mcp-public-docs](../mcp-public-docs/SKILL.md): die öffentlichen Seiten (Doku, Support) schreiben
 - [admin-view](../admin-view/SKILL.md): Betrieb und Kosten in der Admin-Sicht zeigen
 - [ci-optimization](../ci-optimization/SKILL.md): die Pipeline, die den Commit einbaut, schneller machen
 

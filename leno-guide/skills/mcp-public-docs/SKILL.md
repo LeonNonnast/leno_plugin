@@ -69,7 +69,7 @@ Vier Seiten als Markdown im Repo des Servers, z. B. unter `docs/public/` (eine b
 
 - [claude-connector-listing](../claude-connector-listing/SKILL.md): den Server im Claude-Verzeichnis einreichen
 - [alexa-plus-mcp](../alexa-plus-mcp/SKILL.md): den Server an Alexa+ anbinden
-- [healthz-live-commit](../healthz-live-commit/SKILL.md): den laufenden Stand auf der Vertrauensseite zeigen
+- [healthz-live-commit](../healthz-live-commit/SKILL.md): den laufenden Stand in Fußzeile und Doku zeigen
 
 ## Quellen
 
