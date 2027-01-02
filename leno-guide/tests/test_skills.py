@@ -11,16 +11,17 @@ COMMON = ROOT / 'skills' / 'leno-guide' / 'scripts' / 'leno_common.py'
 # Skills, die bereits in dieses Plugin übernommen sind. Bei jeder Übernahme ergänzen.
 MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli', 'leno-guide',
             'leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test'}
-# Technische Skills (I-0024 bis I-0028, I-0031, I-0033, I-0034, I-0036, I-0037, I-0038, I-0039, I-0040, I-0044, I-0055, I-0056, I-0057, I-0061): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
+# Technische Skills (I-0024 bis I-0028, I-0031, I-0033, I-0034, I-0036, I-0037, I-0038, I-0039, I-0040, I-0044, I-0052, I-0054, I-0055, I-0056, I-0057, I-0061): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
+MARKETING = {'marketing', 'content-marketing', 'social-media', 'community-building', 'seo', 'geo', 'ai-visibility'}
 TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connector-listing', 'alexa-plus-mcp', 'claude-widgets',
              'mcp-public-docs', 'admin-view', 'healthz-live-commit', 'clean-code', 'docs-as-skills',
              'llm-evals', 'llm-judge', 'component-spec', 'unslop-design', 'brand-identity',
              'first-run-wizard', 'payment-integration', 'mobile-pwa', 'mobile-pwa-gestures', 'mobile-pwa-layers', 'mobile-pwa-keyboard',
              'mobile-pwa-push', 'interactive-calculator', 'chat-voice-patterns',
-             'apple-design', 'apple-design-navigation', 'apple-design-system', 'apple-design-craft'}
-# Guides (I-0058): sammeln Skills zu einem Vorhaben, Vorlage docs-as-skills/references/guide-template.md.
+             'apple-design', 'apple-design-navigation', 'apple-design-system', 'apple-design-craft'} | MARKETING
+# Guides (I-0058, I-0060): sammeln Skills zu einem Vorhaben, Vorlage docs-as-skills/references/guide-template.md.
 GUIDES = {'guide-agent-loop', 'guide-agent-connector', 'guide-payment',
-          'guide-mobile-dev', 'guide-design-awards'}
+          'guide-mobile-dev', 'guide-design-awards', 'guide-sales-marketing', 'guide-community'}
 # Form eines Verweises auf einen Skill: im selben Ordner als relativer Link, sonst als URL oder als Name mit Ort.
 SIBLING = r'\[(?P<label>[\w-]+)\]\(\.\./(?P<name>[\w-]+)/SKILL\.md\)'
 ELSEWHERE = r'(?:\[[^\]]+\]\(https://[^)\s]+\)|`[\w:-]+` \([^)]+\))'
@@ -38,6 +39,11 @@ EXTERNAL_LINKS = {
     ('README.md', '../README.md'),
     ('README.md', '../docs/inbox/N-0004-pruefen-ob-codex-die-hooks-des-plugins.md'),
 }
+
+
+def relative_links(path):
+    targets = re.findall(r'\]\(([^)#\s]+)(?:#[^)]*)?\)', path.read_text(encoding='utf-8'))
+    return [ref for ref in targets if '://' not in ref]
 
 
 class Skills(unittest.TestCase):
@@ -124,6 +130,41 @@ class Skills(unittest.TestCase):
                 self.assertEqual(len(linked), len(set(linked)))
                 self.assertGreaterEqual(len(linked), 3)
                 self.assertLessEqual(set(linked), names - GUIDES)
+
+    def test_marketing_index_reaches_skills(self):
+        # F-0020, AC-06. Dem Einstieg im installierten Plugin bis zu den Marketing-Skills folgen.
+        guide = ROOT / 'skills' / 'leno-guide' / 'SKILL.md'
+        index = guide.parent / 'references' / 'marketing.md'
+
+        def links(path):
+            return {(path.parent / ref).resolve() for ref in relative_links(path)}
+
+        self.assertIn(index, links(guide))
+        self.assertIn(index, links(ROOT / 'README.md'))
+        destinations = links(index)
+        for name in sorted(MARKETING):
+            with self.subTest(skill=name):
+                self.assertIn(ROOT / 'skills' / name / 'SKILL.md', destinations)
+
+    def test_marketing_invocation_in_readme_and_index(self):
+        index = ROOT / 'skills' / 'leno-guide' / 'references' / 'marketing.md'
+        for entry in (ROOT / 'README.md', index):
+            with self.subTest(entry=entry.relative_to(ROOT)):
+                text = entry.read_text(encoding='utf-8')
+                self.assertIn('`/leno-guide:marketing`', text)
+                self.assertIn('`$leno-guide:marketing`', text)
+                self.assertIn('`/skills`', text)
+
+    def test_campaign_template_reachable_from_index_and_skills(self):
+        skills = ROOT / 'skills'
+        campaign = skills / 'social-media' / 'references' / 'campaign.md'
+        for start in (skills / 'leno-guide' / 'references' / 'marketing.md',
+                      skills / 'marketing' / 'SKILL.md',
+                      skills / 'content-marketing' / 'SKILL.md', skills / 'social-media' / 'SKILL.md'):
+            with self.subTest(entry=start.relative_to(ROOT)):
+                self.assertIn(campaign, {(start.parent / ref).resolve() for ref in relative_links(start)})
+        blocks = re.findall(r'^```text\n(.*?)^```$', campaign.read_text(encoding='utf-8'), re.M | re.S)
+        self.assertTrue(any(block.strip() for block in blocks), 'Kein kopierbarer Startprompt')
 
     def test_external_skills_pin_one_commit(self):
         # Jeder Verweis-Skill lädt seinen gleichnamigen Upstream-Skill nur von dem Commit, der in
@@ -301,10 +342,7 @@ class Skills(unittest.TestCase):
     def test_markdown_links_resolve(self):
         # Relative Links in Skills und Referenzen zeigen auf vorhandene Dateien.
         for path in sorted((ROOT / 'skills').glob('**/*.md')):
-            text = path.read_text(encoding='utf-8')
-            for ref in re.findall(r'\]\(([^)#\s]+)(?:#[^)]*)?\)', text):
-                if '://' in ref:
-                    continue
+            for ref in relative_links(path):
                 with self.subTest(file=str(path.relative_to(ROOT)), ref=ref):
                     self.assertTrue((path.parent / ref).exists())
 
@@ -313,10 +351,7 @@ class Skills(unittest.TestCase):
         # Hintergrund aus dem Repo nennen Skills als Text „im Repo my-plugins: `pfad`“.
         found = set()
         for path in sorted(ROOT.glob('**/*.md')):
-            text = path.read_text(encoding='utf-8')
-            for ref in re.findall(r'\]\(([^)#\s]+)(?:#[^)]*)?\)', text):
-                if '://' in ref:
-                    continue
+            for ref in relative_links(path):
                 target = (path.parent / ref).resolve()
                 if ROOT not in target.parents and target != ROOT:
                     found.add((str(path.relative_to(ROOT)), ref))

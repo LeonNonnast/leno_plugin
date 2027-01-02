@@ -74,6 +74,8 @@ Methoden stehen nur in den Kapiteldateien, je mit Wozu, Wann, Wie, Ergebnis, Que
 
 - [unslop-design](../unslop-design/SKILL.md): die Marke auf einer Landing- oder Produktseite anwenden
 - [component-spec](../component-spec/SKILL.md): Farb-Token und Zustände je UI-Komponente festhalten
+- [content-marketing](../content-marketing/SKILL.md): die App in Alltagssprache erklären
+- [social-media](../social-media/SKILL.md): die Marke in mobilen Motiven einsetzen
 
 ## Quellen
 

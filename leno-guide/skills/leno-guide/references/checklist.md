@@ -27,14 +27,14 @@ Ein Abschnitt gilt nur, wenn sein Anlass zutrifft. Wer keine Anwendung mit Agent
 | V-07 | MUST | Eine Information, ein Ort: Vorhandenes verlinken oder ableiten, nicht kopieren. | [leno-guide](../SKILL.md), [docs-as-skills](../../docs-as-skills/SKILL.md), [component-spec](../../component-spec/SKILL.md) |
 | V-08 | MUST | Neue Leno-Dateien aus der Vorlage von `leno` anlegen und danach prüfen lassen, nie eine Vorlage kopieren. | [leno-cli](../../leno-cli/SKILL.md) |
 | V-09 | MUST | Entscheidungen und Übergaben legt der Agent dem Menschen vor; ein ADR nimmt nur der Mensch an. | [leno-guide](../SKILL.md), [leno-ideate](../../leno-ideate/SKILL.md) |
-| V-10 | MUST | Aussagen mit Quelle, Test oder Prüfung belegen; Annahmen als solche kennzeichnen, in Feature und Konzept als „(Vorschlag, offen)“. | [leno-guide](../SKILL.md), [leno-discover](../../leno-discover/SKILL.md), [leno-core-function](../../leno-core-function/SKILL.md), [docs-as-skills](../../docs-as-skills/SKILL.md), [component-spec](../../component-spec/SKILL.md) |
+| V-10 | MUST | Aussagen mit Quelle, Test oder Prüfung belegen. Annahmen als solche kennzeichnen, in Feature und Konzept als „(Vorschlag, offen)“. | [leno-guide](../SKILL.md), [leno-discover](../../leno-discover/SKILL.md), [leno-problem-value](../../leno-problem-value/SKILL.md), [leno-core-function](../../leno-core-function/SKILL.md), [docs-as-skills](../../docs-as-skills/SKILL.md), [component-spec](../../component-spec/SKILL.md) |
 | V-11 | MUST | Ein Feature ist eine Datei mit nummerierten, beobachtbaren Akzeptanzkriterien (`AC-01` …), die nie neu vergeben werden. | [leno-core-function](../../leno-core-function/SKILL.md), [leno-define](../../leno-define/SKILL.md) |
 | V-12 | MUST | Die Phase Test bessert nichts nach: Ergebnis je Kriterium mit Beleg festhalten und übergeben. | [leno-test](../../leno-test/SKILL.md) |
 | V-13 | MUST | Einträge im Eingang über Leno selbst beschreiben nur das Verhalten des Plugins, ohne Dateinamen, Pfade, Kunden- oder Projektnamen. | [leno-guide](../SKILL.md) |
 | V-14 | MUST | In einem Repo mit `leno.yaml`: `leno` im `PATH`, commit-msg-Hook eingerichtet, die CI prüft jeden Commit des Pull Requests. | [leno-setup](../../leno-setup/SKILL.md) |
 | V-15 | SHOULD | Vor einem Vorhaben die Leno-Fragen klären (Nutzen, Kern, kleinster Stand), nur so weit, wie die Aufgabe es braucht. | [leno-guide](../SKILL.md) |
 | V-16 | SHOULD | Vor dem Anlegen über `leno` prüfen, ob es das Objekt schon gibt; dann ergänzen statt doppelt anlegen. | [leno-cli](../../leno-cli/SKILL.md), [leno-discover](../../leno-discover/SKILL.md) |
-| V-17 | SHOULD | Das Konzept beschreibt Warum und Was auf Funktionsebene, keine Technik, Komponenten oder Werkzeuge. | [leno-problem-value](../../leno-problem-value/SKILL.md), [leno-define](../../leno-define/SKILL.md) |
+| V-17 | SHOULD | Das Konzept beschreibt Warum und Was auf Funktionsebene, keine Technik, Komponenten oder Werkzeuge. Wenn das erste Erlebnis zum Nutzen gehört, festhalten, was jemand verstehen, selbst tun und weitererzählen kann. | [leno-problem-value](../../leno-problem-value/SKILL.md), [leno-define](../../leno-define/SKILL.md) |
 | V-18 | SHOULD | Größere Vorhaben durchlaufen die Phasen Discover bis Test; jede Phase endet mit der Übergabe weiter / zurück / stop. | [leno-discover](../../leno-discover/SKILL.md), [leno-define](../../leno-define/SKILL.md), [leno-ideate](../../leno-ideate/SKILL.md), [leno-prototype](../../leno-prototype/SKILL.md), [leno-test](../../leno-test/SKILL.md) |
 | V-19 | SHOULD | Discover beginnt mit dem Wozu; Lösungseinfälle gehen als Rohidee in den Eingang. | [leno-discover](../../leno-discover/SKILL.md) |
 | V-20 | SHOULD | Ideate entwirft mehrere Optionen, bewertet sie gegen die Kriterien und gutes Design und schlägt die Entscheidung als ADR vor. | [leno-ideate](../../leno-ideate/SKILL.md) |
@@ -67,7 +67,7 @@ Gilt für die Arbeit am Plugin selbst. Die Regeln stehen im Repo des Plugins (im
 | S-12 | SHOULD | Was nur der Mensch tut (Einreichen, Secrets, Freigaben), ausdrücklich nennen; der Skill tut es nicht selbst. | [claude-connector-listing](../../claude-connector-listing/SKILL.md), [alexa-plus-mcp](../../alexa-plus-mcp/SKILL.md) |
 | S-13 | SHOULD | Lange Kataloge und Vorlagen in `references/`, die `SKILL.md` fasst zusammen und verlinkt. | [admin-view](../../admin-view/SKILL.md), [mcp-public-docs](../../mcp-public-docs/SKILL.md) |
 | S-15 | SHOULD | Abschnitt „Verwandte Skills“ mit ein bis fünf Links auf andere Skills (im selben Ordner oder anderswo), je mit einem Halbsatz, wann man dorthin geht. | [docs-as-skills](../../docs-as-skills/SKILL.md); im Repo my-plugins: `.agents/skills/add-skill/SKILL.md` |
-| S-16 | SHOULD | Eine Sammlung von Skills ist ein Guide `guide-<thema>` nach der Vorlage: mindestens drei Skills in begründeter Reihenfolge, Abkürzungen, Links auf die Pflichten und Lücken, ohne Regeln der Skills zu wiederholen. | [docs-as-skills](../../docs-as-skills/SKILL.md), [guide-agent-loop](../../guide-agent-loop/SKILL.md), [guide-agent-connector](../../guide-agent-connector/SKILL.md), [guide-payment](../../guide-payment/SKILL.md), [guide-mobile-dev](../../guide-mobile-dev/SKILL.md), [guide-design-awards](../../guide-design-awards/SKILL.md) |
+| S-16 | SHOULD | Eine Sammlung von Skills ist ein Guide `guide-<thema>` nach der Vorlage: mindestens drei Skills in begründeter Reihenfolge, Abkürzungen, Links auf die Pflichten und Lücken, ohne Regeln der Skills zu wiederholen. | [docs-as-skills](../../docs-as-skills/SKILL.md), [guide-agent-loop](../../guide-agent-loop/SKILL.md), [guide-agent-connector](../../guide-agent-connector/SKILL.md), [guide-payment](../../guide-payment/SKILL.md), [guide-mobile-dev](../../guide-mobile-dev/SKILL.md), [guide-design-awards](../../guide-design-awards/SKILL.md), [guide-sales-marketing](../../guide-sales-marketing/SKILL.md), [guide-community](../../guide-community/SKILL.md) |
 | S-14 | COULD | Maschinell prüfbare Anforderungen als Prüfskript in `scripts/` (Python-Standardbibliothek ab 3.9), mit Test. | [claude-connector-listing](../../claude-connector-listing/SKILL.md), [alexa-plus-mcp](../../alexa-plus-mcp/SKILL.md), [mcp-public-docs](../../mcp-public-docs/SKILL.md) |
 
 ## M – Eigene Web-App oder Remote-MCP-Server betreiben und einreichen
@@ -195,6 +195,7 @@ Gilt, wenn eine Landing-, Start- oder Produktseite entsteht oder überarbeitet w
 | L-02 | MUST | Aus Referenzen nur Ideen übernehmen, nie Code, Bilder oder Texte. | [unslop-design](../../unslop-design/SKILL.md) |
 | L-03 | MUST | Kernsatz und Abschnittsliste gibt der Mensch frei, bevor gebaut wird; veröffentlicht wird nur mit seiner Freigabe. | [unslop-design](../../unslop-design/SKILL.md) |
 | L-04 | MUST | Bei `prefers-reduced-motion: reduce` Standbilder statt Bewegung. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-14 | MUST | Eine Probe kennzeichnen, ohne reale Außenwirkung und per Tastatur nutzbar gestalten, Zustandswechsel auch als zugänglichen Text vermitteln. | [unslop-design](../../unslop-design/SKILL.md) |
 | L-05 | SHOULD | Die Idee steht in einem Satz; jeder Abschnitt hat genau eine Aufgabe, sonst teilen oder streichen. | [unslop-design](../../unslop-design/SKILL.md) |
 | L-06 | SHOULD | Vorhandene Marke übernehmen; fehlt sie, wählt der Mensch aus zwei Richtungen, ebenso das bewegte Objekt aus drei Vorschlägen. | [unslop-design](../../unslop-design/SKILL.md) |
 | L-07 | SHOULD | Fremdentest mit je Runde frischem Chat, bis die Antwort zum Kernsatz passt; die Punktzahl ist kein Maß. | [unslop-design](../../unslop-design/SKILL.md) |
@@ -203,7 +204,9 @@ Gilt, wenn eine Landing-, Start- oder Produktseite entsteht oder überarbeitet w
 | L-10 | SHOULD | Prüfen über viele Fenstergrößen, in der ersten Sekunde vor dem Laden und mit echtem Scrollen (langsam, schnell, vor und zurück). | [unslop-design](../../unslop-design/SKILL.md) |
 | L-11 | SHOULD | Jede neue Prüfung findet einmal einen absichtlich eingebauten Fehler (Gegenprobe). | [unslop-design](../../unslop-design/SKILL.md) |
 | L-12 | SHOULD | Der Bericht nennt, was nicht geprüft wurde und was am echten Gerät zu bestätigen ist. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-15 | SHOULD | Abschnitt oder eigene Seite wie `/hi` nach dem Besuchsweg wählen und das Versprechen durch eine Handlung und ihre sichtbare Folge bis zum nächsten Schritt führen. | [unslop-design](../../unslop-design/SKILL.md) |
 | L-13 | COULD | `llms.txt` als Zusatz für andere Dienste; die Google-Suche nutzt sie nicht. | [unslop-design](../../unslop-design/SKILL.md) |
+| L-16 | COULD | Eine kleine hilfreiche Überraschung erproben, die den Unterschied deutlich macht. | [unslop-design](../../unslop-design/SKILL.md) |
 
 ## B – Branding: Marke und Erscheinungsbild
 
@@ -359,3 +362,35 @@ Gilt, wenn eine eigene App Geld einnimmt oder Zugang von einer Zahlung abhängt.
 | Z-10 | SHOULD | Bei fehlgeschlagener Zahlung Kulanz mit fester Frist und Hinweis mit Link ins Kundenportal. | [payment-integration](../../payment-integration/SKILL.md) |
 | Z-11 | SHOULD | Beträge stehen beim Anbieter; die App kennt nur eine Kennung des Preises. | [payment-integration](../../payment-integration/SKILL.md) |
 | Z-12 | SHOULD | Ausbleibende oder gescheiterte Meldungen fallen auf: Alarm oder täglicher Abgleich. | [payment-integration](../../payment-integration/SKILL.md) |
+
+## G – Marketing für Inhalte, Social Media, Community, Suche und KI-Antworten
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| G-01 | MUST | Produkt- und Vergleichsaussagen belegen, fiktive Übungen kennzeichnen und fremde Erfahrungen, Zitate, Screenshots oder persönliche Inhalte nur mit Erlaubnis übernehmen. | [content-marketing](../../content-marketing/SKILL.md), [community-building](../../community-building/SKILL.md) |
+| G-02 | MUST | Nur freigegebene Aussagen und Medien einsetzen, Kontakt, Versand und Veröffentlichung durch den Menschen für die jeweilige Fassung und das Publikum freigeben lassen. | [content-marketing](../../content-marketing/SKILL.md), [social-media](../../social-media/SKILL.md), [community-building](../../community-building/SKILL.md) |
+| G-03 | MUST | Bei QR-Flyern und QR-Clips ruhigen kontrastreichen Code mit mindestens vier freien Modulen ringsum, Kurzadresse und funktionierenden Weg am selben Handy vorsehen, Ziel und empfangene Fassung vor Freigabe prüfen. Keine privaten Listenlinks, Zugangsdaten oder persönlichen Gutscheinwerte im öffentlichen QR-Code. | [social-media](../../social-media/SKILL.md) |
+| G-04 | MUST | Bei Gutscheinen Bedingungen bestätigen lassen und Einlösung prüfen. | [social-media](../../social-media/SKILL.md) |
+| G-05 | MUST | Gruppenregeln respektieren, eigene Rolle offenlegen, keine ungefragte Akquise, Seriennachrichten oder verdeckte Werbung, bei Übergriffen Betroffene schützen und die Moderation einschalten. | [community-building](../../community-building/SKILL.md) |
+| G-06 | MUST | Private Ziele geschützt lassen und weder Indexierung noch Platzierung versprechen. | [seo](../../seo/SKILL.md) |
+| G-07 | MUST | Öffentliche Belege und Grenzen je Aussage zuordnen. Zahlen brauchen Bezugsgruppe, Messweg und Zeitraum. Keine erfundenen Quellen, Zitate, Daten, versteckten Anweisungen oder Zitiergarantien. | [geo](../../geo/SKILL.md) |
+| G-08 | MUST | Nur freigegebene öffentliche Eingaben auf erlaubten Wegen verwenden, echte Läufe von Beispielen trennen und fehlenden Zugang als offene Messung ausweisen. | [ai-visibility](../../ai-visibility/SKILL.md) |
+| G-09 | MUST | Nennung, Empfehlung und eigene Quelle getrennt mit Nennern, Ausfällen und Belegprüfung ausweisen, daraus keinen Marktanteil ableiten. | [ai-visibility](../../ai-visibility/SKILL.md) |
+| G-21 | MUST | Für Vorführungen Rollen und Rechte prüfen, echte App mit Testdaten, Nachstellung und Vision sichtbar unterscheiden und keine realen Aktionen auslösen. | [social-media](../../social-media/SKILL.md) |
+| G-25 | MUST | Beim Kampagnenstart den Umfang einhalten, Annahmen zum Publikum kennzeichnen, unbekannte Ziele offenlassen und nichts versenden oder veröffentlichen. | [marketing](../../marketing/SKILL.md) |
+| G-27 | MUST | Ohne sichere Demo beim gekennzeichneten Drehbuch bleiben und offene Prüfungen benennen. | [marketing](../../marketing/SKILL.md) |
+| G-10 | SHOULD | Eine Alltagsszene mit Handlung und beobachtbarem Unterschied ohne Hilfestellung weitererzählen lassen, je Beitrag Frage, Beleg, nächste Handlung und Messung festlegen. | [content-marketing](../../content-marketing/SKILL.md) |
+| G-11 | SHOULD | Eine hochkant und ohne Ton verständliche Szene mit einer Handlung und einem messbaren Ergebnis zeigen. | [social-media](../../social-media/SKILL.md) |
+| G-12 | SHOULD | Eine konkrete Frage beantworten, Zuständigkeit und Rückmeldung klären und das Gelernte mit einer Gegenprobe prüfen. | [community-building](../../community-building/SKILL.md) |
+| G-13 | SHOULD | Der Suchabsicht eine Zielseite zuordnen, Abruf, Indexierbarkeit und kanonische URL prüfen, Impressionen, Klicks und Zielhandlung getrennt auswerten. | [seo](../../seo/SKILL.md) |
+| G-14 | SHOULD | Den Antwortabsatz isoliert mit einer Gegenfrage prüfen und Crawler nach ihrem Zweck unterscheiden. | [geo](../../geo/SKILL.md) |
+| G-15 | SHOULD | Offene Fragen von solchen mit Markennamen trennen und je Dienst, Oberfläche und Suchmodus wiederholen. | [ai-visibility](../../ai-visibility/SKILL.md) |
+| G-22 | SHOULD | Für eine Serie je nach Produkt eine späte Änderung im selben Vorgang, eine überraschende Folge oder einen Vorher-Nachher-Vergleich in der App belegen und Verständnis sowie Zielhandlung über mehrere Wochen prüfen. | [content-marketing](../../content-marketing/SKILL.md), [social-media](../../social-media/SKILL.md) |
+| G-23 | SHOULD | Kampagnen in der vorhandenen Projektablage führen, andernfalls unter `docs/marketing/campaigns/YYYY-MM-slug/`. | [social-media](../../social-media/SKILL.md) |
+| G-26 | SHOULD | Ohne Zusatz im aktuellen Projekt aus drei Alltagsszenen die stärkste begründet auswählen, vier Wochen Tests planen und bei geprüfter Demo Reel und Status als eigene MP4 sowie einen PNG-Flyer erstellen, QR-Code erst bei bekanntem öffentlichem Ziel ergänzen. | [marketing](../../marketing/SKILL.md) |
+| G-16 | COULD | Einen belegten Fall in mehrere Formate übertragen, etwa als animierte Briefmarke oder Variante mit Gutschein. | [content-marketing](../../content-marketing/SKILL.md), [social-media](../../social-media/SKILL.md) |
+| G-17 | COULD | Eine befristete Fragerunde mit sichtbarem Abschluss anbieten. | [community-building](../../community-building/SKILL.md) |
+| G-18 | COULD | Eine unveränderte Vergleichsseite mitbeobachten. | [seo](../../seo/SKILL.md) |
+| G-19 | COULD | Ein Register der geprüften Quellen führen. | [geo](../../geo/SKILL.md) |
+| G-20 | COULD | Messungen mit einem Plattformbericht abgleichen. | [ai-visibility](../../ai-visibility/SKILL.md) |
+| G-24 | COULD | Dieselbe Änderung in einer privaten und einer beruflichen Alltagsszene erzählen. | [content-marketing](../../content-marketing/SKILL.md), [social-media](../../social-media/SKILL.md) |

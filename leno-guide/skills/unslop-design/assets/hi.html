@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hast du schon Brot? · Brotzeit – lokale Demo</title>
+<style>
+:root { --ink:#153d32; --paper:#fff8e8; --sun:#ffd459; }
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:var(--paper); font:1.08rem/1.45 system-ui,sans-serif }
+main { width:min(48rem,90%); margin:auto; padding:clamp(1rem,4vh,3rem) 0 }
+header,.intro,.list { display:flex; align-items:center; justify-content:space-between; gap:1rem }
+header { border-bottom:2px solid; padding-bottom:.75rem; font-size:.9rem; flex-wrap:wrap }
+strong,h1 { font-family:Georgia,serif }
+strong { font-size:1.65rem; letter-spacing:-.04em; font-style:italic }
+.intro { padding:clamp(1.5rem,5vh,3rem) 0; gap:2rem }
+h1 { margin:0; font-size:clamp(2rem,8vw,4.6rem); letter-spacing:-.045em; line-height:1 }
+p { margin:.75rem 0 0 }
+svg { flex:none; width:clamp(6rem,25vw,12rem); transform:rotate(7deg) }
+.board { border:2px solid; border-radius:1rem; padding:0 clamp(.85rem,3vw,1.8rem) }
+.list { padding:1.25rem 0; flex-wrap:wrap }
+.list + .list { border-top:2px dashed #153d3266 }
+h2 { font-size:1.3rem; line-height:1.15; margin:0 }
+small { font-size:.96rem }
+button { cursor:pointer; padding:.75rem; background:var(--sun); color:inherit; border:2px solid; border-radius:.6rem; font:inherit; font-weight:bold }
+:focus-visible { outline:3px solid #134ec5; outline-offset:3px }
+button:hover { box-shadow:0 3px currentColor }
+button:active { box-shadow:none }
+button[aria-pressed=true] { color:white; background:var(--ink); border-color:var(--ink) }
+button::before { content:""; display:inline-block; width:.9em; height:.9em; line-height:.9; margin-right:.45em; border:2px solid; border-radius:.2em; vertical-align:middle }
+button[aria-pressed=true]::before { content:"✓" }
+#second { padding:.75rem; font-weight:600 }
+.done #second { text-decoration:line-through; text-decoration-thickness:2px }
+.done #second::before { content:"✓ "; display:inline-block; text-decoration:none }
+@media (prefers-reduced-motion:no-preference) {
+ .done #second::before { animation:stamp .32s ease-out }
+ @keyframes stamp { from { transform:scale(1.65) rotate(-22deg) } to { transform:none } }
+}
+#result { margin:0; border-top:1px solid; padding:1rem 0; font-weight:550; min-height:5.25rem }
+aside { font-size:.9rem; margin-top:1.2rem }
+@media (max-width:34rem) {
+ body { font-size:1rem }
+ .intro { flex-wrap:wrap; gap:.3rem }
+ .intro p { width:100% }
+ .intro div { display:contents }
+ svg { order:1 }
+ h1 { width:65%; font-size:clamp(1.8rem,9vw,3rem) }
+ .intro p { order:2 }
+ .list { gap:.6rem }
+ button,#second { padding:.7rem .45rem }
+}
+@media (max-width:23rem) {
+ .intro svg { width:22% }
+ .list:first-child { align-items:flex-start; flex-direction:column }
+ #second { padding:.3rem 0 }
+}
+@media (max-height:42rem) and (max-width:34rem) {
+ main { padding:.5rem 0 }
+ header { padding-bottom:.25rem }
+ .intro { padding:.65rem 0; gap:.2rem }
+ .intro p { margin:.25rem 0 0 }
+ .intro svg { width:22%; max-width:4.5rem }
+ .list { padding:.55rem 0; gap:.4rem }
+ #result { padding:.65rem 0; min-height:0 }
+ aside { margin-top:.6rem }
+}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Brotzeit</strong>Lokale Vorschau</header>
+<section class="intro" aria-labelledby="headline">
+  <div>
+    <h1 id="headline">Hast du<br>schon Brot?</h1>
+    <p>Ihr teilt euch einen Einkaufszettel. Du stehst im Supermarkt, Sam beim Bäcker.</p>
+  </div>
+  <svg aria-hidden="true" viewBox="0 0 160 166" fill="none" stroke="#153D32" stroke-width="3">
+    <defs>
+      <mask id="stamp">
+        <path d="M4 4H156V162H4Z" fill="white" stroke="none"/>
+        <path d="M4 4H156V162H4Z" stroke="black" stroke-width="9" stroke-dasharray=".1 12" stroke-linecap="round"/>
+      </mask>
+    </defs>
+    <g mask="url(#stamp)">
+      <path d="M4 4H156V162H4Z" fill="#FFD459" stroke="none"/>
+      <path d="M15 15H145V151H15Z" stroke-width="1.7"/>
+      <path d="M32 98C25 70 60 39 96 44Q133 47 130 81C129 97 108 114 76 117Q38 121 32 98Z" fill="#FFF8E8"/>
+      <path d="M32 93C45 114 111 99 129 71C134 103 104 115 76 117Q33 122 32 93Z" fill="#E89842"/>
+      <path d="M48 61Q65 62 69 83Q58 67 43 68ZM66 50Q87 55 88 75Q81 61 59 55ZM90 45Q108 52 106 66Q101 51 77 47Z" fill="#153D32" stroke-width="1.5"/>
+      <path d="M54 134H106M70 34V26M85 34L89 25M54 39L47 33" stroke-linecap="round"/>
+    </g>
+  </svg>
+</section>
+<section class="board" aria-label="Gemeinsame Beispielliste">
+  <div class="list">
+    <div><h2>Dein Handy</h2><small>Supermarkt</small></div>
+    <button hidden id="toggle" type="button" aria-pressed="false" aria-label="Brot abhaken" aria-describedby="hint">Brot abhaken</button>
+    <noscript>Brot ✓</noscript>
+  </div>
+  <div class="list">
+    <div><h2>Sams Handy</h2><small>Bäckerei</small></div>
+    <span id="second">Brot<noscript> ✓</noscript></span>
+  </div>
+  <p id="result" role="status" aria-atomic="true">Wenn du Brot abhakst, sieht Sam den Haken auch und braucht nicht nachzufragen.</p>
+</section>
+<aside id="hint">Die Demo zeigt beide Handys auf diesem Gerät. Sie verschickt keine Nachrichten.</aside>
+</main>
+<script>
+const toggle = document.getElementById('toggle');
+const result = document.getElementById('result');
+const hint = document.getElementById('hint');
+const board = document.querySelector('.board');
+const fresh = 'Du hast Brot im Korb. Was passiert auf Sams Handy, wenn du es abhakst?';
+result.textContent = fresh;
+hint.textContent += ' Zum Zurücksetzen noch einmal drücken.';
+toggle.hidden = false;
+toggle.addEventListener('click', () => {
+  const done = board.classList.toggle('done');
+  toggle.setAttribute('aria-pressed', String(done));
+  result.textContent = done
+    ? 'Sam sieht das abgehakte Brot und kann die Schlange beim Bäcker verlassen.'
+    : 'Brot steht wieder auf beiden Zetteln. Du kannst es erneut abhaken.';
+});
+</script>
+</body>
+</html>

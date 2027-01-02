@@ -22,7 +22,7 @@ Bestätigte Aussagen und Annahmen unterscheiden. -->
 [Abstrakt als bereitgestellte Funktionen: Was leistet das Vorhaben? Nicht als Technik, Komponenten, Dateien oder Werkzeuge.]
 
 ## Nutzen und Mehrwert
-[Was gewinnen die Betroffenen konkret, gegenüber heute?]
+[Was gewinnen die Betroffenen konkret, gegenüber heute? Bei Produkten optional das erste Erlebnis beschreiben. Was versteht jemand, was probiert die Person aus und welchen spürbaren Unterschied kann sie weitererzählen?]
 
 ## Strategie
 [Nach welchen Leitlinien wird vorgegangen? Was wird bewusst so und nicht anders gemacht?]

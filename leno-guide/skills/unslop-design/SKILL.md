@@ -1,6 +1,6 @@
 ---
 name: unslop-design
-description: Technischer Skill – Landingpages, Start- und Produktseiten bauen oder überarbeiten, die sagen, was das Produkt ist, statt nur fertig auszusehen (AI-Slop vermeiden). Mit Kernsatz vor dem Bau, einer Aufgabe je Abschnitt, Fremdentest durch einen frischen Chat und Seitenprüfung mit Gegenprobe. Verwenden bei „Unslop“, „AI-Slop“, „sieht nach KI aus“, „generisches Design“, „Landingpage bauen“, „Startseite überarbeiten“, „Produktseite“, „man versteht nicht, was das Produkt ist“, „Hero-Text“, „Scroll-Animation“, „3D auf der Seite“, oder wenn eine Seite alle Prüfungen besteht und trotzdem nichts sagt.
+description: Technischer Skill – Landingpages, Start- und Produktseiten bauen oder überarbeiten, die erklären, was das Produkt ist. Für Welcome-Bereich, /hi, erste interaktive Probe, Übergänge und Moments of Delight sowie „Unslop“, „AI-Slop“, unklare Hero-Texte, Scroll-Animation, 3D und Fremdentest. Mit Kernsatz vor dem Bau, einer Aufgabe je Abschnitt und Seitenprüfung mit Gegenprobe.
 ---
 
 # Unslop-Design: Seiten, die sagen, was das Produkt ist
@@ -33,6 +33,12 @@ Slop heißt hier: Die Seite sieht fertig aus und sagt nichts. Der Fall hinter di
 11. **Berichten.** Bilder der Seite, was **nicht** geprüft wurde, und eine kurze Liste für das echte Gerät. **Veröffentlicht wird nur mit Freigabe des Menschen.**
 
 Bei einer vorhandenen Seite mit dem Fremdentest anfangen: Er zeigt, ob der Text reicht oder ob es am Kernsatz fehlt (Ergänzung).
+
+## Vom ersten Besuch zur eigenen Erfahrung
+
+Bei einem Welcome-Bereich in Schritt 1 den Besuchsweg klären und in Schritt 5 die [Probe mit Übergängen](references/welcome.md) als Teil der Gliederung entwerfen. Abschnitt oder eigene Seite wie `/hi` nach dem Anliegen beim Ankommen wählen. Das Versprechen aus der Einladung durch eine Handlung und ihre sichtbare Folge bis zum nächsten Schritt führen. Eine kleine hilfreiche Überraschung kann den Unterschied besonders deutlich machen.
+
+Eine Probe als solche kennzeichnen und von echten Bestellungen, Einladungen oder Änderungen an Nutzerdaten trennen. Sie muss per Tastatur funktionieren und den Zustandswechsel auch als zugänglichen Text vermitteln.
 
 ## Regeln
 
@@ -77,8 +83,12 @@ Bei einer vorhandenen Seite mit dem Fremdentest anfangen: Er zeigt, ob der Text 
 - [brand-identity](../brand-identity/SKILL.md): es fehlt eine Marke, auf der die Seite aufbaut
 - [component-spec](../component-spec/SKILL.md): einzelne Komponenten der Seite festhalten
 - [mobile-pwa](../mobile-pwa/SKILL.md): eine App am Handy statt einer Seite
+- [content-marketing](../content-marketing/SKILL.md): der Kernsatz fehlt oder klingt nach Werbung
+- [seo](../seo/SKILL.md): die Seite soll über die Suche gefunden werden
 
 ## Quellen
+
+Für den ersten Besuch siehe [Forschung, technische Hinweise und Praxisfälle](references/welcome.md#forschung-und-grenzen), geprüft am 2026-12-30.
 
 Geprüft am 2026-12-29. Den Artikel konnte der Agent nur über einen zusammenfassenden Abruf lesen. Mit „Ergänzung“ markierte Punkte stammen nicht aus den Quellen; Warnsignale und Maßstab sind daraus abgeleitet.
 

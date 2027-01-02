@@ -54,3 +54,4 @@ Dazu gibt es hier keinen Skill:
 - [guide-payment](../guide-payment/SKILL.md): Schritt 3 ausführlich, von den Preisen bis zur Auswertung
 - [clean-code](../clean-code/SKILL.md): den Server umbauen, ohne sein Verhalten zu ändern
 - [leno-guide](../leno-guide/SKILL.md): Nutzen, Kern und kleinsten Stand klären, bevor gebaut wird
+- [guide-sales-marketing](../guide-sales-marketing/SKILL.md): der Connector ist gelistet, aber kaum bekannt

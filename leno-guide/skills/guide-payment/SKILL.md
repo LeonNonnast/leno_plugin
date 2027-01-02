@@ -51,3 +51,4 @@ Dazu gibt es hier keinen Skill:
 - [guide-agent-loop](../guide-agent-loop/SKILL.md): bezahlt werden Läufe von Agenten, deren Verbrauch man begrenzen muss
 - [unslop-design](../unslop-design/SKILL.md): die Seite, die das Produkt erklärt
 - [leno-problem-value](../leno-problem-value/SKILL.md): Nutzen und Zielgruppe klären, bevor ein Preis entsteht
+- [guide-sales-marketing](../guide-sales-marketing/SKILL.md): es fehlen Menschen, die das Produkt ausprobieren

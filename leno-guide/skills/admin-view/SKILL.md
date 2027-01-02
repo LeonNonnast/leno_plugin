@@ -70,6 +70,7 @@ Feedback ist ein eigener Bereich, weil der Admin dort nicht nur liest, sondern b
 - [first-run-wizard](../first-run-wizard/SKILL.md): wie der erste Admin sicher bestimmt wird
 - [healthz-live-commit](../healthz-live-commit/SKILL.md): welcher Stand gerade läuft
 - [interactive-calculator](../interactive-calculator/SKILL.md): wenn aus den Kosten ein Was-wäre-wenn-Rechner werden soll
+- [community-building](../community-building/SKILL.md): öffentliche Gespräche statt Feedback in der App
 
 ## Quellen
 
