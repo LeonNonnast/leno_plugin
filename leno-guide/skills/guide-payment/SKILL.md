@@ -20,7 +20,7 @@ Den Skill eines Schritts erst laden, wenn der Schritt dran ist.
 | 1 | [interactive-calculator](../interactive-calculator/SKILL.md) | Ob Preis und Plan die Kosten tragen, klärt sich billiger am Rechner als nach dem Anbinden. | Pläne und Preise, mit Annahmen |
 | 2 | [payment-integration](../payment-integration/SKILL.md) | Muster wählen und anbinden: Davon hängen Schlüssel, Bedingungen und Kennzahlen ab. | Muster, Abo-Status, nötige Schlüssel |
 | 3 | [first-run-wizard](../first-run-wizard/SKILL.md) | Erst jetzt ist klar, welche Schlüssel und Webhook-Geheimnisse der Betreiber hinterlegt. | eingerichteter Betrieb |
-| 4 | [mcp-public-docs](../mcp-public-docs/SKILL.md) | Bedingungen und Datenschutzerklärung nennen Anbieter, Daten und Preise, die jetzt feststehen; geschrieben für MCP-Server, die Vorlagen für andere Apps anpassen. | veröffentlichte Seiten |
+| 4 | [mcp-public-docs](../mcp-public-docs/SKILL.md) | Die Bedingungen sagen, ob die App kostenlos oder bezahlt ist, die Datenschutzerklärung nennt den Zahlungsanbieter; geschrieben für MCP-Server, die Vorlagen für andere Apps anpassen. | veröffentlichte Seiten |
 | 5 | [admin-view](../admin-view/SKILL.md) | Mit den ersten Zahlungen zählen Umsatz, Kündigungen und Zahlungsausfälle. | – |
 
 ## Abkürzungen
@@ -41,6 +41,7 @@ Was ohne Ausnahme gilt, steht in der Checkliste, Abschnitte [Z – Zahlungen](..
 Dazu gibt es hier keinen Skill:
 
 - verbindliche Antworten zu Steuern und Recht; der Agent legt diese Fragen dem Menschen vor;
+- Bedingungen für bezahlte Dienste (Widerruf, Kündigung, Zahlung); `mcp-public-docs` deckt sie nicht ab, sie gehören dem Menschen vorgelegt;
 - eine öffentliche Preisseite; am nächsten kommt [unslop-design](../unslop-design/SKILL.md) für Produktseiten;
 - Käufe über die App-Stores.
 

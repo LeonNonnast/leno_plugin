@@ -22,7 +22,7 @@ Den Skill eines Schritts erst laden, wenn der Schritt dran ist.
 | 3 | [payment-integration](../payment-integration/SKILL.md) | Was bezahlt wird, bestimmt Zugang, Nutzungsbedingungen und Angaben bei der Einreichung. | Muster, Pläne und Zugangsregel |
 | 4 | [admin-view](../admin-view/SKILL.md) | Vor den ersten fremden Nutzern steht fest, welche Fragen der Betreiber beantworten will. | erhobene Daten, für die Datenschutzerklärung |
 | 5 | [claude-widgets](../claude-widgets/SKILL.md) | Widgets brauchen passende Lese-Tools; die Tools sollen stehen, bevor Doku und Einreichung sie beschreiben. | endgültige Liste der Tools |
-| 6 | [mcp-public-docs](../mcp-public-docs/SKILL.md) | Die Verzeichnisse verlinken diese Seiten; Tools, Daten und Preise stehen jetzt fest. | öffentliche URLs der Seiten |
+| 6 | [mcp-public-docs](../mcp-public-docs/SKILL.md) | Die Verzeichnisse verlinken diese Seiten; Tools, Daten und ob es etwas kostet stehen jetzt fest. | öffentliche URLs der Seiten |
 | 7 | [claude-connector-listing](../claude-connector-listing/SKILL.md) | Einreichen kommt zuletzt, weil das Review Server, Tools und Seiten zusammen prüft. | Befunde aus dem Review, auch für Schritt 8 |
 | 8 | [alexa-plus-mcp](../alexa-plus-mcp/SKILL.md) | Zweites Verzeichnis mit eigenen Anforderungen an Anmeldung und Antwortzeit. | – |
 

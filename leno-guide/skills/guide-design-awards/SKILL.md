@@ -20,9 +20,9 @@ Den Skill eines Schritts erst laden, wenn der Schritt dran ist.
 | 1 | [leno-ideate](../leno-ideate/SKILL.md) | Gestaltung trägt nur, wenn die Lösung gut ist: Optionen an der Prüfliste für gutes Design messen. | entschiedene Lösung mit Grund |
 | 2 | [brand-identity](../brand-identity/SKILL.md) | Die eigene Handschrift kommt aus der Marke, nicht aus einzelnen Effekten. | Schrift, Farbe, Bewegung und Ton |
 | 3 | [component-spec](../component-spec/SKILL.md) | Übersetzt die Marke in Komponenten mit allen Zuständen; hier zeigt sich Sorgfalt im Detail. | vollständige Komponenten |
-| 4 | [mobile-pwa-layers](../mobile-pwa-layers/SKILL.md) | Übergänge und Ebenen am Handy stimmen, bevor Gesten dazukommen. | geordnete Ebenen |
+| 4 | [mobile-pwa-layers](../mobile-pwa-layers/SKILL.md) | Leisten, Menüs und Dialoge liegen und schließen am Handy richtig, bevor Gesten dazukommen. | geordnete Ebenen |
 | 5 | [mobile-pwa-gestures](../mobile-pwa-gestures/SKILL.md) | Gesten geben der Bedienung Feinschliff, ersetzen aber nichts Sichtbares. | fertig bedienbares Produkt |
-| 6 | [unslop-design](../unslop-design/SKILL.md) | Zuletzt die Seite, die das fertige Produkt Fremden in einem Satz und mit echten Bildern erklärt. | – |
+| 6 | [unslop-design](../unslop-design/SKILL.md) | Zuletzt die Seite, die das fertige Produkt Fremden in einem Satz und mit einem echten Beispiel erklärt. | – |
 
 ## Abkürzungen
 
