@@ -18,6 +18,11 @@ Dieser Skill hat keine eigenen Anweisungen. Er verweist auf den Skill `ci-optimi
 
 **Voraussetzungen:** Für das optionale Sammelskript Python ab 3.9 und ein angemeldetes `gh`.
 
+## Verwandte Skills
+
+- [setup-agent-environment](../setup-agent-environment/SKILL.md): dieselben Werkzeuge und Caches für einen Cloud-Agenten einrichten
+- [healthz-live-commit](../healthz-live-commit/SKILL.md): nach dem Deploy sehen, welcher Commit läuft
+
 ## Quellen
 
 - Skill: https://github.com/robinmanuelthiel/agent-skills/tree/54c1c2bffb56617e16fbbd408107e35957c0d48c/skills/ci-optimization

@@ -64,6 +64,13 @@ Feedback ist ein eigener Bereich, weil der Admin dort nicht nur liest, sondern b
 - **Schreibende Aktionen nur mit Bestätigung** und mit Eintrag im Protokoll (wer, wann, was). Zahlungsrelevante Änderungen laufen über den Zahlungsdienst, nicht an ihm vorbei.
 - **Keine Werkzeuge für Admins im öffentlichen MCP-Server**, solange sie nicht nötig sind. Admin-Funktionen gehören in die Web-Oberfläche; ein Werkzeug, das nur Admins nutzen dürfen, ist sichtbar, sofern der Server `tools/list` nicht nach Rolle filtert, und muss im Verzeichnis-Review erklärt werden.
 
+## Verwandte Skills
+
+- [payment-integration](../payment-integration/SKILL.md): woher der Abo-Status für die Fragen zu zahlenden Nutzern kommt
+- [first-run-wizard](../first-run-wizard/SKILL.md): wie der erste Admin sicher bestimmt wird
+- [healthz-live-commit](../healthz-live-commit/SKILL.md): welcher Stand gerade läuft
+- [interactive-calculator](../interactive-calculator/SKILL.md): wenn aus den Kosten ein Was-wäre-wenn-Rechner werden soll
+
 ## Quellen
 
 Geprüft am 2026-12-16. Der Katalog ist Erfahrungswissen; belegt werden hier nur die Begriffe mit fester Bedeutung.

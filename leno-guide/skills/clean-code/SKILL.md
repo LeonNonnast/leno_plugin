@@ -101,6 +101,12 @@ Fragen für ein Review auf Wartbarkeit:
 - Sprach- und Framework-Konventionen (Formatter, Linter, Idiome) gehen vor, wo sie den Regeln hier nicht widersprechen.
 - Zahlen in den Warnsignalen sind Erfahrungswerte, keine Messung.
 
+## Verwandte Skills
+
+- [docs-as-skills](../docs-as-skills/SKILL.md): neue Grenzen und Erweiterungspunkte nach dem Umbau dokumentieren
+- [leno-ideate](../leno-ideate/SKILL.md): eine Strukturentscheidung mit mehreren Optionen abwägen
+- [leno-intent](../leno-intent/SKILL.md): Umbau und Verhaltensänderung in Tasks trennen
+
 ## Quellen
 
 Geprüft am 2026-12-19.

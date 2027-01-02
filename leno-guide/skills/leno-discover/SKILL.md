@@ -50,6 +50,11 @@ Befehle und Aufrufe nur in [leno-cli](../leno-cli/SKILL.md):
 
 Discover ändert nur Planungsdateien (Erkundung, Einträge im Eingang); kein Konzept, kein Feature, kein Code. Konzept und Feature entstehen erst in Define.
 
+## Verwandte Skills
+
+- [leno-problem-value](../leno-problem-value/SKILL.md): Problem, Betroffene und Nutzen schärfen
+- [leno-define](../leno-define/SKILL.md): Phase danach
+
 ## Übergabe
 
 Endet immer mit einem Vorschlag, den der Mensch entscheidet, samt Begründung. Den Vorschlag stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-guide/SKILL.md#fragen-stellen). Zur Wahl stehen:

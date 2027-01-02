@@ -135,6 +135,12 @@ Dockerfile für Railway: `ARG RAILWAY_GIT_COMMIT_SHA=` vor dem Build-Schritt und
 - Der Commit belegt nicht, welcher Code läuft (Grundsatz oben); dafür bleibt nur der Selbstbetrieb.
 - Monitoring, Alarme und Messung der Verfügbarkeit gehören zum Hosting oder zu einem eigenen Dienst.
 
+## Verwandte Skills
+
+- [mcp-public-docs](../mcp-public-docs/SKILL.md): die öffentlichen Seiten (Doku, Support) schreiben
+- [admin-view](../admin-view/SKILL.md): Betrieb und Kosten in der Admin-Sicht zeigen
+- [ci-optimization](../ci-optimization/SKILL.md): die Pipeline, die den Commit einbaut, schneller machen
+
 ## Quellen
 
 Geprüft am 2026-12-17.

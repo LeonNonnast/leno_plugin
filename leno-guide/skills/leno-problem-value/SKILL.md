@@ -58,3 +58,9 @@ Der Kopf ist kein Teil des Konzepttexts; das Warnsignal „Komponenten im Konzep
 ## Dateien anlegen
 
 Ein Konzept entsteht aus der Vorlage über `leno`, auch für ein Vorhaben in einem Unterordner; Aufruf im Skill [leno-cli](../leno-cli/SKILL.md).
+
+## Verwandte Skills
+
+- [leno-core-function](../leno-core-function/SKILL.md): aus dem Nutzen den Kern und ein Feature schneiden
+- [leno-discover](../leno-discover/SKILL.md): das Problem ist noch nicht verstanden
+- [leno-define](../leno-define/SKILL.md): das Konzept als Phase eines Vorhabens schreiben

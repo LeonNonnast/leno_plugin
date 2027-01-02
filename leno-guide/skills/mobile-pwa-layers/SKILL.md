@@ -72,6 +72,12 @@ Seite, Schublade und Leiste, die den Bildschirmrand berühren, tragen `env(safe-
 - Ein Bauteil kennt die Höhe der unteren Leiste als feste Zahl.
 - Ein Menü funktioniert überall, nur nicht in der Liste.
 
+## Verwandte Skills
+
+- [mobile-pwa](../mobile-pwa/SKILL.md): Einstieg ins Set, Prüfung am Gerät und Lernschleife
+- [mobile-pwa-gestures](../mobile-pwa-gestures/SKILL.md): eine Geste öffnet die Ebene
+- [mobile-pwa-keyboard](../mobile-pwa-keyboard/SKILL.md): die Tastatur überlagert die Ebene
+
 ## Quellen
 
 Geprüft am 2027-01-01. Stufen und Regeln zum Schließen sind Erfahrungswissen; neue Befunde gehen über die [Lernschleife](../mobile-pwa/SKILL.md#lernschleife) zurück.

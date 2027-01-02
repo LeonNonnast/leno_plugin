@@ -98,9 +98,11 @@ Allgemein, unabhängig vom SDK. Sie gelten für jede eingebettete Agent-Laufzeit
 - Der Berechtigungs-Handler erlaubt im Produkt alles.
 - Code nutzt API-Namen, die niemand im aktuellen README gesehen hat.
 
-## Weiter
+## Verwandte Skills
 
-Wie Ereignisse eines Laufs in eine Oberfläche kommen: [agent-ui-protocols](../agent-ui-protocols/SKILL.md).
+- [agent-ui-protocols](../agent-ui-protocols/SKILL.md): wie Ereignisse eines Laufs in eine Oberfläche kommen
+- [chat-voice-patterns](../chat-voice-patterns/SKILL.md): wenn Menschen mit den Agenten chatten oder telefonieren
+- [llm-evals](../llm-evals/SKILL.md): ob die Antworten der Läufe gut sind
 
 ## Quellen
 

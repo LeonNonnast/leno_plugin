@@ -35,3 +35,8 @@ Commit- und CI-Prüfung bleiben das Sicherheitsnetz: Änderungen über die Shell
 Repos, die noch `.leno/leno_check.py` nutzen, richten die Prüfung einmal über `leno` neu ein (Schritt 2); der Hook-Eintrag wird dabei ersetzt. Danach den CI-Schritt auf `leno` umstellen und `.leno/` entfernen. Die Python-Prüfung kennt neuere Regeln wie L7 nicht und wird nicht weiter gepflegt.
 
 Arbeitsweise und Regeln: Skill [leno-intent](../leno-intent/SKILL.md). Dateivorlagen, Vorlagenwerte und Ablageorte lassen sich in `leno.yaml` überschreiben: `../leno-guide/references/file-tools.md`. Die Einführung am SessionStart wird unabhängig von der Einrichtung der Commit-Prüfung übergeben.
+
+## Verwandte Skills
+
+- [leno-intent](../leno-intent/SKILL.md): wie danach gearbeitet wird
+- [leno-cli](../leno-cli/SKILL.md): Aufrufe und CI-Schritt im Einzelnen

@@ -88,6 +88,13 @@ Mit einer häufig genutzten Komponente beginnen und Vorlage und Ablauf daran sch
 - **uSpec** ist eine mögliche Umsetzung für Figma: Ein Plugin exportiert die Komponente, der Skill `create-component-md` erzeugt daraus eine geprüfte JSON-Datei und die Markdown-Datei mit den Abschnitten zu Herkunft und bekannten Lücken. Laut Doku für Cursor, Claude Code und Codex, laut Artikel frei und Open Source; Repo und Lizenz sind hier nicht geprüft. Nur nach Zustimmung des Menschen installieren.
 - Dass Agenten mit solchen Dateien besser bauen, belegt der Artikel mit eigenen Beispielen, nicht mit einer Messung.
 
+## Verwandte Skills
+
+- [brand-identity](../brand-identity/SKILL.md): woher Farben, Schrift und Bewegung kommen
+- [unslop-design](../unslop-design/SKILL.md): ganze Seiten statt einzelner Komponenten
+- [docs-as-skills](../docs-as-skills/SKILL.md): Architektur statt Oberfläche dokumentieren
+- [leno-core-function](../leno-core-function/SKILL.md): fachliche Anforderungen als Feature
+
 ## Quellen
 
 Geprüft am 2026-12-29.

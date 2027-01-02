@@ -50,6 +50,13 @@ Befehle und Aufrufe nur in [leno-cli](../leno-cli/SKILL.md):
 
 Ideate ändert nur Planungsdateien (ADR, `ARCHITECTURE.md`, Feature bei offenen Fragen); kein Code. Komponenten und ihre Beziehungen stehen nicht in `ARCHITECTURE.md`. Ohne aktiven Intent ist nur die `ARCHITECTURE.md` im Stamm (bzw. am Ort aus `architecture:` in `leno.yaml`) frei; die einer Komponente braucht einen Intent, wie das Konzept einer Komponente.
 
+## Verwandte Skills
+
+- [clean-code](../clean-code/SKILL.md): Struktur und Grenzen im Code beurteilen
+- [docs-as-skills](../docs-as-skills/SKILL.md): die Entscheidung für spätere Erweiterungen dokumentieren
+- [leno-define](../leno-define/SKILL.md): Phase davor
+- [leno-prototype](../leno-prototype/SKILL.md): Phase danach
+
 ## Übergabe
 
 Endet immer mit einem Vorschlag, den der Mensch entscheidet, samt Begründung. Den Vorschlag stellt der Agent nach „Fragen stellen“ in [leno-guide](../leno-guide/SKILL.md#fragen-stellen). Zur Wahl stehen:

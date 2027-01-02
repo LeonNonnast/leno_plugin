@@ -1,6 +1,6 @@
 ---
 name: docs-as-skills
-description: Technischer Skill – Architektur, Abstraktionen und Erweiterungspunkte eines Repos als Skills dokumentieren (Doku als Skill), damit spätere Kolleg:innen und Agenten den Code warten, Fehler suchen und erweitern können. Je Thema ein Skill unter .agents/skills/<name>/SKILL.md mit fester Gliederung (Entscheidung, Warum, Schnittstellen und Verantwortlichkeiten, Erweitern als Rezept mit Dateien und Test, Fehlersuche, offene Fragen, Belege), Pflege im selben Commit wie der Code, Verweise statt Code-Kopien, Abgrenzung zu Feature und ADR, Eintrag in AGENTS.md; mit Vorlage. Verwenden bei „Doku als Skill“, „DocsAsSkill“, „Architektur dokumentieren“, „Erweiterungspunkte dokumentieren“, „wie erweitere ich X“, „neuen Adapter/Anbieter hinzufügen“, „Skill fürs Repo anlegen“, „AGENTS.md pflegen“, „Onboarding für Agenten“, oder wenn nach einem Refactoring niemand weiß, wo man etwas ergänzt.
+description: Technischer Skill – Architektur, Abstraktionen und Erweiterungspunkte eines Repos als Skills dokumentieren (Doku als Skill), damit spätere Kolleg:innen und Agenten den Code warten, Fehler suchen und erweitern können. Je Thema ein Skill unter .agents/skills/<name>/SKILL.md mit fester Gliederung (Entscheidung, Warum, Schnittstellen und Verantwortlichkeiten, Erweitern als Rezept mit Dateien und Test, Fehlersuche, offene Fragen, verwandte Skills, Belege), Pflege im selben Commit wie der Code, Verweise statt Code-Kopien, Abgrenzung zu Feature und ADR, Eintrag in AGENTS.md; mit Vorlage, auch für Guides, die mehrere Skills zu einem Thema sammeln. Verwenden bei „Doku als Skill“, „DocsAsSkill“, „Architektur dokumentieren“, „Erweiterungspunkte dokumentieren“, „wie erweitere ich X“, „neuen Adapter/Anbieter hinzufügen“, „Skill fürs Repo anlegen“, „AGENTS.md pflegen“, „Guide anlegen“, „Sammlung von Skills“, „Onboarding für Agenten“, oder wenn nach einem Refactoring niemand weiß, wo man etwas ergänzt.
 ---
 
 # Architektur als Skills dokumentieren
@@ -25,6 +25,7 @@ Ein Architektur-Skill beantwortet die Fragen, die jemand vor einer Änderung ste
 - **AGENTS.md verlinkt jeden Skill mit einem Satz** (bzw. `CLAUDE.md`, wenn das Repo nur diese hat). Ein Skill ohne Eintrag gilt als nicht vorhanden. Claude Code liest `AGENTS.md` nur, wenn es keine `CLAUDE.md` gibt; hat das Repo beide, bindet `CLAUDE.md` sie mit `@AGENTS.md` ein.
 - **Für Claude Code und Codex lesbar:** reines `SKILL.md`-Format ohne werkzeugspezifische Variablen. Codex liest Repo-Skills aus `.agents/skills`, Claude Code nur aus `.claude/skills`; wird das Repo mit Claude Code bearbeitet, ist `.claude/skills` deshalb ein Symlink auf `.agents/skills`.
 - **Schnitt nach Erweiterungspunkt, nicht nach Ordner:** ein Skill für „Anbieter-Adapter“ statt einer für `src/lib`. Zu einem Thema gehört, was man gemeinsam verstehen muss, um es zu ändern.
+- **Guide für eine Sammlung.** Braucht ein Vorhaben mindestens drei Skills aus verschiedenen Ordnern in einer bestimmten Reihenfolge, entsteht ein Skill `guide-<thema>` nach der [Vorlage für Guides](references/guide-template.md). Er ordnet und verlinkt, wiederholt keine Regeln und steht wie jeder Skill in AGENTS.md.
 
 ### Gliederung
 
@@ -38,6 +39,7 @@ Ein Architektur-Skill folgt dieser Gliederung (Vorlage: [template.md](references
 | Erweitern | Rezept Schritt für Schritt je Erweiterungsfall („neuen Anbieter hinzufügen“): welche Dateien, welcher Eintrag in Registry oder Konfiguration, welcher Test, wie man es prüft. |
 | Fehlersuche | Tabelle Symptom → wahrscheinliche Ursache → Prüfung (Befehl, Log, Test). |
 | Offene Fragen | als „(offen)“ gekennzeichnet, mit Datum oder Verweis; Abschnitt entfällt, wenn es keine gibt. |
+| Verwandte Skills | Ein bis fünf Skills, zu denen man von hier aus geht, je mit Link und einem Halbsatz, wann: im selben Ordner `../<name>/SKILL.md`, an anderer Stelle im Repo ein relativer Link, außerhalb eine URL oder Name und Plugin als Text, z. B. `name` (Plugin x). |
 | Belege | Tests, die das Verhalten absichern, und Quellen (ADR, Feature, externe Doku). |
 
 ### Pflege
@@ -52,7 +54,7 @@ Ein Architektur-Skill folgt dieser Gliederung (Vorlage: [template.md](references
 
 1. **Bestand aufnehmen.** Vorhandene Skills, AGENTS.md, ADRs und Features lesen; prüfen, ob ein bestehender Skill das Thema abdeckt. Dann ergänzen statt neu anlegen.
 2. **Erweiterungspunkte finden.** Wo kommen neue Varianten hinzu (Registries, Adapter-Interfaces, Routen, Panels, Befehle, Migrationen)? Je Punkt ein Rezept.
-3. **Skill aus der Vorlage schreiben** ([template.md](references/template.md)): Entscheidung, Warum, Schnittstellen mit Links auf Dateien, Rezepte, Fehlersuche, offene Fragen, Belege.
+3. **Skill aus der Vorlage schreiben** ([template.md](references/template.md)): Entscheidung, Warum, Schnittstellen mit Links auf Dateien, Rezepte, Fehlersuche, offene Fragen, verwandte Skills, Belege.
 4. **Rezept nachspielen.** Die Schritte gegen den Code lesen oder an einer Attrappe durchgehen: stimmen Dateien, Symbole und Testbefehl?
 5. **Eintragen:** ein Satz mit Link in AGENTS.md; für Claude Code der Symlink `.claude/skills` → `.agents/skills`, falls er fehlt.
 6. **Gegenlesen lassen** von jemandem, der den Code nicht geschrieben hat: Findet die Person mit dem Skill allein die richtige Stelle?
@@ -71,6 +73,13 @@ Ein Architektur-Skill folgt dieser Gliederung (Vorlage: [template.md](references
 
 - Der Skill ersetzt weder ADR noch Feature, sondern führt zu ihnen.
 - Prüfen lässt sich vieles nur von Hand. Wo es geht, prüft ein Test, dass genannte Dateien existieren und jeder Skill in AGENTS.md steht (offen: allgemeines Prüfskript).
+
+## Verwandte Skills
+
+- [clean-code](../clean-code/SKILL.md): erst umbauen, dann die neuen Grenzen dokumentieren
+- [component-spec](../component-spec/SKILL.md): UI-Komponenten statt Architektur beschreiben
+- [leno-core-function](../leno-core-function/SKILL.md): fachliche Anforderungen als Feature
+- [leno-ideate](../leno-ideate/SKILL.md): Entscheidungen als ADR vorlegen
 
 ## Quellen
 

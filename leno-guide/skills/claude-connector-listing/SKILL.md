@@ -53,6 +53,12 @@ Nicht auf den öffentlichen Seiten (Stand 2026-12-16), daher im Portal ablesen u
 - Verwandt: Denselben Server als Add-on an Alexa+ anbinden beschreibt der Skill [alexa-plus-mcp](../alexa-plus-mcp/SKILL.md). Alexa+ verlangt bei 401 das Gegenteil (keinen Header `WWW-Authenticate`) und kennt keine Dynamic Client Registration, sondern nur einen vorab angelegten OAuth-Client; dient ein Server beiden, hilft ein eigener Endpunkt für Alexa.
 - Verwandt: Denselben Server für Claude-Widgets auf dem Home-Bildschirm vorbereiten (kompakte Lese-Tools, Annotationen, Anmeldung) beschreibt der Skill [claude-widgets](../claude-widgets/SKILL.md).
 
+## Verwandte Skills
+
+- [mcp-public-docs](../mcp-public-docs/SKILL.md): die öffentlichen Seiten schreiben, die das Verzeichnis verlangt
+- [claude-widgets](../claude-widgets/SKILL.md): den Connector für Widgets auf dem Home-Bildschirm vorbereiten
+- [alexa-plus-mcp](../alexa-plus-mcp/SKILL.md): denselben Server an Alexa+ anbinden
+
 ## Quellen
 
 Geprüft am 2026-12-16.

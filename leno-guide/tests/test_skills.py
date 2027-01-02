@@ -11,12 +11,18 @@ COMMON = ROOT / 'skills' / 'leno-guide' / 'scripts' / 'leno_common.py'
 # Skills, die bereits in dieses Plugin übernommen sind. Bei jeder Übernahme ergänzen.
 MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli', 'leno-guide',
             'leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test'}
-# Technische Skills (I-0024 bis I-0028, I-0031, I-0033, I-0034, I-0036, I-0037, I-0038, I-0039, I-0040, I-0055, I-0056, I-0057): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
+# Technische Skills (I-0024 bis I-0028, I-0031, I-0033, I-0034, I-0036, I-0037, I-0038, I-0039, I-0040, I-0044, I-0055, I-0056, I-0057): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
 TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connector-listing', 'alexa-plus-mcp', 'claude-widgets',
              'mcp-public-docs', 'admin-view', 'healthz-live-commit', 'clean-code', 'docs-as-skills',
              'llm-evals', 'llm-judge', 'component-spec', 'unslop-design', 'brand-identity',
-             'first-run-wizard', 'mobile-pwa', 'mobile-pwa-gestures', 'mobile-pwa-layers', 'mobile-pwa-keyboard',
+             'first-run-wizard', 'payment-integration', 'mobile-pwa', 'mobile-pwa-gestures', 'mobile-pwa-layers', 'mobile-pwa-keyboard',
              'mobile-pwa-push', 'interactive-calculator', 'chat-voice-patterns'}
+# Guides (I-0058): sammeln Skills zu einem Vorhaben, Vorlage docs-as-skills/references/guide-template.md.
+GUIDES = {'guide-agent-loop', 'guide-agent-connector', 'guide-payment',
+          'guide-mobile-dev', 'guide-design-awards'}
+# Form eines Verweises auf einen Skill: im selben Ordner als relativer Link, sonst als URL oder als Name mit Ort.
+SIBLING = r'\[(?P<label>[\w-]+)\]\(\.\./(?P<name>[\w-]+)/SKILL\.md\)'
+ELSEWHERE = r'(?:\[[^\]]+\]\(https://[^)\s]+\)|`[\w:-]+` \([^)]+\))'
 # Verweis-Skills (I-0032): keine eigenen Anweisungen, laden einen fremden Skill von einem festgehaltenen Commit.
 REFERENCE_SKILLS = {'ci-optimization': 'robinmanuelthiel/agent-skills', 'setup-agent-environment': 'robinmanuelthiel/agent-skills',
             'youtube-transcript-downloader': 'robinmanuelthiel/agent-skills'}
@@ -35,7 +41,7 @@ EXTERNAL_LINKS = {
 
 class Skills(unittest.TestCase):
     def test_expected_skills_present(self):
-        self.assertEqual({p.parent.name for p in SKILLS}, MIGRATED | TECHNICAL | set(REFERENCE_SKILLS))
+        self.assertEqual({p.parent.name for p in SKILLS}, MIGRATED | TECHNICAL | GUIDES | set(REFERENCE_SKILLS))
 
     def test_technical_skills_name_sources(self):
         # Technische Skills nennen ihre Quellen mit Prüfdatum, damit exakte Namen nachprüfbar bleiben.
@@ -44,6 +50,79 @@ class Skills(unittest.TestCase):
                 text = (ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8')
                 self.assertIn('\n## Quellen\n', text)
                 self.assertRegex(text.split('\n## Quellen\n', 1)[1], r'Geprüft am \d{4}-\d{2}-\d{2}')
+
+    def test_related_skills(self):
+        # Jeder Skill nennt im Abschnitt „Verwandte Skills“ ein bis fünf andere Skills (I-0058), je Zeile Verweis
+        # und Halbsatz; im Leno Guide mindestens einer aus dem Plugin. Der Abschnitt steht vor den Quellen bzw. der
+        # Übergabe, sonst am Ende. Gilt auch für die Skills des Repos und von leno-office.
+        repo = ROOT.parent
+        others = sorted((repo / '.agents' / 'skills').glob('*/SKILL.md')) + sorted((repo / 'leno-office' / 'skills').glob('*/SKILL.md'))
+        self.assertGreaterEqual(len(others), 4)
+        in_repo = r'\[(?P<label>[\w-]+)\]\((?P<path>(?:\.\./)+[\w./-]+/SKILL\.md)\)'
+        for path in SKILLS + others:
+            own = path in SKILLS
+            with self.subTest(skill=str(path.relative_to(repo))):
+                text = path.read_text(encoding='utf-8')
+                self.assertEqual(text.count('\n## Verwandte Skills\n'), 1)
+                body, _, rest = text.split('\n## Verwandte Skills\n', 1)[1].partition('\n## ')
+                lines = body.strip().split('\n')
+                self.assertTrue(1 <= len(lines) <= 5)
+                found = []
+                for line in lines:
+                    match = re.fullmatch(r'- ' + (SIBLING if own else in_repo) + r': \S.*', line)
+                    if match is None:
+                        self.assertRegex(line, r'^- ' + ELSEWHERE + r': \S')
+                        continue
+                    target = (path.parent / (f"../{match['name']}/SKILL.md" if own else match['path'])).resolve()
+                    self.assertTrue(target.is_file(), line)
+                    self.assertEqual(match['label'], target.parent.name)
+                    self.assertNotEqual(target, path.resolve())
+                    found.append(target)
+                self.assertEqual(len(found), len(set(found)))
+                if own:
+                    self.assertTrue(found, 'kein Skill aus dem Plugin')
+                self.assertIn(rest.split('\n', 1)[0], ('', 'Quellen', 'Übergabe'))
+
+    def test_lists_contain_every_skill(self):
+        # Die Übersicht in leno-guide ist der Index der Skills (I-0058): jeder Skill steht dort in genau einer
+        # Tabellenzeile; README des Plugins und AGENTS.md nennen jeden technischen Skill, Guide und Verweis-Skill.
+        guide = (ROOT / 'skills' / 'leno-guide' / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertEqual(sorted(re.findall(r'^\| `([\w-]+)` \|', guide, re.M)),
+                         sorted({p.parent.name for p in SKILLS} - {'leno-guide'}))
+        for path in (ROOT / 'README.md', ROOT.parent / 'AGENTS.md'):
+            text = path.read_text(encoding='utf-8')
+            for name in sorted(TECHNICAL | GUIDES | set(REFERENCE_SKILLS)):
+                with self.subTest(file=path.name, skill=name):
+                    self.assertIn(f'`{name}`', text)
+
+    def test_guides_follow_template(self):
+        # Guides (I-0058) haben die Abschnitte der Vorlage und ordnen mindestens drei vorhandene Skills,
+        # je Schritt genau einen, fortlaufend nummeriert; das Präfix guide- tragen nur sie.
+        names = {p.parent.name for p in SKILLS}
+        self.assertEqual({n for n in names if n.startswith('guide-')}, GUIDES)
+        template = (ROOT / 'skills' / 'docs-as-skills' / 'references' / 'guide-template.md').read_text(encoding='utf-8')
+        block = re.search(r'^```markdown\n(.*?)^```$', template, re.M | re.S).group(1)
+        wanted = re.findall(r'^## (.+)$', block, re.M)
+        self.assertIn('Reihenfolge', wanted)
+        for name in sorted(GUIDES):
+            with self.subTest(guide=name):
+                text = (ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8')
+                self.assertEqual(re.findall(r'^## (.+)$', text, re.M), wanted)
+                order = text.split('\n## Reihenfolge\n', 1)[1].split('\n## ', 1)[0]
+                steps = re.findall(r'^\| (\d+) \| (.+?) \| \S', order, re.M)
+                self.assertEqual([int(n) for n, _ in steps], list(range(1, len(steps) + 1)))
+                linked = []
+                for _, skill in steps:
+                    match = re.fullmatch(SIBLING, skill)
+                    if match is None:
+                        # Skill aus einem anderen Plugin oder Repo: URL oder Name mit Ort.
+                        self.assertRegex(skill, '^' + ELSEWHERE + '$')
+                        continue
+                    self.assertEqual(match['label'], match['name'])
+                    linked.append(match['name'])
+                self.assertEqual(len(linked), len(set(linked)))
+                self.assertGreaterEqual(len(linked), 3)
+                self.assertLessEqual(set(linked), names - GUIDES)
 
     def test_external_skills_pin_one_commit(self):
         # Jeder Verweis-Skill lädt seinen gleichnamigen Upstream-Skill nur von dem Commit, der in
@@ -192,6 +271,9 @@ class Skills(unittest.TestCase):
         self.assertEqual(module.main(['--check']), 0, 'Index veraltet: scripts/build_index.py ausführen')
         links = re.findall(r'\[([A-Z]{3}-\d{2})\]\(([\w-]+\.md)#([^)]+)\)', (refs / 'index.md').read_text(encoding='utf-8'))
         self.assertEqual([ident for ident, _, _ in links], known)
+        # Der Einstieg nach Frage führt zu jedem Kapitel und jeder weiteren Datei.
+        intro = (refs / 'index.md').read_text(encoding='utf-8').split(module.MARKER, 1)[0]
+        self.assertEqual(set(re.findall(r'\]\(([\w-]+)\.md\)', intro)), (set(module.CHAPTERS) | others) - {'index'})
         for ident, file, target in links:
             with self.subTest(link=ident):
                 # Anker unabhängig vom Skript bilden wie GitHub: klein, ohne Satzzeichen, Leerzeichen als Bindestrich.

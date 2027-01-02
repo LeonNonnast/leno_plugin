@@ -86,6 +86,11 @@ Was der Test zeigt, gehört zum Projekt: ins Ergebnis-Dokument im Repo des Serve
 - Ein Widget nutzt einen Connector. Wer mehrere Quellen zusammenführen will, braucht eine geplante Aufgabe oder ein Tool, das die Zusammenfassung schon liefert.
 - Fragen eines Widgets an Claude sind begrenzt (30 je Widget, Tag und Gerät) und zählen gegen die Nutzungsgrenzen. Je mehr die Tools fertig aufbereitet liefern, desto weniger muss das Widget Claude fragen.
 
+## Verwandte Skills
+
+- [claude-connector-listing](../claude-connector-listing/SKILL.md): den Connector im Verzeichnis einreichen, samt Regeln für Annotationen
+- [mcp-public-docs](../mcp-public-docs/SKILL.md): Datenschutz und Doku des Servers veröffentlichen
+
 ## Quellen
 
 Geprüft am 2026-12-16.

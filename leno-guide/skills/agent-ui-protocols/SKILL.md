@@ -81,6 +81,12 @@ Für eine Anwendung, die schon ein eigenes Ereignisprotokoll hat:
 - Ein Go-Typ heißt anders als in der Spezifikation.
 - MCP wird als Leitung zur Oberfläche benutzt, AG-UI als Werkzeug-Schnittstelle.
 
+## Verwandte Skills
+
+- [agent-runtime-copilot-sdk](../agent-runtime-copilot-sdk/SKILL.md): wie die Anwendung Läufe startet und steuert
+- [chat-voice-patterns](../chat-voice-patterns/SKILL.md): Muster für den Chat selbst: wer antwortet, Threads, Diktat, Anruf
+- [component-spec](../component-spec/SKILL.md): die Komponenten des Katalogs so beschreiben, dass ein Renderer sie ohne Raten baut
+
 ## Quellen
 
 Geprüft am 2026-12-14.

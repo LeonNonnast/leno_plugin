@@ -1,6 +1,6 @@
 ---
 name: add-skill
-description: Einen Skill im Leno Guide (leno-guide/skills/) neu anlegen, ändern oder entfernen und dabei die Checkliste MUST / SHOULD / COULD (leno-guide/skills/leno-guide/references/checklist.md) immer mitpflegen – Art des Skills wählen, Aufbau, Anforderungen in die Checkliste übernehmen, an allen Stellen eintragen (Test, Leno Guide, README, AGENTS.md, Manifeste, Changelog), prüfen. Verwenden bei „neuer Skill“, „Skill anlegen“, „Skill ändern“, „Skill entfernen“, „technischer Skill“, „Verweis-Skill“, „Checkliste aktualisieren“, „MUST/SHOULD/COULD“, oder wenn ein Review oder eine neue Erkenntnis eine Regel in einem Skill ändert.
+description: Einen Skill im Leno Guide (leno-guide/skills/) neu anlegen, ändern oder entfernen und dabei die Checkliste MUST / SHOULD / COULD (leno-guide/skills/leno-guide/references/checklist.md) immer mitpflegen – Art des Skills wählen, Aufbau, Anforderungen in die Checkliste übernehmen, an allen Stellen eintragen (Test, Leno Guide, README, AGENTS.md, Manifeste, Changelog), prüfen. Verwenden bei „neuer Skill“, „Skill anlegen“, „Skill ändern“, „Skill entfernen“, „technischer Skill“, „Verweis-Skill“, „Guide anlegen“, „Sammlung von Skills“, „Checkliste aktualisieren“, „MUST/SHOULD/COULD“, oder wenn ein Review oder eine neue Erkenntnis eine Regel in einem Skill ändert.
 ---
 
 # Skill anlegen oder ändern, Checkliste mitpflegen
@@ -20,6 +20,7 @@ Die [Checkliste](../../../leno-guide/skills/leno-guide/references/checklist.md) 
 | Blickwinkel- oder Phasen-Skill (`leno-*`) | Haltung und Vorgehen mit Leno | Einordnung über [add-method](../add-method/SKILL.md); Zeile in der Blickwinkel-Tabelle von leno-guide |
 | Technischer Skill | allgemeines Wissen zu einer Technik oder Plattform, unabhängig vom Vorgehen | keine Kunden, Arbeitgeberprojekte oder internen Paketnamen; `## Quellen` mit „Geprüft am“ |
 | Verweis-Skill | ein fremder Skill soll im Leno Guide auffindbar sein | keine eigenen Anweisungen; lädt vom festgehaltenen Commit ([external-skills.md](../../../leno-guide/skills/leno-guide/references/external-skills.md)) |
+| Guide (`guide-<thema>`) | mindestens drei Skills aus verschiedenen Ordnern gehören zu einem Vorhaben, und die Reihenfolge zählt | nach der [Vorlage](../../../leno-guide/skills/docs-as-skills/references/guide-template.md); ordnet und verlinkt, wiederholt keine Regeln; Checkliste S-16 |
 
 Vorher mit `leno skills` und einer Suche in `leno-guide/skills/` prüfen, ob es den Skill oder einen verwandten schon gibt. Dann ergänzen statt neu anlegen.
 
@@ -28,6 +29,7 @@ Vorher mit `leno skills` und einer Suche in `leno-guide/skills/` prüfen, ob es 
 - Ordner `leno-guide/skills/<name>/`, Ordnername gleich `name` im Frontmatter, englisch; Inhalt deutsch.
 - `description`: was der Skill tut und wann er gilt, mit typischen Auslösern in den Worten der Person.
 - Gliederung wie die vorhandenen Skills derselben Art (Checkliste, S-10). Lange Kataloge und Vorlagen in `references/`, Prüfskripte in `scripts/` mit Test in `leno-guide/tests/`.
+- Abschnitt `## Verwandte Skills` mit ein bis fünf Skills, vor `## Quellen`, bei Phasen-Skills vor `## Übergabe`, sonst am Ende. Je Zeile ein Link und ein Halbsatz, wann man dorthin geht, z. B. `- [clean-code](../clean-code/SKILL.md): beim Umsetzen und Refactoring`. Liegt der Skill in einem anderen Plugin oder Repo: URL als Link oder Name und Plugin als Text, z. B. `name` (Plugin x). Passt die Gegenrichtung, den neuen Skill auch dort eintragen; beim Entfernen alle Links auf ihn mitnehmen.
 - `leno`-Aufrufe nur verlinken ([leno-cli](../../../leno-guide/skills/leno-cli/SKILL.md)); Links bleiben im Plugin.
 - Führt der Skill zu einer Prüfung durch Dritte (Verzeichnis, Store, Zertifizierung), verlinkt er [review-feedback.md](../../../leno-guide/skills/leno-guide/references/review-feedback.md).
 
@@ -53,10 +55,10 @@ Je nach Art an diesen Stellen, im selben Intent:
 
 | Stelle | Was |
 | --- | --- |
-| `leno-guide/tests/test_skills.py` | Name in `MIGRATED`, `TECHNICAL` oder `REFERENCE_SKILLS` |
-| [leno-guide](../../../leno-guide/skills/leno-guide/SKILL.md) | Zeile in der passenden Tabelle („Blickwinkel“, technische Skills oder Verweis-Skills) |
+| `leno-guide/tests/test_skills.py` | Name in `MIGRATED`, `TECHNICAL`, `GUIDES` oder `REFERENCE_SKILLS` |
+| [leno-guide](../../../leno-guide/skills/leno-guide/SKILL.md) | Zeile in der passenden Tabelle („Blickwinkel“, Guides, technische Skills beim passenden Thema oder Verweis-Skills); gehört ein neuer Skill in einen Guide, auch dort |
 | `leno-guide/README.md` | Aufzählung unter „Inhalt“ |
-| `AGENTS.md` | Liste der technischen bzw. Verweis-Skills in der Zeile `leno-guide/skills/<name>/` |
+| `AGENTS.md` | Liste der technischen Skills, Guides bzw. Verweis-Skills in der Zeile `leno-guide/skills/<name>/` |
 | [external-skills.md](../../../leno-guide/skills/leno-guide/references/external-skills.md) | nur Verweis-Skills: Repo, festgehaltener Commit und Name in der Tabelle „Quellen“ |
 | `leno-guide/.claude-plugin/plugin.json`, `leno-guide/.codex-plugin/plugin.json` | Version in beiden gleich erhöhen (Regel: `leno-guide/README.md`, Abschnitt „Version“); `description`, wenn sich der Umfang des Plugins ändert |
 | `CHANGELOG.md` | Eintrag mit Intent |
@@ -80,3 +82,9 @@ Danach ein Review durch einen Subagenten, der nicht geschrieben hat, mit dem Auf
 - Zwei Zeilen sagen dasselbe mit unterschiedlicher Stufe.
 - Fast alles ist MUST: Dann trennt die Checkliste nicht mehr, was zählt.
 - Eine Anforderung steht nur in der Checkliste und in keinem Skill.
+
+## Verwandte Skills
+
+- [add-method](../add-method/SKILL.md): zuerst, wenn es um eine Methode oder einen Phasen-Prompt geht
+- [add-object-type](../add-object-type/SKILL.md): ein Objekttyp statt eines Skills
+- [docs-as-skills](../../../leno-guide/skills/docs-as-skills/SKILL.md): Architektur-Skills für andere Repos, mit Vorlage

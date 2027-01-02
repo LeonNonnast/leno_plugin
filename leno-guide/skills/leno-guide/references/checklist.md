@@ -66,6 +66,8 @@ Gilt für die Arbeit am Plugin selbst. Die Regeln stehen im Repo des Plugins (im
 | S-11 | SHOULD | Was die Doku einer Plattform offenlässt, als eigener Abschnitt mit Stand; widerspricht die Doku dem Skill, gilt die Doku, und der Widerspruch wird festgehalten. | [alexa-plus-mcp](../../alexa-plus-mcp/SKILL.md), [claude-connector-listing](../../claude-connector-listing/SKILL.md), [claude-widgets](../../claude-widgets/SKILL.md) |
 | S-12 | SHOULD | Was nur der Mensch tut (Einreichen, Secrets, Freigaben), ausdrücklich nennen; der Skill tut es nicht selbst. | [claude-connector-listing](../../claude-connector-listing/SKILL.md), [alexa-plus-mcp](../../alexa-plus-mcp/SKILL.md) |
 | S-13 | SHOULD | Lange Kataloge und Vorlagen in `references/`, die `SKILL.md` fasst zusammen und verlinkt. | [admin-view](../../admin-view/SKILL.md), [mcp-public-docs](../../mcp-public-docs/SKILL.md) |
+| S-15 | SHOULD | Abschnitt „Verwandte Skills“ mit ein bis fünf Links auf andere Skills (im selben Ordner oder anderswo), je mit einem Halbsatz, wann man dorthin geht. | [docs-as-skills](../../docs-as-skills/SKILL.md); im Repo my-plugins: `.agents/skills/add-skill/SKILL.md` |
+| S-16 | SHOULD | Eine Sammlung von Skills ist ein Guide `guide-<thema>` nach der Vorlage: mindestens drei Skills in begründeter Reihenfolge, Abkürzungen, Links auf die Pflichten und Lücken, ohne Regeln der Skills zu wiederholen. | [docs-as-skills](../../docs-as-skills/SKILL.md), [guide-agent-loop](../../guide-agent-loop/SKILL.md), [guide-agent-connector](../../guide-agent-connector/SKILL.md), [guide-payment](../../guide-payment/SKILL.md), [guide-mobile-dev](../../guide-mobile-dev/SKILL.md), [guide-design-awards](../../guide-design-awards/SKILL.md) |
 | S-14 | COULD | Maschinell prüfbare Anforderungen als Prüfskript in `scripts/` (Python-Standardbibliothek ab 3.9), mit Test. | [claude-connector-listing](../../claude-connector-listing/SKILL.md), [alexa-plus-mcp](../../alexa-plus-mcp/SKILL.md), [mcp-public-docs](../../mcp-public-docs/SKILL.md) |
 
 ## M – Eigene Web-App oder Remote-MCP-Server betreiben und einreichen
@@ -140,7 +142,7 @@ Gilt, wenn Code geschrieben, umgebaut oder auf Wartbarkeit geprüft wird, und f�
 | K-10 | SHOULD | Wachsende fachliche Varianten über Adapter-Interface mit Registry oder Strategy statt wiederholter `switch`-Kaskaden, aber erst ab zwei realen Varianten (Ports an I/O-Grenzen ausgenommen). | [clean-code](../../clean-code/SKILL.md) |
 | K-11 | SHOULD | Lesbarkeit: sprechende Namen, kleine Funktionen mit einer Abstraktionsebene, frühe Rückgabe, keine Boolean-Parameter als Schalter, keine magischen Werte, Kommentare erklären Warum. | [clean-code](../../clean-code/SKILL.md) |
 | K-12 | SHOULD | Refactoring in kleinen, benannten Schritten mit Commit je Schritt, ein gescheiterter Schritt wird zurückgenommen; herauslösen statt neu schreiben; Konflikte mit parallelen Branches klein halten, kein Massen-Reformat gemischt mit Logik; Aufräumen beim Vorbeigehen als eigener Commit. | [clean-code](../../clean-code/SKILL.md) |
-| K-13 | SHOULD | Architektur-Skills liegen unter `.agents/skills/<name>/`, je Thema bzw. Erweiterungspunkt einer (nicht je Ordner), in der Gliederung Entscheidung, Warum, Schnittstellen und Verantwortlichkeiten, Erweitern, Fehlersuche, offene Fragen, Belege; jeder Erweiterungspunkt hat ein Rezept mit Dateien, Eintrag und Prüfung. | [docs-as-skills](../../docs-as-skills/SKILL.md), [clean-code](../../clean-code/SKILL.md) |
+| K-13 | SHOULD | Architektur-Skills liegen unter `.agents/skills/<name>/`, je Thema bzw. Erweiterungspunkt einer (nicht je Ordner), in der Gliederung Entscheidung, Warum, Schnittstellen und Verantwortlichkeiten, Erweitern, Fehlersuche, offene Fragen, verwandte Skills, Belege; jeder Erweiterungspunkt hat ein Rezept mit Dateien, Eintrag und Prüfung. | [docs-as-skills](../../docs-as-skills/SKILL.md), [clean-code](../../clean-code/SKILL.md) |
 | K-14 | SHOULD | Architektur-Skills nennen Datei (als Link) und Symbol statt Code zu kopieren; ein Beispiel nur mit Verweis auf die Herkunftsdatei. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | K-15 | SHOULD | Wird das Repo mit Claude Code bearbeitet: `.claude/skills` als Symlink auf `.agents/skills`, und eine vorhandene `CLAUDE.md` bindet `AGENTS.md` mit `@AGENTS.md` ein. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
 | K-16 | COULD | Ein Test prüft, dass die in Skills genannten Dateien existieren und jeder Skill in AGENTS.md steht. | [docs-as-skills](../../docs-as-skills/SKILL.md) |
@@ -308,3 +310,25 @@ Gilt, wenn eine eigene App einen Chat mit einer oder mehreren KI-Personen hat, i
 | C-18 | SHOULD | Sprechzeit je Nutzer begrenzen, in der Datenbank addiert, mit Mindestwert je Sitzung. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
 | C-19 | SHOULD | Vor der Umstellung ein echter Anruf mit echtem Modell und echtem Telefon, mit Nachweis, dass die neue Variante an war; je bekanntem Fehler ein Test. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
 | C-20 | COULD | Live-Anzeige beim Diktat, Runde der Personen untereinander, Fragen an Kollegen ohne Wechsel. | [chat-voice-patterns](../../chat-voice-patterns/SKILL.md) |
+
+## Z – Zahlungen und Abos
+
+Gilt, wenn eine eigene App Geld einnimmt oder Zugang von einer Zahlung abhängt.
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| Z-01 | MUST | Zugang nur nach geprüfter Meldung oder Abruf vom Server beim Anbieter freischalten, nie durch die Erfolgsseite; ein unbekannter Status heißt kein Zugang. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-02 | MUST | Signatur jeder Meldung über den unveränderten Body prüfen; eine ungültige ändert nichts. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-03 | MUST | Doppelte Meldungen und falsche Reihenfolge ergeben denselben, richtigen Stand. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-04 | MUST | Welches Konto bezahlt, setzt der Server aus der Anmeldung, nie ein Wert aus dem Browser. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-05 | MUST | Schlüssel und Webhook-Geheimnisse nie in Repo, Log oder Chat; Test- und Livebetrieb getrennt. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-06 | MUST | Änderungen im Livebetrieb (Preise, Webhooks, Schlüssel, Erstattungen) nur mit Zustimmung des Menschen; Steuer- und Rechtsfragen ihm vorlegen, nicht verbindlich beantworten. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-07 | MUST | Jede Nutzeraktion prüft den Zugang gegen die eigene Tabelle, nie live beim Anbieter. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-13 | MUST | Kein zweites Abo: vor jedem Checkout auf ein nicht beendetes Abo und einen offenen Checkout prüfen, auch bei gesperrtem Zugang. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-14 | MUST | Links zu Checkout und Kundenportal nur an den angemeldeten Nutzer des Kontos; bei mehreren Apps je App eigene Geheimnisse und nur die eigenen Abos sichtbar. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-15 | MUST | Eine Sperre nimmt nur bezahlte Funktionen weg; Daten der Nutzer bleiben unangetastet. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-08 | SHOULD | Muster vor dem Bauen wählen und mit Grund festhalten; einen zentralen Abrechnungsdienst erst ab mehreren Apps. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-09 | SHOULD | Meldungen speichern, schnell mit 2xx bestätigen und danach verarbeiten. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-10 | SHOULD | Bei fehlgeschlagener Zahlung Kulanz mit fester Frist und Hinweis mit Link ins Kundenportal. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-11 | SHOULD | Beträge stehen beim Anbieter; die App kennt nur eine Kennung des Preises. | [payment-integration](../../payment-integration/SKILL.md) |
+| Z-12 | SHOULD | Ausbleibende oder gescheiterte Meldungen fallen auf: Alarm oder täglicher Abgleich. | [payment-integration](../../payment-integration/SKILL.md) |

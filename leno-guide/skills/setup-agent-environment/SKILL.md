@@ -18,6 +18,11 @@ Dieser Skill hat keine eigenen Anweisungen. Er verweist auf den Skill `setup-age
 
 **Voraussetzungen:** Angemeldetes `gh` mit Admin-Rechten am Repo; für Identitäten Terraform und Zugriff auf die Anbieter (z. B. Azure, JFrog).
 
+## Verwandte Skills
+
+- [ci-optimization](../ci-optimization/SKILL.md): dieselben Werkzeuge in der CI schneller machen
+- [leno-setup](../leno-setup/SKILL.md): die Leno-Prüfung im Repo einrichten
+
 ## Quellen
 
 - Skill: https://github.com/robinmanuelthiel/agent-skills/tree/54c1c2bffb56617e16fbbd408107e35957c0d48c/skills/setup-agent-environment

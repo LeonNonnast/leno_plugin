@@ -83,6 +83,14 @@ Rückmeldungen aus Prüfungen durch Dritte (Stores, Verzeichnisse) folgen [revie
 - Jede Ansicht hat ihren eigenen unteren Abstand.
 - Die Zurück-Geste verlässt die App, obwohl ein Menü offen ist.
 
+## Verwandte Skills
+
+- [mobile-pwa-gestures](../mobile-pwa-gestures/SKILL.md): Wischen, langes Drücken, Textauswahl
+- [mobile-pwa-layers](../mobile-pwa-layers/SKILL.md): Leisten, Menüs und Dialoge übereinander
+- [mobile-pwa-keyboard](../mobile-pwa-keyboard/SKILL.md): die Tastatur verdeckt oder verschiebt etwas
+- [mobile-pwa-push](../mobile-pwa-push/SKILL.md): Benachrichtigungen und Zahl am Symbol
+- [unslop-design](../unslop-design/SKILL.md): eine Landing- oder Produktseite statt einer App
+
 ## Quellen
 
 Geprüft am 2027-01-01. Navigation und Lernschleife sind Erfahrungswissen aus einer eigenen App; belegt werden:

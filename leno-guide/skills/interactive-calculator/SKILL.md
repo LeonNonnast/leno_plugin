@@ -90,6 +90,12 @@ Die Fragen 1 und 2 beantwortet jemand, der nicht mitgebaut hat ([Fremdentest](..
 - Ein Rechner macht Annahmen sichtbar, nicht wahr. Sobald es Messwerte gibt, ersetzen sie die Annahme.
 - Steuern und Gebühren sind vereinfacht; das ersetzt keine Steuerberatung.
 
+## Verwandte Skills
+
+- [admin-view](../admin-view/SKILL.md): die eigenen Kosten und Kennzahlen im Betrieb sehen
+- [payment-integration](../payment-integration/SKILL.md): Preise und Gebühren der Zahlungsanbieter
+- [unslop-design](../unslop-design/SKILL.md): die Seite um den Rechner herum
+
 ## Quellen
 
 Geprüft am 2027-01-01. Die Regeln für die Darstellung stammen aus dem Fall oben, nicht aus diesen Quellen.

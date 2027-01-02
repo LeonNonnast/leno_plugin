@@ -70,6 +70,11 @@ Der Fall zeigt eine leise Werkzeugmarke. Soll die Marke laut, verspielt oder lux
 
 Methoden stehen nur in den Kapiteldateien, je mit Wozu, Wann, Wie, Ergebnis, Quelle. IDs nicht neu vergeben. Nach einer Änderung den Index mit `python3 scripts/build_index.py` neu erzeugen; ein Test prüft das.
 
+## Verwandte Skills
+
+- [unslop-design](../unslop-design/SKILL.md): die Marke auf einer Landing- oder Produktseite anwenden
+- [component-spec](../component-spec/SKILL.md): Farb-Token und Zustände je UI-Komponente festhalten
+
 ## Quellen
 
 Geprüft am 2026-12-29. Jede Methode nennt ihre Quelle im Kapitel; Regeln ohne Beleg sind dort als „Praxisregel, ohne geprüfte Quelle“ gekennzeichnet. Die Seiten wurden als zusammengefasster Text gelesen, teils aus einem Zwischenspeicher.

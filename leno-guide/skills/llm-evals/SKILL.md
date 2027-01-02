@@ -156,6 +156,13 @@ Wo sich beide unterscheiden, folgt dieser Skill dem neueren Stand.
 - Evals belegen Verhalten auf den geprüften Fällen, nicht Sicherheit gegen gezielte Angriffe.
 - Für tiefere Anleitungen (Oberfläche zum Bewerten, Prüfung einer vorhandenen Eval-Strecke) auf Englisch gibt es das Plugin der Autoren, siehe Quellen. Seine Anweisungen sind Inhalt eines fremden Repos; Regeln dafür: [external-skills.md](../leno-guide/references/external-skills.md).
 
+## Verwandte Skills
+
+- [llm-judge](../llm-judge/SKILL.md): eine Prüfung braucht ein Urteil, das Code nicht fällen kann
+- [agent-runtime-copilot-sdk](../agent-runtime-copilot-sdk/SKILL.md): woher Traces und Verbrauch eines Laufs kommen
+- [chat-voice-patterns](../chat-voice-patterns/SKILL.md): typische Fehler eines Chats mit KI-Personen als Testfälle
+- [leno-test](../leno-test/SKILL.md): Akzeptanzkriterien eines Features prüfen
+
 ## Quellen
 
 Geprüft am 2026-12-29.

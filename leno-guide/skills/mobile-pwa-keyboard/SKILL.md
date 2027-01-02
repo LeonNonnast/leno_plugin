@@ -54,6 +54,12 @@ In dieser Reihenfolge:
 - Die Leiste verschwindet, sobald ein Feld fokussiert ist, auch am Tablet mit Tastatur.
 - „In der Emulation geht es“: Dort gibt es keine Bildschirmtastatur.
 
+## Verwandte Skills
+
+- [mobile-pwa](../mobile-pwa/SKILL.md): Einstieg ins Set, Prüfung am Gerät und Lernschleife
+- [mobile-pwa-layers](../mobile-pwa-layers/SKILL.md): Leisten und Dialoge, die die Tastatur verschiebt
+- [chat-voice-patterns](../chat-voice-patterns/SKILL.md): das Eingabefeld gehört zu einem Chat
+
 ## Quellen
 
 Geprüft am 2027-01-01. Reihenfolge und Grenzwert sind Erfahrungswissen; neue Befunde gehen über die [Lernschleife](../mobile-pwa/SKILL.md#lernschleife) zurück. Der Code lief in Chromium mit nachgestelltem `visualViewport`, nicht mit echter Tastatur.
