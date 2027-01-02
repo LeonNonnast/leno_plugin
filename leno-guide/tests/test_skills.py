@@ -11,11 +11,11 @@ COMMON = ROOT / 'skills' / 'leno-guide' / 'scripts' / 'leno_common.py'
 # Skills, die bereits in dieses Plugin übernommen sind. Bei jeder Übernahme ergänzen.
 MIGRATED = {'leno-problem-value', 'leno-core-function', 'leno-intent', 'leno-setup', 'leno-cli', 'leno-guide',
             'leno-discover', 'leno-define', 'leno-ideate', 'leno-prototype', 'leno-test'}
-# Technische Skills (I-0024 bis I-0028, I-0031, I-0033, I-0034, I-0036, I-0037, I-0038, I-0039, I-0040, I-0044, I-0052, I-0054, I-0055, I-0056, I-0057, I-0061): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
+# Technische Skills (I-0024 bis I-0028, I-0031, I-0033, I-0034, I-0035, I-0036, I-0037, I-0038, I-0039, I-0040, I-0044, I-0052, I-0054, I-0055, I-0056, I-0057, I-0061): allgemeines Wissen, ohne Kunden, Arbeitgeberprojekte oder interne Paketnamen.
 MARKETING = {'marketing', 'content-marketing', 'social-media', 'community-building', 'seo', 'geo', 'ai-visibility'}
 TECHNICAL = {'agent-runtime-copilot-sdk', 'agent-ui-protocols', 'claude-connector-listing', 'alexa-plus-mcp', 'claude-widgets',
              'mcp-public-docs', 'admin-view', 'healthz-live-commit', 'clean-code', 'docs-as-skills',
-             'llm-evals', 'llm-judge', 'component-spec', 'unslop-design', 'brand-identity',
+             'llm-evals', 'llm-judge', 'component-spec', 'unslop-design', 'ui-delight', 'brand-identity',
              'first-run-wizard', 'payment-integration', 'mobile-pwa', 'mobile-pwa-gestures', 'mobile-pwa-layers', 'mobile-pwa-keyboard',
              'mobile-pwa-push', 'interactive-calculator', 'chat-voice-patterns',
              'apple-design', 'apple-design-navigation', 'apple-design-system', 'apple-design-craft'} | MARKETING

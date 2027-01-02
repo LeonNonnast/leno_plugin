@@ -394,3 +394,19 @@ Gilt, wenn eine eigene App Geld einnimmt oder Zugang von einer Zahlung abhängt.
 | G-19 | COULD | Ein Register der geprüften Quellen führen. | [geo](../../geo/SKILL.md) |
 | G-20 | COULD | Messungen mit einem Plattformbericht abgleichen. | [ai-visibility](../../ai-visibility/SKILL.md) |
 | G-24 | COULD | Dieselbe Änderung in einer privaten und einer beruflichen Alltagsszene erzählen. | [content-marketing](../../content-marketing/SKILL.md), [social-media](../../social-media/SKILL.md) |
+
+## U – UI-Delight: Easter Eggs, Jahreszeiten-Effekte, Gimmicks
+
+Gilt, wenn eine Oberfläche dekorative Extras bekommt.
+
+| ID | Stufe | Anforderung | Quelle |
+| --- | --- | --- | --- |
+| U-01 | MUST | Effekte sind reine Dekoration und stören die Arbeit nicht: hinter dem Inhalt (was darüber liegen muss, ist klein, kurz und verdeckt weder Text noch Bedienelemente), kein Layoutversatz, Fokus, Ton oder selbsttätiges Öffnen. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-02 | MUST | Keine Eingaben abfangen (`pointer-events: none`, bei Spielen nur die Spielobjekte); Dekoration mit `aria-hidden`, bedienbare Spielobjekte als beschriftete Schaltflächen ohne `aria-hidden`. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-03 | MUST | Aus bei `prefers-reduced-motion: reduce`; Bewegung über fünf Sekunden ist über einen Schalter abschaltbar; nichts blinkt oder leuchtet öfter als dreimal je Sekunde auf. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-04 | MUST | Pause im verdeckten Tab; `stop()` entfernt Elemente, Frames, Zeitgeber, Listener und Abos; außerhalb von Zeitfenster und Theme keine Frames und keine Elemente im DOM. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-05 | MUST | Zeitfenster als reine Funktion mit Tests an den Grenzen. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-06 | MUST | Keine Abhängigkeiten, keine nachgeladenen Skripte oder Bilder von Dritten; keine fremden Figuren, Logos oder Grafiken ohne Lizenz. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-07 | MUST | Ein Agent schaltet keinen Effekt ohne Auftrag ein. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-08 | SHOULD | Canvas mit `devicePixelRatio` skalieren und bei Größen- oder Zoomänderung neu aufbauen; wenige, ruhige Objekte. | [ui-delight](../../ui-delight/SKILL.md) |
+| U-09 | COULD | Neuer Effekt als eigene Datei unter `references/` mit Zeile im Katalog des Skills. | [ui-delight](../../ui-delight/SKILL.md) |

@@ -52,4 +52,5 @@ Dazu gibt es hier keinen Skill:
 - [guide-mobile-dev](../guide-mobile-dev/SKILL.md): die App am Handy von Grund auf aufbauen, als Web-App oder nativ
 - [clean-code](../clean-code/SKILL.md): der Code hält mit der Gestaltung nicht Schritt
 - [leno-test](../leno-test/SKILL.md): mit Menschen prüfen, ob die Gestaltung trägt
+- [ui-delight](../ui-delight/SKILL.md): eine kleine Überraschung zum Entdecken, erst wenn alles andere stimmt
 - [guide-sales-marketing](../guide-sales-marketing/SKILL.md): das Produkt auch ohne Award bekannt machen

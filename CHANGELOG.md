@@ -4,6 +4,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 ## 2027-01-02
 
+- Technischer Skill `ui-delight` im Leno Guide (0.36.0): dekorative Extras für Weboberflächen, unabhängig von Framework und Design-System, mit gemeinsamen Regeln (hinter dem Inhalt, keine Eingaben abfangen, `prefers-reduced-motion`, Pause im verdeckten Tab, Aufräumen, abschaltbar, Zeitfenster als getestete Funktion) und Anleitung für weitere Effekte; dabei sind Winterschnee (1.12. bis Ende Februar, mit Beispiel in Vanilla JS), Weihnachten (1. bis 26.12., Lichterkette und Rentierschlitten), Ostern (Palmsonntag bis Ostermontag, Eiersuche) und Sommer (21.6. bis 31.8., Glühwürmchen). Checkliste um Abschnitt U – UI-Delight ergänzt (I-0035).
 - Zwei weitere Guides: `guide-sales-marketing` (Produkt bekannt machen) und `guide-community` (Community aufbauen). Beide nennen, wozu es noch keinen Skill gibt, etwa den Verkauf selbst. Die Marketing-Skills stehen in der Übersicht als eigenes Thema und verlinken verwandte Skills. Plugin `leno-guide` 0.35.0 (I-0060).
 - Mit Leno Guide 0.35.0 startet der Skill [marketing](leno-guide/skills/marketing/SKILL.md) eine mobile Kampagne direkt im aktuellen Projekt. Ein Zusatz wie „nur drei Ideen für Familien“ grenzt den Auftrag ein (I-0054).
 - Leno Guide 0.35.0 zeigt, wie aus einer kurzfristigen Planänderung eine mobile Kampagne entsteht. Die [Anleitung](leno-guide/skills/social-media/references/campaign.md) enthält einen kopierbaren Auftrag, eine Ablage für Entwürfe, ein Storyboard und Tests für Verständnis und Zielhandlung (I-0053).

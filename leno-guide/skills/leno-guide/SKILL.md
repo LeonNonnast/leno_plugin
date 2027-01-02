@@ -123,6 +123,7 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen, nach Themen:
 | `unslop-design` | eine Landing-, Start- oder Produktseite bauen oder überarbeiten, die sagt, was das Produkt ist (Kernsatz, eine Aufgabe je Abschnitt, Fremdentest, ein bewegtes Objekt, Prüfungen mit Gegenprobe) |
 | `component-spec` | je UI-Komponente eine Spezifikation (component.md) führen, aus der Mensch und Agent sie ohne Raten bauen (API, Struktur, Farb-Token je Zustand, Screenreader, Verhalten; extrahieren, deuten, abgleichen, Probe; Vorlage) |
 | `interactive-calculator` | einen Was-wäre-wenn-Rechner mit Schiebereglern und Diagramm bauen, den man ohne Vorwissen versteht (Fragenkatalog, Vorlage, belegte Zahlen getrennt von Annahmen, Gegenrechnung) |
+| `ui-delight` | einer Weboberfläche etwas Verspieltes geben (Easter Eggs, Jahreszeiten-Effekte, Gimmicks: Schnee, Weihnachtsdeko, Eiersuche, Glühwürmchen), ohne die Arbeit zu stören |
 
 **Web-App am Handy**
 
