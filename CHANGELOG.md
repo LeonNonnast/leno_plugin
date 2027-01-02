@@ -4,6 +4,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 ## 2027-01-02
 
+- Skill-Set für native Apple-Apps im Leno Guide (0.34.0): `apple-design` (Apples acht Prinzipien, Dieter Rams als Gegenprobe, Auswertung der Apple Design Awards 2025 und 2026, Store-Pflichten, Lernschleife), `apple-design-navigation` (Tableiste, Stapel, Deep Links über eine Routentabelle), `apple-design-system` (Widgets, Live-Aktivitäten, Siri und Kurzbefehle, Haptik, Berechtigungen) und `apple-design-craft` (Schrift, Farbe, Liquid Glass, Bewegung, Barrierefreiheit, Zustände). `mobile-pwa` nennt, was davon für Web-Apps gilt und wo sie bewusst abweichen. Checkliste um Abschnitt N – Native Apple-App ergänzt (I-0061).
 - `leno install`: Nach Strg+C läuft `leno` nicht mehr gelegentlich kurz weiter, sondern endet immer durch das Signal (I-0059).
 - Guides: Skills `guide-<thema>`, die Skills aus verschiedenen Ordnern zu einem Vorhaben in eine Reihenfolge bringen. Die ersten fünf: `guide-agent-loop`, `guide-agent-connector`, `guide-payment`, `guide-mobile-dev` und `guide-design-awards`; Vorlage in `docs-as-skills`, Vorgabe in `AGENTS.md`, Checkliste S-16 (I-0058).
 - Übersicht im Leno Guide: technische Skills nach Themen geordnet, ein Test prüft, dass in Übersicht, README des Plugins und AGENTS.md kein Skill fehlt. Der Index von `brand-identity` verlinkt jetzt auch die Vorlage für das Markendokument. Plugin `leno-guide` 0.33.0 (I-0058).
