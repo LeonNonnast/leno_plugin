@@ -9,7 +9,7 @@ description: Technischer Skill – Einstieg in das Skill-Set für eigene Web-App
 
 - Eine eigene Web-App soll am Handy gut bedienbar oder installierbar werden.
 - Jemand meldet vom Handy, dass etwas überlappt, springt, Text markiert oder hinter der Tastatur liegt.
-- Nicht für native Apps und nicht für reine Landingpages ([unslop-design](../unslop-design/SKILL.md)).
+- Nicht für native Apple-Apps ([apple-design](../apple-design/SKILL.md)) und nicht für reine Landingpages ([unslop-design](../unslop-design/SKILL.md)).
 
 ## Das Skill-Set
 
@@ -19,6 +19,7 @@ description: Technischer Skill – Einstieg in das Skill-Set für eigene Web-App
 | Fenster, Menüs, Meldungen und Leisten liegen falsch übereinander | [mobile-pwa-layers](../mobile-pwa-layers/SKILL.md) |
 | Die Bildschirmtastatur verdeckt oder verschiebt etwas | [mobile-pwa-keyboard](../mobile-pwa-keyboard/SKILL.md) |
 | Push-Benachrichtigungen, Service Worker, Zahl am App-Symbol | [mobile-pwa-push](../mobile-pwa-push/SKILL.md) |
+| Gestaltung nach Apples Prinzipien, native App für iPhone | [apple-design](../apple-design/SKILL.md) |
 | Grundgerüst, Navigation, Installation, Prüfung, Lernen | dieser Skill |
 
 ## Ablauf
@@ -31,7 +32,7 @@ description: Technischer Skill – Einstieg in das Skill-Set für eigene Web-App
 
 ## Grundgerüst und Navigation
 
-- **Häufige Wege unten.** Drei bis fünf Einträge in einer unteren Leiste, die wichtigste Aktion in der Mitte. Oben liegt nur, was man selten braucht.
+- **Häufige Wege unten.** Drei bis fünf Einträge in einer unteren Leiste, die wichtigste Aktion in der Mitte (bewusst anders als bei Apple, [siehe unten](#nach-apples-prinzipien)). Oben liegt nur, was man selten braucht.
 - **Die Leiste ist Teil der Spalte**, keine schwebende Schicht: Sie braucht dann in keiner Ansicht Platzhalter und verdeckt nichts.
 - **Ein Eintrag zeigt immer den Anfang seines Bereichs**, nie die zuletzt offene Unterseite.
 - **Seiten statt Fenster von unten**, sobald man darin liest, tippt oder ändert. Ein Fenster von unten (Bottom Sheet) und die Tastatur streiten um denselben Platz. Kurze Rückfragen bleiben Dialoge.
@@ -39,6 +40,26 @@ description: Technischer Skill – Einstieg in das Skill-Set für eigene Web-App
 - **Zustand überlebt:** Filter und Scrollposition der Liste bleiben nach Zurück, Eingaben nach Drehen und Größenwechsel. Ungespeichertes geht nie ohne Rückfrage verloren.
 - **Darstellung nach Breite, Bedienung nach Zeigegerät.** Die Layoutklasse folgt der Breite der App, mit etwas Spiel an der Grenze (Hysterese). Ob es Touch-Regeln braucht, sagt `pointer: coarse`.
 - **Ziele mindestens 44 × 44 px** (eigener Standard). WCAG 2.2 verlangt in der Stufe AA 24 × 24 px mit Ausnahmen.
+
+## Nach Apples Prinzipien
+
+Eine PWA darf denselben Maßstab haben wie eine native App. Zuerst die Prinzipien und die Gegenprobe aus [apple-design](../apple-design/SKILL.md#maßstab-apples-acht-prinzipien) anwenden, dann die Bauweise aus diesem Set.
+
+**Gilt auch hier:** Schriftgrößen, Kontrast, Zustände, Wortlaut und reduzierte Bewegung aus [apple-design-craft](../apple-design-craft/SKILL.md) (Punkte als CSS-Pixel lesen) und die Regeln für eingehende Links aus [apple-design-navigation](../apple-design-navigation/SKILL.md#deep-links).
+
+**Jede Ansicht hat eine Adresse.** So öffnen geteilte Links, Meldungen und Neuladen dieselbe Stelle, und dieselben Adressen dienen später als Universal Links einer nativen App.
+
+**Bewusst anders:**
+
+| Thema | PWA | Native Apple-App |
+| --- | --- | --- |
+| Hauptaktion in der unteren Leiste | erlaubt, weil sie mit dem Daumen erreichbar ist | nein, Leiste nur zum Navigieren |
+| Eintrag öffnet | den Anfang seines Bereichs | den letzten Stand des Bereichs |
+| Fenster von unten zum Tippen | meiden, streitet mit der Tastatur | für kurze Aufgaben üblich |
+
+Apples Fassung gilt auch in der PWA, wenn es daneben eine native App gibt oder geben soll: Dann bedienen sich beide gleich.
+
+**Kann nur die native App** (eigene Einschätzung, vor einer Entscheidung nachprüfen): Live-Aktivität, Widget, Siri und Kurzbefehle, Systemhaptik. Ist eine davon Kern der Idee, nativ bauen. Glas-Effekte nicht in CSS nachahmen; Apple nimmt zudem keine App an, die nur eine verpackte Website ist.
 
 ## Installation
 
@@ -85,10 +106,11 @@ Rückmeldungen aus Prüfungen durch Dritte (Stores, Verzeichnisse) folgen [revie
 
 ## Quellen
 
-Geprüft am 2027-01-01. Navigation und Lernschleife sind Erfahrungswissen aus einer eigenen App; belegt werden:
+Geprüft am 2027-01-02. Navigation und Lernschleife sind Erfahrungswissen aus einer eigenen App; belegt werden:
 
 - Installierbarkeit in Chrome, Service Worker nur für die automatische Aufforderung: <https://developer.chrome.com/blog/update-install-criteria>
 - `viewport-fit`, `interactive-widget`, Zoom: <https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport>
 - Verhalten installierter Apps auf iOS (Speicher, Cookies, iOS 26), laufend gepflegte Übersicht eines Dritten: <https://firt.dev/notes/pwa-ios/>
 - Manifest `id` und `display` auf iOS: <https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/>
+- Nur verpackte Website genügt nicht (4.2): <https://developer.apple.com/app-store/review/guidelines/>
 - Zielgröße: <https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html>

@@ -91,6 +91,10 @@ Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
 | `mobile-pwa-layers` | Leisten, Menüs, Dialoge und Meldungen am Handy richtig übereinanderlegen und schließen |
 | `mobile-pwa-keyboard` | verhindern, dass die Bildschirmtastatur Felder, Vorschläge oder Leisten verdeckt oder verschiebt, mit Code |
 | `mobile-pwa-push` | Push-Benachrichtigungen und Zahl am App-Symbol für eine eigene Web-App bauen |
+| `apple-design` | eine native App für iPhone und Co. entwerfen oder prüfen, die ganz oben mitspielt (Apples Prinzipien, Dieter Rams, Design Awards, Store-Pflichten); Einstieg ins Set mit Learnings-Log und Lernschleife |
+| `apple-design-navigation` | Tableiste, Stapel, Blätter und Deep Links einer Apple-App festlegen, mit einer Routentabelle für alle Eingänge |
+| `apple-design-system` | entscheiden, ob Widget, Live-Aktivität, Siri, Kurzbefehl, Haptik oder Mitteilung passt, und sie nach Apples Grenzwerten gestalten |
+| `apple-design-craft` | Schrift, Farbe, Liquid Glass, Bewegung, Barrierefreiheit und Zustände einer Apple-App ausarbeiten und abnehmen |
 | `interactive-calculator` | einen Was-wäre-wenn-Rechner mit Schiebereglern und Diagramm bauen, den man ohne Vorwissen versteht (Fragenkatalog, Vorlage, belegte Zahlen getrennt von Annahmen, Gegenrechnung) |
 | `chat-voice-patterns` | einen Chat mit einer oder mehreren KI-Personen bauen oder reparieren, in dem man schreibt, diktiert und anruft (wer antwortet, Übergabe, Kontext je Thread, Sprecherwechsel, Unterbrechen, Wechsel zwischen Anruf und Schreiben; Pseudocode, Abbildung auf OpenAI, Fehlerliste mit Testfällen) |
 

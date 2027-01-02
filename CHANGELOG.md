@@ -2,6 +2,10 @@
 
 Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt den Intent, aus dem die Änderung stammt; was noch fehlt, zeigt der Reiter „Changelog“ in der Projektübersicht.
 
+## 2027-01-02
+
+- Skill-Set für native Apple-Apps im Leno Guide (0.33.0): `apple-design` (Apples acht Prinzipien, Dieter Rams als Gegenprobe, Auswertung der Apple Design Awards 2025 und 2026, Store-Pflichten, Lernschleife), `apple-design-navigation` (Tableiste, Stapel, Deep Links über eine Routentabelle), `apple-design-system` (Widgets, Live-Aktivitäten, Siri und Kurzbefehle, Haptik, Berechtigungen) und `apple-design-craft` (Schrift, Farbe, Liquid Glass, Bewegung, Barrierefreiheit, Zustände). `mobile-pwa` nennt, was davon für Web-Apps gilt und wo sie bewusst abweichen. Checkliste um Abschnitt N – Native Apple-App ergänzt (I-0058).
+
 ## 2027-01-01
 
 - Technischer Skill `chat-voice-patterns` im Leno Guide (0.32.0): 25 Muster mit Pseudocode für einen Chat mit KI-Personen – Gruppenchat (wer antwortet, Übergabe, Kollegen fragen, Runde untereinander), vier Kontextmodelle für Threads und ihre Anzeige, Diktat mit und ohne Live-Anzeige, Live-Gespräch, Sprecherwechsel, Unterbrechen und der Wechsel zwischen Anruf und Schreiben; dazu die Abbildung auf OpenAI und eine Fehlerliste mit Testfällen. Checkliste um Abschnitt C – Chat und Sprache ergänzt (I-0056).
