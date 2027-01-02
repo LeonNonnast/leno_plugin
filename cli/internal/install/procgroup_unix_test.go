@@ -3,6 +3,7 @@
 package install
 
 import (
+	"context"
 	"errors"
 	"os"
 	"os/exec"
@@ -88,4 +89,44 @@ func TestInterruptKillsGroup(t *testing.T) {
 		t.Fatalf("Hilfsprozess endete nicht durch SIGINT: %v", err)
 	}
 	gone(t, pid)
+}
+
+// Läuft schon ein Abbruch, kehrt stop erst nach dessen Ende zurück; sonst
+// liefe leno weiter, bevor es das Signal selbst erreicht (I-0059).
+func TestStopWaitsForInterrupt(t *testing.T) {
+	sleep, err := exec.LookPath("sleep")
+	if err != nil {
+		t.Skip("sleep fehlt")
+	}
+	raised, release := make(chan syscall.Signal), make(chan struct{})
+	old := raise
+	raise = func(s syscall.Signal) { raised <- s; <-release }
+	defer func() { raise = old }()
+
+	cmd := exec.CommandContext(context.Background(), sleep, "30")
+	killGroup(cmd)
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	stop := onInterrupt(cmd)
+	if err := syscall.Kill(os.Getpid(), syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+	if s := <-raised; s != syscall.SIGTERM {
+		t.Errorf("Signal %v", s)
+	}
+	_ = cmd.Wait() // der Client ist schon beendet
+	stopped := make(chan struct{})
+	go func() { stop(); close(stopped) }()
+	select {
+	case <-stopped:
+		t.Error("stop kehrt zurück, obwohl der Abbruch noch läuft")
+	case <-time.After(100 * time.Millisecond):
+	}
+	close(release)
+	select {
+	case <-stopped:
+	case <-time.After(5 * time.Second):
+		t.Fatal("stop kehrt nach dem Abbruch nicht zurück")
+	}
 }

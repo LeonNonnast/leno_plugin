@@ -4,6 +4,7 @@ Was sich in diesem Repo geändert hat, neueste Einträge oben. Jeder Punkt nennt
 
 ## 2027-01-02
 
+- `leno install`: Nach Strg+C läuft `leno` nicht mehr gelegentlich kurz weiter, sondern endet immer durch das Signal (I-0059).
 - Guides: Skills `guide-<thema>`, die Skills aus verschiedenen Ordnern zu einem Vorhaben in eine Reihenfolge bringen. Die ersten fünf: `guide-agent-loop`, `guide-agent-connector`, `guide-payment`, `guide-mobile-dev` und `guide-design-awards`; Vorlage in `docs-as-skills`, Vorgabe in `AGENTS.md`, Checkliste S-16 (I-0058).
 - Übersicht im Leno Guide: technische Skills nach Themen geordnet, ein Test prüft, dass in Übersicht, README des Plugins und AGENTS.md kein Skill fehlt. Der Index von `brand-identity` verlinkt jetzt auch die Vorlage für das Markendokument. Plugin `leno-guide` 0.33.0 (I-0058).
 - Skills verlinken sich untereinander: neuer Abschnitt „Verwandte Skills“ in der Vorlage für Architektur-Skills (`docs-as-skills`), im Repo-Skill `add-skill` und in allen Skills, je Link mit einem Halbsatz, wann man dorthin geht; Checkliste S-15, ein Test prüft Abschnitt und Ziele. Plugin `leno-office` 0.5.3 (I-0058).
