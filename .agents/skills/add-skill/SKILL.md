@@ -55,7 +55,7 @@ Je nach Art an diesen Stellen, im selben Intent:
 | Stelle | Was |
 | --- | --- |
 | `leno-guide/tests/test_skills.py` | Name in `MIGRATED`, `TECHNICAL` oder `REFERENCE_SKILLS` |
-| [leno-guide](../../../leno-guide/skills/leno-guide/SKILL.md) | Zeile in der passenden Tabelle („Blickwinkel“, technische Skills oder Verweis-Skills) |
+| [leno-guide](../../../leno-guide/skills/leno-guide/SKILL.md) | Zeile in der passenden Tabelle („Blickwinkel“, technische Skills beim passenden Thema oder Verweis-Skills) |
 | `leno-guide/README.md` | Aufzählung unter „Inhalt“ |
 | `AGENTS.md` | Liste der technischen bzw. Verweis-Skills in der Zeile `leno-guide/skills/<name>/` |
 | [external-skills.md](../../../leno-guide/skills/leno-guide/references/external-skills.md) | nur Verweis-Skills: Repo, festgehaltener Commit und Name in der Tabelle „Quellen“ |

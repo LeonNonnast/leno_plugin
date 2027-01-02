@@ -66,34 +66,61 @@ Je Schritt die ein bis zwei Blickwinkel aus der Tabelle heranziehen, die jetzt a
 | `leno-prototype` | Phase Prototype: kleinsten Stand im Intent umsetzen |
 | `leno-test` | Phase Test: Ergebnis gegen die Akzeptanzkriterien prüfen |
 
-Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen:
+Technische Skills mit allgemeinem Wissen, unabhängig vom Vorgehen, nach Themen:
+
+**Code, Doku und Betrieb**
+
+| Skill | Wann |
+| --- | --- |
+| `clean-code` | wartbaren Code schreiben und ohne Verhaltensänderung refactoren (KISS, YAGNI, DRY mit Maß, Abhängigkeitsrichtung, Fehler an Grenzen, Erweiterungspunkte; sicherer Ablauf in kleinen Schritten, Warnsignale, Maßstab für Reviews) |
+| `docs-as-skills` | Architektur, Abstraktionen und Erweiterungspunkte eines Repos als Skills unter `.agents/skills/` dokumentieren (Gliederung, Rezepte mit Test, Fehlersuche, Pflege im selben Commit, Vorlage) |
+| `healthz-live-commit` | einen Endpunkt `/healthz` für eine eigene Web-App oder einen MCP-Server bauen, der Version und Live-Commit nennt; den Commit auch in `serverInfo.version`, Fußzeile und Vertrauensseite zeigen (Railway, Render, Vercel, eigene CI) |
+
+**Agenten und KI in einer Anwendung**
 
 | Skill | Wann |
 | --- | --- |
 | `agent-runtime-copilot-sdk` | eine Anwendung soll Agenten selbst starten und steuern (Copilot SDK, Regeln für Läufe) |
 | `agent-ui-protocols` | Agenten-Ereignisse oder -Oberflächen in einer Anwendung zeigen (AG-UI, A2UI) |
-| `claude-connector-listing` | einen eigenen Remote-MCP-Server als Connector im Claude-Verzeichnis einreichen (Einreichungsdokument, Review-Kriterien, Prüfskript) |
-| `alexa-plus-mcp` | einen eigenen Remote-MCP-Server als Add-on an Alexa+ anbinden (Server-Anforderungen, addon.json, `alexa-ai`, Prüfskripte) |
-| `claude-widgets` | einen eigenen Remote-MCP-Server für Claude-Widgets auf dem Home-Bildschirm vorbereiten (Konsumentenebene, Tools statt UI, kompakte Lese-Tools, Annotationen) |
-| `mcp-public-docs` | die öffentlichen Seiten eines eigenen MCP-Servers für die Verzeichnisse von Claude, ChatGPT und Alexa+ schreiben (Anforderungen je Plattform, Vorlagen für Doku, Datenschutzerklärung, Nutzungsbedingungen, Support, Prüfskript) |
-| `admin-view` | eine Admin-Sicht für eine eigene App oder einen MCP-Server nach den Fragen bauen, die sie beantworten soll (Nutzer, zahlende Nutzer, Nutzung, Bindung, Kosten, Feedback; Zugang über Admin-Adressen in einer Umgebungsvariable) |
-| `healthz-live-commit` | einen Endpunkt `/healthz` für eine eigene Web-App oder einen MCP-Server bauen, der Version und Live-Commit nennt; den Commit auch in `serverInfo.version`, Fußzeile und Vertrauensseite zeigen (Railway, Render, Vercel, eigene CI) |
-| `clean-code` | wartbaren Code schreiben und ohne Verhaltensänderung refactoren (KISS, YAGNI, DRY mit Maß, Abhängigkeitsrichtung, Fehler an Grenzen, Erweiterungspunkte; sicherer Ablauf in kleinen Schritten, Warnsignale, Maßstab für Reviews) |
-| `docs-as-skills` | Architektur, Abstraktionen und Erweiterungspunkte eines Repos als Skills unter `.agents/skills/` dokumentieren (Gliederung, Rezepte mit Test, Fehlersuche, Pflege im selben Commit, Vorlage) |
+| `chat-voice-patterns` | einen Chat mit einer oder mehreren KI-Personen bauen oder reparieren, in dem man schreibt, diktiert und anruft (wer antwortet, Übergabe, Kontext je Thread, Sprecherwechsel, Unterbrechen, Wechsel zwischen Anruf und Schreiben; Pseudocode, Abbildung auf OpenAI, Fehlerliste mit Testfällen) |
 | `llm-evals` | prüfen, ob eine Anwendung mit LLM gut antwortet und eine Änderung an Prompt oder Modell hilft (Traces lesen, Fehleranalyse, Prüfungen im Code, Testfälle, CI, Stichproben, A/B-Test; Vorlage Eval-Plan) |
 | `llm-judge` | ein LLM als Prüfer bauen oder einem vorhandenen misstrauen (ein Fehlerbild, zweiwertiges Urteil, Abgleich mit TPR und TNR, Pflege) |
-| `component-spec` | je UI-Komponente eine Spezifikation (component.md) führen, aus der Mensch und Agent sie ohne Raten bauen (API, Struktur, Farb-Token je Zustand, Screenreader, Verhalten; extrahieren, deuten, abgleichen, Probe; Vorlage) |
-| `unslop-design` | eine Landing-, Start- oder Produktseite bauen oder überarbeiten, die sagt, was das Produkt ist (Kernsatz, eine Aufgabe je Abschnitt, Fremdentest, ein bewegtes Objekt, Prüfungen mit Gegenprobe) |
-| `brand-identity` | eine Marke entwickeln, erneuern oder prüfen (Methoden je Kapitel für Strategie, Logo, Schrift, Farbe, Bewegung, Bildwelt und mehr, mit Index, Checkliste, Vorlage und Praxisfall) |
+
+**Eigenen MCP-Server veröffentlichen**
+
+| Skill | Wann |
+| --- | --- |
+| `mcp-public-docs` | die öffentlichen Seiten eines eigenen MCP-Servers für die Verzeichnisse von Claude, ChatGPT und Alexa+ schreiben (Anforderungen je Plattform, Vorlagen für Doku, Datenschutzerklärung, Nutzungsbedingungen, Support, Prüfskript) |
+| `claude-connector-listing` | einen eigenen Remote-MCP-Server als Connector im Claude-Verzeichnis einreichen (Einreichungsdokument, Review-Kriterien, Prüfskript) |
+| `claude-widgets` | einen eigenen Remote-MCP-Server für Claude-Widgets auf dem Home-Bildschirm vorbereiten (Konsumentenebene, Tools statt UI, kompakte Lese-Tools, Annotationen) |
+| `alexa-plus-mcp` | einen eigenen Remote-MCP-Server als Add-on an Alexa+ anbinden (Server-Anforderungen, addon.json, `alexa-ai`, Prüfskripte) |
+
+**Eigene App betreiben und abrechnen**
+
+| Skill | Wann |
+| --- | --- |
 | `first-run-wizard` | die einmalige Einrichtung einer eigenen App oder eines MCP-Servers als geführten Wizard für den ersten User bauen (Betreiber sicher bestimmen, Werte sofort prüfen, Geheimnisse nie anzeigen) |
+| `admin-view` | eine Admin-Sicht für eine eigene App oder einen MCP-Server nach den Fragen bauen, die sie beantworten soll (Nutzer, zahlende Nutzer, Nutzung, Bindung, Kosten, Feedback; Zugang über Admin-Adressen in einer Umgebungsvariable) |
+| `payment-integration` | Zahlungen und Abos an eine eigene App anbinden: Muster wählen (Stripe direkt, Merchant of Record, zentraler Abrechnungsdienst), Zugang je Abo-Status, Webhooks, Coupons, Kundenportal, Tests |
+
+**Marke, Seiten und Oberfläche**
+
+| Skill | Wann |
+| --- | --- |
+| `brand-identity` | eine Marke entwickeln, erneuern oder prüfen (Methoden je Kapitel für Strategie, Logo, Schrift, Farbe, Bewegung, Bildwelt und mehr, mit Index, Checkliste, Vorlage und Praxisfall) |
+| `unslop-design` | eine Landing-, Start- oder Produktseite bauen oder überarbeiten, die sagt, was das Produkt ist (Kernsatz, eine Aufgabe je Abschnitt, Fremdentest, ein bewegtes Objekt, Prüfungen mit Gegenprobe) |
+| `component-spec` | je UI-Komponente eine Spezifikation (component.md) führen, aus der Mensch und Agent sie ohne Raten bauen (API, Struktur, Farb-Token je Zustand, Screenreader, Verhalten; extrahieren, deuten, abgleichen, Probe; Vorlage) |
+| `interactive-calculator` | einen Was-wäre-wenn-Rechner mit Schiebereglern und Diagramm bauen, den man ohne Vorwissen versteht (Fragenkatalog, Vorlage, belegte Zahlen getrennt von Annahmen, Gegenrechnung) |
+
+**Web-App am Handy**
+
+| Skill | Wann |
+| --- | --- |
 | `mobile-pwa` | eine eigene Web-App am Handy wie eine App bedienbar und installierbar machen: untere Leiste, Seiten, Zurück, Manifest, Prüfung am Gerät; Einstieg ins Set mit Learnings-Log und Lernschleife |
 | `mobile-pwa-gestures` | Wischen, langes Drücken („Deep Press“) und ungewollte Textauswahl in einer mobilen Web-App lösen, mit Code |
 | `mobile-pwa-layers` | Leisten, Menüs, Dialoge und Meldungen am Handy richtig übereinanderlegen und schließen |
 | `mobile-pwa-keyboard` | verhindern, dass die Bildschirmtastatur Felder, Vorschläge oder Leisten verdeckt oder verschiebt, mit Code |
 | `mobile-pwa-push` | Push-Benachrichtigungen und Zahl am App-Symbol für eine eigene Web-App bauen |
-| `interactive-calculator` | einen Was-wäre-wenn-Rechner mit Schiebereglern und Diagramm bauen, den man ohne Vorwissen versteht (Fragenkatalog, Vorlage, belegte Zahlen getrennt von Annahmen, Gegenrechnung) |
-| `chat-voice-patterns` | einen Chat mit einer oder mehreren KI-Personen bauen oder reparieren, in dem man schreibt, diktiert und anruft (wer antwortet, Übergabe, Kontext je Thread, Sprecherwechsel, Unterbrechen, Wechsel zwischen Anruf und Schreiben; Pseudocode, Abbildung auf OpenAI, Fehlerliste mit Testfällen) |
-| `payment-integration` | Zahlungen und Abos an eine eigene App anbinden: Muster wählen (Stripe direkt, Merchant of Record, zentraler Abrechnungsdienst), Zugang je Abo-Status, Webhooks, Coupons, Kundenportal, Tests |
 
 Verweis-Skills auf Skills von Robin-Manuel Thiel; sie laden die Anweisungen von einem festgehaltenen Stand ([Laden, Prüfen, Aktualisieren](references/external-skills.md)):
 

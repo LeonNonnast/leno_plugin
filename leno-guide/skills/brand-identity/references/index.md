@@ -20,6 +20,7 @@ Einstieg nach Frage, darunter alle Methoden je Kapitel. Je Kapitel ein bis drei 
 | Brauchen wir einen Klang? | [Klang](sound.md) |
 | Wie halten wir es fest, was dürfen wir nutzen, wie führen wir es ein? | [Leitfaden, Rechte, Einführung](guidelines-and-rollout.md) |
 | Wirkt es wie gewollt? | [Testen](testing.md) |
+| Womit halten wir die Marke in einem Dokument fest? | [Vorlage für das Markendokument](brand-template.md) |
 | Ist alles erledigt? | [Marken-Checkliste](checklist.md) |
 | Wie sah das in einem echten Projekt aus? | [Fall Perplexity](case-perplexity.md) |
 

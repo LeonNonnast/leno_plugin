@@ -2,7 +2,7 @@
 id: I-0058
 type: docs           # feature | bugfix | refactoring | docs | patch
 title: 'Skills ordnen und untereinander verlinken'
-status: in_progress         # planned | in_progress | review | done | cancelled
+status: done         # planned | in_progress | review | done | cancelled
 feature:           # optional: Kennung des Features, das der Intent umsetzt (z. B. F-0003)
 taskflow_ref:           # optional: Verweis auf die Darstellung in Taskflow
 tasks:
@@ -20,7 +20,7 @@ tasks:
     title: Technische Skills im Leno Guide nach Themen geordnet, Index der Marken-Methoden vollständig, Test für die Skill-Listen
     duties: [test, changelog, 'file:leno-guide/skills/brand-identity/references/index.md']
     covers: []
-    status: open
+    status: done
 ---
 
 ## Bezug und Änderung

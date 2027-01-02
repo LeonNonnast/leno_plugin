@@ -66,6 +66,18 @@ class Skills(unittest.TestCase):
                 self.assertLessEqual(set(found), names - {path.parent.name})
                 self.assertIn(rest.split('\n', 1)[0], ('', 'Quellen', 'Übergabe'))
 
+    def test_lists_contain_every_skill(self):
+        # Die Übersicht in leno-guide ist der Index der Skills (I-0058): jeder Skill steht dort in genau einer
+        # Tabellenzeile; README des Plugins und AGENTS.md nennen jeden technischen und jeden Verweis-Skill.
+        guide = (ROOT / 'skills' / 'leno-guide' / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertEqual(sorted(re.findall(r'^\| `([\w-]+)` \|', guide, re.M)),
+                         sorted({p.parent.name for p in SKILLS} - {'leno-guide'}))
+        for path in (ROOT / 'README.md', ROOT.parent / 'AGENTS.md'):
+            text = path.read_text(encoding='utf-8')
+            for name in sorted(TECHNICAL | set(REFERENCE_SKILLS)):
+                with self.subTest(file=path.name, skill=name):
+                    self.assertIn(f'`{name}`', text)
+
     def test_external_skills_pin_one_commit(self):
         # Jeder Verweis-Skill lädt seinen gleichnamigen Upstream-Skill nur von dem Commit, der in
         # references/external-skills.md für sein Repo steht, nennt Quellen mit Prüfdatum und verlinkt die Regeln.
@@ -213,6 +225,9 @@ class Skills(unittest.TestCase):
         self.assertEqual(module.main(['--check']), 0, 'Index veraltet: scripts/build_index.py ausführen')
         links = re.findall(r'\[([A-Z]{3}-\d{2})\]\(([\w-]+\.md)#([^)]+)\)', (refs / 'index.md').read_text(encoding='utf-8'))
         self.assertEqual([ident for ident, _, _ in links], known)
+        # Der Einstieg nach Frage führt zu jedem Kapitel und jeder weiteren Datei.
+        intro = (refs / 'index.md').read_text(encoding='utf-8').split(module.MARKER, 1)[0]
+        self.assertEqual(set(re.findall(r'\]\(([\w-]+)\.md\)', intro)), (set(module.CHAPTERS) | others) - {'index'})
         for ident, file, target in links:
             with self.subTest(link=ident):
                 # Anker unabhängig vom Skript bilden wie GitHub: klein, ohne Satzzeichen, Leerzeichen als Bindestrich.
